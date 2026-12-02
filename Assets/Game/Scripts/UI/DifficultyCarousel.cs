@@ -24,6 +24,9 @@ public class DifficultyCarousel : MonoBehaviour
     [SerializeField] private Button _rightButton;
     [SerializeField] private TextMeshProUGUI _tierNameText;
     [SerializeField] private Image _previewImage;
+    // AJOUTÉ (2026-12-02) - diorama de chaque palier (jour / crépuscule / nuit), rendu dans Blender : Blender/build_diorama*.py.
+    // Vide = ancien dégradé de ciel.
+    [SerializeField] private Sprite[] _tierSprites = new Sprite[3];
     [Tooltip("Comme DifficultySelector._contentRoot : seule la racine (ce composant) doit rester active en permanence pour que Update() continue de tourner et puisse réafficher ce contenu plus tard.")]
     [SerializeField] private GameObject _contentRoot;
 
@@ -96,10 +99,19 @@ public class DifficultyCarousel : MonoBehaviour
 
         if (_previewImage != null)
         {
-            Color lightTint = DifficultyTiers.LightColor(tier);
-            float darkness = TimeOfDayDarkness[(int)tier];
-            _previewImage.sprite = MenuSprites.SkyGradient(lightTint * darkness);
-            _previewImage.color = locked ? new Color(0.45f, 0.45f, 0.45f, 1f) : Color.white;
+            Sprite diorama = _tierSprites != null && (int)tier < _tierSprites.Length ? _tierSprites[(int)tier] : null;
+            if (diorama != null)
+            {
+                _previewImage.sprite = diorama;
+                _previewImage.preserveAspect = true;
+            }
+            else
+            {
+                Color lightTint = DifficultyTiers.LightColor(tier);
+                float darkness = TimeOfDayDarkness[(int)tier];
+                _previewImage.sprite = MenuSprites.SkyGradient(lightTint * darkness);
+            }
+            _previewImage.color = locked ? new Color(0.72f, 0.72f, 0.78f, 1f) : Color.white;
             EnsureLockBadge();
             if (_lockBadge != null) _lockBadge.SetActive(locked);
         }
@@ -111,7 +123,8 @@ public class DifficultyCarousel : MonoBehaviour
         _lockBadge = new GameObject("LockBadge", typeof(RectTransform));
         RectTransform rt = (RectTransform)_lockBadge.transform;
         rt.SetParent(_previewImage.transform, false);
-        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        // MODIFIÉ (2026-12-02) : posé sur le bas du socle du diorama pour ne pas masquer l'ennemi au centre.
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.16f);
         rt.sizeDelta = new Vector2(76f, 76f);
         if (_lockDisc != null)
         {

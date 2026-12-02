@@ -58,6 +58,17 @@ Ancien état : dernier commit `9aba757` du 2026-11-18 (« Polish »). Le journal
 
 ## Journal des sessions (du plus récent au plus ancien)
 
+### 2026-12-02 (suite 13b) — Refonte du diorama et de l'Accueil (retour : « pas la même orientation, 3 fois le même design, loup en idle »)
+- 3 arènes distinctes, socle carré tourné de 45° (vue en coin) : `Blender/arena_day.py` (clairière, ruisseau, pont, loup), `arena_dusk.py` (temple en ruine, arbres d'automne, cercle de runes, golem), `arena_night.py` (terre désolée, faille d'énergie, cristaux, arbres morts, dragon). Base : `arena_common.py`, pièces : `diorama_kit3.py`. Rendu final : `FINAL=True` avant l'exec, puis `diorama_post.py`.
+- Accueil : grand panneau de bois retiré (CardBackground/CardBorder/Divider désactivés), diorama 680 px au centre, nom du palier dessous, mode compact sur pastille sombre, bouton Jouer en bas. Positions écrites dans MainMenu.unity (HomeCommandPanel).
+- Limites : le loup est un maillage figé (pas de rig) donc simple posture de rôdeur inclinée ; le cadenas des paliers verrouillés est sur le socle.
+
+### 2026-12-02 (suite 13) — Diorama de la difficulté (Accueil)
+- Un seul décor Blender (socle bleu nuit, porte en ruine, canal + pont, arbre vert + arbre rose, lanternes, lucioles) rendu en 3 éclairages : Modéré = jour + loup, Violent = crépuscule + golem, Apocalyptique = nuit + dragon (jamais d'ennemi plus fort au palier 1).
+- Scripts : `Blender/build_diorama_scene.py` (décor), `diorama_kit.py`/`diorama_kit2.py`/`diorama_props.py` (briques, éclairages), `diorama_enemies.py` (import des ennemis du jeu ; golem animé par l'attaque Mixamo retargetée, dragon posé à la main), `diorama_post.py` (lueur + recadrage commun + export vers `Assets/Game/Assets 2D/UI/Difficulty/Diorama_*.png`). Ébauches/aperçus dans `Blender/diorama/`.
+- Unity : `DifficultyCarousel._tierSprites` (3 sprites), aperçu 550x460 qui dépasse du panneau, cadenas posé sur le bas du socle, palier verrouillé teinté (0,72) au lieu de 0,45.
+- À améliorer plus tard : modèles d'ennemis pas assez détaillés vs le décor (loup sombre), lueur de nuit simple (PIL), pas d'animation Unity (lucioles).
+
 ### 2026-12-02 (suite 12) — Foudre 3D des fusions, nettoyage, Grimoire
 - **Foudre 3D pour les fusions** (Constellation Orageuse, Marécage Maudit, gerbe de la Tourbière) : `LightningBolt3D.Strike(from, to,
   épaisseur, durée)` + `Cast/Jump(..., scale)` ; épaisseur 0,5 (le sort Foudre : 0,75-1) = « entre deux ». `LightningBoltVFX`
