@@ -792,7 +792,7 @@
 751| EIN SPLITTER ERSCHEINT!
 752| Hol ihn dir, um die Finsternis auszulösen.
 753| FINSTERNIS
-754| Dein Schaden steigt, aber die Gegner strömen herbei.
+754| Dein Schaden steigt, aber auch die Zahl der Gegner.
 755| DER TAG ERWACHT
 756| Finsternis-Splitter: +{0}
 757| Finsternis
@@ -825,3 +825,4 @@
 782| Dein Standardangriff feuert zweimal hintereinander
 783| Dein Standardangriff feuert dreimal hintereinander
 784| Dein Standardangriff wird zu einem Dauerstrahl
+785| Herausforderung + Goldener Goblin: {0}

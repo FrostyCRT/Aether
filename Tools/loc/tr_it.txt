@@ -793,7 +793,7 @@
 751| COMPARE UN FRAMMENTO!
 752| Raccoglilo per scatenare l'Eclissi.
 753| ECLISSI
-754| Il tuo danno aumenta, ma i nemici arrivano a ondate.
+754| Il tuo danno aumenta, ma anche il numero dei nemici.
 755| SORGE L'ALBA
 756| Frammenti dell'eclissi: +{0}
 757| Eclissi
@@ -826,3 +826,4 @@
 782| Il tuo attacco base spara due volte di fila
 783| Il tuo attacco base spara tre volte di fila
 784| Il tuo attacco base diventa un getto continuo
+785| Sfida + Goblin dorato: {0}

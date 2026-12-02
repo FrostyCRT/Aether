@@ -150,6 +150,12 @@ public class DamageNumberSpawner : MonoBehaviour
         GameObject go = ObjectPool.Instance.Get("DamageNumber", spawnPos, Quaternion.identity);
         if (go == null) return;
 
+        // MODIFIÉ (2026-11-28, retour utilisateur : « il est caché derrière les ennemis, ou les boss ») - TOUS les chiffres
+        // (plus seulement ceux des boss) passent sur le calque EnemyFX : dessinés après les ennemis, sans test de
+        // profondeur, avec un ordre inférieur aux projectiles ennemis.
+        if (RenderPriority.EnemyFxLayer >= 0) go.layer = RenderPriority.EnemyFxLayer;
+        if (go.TryGetComponent(out MeshRenderer numberRenderer)) numberRenderer.sortingOrder = -10;
+
         go.TryGetComponent(out DamageNumber dn);
         if (dn != null)
         {

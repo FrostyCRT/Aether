@@ -24,6 +24,8 @@ public class EnemyCorruptedWeaver : EnemyBase
     [SerializeField] private Animator _weaverAnimator;
 
     private bool _isJumping = false;
+    private Coroutine _jumpRoutine;
+    private float _groundBeforeJump;
     private float _jumpCooldownTimer = 0f;
 
     protected override void OnEnable()
@@ -62,9 +64,23 @@ public class EnemyCorruptedWeaver : EnemyBase
             float dist = Vector3.Distance(transform.position, CurrentTarget.position);
             if (dist <= _jumpTriggerRange && dist > _jumpImpactRadius)
             {
-                StartCoroutine(JumpAttack());
+                _jumpRoutine = StartCoroutine(JumpAttack());
             }
         }
+    }
+
+    // partie terminée en plein saut : le saut s'arrête et l'araignée se repose au sol
+    protected override void HandleGameEnded()
+    {
+        if (_isJumping)
+        {
+            if (_jumpRoutine != null) StopCoroutine(_jumpRoutine);
+            _isJumping = false;
+            Vector3 p = transform.position;
+            p.y = _groundBeforeJump;
+            transform.position = p;
+        }
+        base.HandleGameEnded();
     }
 
     private IEnumerator JumpAttack()
@@ -81,6 +97,7 @@ public class EnemyCorruptedWeaver : EnemyBase
         // du saut) - hors de portée de tous les effets au sol (Orbitaux, Aura, Boue, Nova), pas seulement les
         // Orbitaux. Hauteur Y forcée à celle du sol (sa propre position Y d'avant le saut, jamais celle du joueur).
         float groundY = transform.position.y;
+        _groundBeforeJump = groundY;
         Vector3 targetPos = CurrentTarget != null ? CurrentTarget.position : transform.position;
         targetPos.y = groundY;
 

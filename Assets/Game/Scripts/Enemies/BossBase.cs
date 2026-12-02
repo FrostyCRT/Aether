@@ -30,7 +30,6 @@ public class BossBase : MonoBehaviour
     [SerializeField] protected bool _arrivalFxEnabled = true;
 
     [Header("Attaque")]
-    [SerializeField] protected GameObject _projectilePrefab;
     [SerializeField] protected float _fireRate = 1f;
     [SerializeField] protected int _projectileCount = 8;
     [SerializeField] protected float _chargeCooldown = 5f;   // plus utilisé pour le délai entre charges (voir _chargeIntervalMin/Max)
@@ -367,7 +366,7 @@ public class BossBase : MonoBehaviour
             float angle = angleStep * i;
             Vector3 direction = Quaternion.Euler(0, angle, 0) * Vector3.forward;
 
-            GameObject projectileGO = ObjectPool.Instance.Get("EnemyProjectile", transform.position, Quaternion.identity);
+            GameObject projectileGO = ObjectPool.Instance.Get("EnemyProjectile", ShotOrigin(direction), Quaternion.identity);
             if (projectileGO == null) continue;
 
             projectileGO.TryGetComponent(out EnemyProjectile projectile);
@@ -379,8 +378,13 @@ public class BossBase : MonoBehaviour
         }
     }
 
+    // AJOUTÉ (2026-11-28, retour utilisateur : « pas du même point, mais autour de lui, sinon on ne voit même pas le modèle
+    // 3D du boss ») - chaque tir naît sur un anneau autour du corps, dans sa direction de vol.
+    [SerializeField] protected float _shotSpawnRadius = 3.6f;
+    protected Vector3 ShotOrigin(Vector3 direction) => transform.position + direction * (_shotSpawnRadius * (IsSummoned ? 0.7f : 1f));
+
     // Aspect des tirs de ce boss (EnemyProjectile.Look) : le Dragon (BossBase) par défaut, redéfini par le Cerf et la Source.
-    protected virtual EnemyProjectile.Look BossProjectileLook => EnemyProjectile.Look.BossDragon;
+    protected virtual EnemyProjectile.Look BossProjectileLook => EnemyProjectile.Look.Venom;   // boss 1 : exactement le tir du Gobelin (2026-11-28, choix utilisateur)
 
     protected virtual void HandleCharge()
     {
@@ -528,6 +532,35 @@ public class BossBase : MonoBehaviour
     {
         _chargeLane = ChargeLaneFX.Spawn(_chargeTelegraphColor);
     }
+
+    // AJOUTÉ (2026-11-28, retour utilisateur : les boss « attaquent dans le vide » à la mort du joueur) - partie terminée :
+    // attaques en cours abandonnées, zones au sol retirées, animation de repos.
+    private void HandleGameEndedIdle()
+    {
+        if (_deathTriggered) return;   // un boss en train de mourir garde sa mise en scène
+        StopAllCoroutines();
+        DestroyTelegraphZone();
+        _isCharging = false;
+        _isWindingUp = false;
+        UpdateGlowEffect(0f);
+        Vector3 p = transform.position;
+        p.y = 0f;
+        transform.position = p;
+        EnterIdlePose();
+    }
+
+    // Dragon : l'état « Idle » du contrôleur est tenu tant que IsWindingUp reste vrai (sinon il repart en vol battu).
+    protected virtual void EnterIdlePose()
+    {
+        if (_animator == null) return;
+        _animator.SetBool(_isChargingParam, false);
+        _animator.SetBool(_isRecoveringParam, false);
+        _animator.SetBool(_isCruisingParam, false);
+        _animator.SetBool(_isWindingUpParam, true);
+    }
+
+    protected virtual void OnEnable() { GameManager.OnGameEnded += HandleGameEndedIdle; }
+    protected virtual void OnDisable() { GameManager.OnGameEnded -= HandleGameEndedIdle; }
 
     protected virtual void DestroyTelegraphZone()
     {
@@ -693,7 +726,7 @@ public class BossBase : MonoBehaviour
                 {
                     GameObject chestGO = ObjectPool.Instance.Get("BossChest", gemSpawnPos, Quaternion.identity);
                     BossChest chest = chestGO != null ? chestGO.GetComponent<BossChest>() : null;
-                    if (chest != null) chest.Init(gemSpawnPos.y);
+                    if (chest != null) chest.Init(gemSpawnPos.y, delay: ChestDelay);
                 }
             }
             // AJOUTÉ (2026-11-15, retour utilisateur) - écho invoqué par La Source tué par le joueur : petit coffre d'un seul
@@ -702,7 +735,7 @@ public class BossBase : MonoBehaviour
             {
                 GameObject chestGO = ObjectPool.Instance.Get("BossChest", gemSpawnPos, Quaternion.identity);
                 BossChest chest = chestGO != null ? chestGO.GetComponent<BossChest>() : null;
-                if (chest != null) chest.Init(gemSpawnPos.y, MiniBossChestPicks, 0.75f);
+                if (chest != null) chest.Init(gemSpawnPos.y, MiniBossChestPicks, 0.75f, ChestDelay);
             }
             // Mini-boss sans XP (SetXPValue(0) sans fraction de barre, voir BossCorruptedSource.InitSummonedBoss).
             else if (XPGemSpawner.Instance != null && (_xpValue > 0f || _xpBarFraction > 0f))
@@ -779,6 +812,10 @@ public class BossBase : MonoBehaviour
         FinishDeath();
     }
 
+    private float DeathDuration => IsSummoned ? _deathSequenceDuration * 0.6f : _deathSequenceDuration;
+    // le coffre surgit quand les éclats retombent, juste après l'explosion finale
+    private float ChestDelay => _deathSequenceEnabled ? DeathDuration + 0.3f : 0f;
+
     // AJOUTÉ (2026-10-03) - toute la logique de jeu de la mort (XP, or, victoire, musique, défis, soin) s'est déjà
     // exécutée dans Die() : ce qui suit ne concerne QUE le visuel. Le boss reste en place pendant la séquence mais
     // devient totalement inoffensif (script coupé, coroutines arrêtées, colliders désactivés, retiré de la liste des
@@ -805,7 +842,7 @@ public class BossBase : MonoBehaviour
         foreach (Transform t in GetComponentsInChildren<Transform>(true))
             if (t.CompareTag("Enemy")) t.gameObject.tag = "Untagged";
 
-        float duration = IsSummoned ? _deathSequenceDuration * 0.6f : _deathSequenceDuration;
+        float duration = DeathDuration;
         BossFX.PlayDeath(
             transform,
             ComputeFxRadius(),
@@ -846,9 +883,12 @@ public class BossBase : MonoBehaviour
     // trajet non-telegraphie qui blesse casse cette regle.
     protected bool _contactDamageSuppressed = false;
 
+    // Un boss dont les dégâts viennent d'une attaque animée (morsure du Cerf) coupe le contact du corps pendant ce temps.
+    protected virtual bool BodyContactMuted => false;
+
     protected virtual void OnTriggerEnter(Collider other)
     {
-        if (_contactDamageSuppressed) return;
+        if (_contactDamageSuppressed || BodyContactMuted) return;
         // MODIFIÉ (2026-10-27, hitbox des boss) - contact uniquement si le joueur touche vraiment le corps (le collider
         // est la boîte qui l'englobe, voir BossBodyShape).
         if (other.CompareTag("Player") && IsOnBody(other.transform.position, PlayerContactRadius))
@@ -863,7 +903,7 @@ public class BossBase : MonoBehaviour
 
     protected virtual void OnTriggerStay(Collider other)
     {
-        if (_contactDamageSuppressed) return;
+        if (_contactDamageSuppressed || BodyContactMuted) return;
         if (other.CompareTag("Player") && IsOnBody(other.transform.position, PlayerContactRadius))
         {
             other.TryGetComponent(out HealthSystem health);

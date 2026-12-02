@@ -69,6 +69,11 @@ public class DebugCheats : MonoBehaviour
 
     private void Update()
     {
+        // AJOUTÉ (2026-11-28) - « * » : fait apparaître un Bulbe près du joueur. Lu comme caractère tapé : la même touche
+        // marche sur le pavé numérique et sur un clavier AZERTY.
+        if (Input.inputString.IndexOf('*') >= 0)
+            SpawnDebugBulb();
+
         if (Input.GetKeyDown(_reachBoss1Key))
             ReachBoss(Boss1Minute, 0);
 
@@ -138,6 +143,19 @@ public class DebugCheats : MonoBehaviour
         GameManager.Instance.DebugSetRunTimer(minute * 60f);
         if (WaveManager.Instance != null) WaveManager.Instance.DebugSpawnBossIndex(bossIndex);
         Debug.Log($"[DebugCheats] Chrono avancé à {minute:00} min, boss {bossIndex + 1} appelé.");
+    }
+
+    private void SpawnDebugBulb()
+    {
+        GameObject player = GameObject.FindWithTag("Player");
+        EnemySpawner spawner = FindFirstObjectByType<EnemySpawner>();
+        if (player == null || spawner == null) return;
+
+        float angle = Random.value * Mathf.PI * 2f;
+        Vector3 position = player.transform.position + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 7f;
+        position = MapBoundaryUtils.ClampToZone(position);
+        position.y = 0f;
+        Debug.Log(spawner.SpawnSpecific("EnemyBulb", position) != null ? "[DebugCheats] Bulbe appelé." : "[DebugCheats] Bulbe impossible à appeler.");
     }
 
     private void GrantFullBuild()

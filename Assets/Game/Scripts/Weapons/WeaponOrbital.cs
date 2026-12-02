@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 
 public class WeaponOrbital : MonoBehaviour
@@ -10,7 +10,7 @@ public class WeaponOrbital : MonoBehaviour
     [SerializeField] private int _orbitalCount = 2;
 
     [Header("Contrôle Range (A/E)")]
-    [SerializeField] private float _minOrbitRadius = 1f;
+    [SerializeField] private float _minOrbitRadius = 2.4f;   // 2026-11-28 : un espace est toujours gardé autour du héros
     [SerializeField] private float _maxOrbitRadius = 10f;   // MODIFIÉ (2026-11-06, retour utilisateur : 12 "un peu trop", "un entre 2 avec la précédente limite") - était 8 puis 12
     [SerializeField] private float _rangeChangeSpeed = 2f;
 
@@ -137,7 +137,7 @@ public class WeaponOrbital : MonoBehaviour
         if (GameInput.Held(GameAction.OrbitGrow))
             _orbitRadius = Mathf.Min(_maxOrbitRadius, _orbitRadius + _rangeChangeSpeed * Time.deltaTime);
 
-        _currentAngle += _orbitSpeed * Time.deltaTime;
+        _currentAngle += _orbitSpeed * WideOrbitSlowdown(_orbitRadius, SlowFromRadius) * Time.deltaTime;
         float angleStep = 360f / _orbitalCount;
 
         for (int i = 0; i < _orbitals.Count; i++)
@@ -155,6 +155,13 @@ public class WeaponOrbital : MonoBehaviour
             _orbitals[i].transform.position = transform.position + orbitOffset;
         }
     }
+
+    // 2026-11-29 (retour utilisateur : « il faut que ça tourne moins vite quand c'est bien élargi ») - pleine vitesse
+    // jusqu'au rayon de départ, puis de plus en plus lent : à 10 de rayon, les deux tiers (« trop lent » à 43 %). Partagé avec la
+    // Constellation Orageuse.
+    private const float SlowFromRadius = 3f;
+    public static float WideOrbitSlowdown(float radius, float fromRadius) =>
+        radius <= fromRadius ? 1f : Mathf.Pow(fromRadius / radius, 0.35f);
 
     private void UpdateCalculatedStats()
     {

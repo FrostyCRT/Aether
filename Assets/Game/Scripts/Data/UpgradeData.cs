@@ -677,11 +677,7 @@ public class UpgradeData : ScriptableObject
                         if (mud == null)
                         {
                             mud = playerGO.AddComponent<WeaponMudPuddle>();
-                            GameObject prefab = Resources.Load<GameObject>("MudPuddleZone");
-                            if (prefab != null)
-                                mud.Init(prefab);
-                            else
-                                Debug.LogWarning("Prefab MudPuddleZone introuvable dans Resources !");
+                            mud.Init();
                             ApplyPastGlobalBonuses(mud);
                         }
                     }
@@ -898,11 +894,7 @@ public class UpgradeData : ScriptableObject
                     if (playerGO.GetComponent<WeaponFusionScorchedEarth>() == null)
                     {
                         WeaponFusionScorchedEarth fused = playerGO.AddComponent<WeaponFusionScorchedEarth>();
-                        GameObject prefab = Resources.Load<GameObject>("MudPuddleZone");
-                        if (prefab != null)
-                            fused.Init(prefab, Mathf.Max(1f, inheritedDamage));
-                        else
-                            Debug.LogWarning("Prefab MudPuddleZone introuvable dans Resources !");
+                        fused.Init(Mathf.Max(1f, inheritedDamage));
                     }
                     break;
                 }
@@ -995,11 +987,7 @@ public class UpgradeData : ScriptableObject
                     if (playerGO.GetComponent<WeaponFusionCursedSwamp>() == null)
                     {
                         WeaponFusionCursedSwamp fused = playerGO.AddComponent<WeaponFusionCursedSwamp>();
-                        GameObject prefab = Resources.Load<GameObject>("MudPuddleZone");
-                        if (prefab != null)
-                            fused.Init(prefab, Mathf.Max(1f, inheritedMud), Mathf.Max(1f, inheritedLightning));
-                        else
-                            Debug.LogWarning("Prefab MudPuddleZone introuvable dans Resources !");
+                        fused.Init(Mathf.Max(1f, inheritedMud), Mathf.Max(1f, inheritedLightning));
                     }
                     break;
                 }
@@ -1022,11 +1010,7 @@ public class UpgradeData : ScriptableObject
                     if (playerGO.GetComponent<WeaponFusionMudOrb>() == null)
                     {
                         WeaponFusionMudOrb fused = playerGO.AddComponent<WeaponFusionMudOrb>();
-                        GameObject puddlePrefab = Resources.Load<GameObject>("MudPuddleZone");
-                        if (puddlePrefab != null)
-                            fused.Init(puddlePrefab, Mathf.Max(1f, inheritedOrbDamage), inheritedSpeed, inheritedOrbCount, Mathf.Max(1f, inheritedPuddleDamage));
-                        else
-                            Debug.LogWarning("Prefab MudPuddleZone introuvable dans Resources !");
+                        fused.Init(Mathf.Max(1f, inheritedOrbDamage), inheritedSpeed, inheritedOrbCount, Mathf.Max(1f, inheritedPuddleDamage));
                     }
                     break;
                 }

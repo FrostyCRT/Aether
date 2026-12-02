@@ -2883,9 +2883,9 @@ ParticleSystem:
         m_RotationOrder: 4
     startColor:
       serializedVersion: 2
-      minMaxState: 2
+      minMaxState: 0
       minColor: {r: 0.65, g: 0.85, b: 1, a: 0.55}
-      maxColor: {r: 0.95, g: 0.85, b: 1, a: 0.45}
+      maxColor: {r: 0.95, g: 0.85, b: 1, a: 0.25}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -13853,11 +13853,9 @@ MonoBehaviour:
   _healPlayerOnDeath: 0
   _deathSequenceEnabled: 1
   _deathSequenceDuration: 1.4
-  _deathFxColor: {r: 1, g: 0.72, b: 0.3, a: 1}
+  _deathFxColor: {r: 0.98, g: 0.45, b: 0.72, a: 1}
   _deathSlowMotion: 1
   _arrivalFxEnabled: 1
-  _projectilePrefab: {fileID: 3850434933786925153, guid: 50b7828a1606993489083e8d2c39c0f9,
-    type: 3}
   _fireRate: 1
   _projectileCount: 6
   _chargeCooldown: 5
@@ -13889,6 +13887,7 @@ MonoBehaviour:
   _isWindingUpParam: IsWindingUp
   _isCruisingParam: IsCruising
   _isRecoveringParam: IsRecovering
+  _shotSpawnRadius: 3.6
   _anchorLeashRadius: 18
   _crystalPrefab: {fileID: 7410838741697927729, guid: 2a0016e916d8ea448a5c7064e0315455,
     type: 3}
@@ -13905,20 +13904,15 @@ MonoBehaviour:
   _strikeImpactRadius: 5
   _strikeDamage: 300
   _strikeCooldown: 10
-  _strikeTelegraphPrefab: {fileID: 4439751606259745131, guid: 978e702dc5a27a34f8e2c773f6ce90f8,
-    type: 3}
   _strikeTelegraphColor: {r: 1, g: 0.28, b: 0.18, a: 1}
   _waveExpandSpeed: 6
   _waveMaxRadius: 9
   _slowDuration: 2.5
   _slowMultiplier: 0.4
-  _waveRingPrefab: {fileID: 1689758347154334370, guid: 24beff46f9a76b74b9a09a1fd11bbabe,
-    type: 3}
   _waveColor: {r: 0.62, g: 0.28, b: 1, a: 1}
   _diveCheckInterval: 6
   _repositionTelegraphDuration: 1.4
   _repositionTravelDuration: 1.6
-  _crackTrailPrefab: {fileID: 0}
   _resurfaceBurstPrefab: {fileID: 5196147696218930488, guid: a99eeb3cc49a1144094c735dd5290bda,
     type: 3}
   _resurfaceBurstRadius: 5
@@ -13929,8 +13923,6 @@ MonoBehaviour:
   _miniBoss2Prefab: {fileID: 8074673154536467952, guid: 0a332bffaf034c1428bcbb4e22eacd3f,
     type: 3}
   _summonWindupDuration: 2
-  _riftPortalPrefab: {fileID: 8271196632911656928, guid: c6cb0e421f6f5694884e323347ba59cf,
-    type: 3}
   _summonedVisualScale: 0.75
   _minSummonInterval: 25
   _summonDelayAfterMiniDeath: 15
@@ -13942,8 +13934,6 @@ MonoBehaviour:
   _implosionPullForce: 15
   _implosionRadius: 10
   _implosionDamage: 400
-  _implosionWarningPrefab: {fileID: 4439751606259745131, guid: 978e702dc5a27a34f8e2c773f6ce90f8,
-    type: 3}
   _implosionColor: {r: 0.78, g: 0.22, b: 1, a: 1}
   _minSafeWindow: 0.6
   _maxSafeWindow: 1.2

@@ -316,6 +316,8 @@ public class EnemyBase : MonoBehaviour
 
         _currentHealth = _maxHealth * _healthMultiplier + _bonusHealth;
         _nextContactHitTime = 0f;
+        _biting = false;
+        _biteDueUntil = 0f;
         _isDead = false; // nouvelle vie à la sortie du pool (voir TakeDamage/Die)
         Life++;
         _speedMultiplier = 1f;
@@ -447,10 +449,14 @@ public class EnemyBase : MonoBehaviour
             if (_activeEnemies[i] != null) _activeEnemies[i].HandleGameEnded();
     }
 
-    private void HandleGameEnded()
+    // MODIFIÉ (2026-11-28, retour utilisateur : « les ennemis doivent être en idle, des fois ils attaquent dans le vide ») -
+    // avant, l'animation était figée telle quelle, parfois en plein coup.
+    protected virtual void HandleGameEnded()
     {
+        _biting = false;
+        _biteDueUntil = 0f;
         if (_animatorController == null) _animatorController = GetComponentInChildren<EnemyAnimatorController>();
-        if (_animatorController != null) _animatorController.SetAnimatorPaused(true);
+        if (_animatorController != null) _animatorController.EnterIdle();
     }
 
     private void HandlePhantomDestroyed()
@@ -532,7 +538,9 @@ public class EnemyBase : MonoBehaviour
             PlayerController.TryAttractToPhantom(this, near);
         }
 
+        Vector3 beforeWalk = transform.position;
         UpdateBehaviour(_currentTarget);
+        KeepApart(beforeWalk);   // avant le recul et les poussées, qui ne doivent pas être freinés par les voisins
         UpdateKnockback();
         UpdateAnimatorLod();
 
@@ -577,6 +585,7 @@ public class EnemyBase : MonoBehaviour
         if (distance <= minDistance) return;
         float step = Mathf.Min(distance - minDistance, speed * Time.deltaTime);
         transform.position += toCenter / distance * step;
+        _pulledUntil = Time.time + 0.1f;   // aspiré : l'espacement s'efface presque (voir KeepApart)
     }
 
     // AJOUTÉ (2026-11-07, retour utilisateur sur l'Onde de choc de l'Aura : "ça ne repousse pas assez loin") - POUSSÉE
@@ -620,6 +629,9 @@ public class EnemyBase : MonoBehaviour
     protected virtual void OnEnemyUpdate() { }
 
     private EnemyAnimatorController _animatorController;
+    private bool _biting;
+    private float _biteDueUntil;
+    private const float BiteReachMargin = 0.4f, BiteKeepMargin = 0.6f, BiteRetryWindow = 0.15f;
 
     protected virtual void UpdateBehaviour(Transform target)
     {
@@ -638,7 +650,26 @@ public class EnemyBase : MonoBehaviour
 
         if (_animatorController == null) _animatorController = GetComponentInChildren<EnemyAnimatorController>();
 
-        if (isInContactWithTarget)
+        // MODIFIÉ (2026-11-28) - dégâts au moment de la morsure : une boucle d'attaque dure le délai entre deux coups, le coup
+        // part à l'image d'impact. Une attaque commencée continue tant que la cible reste à portée de morsure (marge), même
+        // si elle recule un peu ; l'ennemi la poursuit alors sans interrompre son geste.
+        if (_animatorController != null && _animatorController.DrivesImpacts)
+        {
+            _biting = isInContactWithTarget || (_biting && distanceToTarget <= _playerContactRadius + BiteKeepMargin);
+            _animatorController.SetAttacking(_biting, _contactDamageCooldown);
+            if (_biting)
+            {
+                if (_animatorController.ConsumeImpact()) _biteDueUntil = Time.time + BiteRetryWindow;
+                if (Time.time < _biteDueUntil && target == _playerTransform && distanceToTarget <= _playerContactRadius + BiteReachMargin)
+                {
+                    _playerTransform.TryGetComponent(out HealthSystem bittenHealth);
+                    if (bittenHealth != null && bittenHealth.TakeContactHit(_contactDamage * GameModes.EnemyDamageScale))
+                        _biteDueUntil = 0f;
+                }
+                if (isInContactWithTarget) return;
+            }
+        }
+        else if (isInContactWithTarget)
         {
             if (_animatorController != null) _animatorController.SetAttacking(true);
 
@@ -653,7 +684,7 @@ public class EnemyBase : MonoBehaviour
             return;
         }
 
-        if (_animatorController != null) _animatorController.SetAttacking(false);
+        if (_animatorController != null && !_biting) _animatorController.SetAttacking(false);
 
         // Reutilise toTargetFlat calcule en haut de la methode (deja aplati en Y),
         // au lieu de recalculer target.position - transform.position ici.
@@ -690,6 +721,106 @@ public class EnemyBase : MonoBehaviour
     }
 
     private static readonly EnemyBase[] _neighbourBuffer = new EnemyBase[16];
+
+    // AJOUTÉ (2026-11-29, retour utilisateur : « un petit espacement entre les ennemis [...] des fois ils se passent à
+    // travers ») - pas de collision physique (une foule qui converge se bloquait ou s'éjectait). Deux règles :
+    //  1. la MARCHE vers un voisin trop proche est retirée (il le contourne ou attend derrière) ;
+    //  2. une poussée douce ne sert qu'à défaire les vrais chevauchements, avec une zone morte pour ne pas trembler.
+    // (Un premier essai qui repoussait après coup faisait vibrer la foule : marcher, être repoussé, remarcher.)
+    // Les volants ne gênent que les volants ; les gros bougent moins que les petits ; les immobiles (Bulbe) et le
+    // gobelin doré ne sont jamais déplacés ; l'aspiration d'une Tourbière l'emporte ; personne n'est poussé sur le héros.
+    private const float SpacingFactor = 0.8f;      // distance voulue = (rayon A + rayon B) x ce facteur
+    private const float SpacingDeadZone = 0.88f;   // en dessous de cette part de la distance voulue, on pousse
+    private const float SpacingStiffness = 6f;     // part du chevauchement résorbée par seconde
+    public static float MaxSpacingSpeed = 3f;      // m/s (0 = espacement coupé)
+    private static readonly EnemyBase[] _spacingBuffer = new EnemyBase[24];
+    private static readonly Vector3[] _spacingPositions = new Vector3[24];
+    private float _bodyRadius = -1f;
+    private float _pulledUntil;
+
+    private float BodyRadius
+    {
+        get
+        {
+            if (_bodyRadius > 0f) return _bodyRadius;
+            float radius = 0.6f;
+            if (TryGetComponent(out BoxCollider box))
+                radius = (box.size.x * transform.lossyScale.x + box.size.z * transform.lossyScale.z) * 0.25f;
+            else if (TryGetComponent(out CapsuleCollider capsule))
+                radius = capsule.radius * transform.lossyScale.x;
+            return _bodyRadius = Mathf.Clamp(radius, 0.35f, 1.2f);
+        }
+    }
+
+    private bool IsAnchored => IsGoldenRunner || _moveSpeed <= 0f;
+
+    private void KeepApart(Vector3 beforeWalk)
+    {
+        if (MaxSpacingSpeed <= 0f || IsAnchored) return;
+
+        float mine = BodyRadius;
+        Vector3 position = transform.position;
+        Vector3 walk = position - beforeWalk;
+        float height = walk.y;
+        walk.y = 0f;
+        bool pulled = Time.time < _pulledUntil;
+
+        // au-delà de cette distance, personne ne peut me gêner (1,2 = plus grand rayon possible)
+        int count = EnemySpatialGrid.QueryNeighbors(position, (mine + 1.2f) * SpacingFactor, this, _spacingBuffer,
+                                                    _spacingPositions);
+        Vector3 push = Vector3.zero;
+        for (int i = 0; i < count; i++)
+        {
+            EnemyBase other = _spacingBuffer[i];
+            if (other.IsFlying != IsFlying) continue;
+
+            Vector3 away = position - _spacingPositions[i];
+            away.y = 0f;
+            float theirs = other.BodyRadius;
+            float wanted = (mine + theirs) * SpacingFactor;
+            float distance = away.magnitude;
+            if (distance >= wanted) continue;
+
+            // part de l'écart que JE prends en charge : 1 entre égaux, moins si je suis le plus gros
+            float share = other.IsAnchored ? 2f : 2f * theirs * theirs / (mine * mine + theirs * theirs);
+
+            Vector3 normal;
+            if (distance < 0.001f)   // exactement superposés : chacun part de son côté
+            {
+                float angle = (GetInstanceID() & 1023) * 0.37f;
+                normal = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+            }
+            else normal = away / distance;
+
+            float into = -Vector3.Dot(walk, normal);   // part de ma marche dirigée vers lui
+            if (into > 0f && !pulled)
+                walk += normal * (into * Mathf.Min(1f, share) * Mathf.InverseLerp(wanted, wanted * SpacingDeadZone, distance));
+
+            float overlap = wanted * SpacingDeadZone - distance;
+            if (overlap > 0f) push += normal * (overlap * share);
+        }
+
+        Vector3 correction = Vector3.ClampMagnitude(push * SpacingStiffness, MaxSpacingSpeed) * Time.deltaTime;
+        if (pulled) correction *= 0.25f;
+
+        // jamais poussé SUR le héros : au contact, la correction ne garde que sa partie latérale ou sortante
+        if (_playerTransform != null)
+        {
+            Vector3 toHero = _playerTransform.position - position;
+            toHero.y = 0f;
+            float heroDistance = toHero.magnitude;
+            if (heroDistance < _playerContactRadius && heroDistance > 0.001f)
+            {
+                toHero /= heroDistance;
+                float inward = Vector3.Dot(correction, toHero);
+                if (inward > 0f) correction -= toHero * inward;
+            }
+        }
+
+        Vector3 result = beforeWalk + walk + correction;
+        result.y = beforeWalk.y + height;
+        transform.position = result;
+    }
 
     // MODIFIE - pushDirection n'etait jamais aplati en Y. Meme cause que le bug de
     // sauts aleatoires en Y trouve sur les gobelins (EnemyShooter.GetSeparationForce,

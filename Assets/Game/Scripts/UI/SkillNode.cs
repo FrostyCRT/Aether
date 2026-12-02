@@ -347,7 +347,9 @@ public class SkillNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
             case State.Maxed:
                 c = SkillTreeStyle.Gold;
                 // MODIFIÉ (2026-11-08) - 0,55 -> 0,32 : sur les nouveaux fonds sombres, un nœud maîtrisé formait un gros disque moutarde
-                a = 0.32f + 0.06f * Mathf.Sin(t * 0.9f + _phase);
+                // 2026-11-29 - la large lueur reste en fond, très discrète : sur la roche sombre elle paraissait bien plus
+                // forte qu'ailleurs (« Cadence »). La maîtrise se lit au liseré doré serré (UpdateMaxedRing).
+                a = 0.14f + 0.03f * Mathf.Sin(t * 0.9f + _phase);
                 break;
             case State.InProgress:
                 // en cours ET palier suivant achetable : même signal doré qu'un nœud neuf achetable
@@ -373,7 +375,7 @@ public class SkillNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         {
             Vector3 pos = transform.position;
             if (pos != _haloPos) { _haloPos = pos; _haloFactor = _background.HaloFactor(pos); }
-            a *= _haloFactor;
+            a *= CurrentState == State.Maxed ? MaxedStrength : _haloFactor;
         }
 
         // survol/sélection : le halo s'ouvre et se réchauffe
@@ -383,5 +385,43 @@ public class SkillNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         float size = 172f * (1f + 0.12f * _hover + 0.6f * flash);
         _glow.rectTransform.sizeDelta = new Vector2(size, size);
         _glowRenderer.SetColor(new Color(c.r, c.g, c.b, Mathf.Clamp01(a)));
+        UpdateMaxedRing(t);
+    }
+
+    // AJOUTÉ (2026-11-29, retour utilisateur : « rajouter un petit halo si un nœud est maxé ») - liseré doré lumineux qui
+    // épouse le médaillon : même intensité devant tous les décors.
+    private const float MaxedRingSize = 124f;
+    private Image _maxedRing;
+
+    // Un halo permanent doit paraître égal partout : devant un décor sombre, la même opacité ressort bien plus. Mesuré en
+    // luminosité perçue autour des nœuds (2026-11-29) : +40 sur « Cadence » contre +21 sur fond orange. La compensation
+    // générale du décor (0,75 à 1) est trop faible ici : elle est élevée à la puissance 6 (0,18 à 1).
+    private float MaxedStrength => _background != null ? Mathf.Pow(_haloFactor, 6f) : 1f;
+
+    private void UpdateMaxedRing(float t)
+    {
+        bool maxed = CurrentState == State.Maxed;
+        if (_maxedRing == null)
+        {
+            if (!maxed) return;
+            var go = new GameObject("MaxedRing", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            var rt = (RectTransform)go.transform;
+            RectTransform source = _glow.rectTransform;
+            rt.SetParent(source.parent, false);
+            rt.anchorMin = source.anchorMin;
+            rt.anchorMax = source.anchorMax;
+            rt.pivot = source.pivot;
+            rt.anchoredPosition = source.anchoredPosition;
+            rt.sizeDelta = Vector2.one * MaxedRingSize;
+            rt.SetSiblingIndex(source.GetSiblingIndex() + 1);   // devant la lueur large, derrière le médaillon
+            _maxedRing = go.GetComponent<Image>();
+            _maxedRing.sprite = TreeSprites.TightHalo;
+            _maxedRing.raycastTarget = false;
+        }
+        _maxedRing.enabled = maxed;
+        if (!maxed) return;
+        Color gold = Color.Lerp(SkillTreeStyle.Gold, Color.white, 0.15f);
+        gold.a = (0.68f + 0.06f * Mathf.Sin(t * 1.4f + _phase)) * MaxedStrength;
+        _maxedRing.color = gold;
     }
 }

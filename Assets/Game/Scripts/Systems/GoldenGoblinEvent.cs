@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 // AJOUTÉ (2026-11-22, retour utilisateur : « un event entre chaque phase de boss pour garder du dynamisme ») - GOBELIN DORÉ,
@@ -466,8 +467,57 @@ public class GoldenGoblinEvent : MonoBehaviour
         return _coinMat;
     }
 
+    // AJOUTÉ (2026-11-29, retour utilisateur : « il faut l'afficher son nombre sur l'écran ») - total des pièces ramassées,
+    // SOUS le héros (au-dessus, les bannières du jeu le recouvraient, dont celle de la capture au moment même du
+    // ramassage) : il grossit à chaque pièce et s'efface après un moment sans ramassage.
+    private const float CoinTextHold = 1.6f, CoinTextFade = 0.4f;
+    private TextMeshPro _coinText;
+    private int _coinTotal;
+    private float _coinTextAge = 100f;
+
+    private void ShowCoinGold(int added)
+    {
+        if (added <= 0) return;
+        if (_coinText == null)
+        {
+            _coinText = new GameObject("GoldPickupText").AddComponent<TextMeshPro>();
+            _coinText.transform.SetParent(transform, false);
+            _coinText.alignment = TextAlignmentOptions.Center;
+            _coinText.rectTransform.sizeDelta = new Vector2(12f, 3f);
+            if (GameUI.Instance != null && GameUI.Instance.HudFont != null) _coinText.font = GameUI.Instance.HudFont;
+            _coinText.fontSize = 11f;
+            _coinText.textWrappingMode = TextWrappingModes.NoWrap;
+            GameUI.ApplyDarkOutline(_coinText, 0.18f);   // blanc à contour sombre, comme l'or affiché à la capture
+            _coinText.fontMaterial.SetFloat("unity_GUIZTestMode", (float)UnityEngine.Rendering.CompareFunction.Always);
+            if (RenderPriority.EnemyFxLayer >= 0) _coinText.gameObject.layer = RenderPriority.EnemyFxLayer;
+            _coinText.GetComponent<MeshRenderer>().sortingOrder = -9;
+        }
+        if (_coinTextAge >= CoinTextHold + CoinTextFade) _coinTotal = 0;
+        _coinTotal += added;
+        _coinTextAge = 0f;
+        _coinText.text = ChallengeManager.FormatRewardGold(_coinTotal);
+        _coinText.gameObject.SetActive(true);
+    }
+
+    private void UpdateCoinText(float dt)
+    {
+        if (_coinText == null || !_coinText.gameObject.activeSelf) return;
+        _coinTextAge += dt;
+        if (_coinTextAge >= CoinTextHold + CoinTextFade || _player == null) { _coinText.gameObject.SetActive(false); return; }
+        Camera cam = Camera.main;
+        if (cam == null) return;
+        _coinText.transform.rotation = cam.transform.rotation;
+        _coinText.transform.position = _player.position - cam.transform.up * 1.9f;
+        float bump = 1f + 0.25f * Mathf.Clamp01(1f - _coinTextAge / 0.15f);
+        _coinText.transform.localScale = Vector3.one * bump;
+        Color color = Color.white;
+        color.a = 1f - Mathf.Clamp01((_coinTextAge - CoinTextHold) / CoinTextFade);
+        _coinText.color = color;
+    }
+
     private void UpdateCoins(float dt)
     {
+        UpdateCoinText(dt);
         if (_coins.Count == 0) return;
         Vector3 player = _player.position;
         player.y = CoinY;
@@ -503,7 +553,8 @@ public class GoldenGoblinEvent : MonoBehaviour
             {
                 if (dist <= CoinPickupRadius)
                 {
-                    if (MetaProgressionManager.Instance != null) MetaProgressionManager.Instance.AddGoldenGoblinGold(CoinGold, false);
+                    if (MetaProgressionManager.Instance != null)
+                        ShowCoinGold(MetaProgressionManager.Instance.AddGoldenGoblinGold(CoinGold, false));
                     ImpactSparkVFX.Spawn(c.pos, GoldLight, 0.5f);
                     ReleaseCoin(i);
                     continue;

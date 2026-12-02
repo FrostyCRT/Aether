@@ -103,6 +103,7 @@ MonoBehaviour:
   _idleClipName: Walk
   _attackClipName: Bite
   _attackLocalYRotation: 0
+  _attackImpact: 0.53846157
 --- !u!1 &5184907456140866790
 GameObject:
   m_ObjectHideFlags: 0

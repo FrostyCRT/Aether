@@ -47,40 +47,9 @@ public class WeaponAura : MonoBehaviour
     // pratique, reference simple plutot que d'etendre le dictionnaire generique.
     private BossBase _currentlySlowedBoss = null;
 
-    // AJOUTE - visuel de zone procedural (anneau via LineRenderer, en espace local
-    // donc suit automatiquement le joueur sans recalcul de position chaque frame).
-    // Palie l'absence totale d'asset dedie pour l'Aura, signalee plus tot dans le
-    // projet : jusqu'ici rien ne montrait jamais ou l'Aura agissait reellement.
-    private LineRenderer _auraRingRenderer;
-    private const int RingSegments = 48;
-    [Header("Visuel (procedural, en attendant un vrai asset Tripo)")]
-    [SerializeField] private Color _auraRingColor = new Color(0.3f, 0.9f, 0.4f, 0.5f);
-    [SerializeField] private float _auraRingWidth = 0.1f;
-    // AJOUTÉ (2026-10-06, "hiérarchie Y des effets au sol") - même logique que WeaponMudPuddle._groundY /
-    // CrystalSystem._novaGroundY : le pivot du joueur (transform.position.y) est à hauteur de torse (~1,5), pas au
-    // sol. L'anneau/disque de l'Aura étaient enfants directs du joueur avec un simple petit décalage LOCAL (0,05 /
-    // 0,03) jamais compensé - ils flottaient donc réellement à ~1,5-1,53 de hauteur (mesuré en jeu), pas au sol où
-    // se trouvent la Boue et la Nova (~0,2) : au lieu d'une zone au sol, un disque suspendu en l'air au niveau du
-    // torse du joueur.
+    // Visuel : voir CreateAuraRingVisual (cercle runique au sol). Le rayon dessiné est toujours celui des dégâts.
+    // Hauteur au sol imposée en monde (2026-10-06) : le pivot du joueur est à hauteur de torse, pas au sol.
     [SerializeField] private float _ringGroundY = 0.05f;
-    [SerializeField] private float _fillGroundY = 0.03f;
-
-    // AJOUTÉ (2026-10-03) - retour utilisateur : "la zone de l'aura je la trouve neutre, c'est juste un cercle
-    // vert". Disque plein très doux (présence de la zone, pas juste son contour) avec une légère pulsation calée
-    // sur le rythme des dégâts (_tickRate - on SENT le tick). Toujours dans la teinte verte de Kael
-    // (_auraRingColor, réglable) - jamais une couleur différente de celle déjà établie pour cette branche.
-    // RETIRÉ (2026-10-04) - un 2e essai avait ajouté un anneau gradué tournant (FXSprites.TickRing) par-dessus pour
-    // un look "glyphe magique" ; retour utilisateur : exactement le même motif que le portail d'invocation du
-    // mini-boss (boss 3, SummonPortalFX) ET le même que les zones de danger/warning rouge (GroundTelegraphFX,
-    // qui utilise aussi TickRing) - un cercle gradué qui tourne autour du joueur se lit comme un danger/une
-    // invocation, pas comme un buff. Plutôt que de chercher encore un nouveau motif procédural générique (le
-    // risque de retomber sur un symbole déjà pris ailleurs reste entier), on s'arrête là en attendant un vrai
-    // visuel dédié (modèle 3D ou image 2D générée) : le disque + contour existant restent neutres et ne
-    // ressemblent à rien d'autre dans le jeu. Bénéfice secondaire : un calque alpha en moins, GRAND (jusqu'à
-    // ~36 unités de diamètre une fois le rayon maxé) et permanent tout au long de la partie une fois l'Aura prise
-    // - un poste de surcoût GPU (overdraw transparent) réel qui disparaît avec lui.
-    private SpriteRenderer _auraFill;
-    private float _auraPulse;
 
     // AJOUTE - decalage de centrage, public pour reglage direct en Inspector (ou en
     // Play Mode pour tester vite). Corrige le fait que le centre de l'Aura
@@ -108,84 +77,41 @@ public class WeaponAura : MonoBehaviour
         }
     }
 
+    // MODIFIÉ (2026-11-28) - un seul quad au sol (shader Aether/AuraSigil) : cercle runique au rayon des dégâts et onde à
+    // chaque coup. Matériau propre à cette arme, détruit avec elle.
+    private Transform _sigil;
+    private Material _sigilMaterial;
+    private static readonly int PulseId = Shader.PropertyToID("_Pulse");
+    private static readonly int ScaleId = Shader.PropertyToID("_Scale");
+
     private void CreateAuraRingVisual()
     {
-        GameObject ringGO = new GameObject("AuraRingVisual");
-        ringGO.transform.SetParent(transform, false);
-
-        _auraRingRenderer = ringGO.AddComponent<LineRenderer>();
-        _auraRingRenderer.useWorldSpace = false; // suit le parent (joueur) automatiquement
-        _auraRingRenderer.loop = true;
-        _auraRingRenderer.positionCount = RingSegments;
-        _auraRingRenderer.widthMultiplier = _auraRingWidth;
-        _auraRingRenderer.material = new Material(Shader.Find("Sprites/Default"));
-        _auraRingRenderer.startColor = _auraRingColor;
-        _auraRingRenderer.endColor = _auraRingColor;
-        _auraRingRenderer.sortingOrder = 12; // au-dessus du disque/anneau gradué, même hiérarchie que GroundTelegraphFX
-
+        var go = new GameObject("AuraSigilVisual", typeof(MeshFilter), typeof(MeshRenderer));
+        _sigil = go.transform;
+        _sigil.SetParent(transform, false);
+        go.GetComponent<MeshFilter>().sharedMesh = ManaWaveVFX.FlatQuad();
+        var meshRenderer = go.GetComponent<MeshRenderer>();
+        _sigilMaterial = new Material(Shader.Find("Aether/AuraSigil"));
+        meshRenderer.sharedMaterial = _sigilMaterial;
+        meshRenderer.sortingOrder = -25;   // sous les gemmes d'XP
+        meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         RedrawAuraRing();
-
-        // AJOUTÉ (2026-10-03) - disque de remplissage très doux : la zone a enfin une présence au sol, pas
-        // seulement un contour. Teinte de _auraRingColor.
-        _auraFill = FXSprites.MakeRenderer(transform, "AuraFillVisual", FXSprites.Disc(), 10, _fillGroundY - transform.position.y);
-        FXSprites.SetFlat(_auraFill, _radius * 2f, 0f);
     }
 
-    // AJOUTE - repositionne le centre de l'anneau selon _centerOffset a chaque
-    // frame (tres bon marche, juste une assignation de Vector3), pour que les
-    // ajustements en Play Mode se voient immediatement sans avoir besoin de
-    // rappeler RedrawAuraRing().
     private void LateUpdate()
     {
-        // AJOUTÉ (2026-10-06, "hiérarchie Y des effets au sol") - transform.position.y = hauteur de torse du
-        // joueur (~1,5), pas le sol. Convertit les hauteurs sol voulues (_ringGroundY/_fillGroundY) en décalage
-        // LOCAL par rapport à ce pivot, recalculé chaque frame (au cas où la hauteur du joueur bougerait un jour,
-        // ex. terrain non plat) - même raisonnement que CrystalSystem.NovaRoutine / WeaponMudPuddle._groundY.
-        float toGround = -transform.position.y;
-
-        if (_auraRingRenderer != null)
-        {
-            // Position MONDE : un décalage en localPosition tournerait avec le joueur (voir la rotation juste en dessous).
-            _auraRingRenderer.transform.position = transform.position + new Vector3(_centerOffset.x, _ringGroundY + toGround, _centerOffset.z);
-            // CORRIGÉ (2026-10-03) - retour utilisateur : "la rotation du joueur quand il bouge impact aussi
-            // l'aura, donc ça fait tout bouger". Ces 3 objets sont enfants du joueur (pour suivre sa position
-            // automatiquement) mais héritaient AUSSI de sa rotation (il tourne pour faire face à son déplacement) -
-            // le glyphe graduć (non symétrique) sursautait donc à chaque changement de direction, en plus de sa
-            // propre rotation lente voulue. Fixé en assignant `.rotation` (MONDE, pas localRotation) à chaque frame
-            // APRÈS le Update() du joueur : ça annule exactement la rotation du parent quelle qu'elle soit, la
-            // zone reste à plat et fixe dans l'espace monde, seule _auraTickAngle continue de la faire tourner.
-            _auraRingRenderer.transform.rotation = Quaternion.identity;
-        }
-        if (_auraFill == null) return;
-
-        _auraFill.transform.position = transform.position + new Vector3(_centerOffset.x, _fillGroundY + toGround, _centerOffset.z);
-        _auraFill.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-
-        // Légère pulsation calée sur _tickRate, pour que l'intensité visuelle respire au même rythme que les
-        // dégâts réels plutôt que de rester figée.
-        _auraPulse = _tickRate > 0f ? Mathf.PingPong(_tickTimer / _tickRate, 1f) : 0f;
-        float pulse = 0.85f + 0.15f * (1f - _auraPulse);
-        _auraFill.color = FXSprites.A(_auraRingColor, 0.10f * pulse);
+        if (_sigil == null) return;
+        _sigil.SetPositionAndRotation(new Vector3(transform.position.x + _centerOffset.x, _ringGroundY, transform.position.z + _centerOffset.z), Quaternion.identity);
+        // taille imposée en monde : le héros n'a pas forcément une échelle de 1
+        Vector3 parent = transform.lossyScale;
+        _sigil.localScale = new Vector3(_radius * 2f / Mathf.Max(0.001f, parent.x), 1f, _radius * 2f / Mathf.Max(0.001f, parent.z));
+        // l'onde part du centre à chaque coup et atteint le bord un peu avant le suivant
+        _sigilMaterial.SetFloat(PulseId, _tickRate > 0f ? Mathf.Clamp01(_tickTimer / _tickRate * 1.25f) : 0f);
     }
 
-    // AJOUTE - ne redessine que quand le rayon change (AddRadius), pas chaque
-    // frame - inutile de recalculer 48 points par frame pour une forme qui ne
-    // bouge pas tant que le rayon ne change pas.
     private void RedrawAuraRing()
     {
-        if (_auraRingRenderer == null) return;
-        for (int i = 0; i < RingSegments; i++)
-        {
-            // Y=0 ici : la hauteur au sol est maintenant appliquée une seule fois, sur le parent (ringGO), dans
-            // LateUpdate() - éviter de l'appliquer aussi ici empêche un double décalage.
-            float angle = (i / (float)RingSegments) * Mathf.PI * 2f;
-            Vector3 point = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * _radius;
-            _auraRingRenderer.SetPosition(i, point);
-        }
-
-        // AJOUTÉ (2026-10-03) - le disque de remplissage doit suivre le rayon réel (AddRadius en jeu), sinon il se
-        // désynchroniserait visuellement de la zone de dégâts réelle.
-        if (_auraFill != null) FXSprites.SetFlat(_auraFill, _radius * 2f, 0f);
+        if (_sigilMaterial != null) _sigilMaterial.SetFloat(ScaleId, _radius * 2f);
     }
 
     private void Update()
@@ -290,15 +216,11 @@ public class WeaponAura : MonoBehaviour
             }
         }
     }
-    // AJOUTE (2026-09-27) - meme correctif que WeaponOrbital.OnDestroy() : AuraRingVisual est un GameObject créé à
-    // la main (new GameObject), jamais nettoyé par Unity quand ce composant est détruit (ex: fusion ManaVortex).
-    // Sans ça, l'anneau restait un enfant orphelin fixe du joueur pour le reste de la partie.
+    // Objet et matériau créés à la main : à détruire avec le composant (ex. fusion ManaVortex), sinon le cercle resterait.
     private void OnDestroy()
     {
-        if (_auraRingRenderer != null) Destroy(_auraRingRenderer.gameObject);
-        // AJOUTÉ (2026-10-03) - même raison que _auraRingRenderer ci-dessus : objet créé à la main, jamais
-        // nettoyé automatiquement par Unity quand ce composant disparaît (ex: fusion ManaVortex).
-        if (_auraFill != null) Destroy(_auraFill.gameObject);
+        if (_sigil != null) Destroy(_sigil.gameObject);
+        if (_sigilMaterial != null) Destroy(_sigilMaterial);
     }
 
     public void AddDamage(float value) => _damagePerSecond += _damagePerSecond * value;

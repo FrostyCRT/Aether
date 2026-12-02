@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 
 public class OrbitalProjectile : MonoBehaviour
@@ -41,6 +41,10 @@ public class OrbitalProjectile : MonoBehaviour
 
     // (2026-11-22, retour utilisateur : « il faut 5 runes différentes car en tout on peut en avoir 5 ») - la pierre vient
     // d'un pool (réutilisée dans n'importe quel ordre) : c'est WeaponOrbital qui donne la place dans le cercle (0 à 4).
+    // Modèle d'une pierre (fusion Orbitaux + Foudre, qui reprend ces pierres).
+    public Mesh VariantMesh(int index) => _variants != null && _variants.Length > 0 ? _variants[index % _variants.Length] : null;
+    public Material VariantMaterial(int index) => _variantMaterials != null && _variantMaterials.Length > 0 ? _variantMaterials[index % _variantMaterials.Length] != null ? GlowingCopy(_variantMaterials[index % _variantMaterials.Length]) : null : null;
+
     public void SetVariant(int index)
     {
         if (_visual == null || _variants == null || _variants.Length == 0) return;
@@ -61,6 +65,8 @@ public class OrbitalProjectile : MonoBehaviour
         copy = new Material(src) { name = src.name + " (lueur)" };
         copy.EnableKeyword("_EMISSION");
         copy.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        // 2026-11-28 (retour utilisateur : lueur absente) - l'ancienne teinte, pâle et faible, se confondait avec la pierre
+        copy.SetColor("_EmissionColor", RuneGlow);
         _glowCopies[src] = copy;
         return copy;
     }
@@ -69,12 +75,38 @@ public class OrbitalProjectile : MonoBehaviour
     // elles ») - la pierre est enfant du héros (WeaponOrbital) : une rotation LOCALE héritait de chaque demi-tour du héros.
     // Rotation posée dans le repère du MONDE : elle ne dépend plus que du temps. Inclinée (_tilt) et en lente rotation sur
     // l'axe vertical, avec un léger balancement, pour montrer le relief (retour : « on a l'impression que c'est de la 2D »).
+    private static readonly Color RuneGlow = new Color(1.5f, 0.16f, 0.72f);
+    private static float _glowTime = -1f;
+
+    // la lueur respire lentement (une seule mise à jour par image pour toutes les pierres)
+    public static void PulseRunes()
+    {
+        if (_glowTime == Time.time) return;
+        _glowTime = Time.time;
+        Color glow = RuneGlow * (0.85f + 0.25f * Mathf.Sin(Time.time * 2.6f));
+        foreach (Material material in _glowCopies.Values)
+            if (material != null) material.SetColor("_EmissionColor", glow);
+    }
+
     private void Update()
     {
+        PulseRunes();
         if (_visual == null) return;
         float t = Time.time + _phase;
         _visual.rotation = Quaternion.AngleAxis(t * _spinSpeed, Vector3.up)
                          * Quaternion.Euler(_tilt + Mathf.Sin(t * 1.3f) * 8f, 0f, Mathf.Cos(t * 1.1f) * 6f);
+    }
+
+    public static void MakeSoftTrail(TrailRenderer trail, float width, float time, Color head, Color tail)
+    {
+        trail.time = time;
+        trail.minVertexDistance = 0.05f;
+        trail.widthMultiplier = width;
+        trail.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.45f, 0.88f), new Keyframe(1f, 0f));
+        Material soft = Resources.Load<Material>("FX/M_FX_SoftTrail");
+        trail.material = soft != null ? soft : new Material(Shader.Find("Sprites/Default"));
+        trail.startColor = head;
+        trail.endColor = tail;
     }
 
     private void Awake()
@@ -87,28 +119,9 @@ public class OrbitalProjectile : MonoBehaviour
             _phase = Random.value * 10f;
         }
         _trail = gameObject.AddComponent<TrailRenderer>();
-        if (_trailMaterial != null)
-        {
-            // (2026-11-22) traînée de fumée aquarelle (même texture que l'anneau OrbitalAuraVFX) au lieu d'un trait rose uni
-            _trail.time = 0.18f;   // petite traînée : à 0,25 s et plus, vu la vitesse d'orbite, elle reliait les pierres en cercle
-            _trail.minVertexDistance = 0.05f;
-            _trail.widthMultiplier = 0.38f;   // fine : la pierre reste l'élément principal (retour utilisateur)
-            _trail.widthCurve = new AnimationCurve(new Keyframe(0f, 0.8f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0.2f));
-            _trail.textureMode = LineTextureMode.Stretch;
-            _trail.material = _trailMaterial;
-            _trail.startColor = new Color(0.96f, 0.84f, 0.9f, 0.5f);   // rose poudré de l'illustration (pas magenta)
-            _trail.endColor = new Color(0.92f, 0.72f, 0.86f, 0f);
-        }
-        else
-        {
-            _trail.time = 0.15f;
-            _trail.minVertexDistance = 0.04f;
-            _trail.widthMultiplier = 0.14f;
-            _trail.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
-            _trail.material = new Material(Shader.Find("Sprites/Default"));
-            _trail.startColor = FXSprites.A(DamageNumberSpawner.ColorOrbital, 0.6f);
-            _trail.endColor = FXSprites.A(DamageNumberSpawner.ColorOrbital, 0f);
-        }
+        // (2026-11-29, retour utilisateur : « le même type de lueur que l'orbe de cristal, un truc plus doux ») - même sillage
+        // qu'elle : ruban aux bords fondus (M_FX_SoftTrail), plus large que la pierre, dégradé rose -> mauve.
+        MakeSoftTrail(_trail, 1.2f, 0.27f, new Color(1f, 0.7f, 0.88f, 0.55f), new Color(0.8f, 0.55f, 0.96f, 0f));
         _trail.enabled = _showTrail;
         _trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         _trail.receiveShadows = false;

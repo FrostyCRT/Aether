@@ -35,6 +35,7 @@ public class EnemyBulb : EnemyBase
     [SerializeField] private float _rotationSpeed = 240f;
 
     private float _fireTimer;
+    private float _spawnWait, _lastVolley;
     private EnemyAnimatorController _bulbAnimator;
 
     // AJOUTÉ (2026-10-20) - voir EnemyBase.ActiveRangedCount/IsRangedAttacker (plafond de tireurs simultanés).
@@ -45,6 +46,8 @@ public class EnemyBulb : EnemyBase
         base.OnEnable();
         // Ennemi issu du pool : la première salve est retardée à chaque (ré)apparition.
         _fireTimer = -_firstShotDelay;
+        _spawnWait = _firstShotDelay - 0.7f;   // l'inspiration fait le reste du délai
+        _lastVolley = -999f;
     }
 
     protected override void UpdateBehaviour(Transform target)
@@ -63,6 +66,22 @@ public class EnemyBulb : EnemyBase
         {
             Quaternion look = Quaternion.LookRotation(toTarget.normalized);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, look, _rotationSpeed * Time.deltaTime);
+        }
+
+        // AJOUTÉ (2026-11-28, modèle 3D animé) - le crachat est piloté par l'animation : la boucle « Attack » dure
+        // l'intervalle de tir et la salve part à l'image où la corolle s'ouvre (0,7 s d'inspiration visible avant).
+        if (_bulbAnimator != null && _bulbAnimator.DrivesImpacts)
+        {
+            _spawnWait -= Time.deltaTime;
+            bool attacking = inRange && _spawnWait <= 0f;
+            _bulbAnimator.SetAttacking(attacking, _fireInterval);
+            // la garde de temps empêche de tirer plus vite en entrant et sortant de la portée
+            if (attacking && _bulbAnimator.ConsumeImpact() && Time.time - _lastVolley >= _fireInterval * 0.8f)
+            {
+                _lastVolley = Time.time;
+                FireFan(toTarget.normalized);
+            }
+            return;
         }
 
         if (_bulbAnimator != null)

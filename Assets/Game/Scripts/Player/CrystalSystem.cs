@@ -23,14 +23,12 @@ public class CrystalSystem : MonoBehaviour
     [Header("Nova")]
     [SerializeField] private float _novaDamage = 100f;
     [SerializeField] private float _novaRadius = 3f;
-    [SerializeField] private GameObject _novaVFXPrefab;
     [Tooltip("Durée de l'expansion visuelle de la Nova (0 -> rayon max). Historique : 0,3s d'origine jugé trop rapide, 0,7s presque parfait mais un chouïa trop lent, stabilisé à 0,5s. Redescendu à 0,35s (2026-10-21) sur retour utilisateur : \"rend la nova plus rapide au déclenchement, genre elle arrive à sa taille max en moins longtemps.\"")]
     [SerializeField] private float _novaVFXDuration = 0.35f;
     [Tooltip("Hauteur Y à laquelle le VFX de la Nova est instancié - même logique que WeaponMudPuddle._groundY : le pivot du joueur (transform.position) est à hauteur de torse (~1,5), pas au sol, donc un VFX plaqué au sol comme une onde de choc doit utiliser sa propre hauteur au lieu de suivre le pivot.")]
     [SerializeField] private float _novaGroundY = 0.2f;
 
     [Header("Ulti — VFX")]
-    [SerializeField] private GameObject _ultVFXPrefab;
     [SerializeField] private float _ultVFXDuration = 0.55f;
     [SerializeField] private float _hitstopDuration = 0.08f;
     // AJOUTÉ (2026-10-06, "hiérarchie Y des effets au sol") - même bug que la Nova juste au-dessus (voir son
@@ -164,7 +162,7 @@ public class CrystalSystem : MonoBehaviour
         DamageAllEnemies(GetUltDamageScale());
         StartCoroutine(SlowAllEnemies());
         AttractGems(_gemAttractRange, fast: false);
-        StartCoroutine(ShowUltVFX());
+        StartCoroutine(ShowUltVFX(false));
         StartCoroutine(HitstopRoutine());
     }
 
@@ -191,7 +189,7 @@ public class CrystalSystem : MonoBehaviour
 
         StartCoroutine(SlowAllEnemies());
         AttractGems(float.MaxValue, fast: true);
-        StartCoroutine(ShowUltVFX());
+        StartCoroutine(ShowUltVFX(true));
         StartCoroutine(HitstopRoutine());
     }
 
@@ -234,10 +232,7 @@ public class CrystalSystem : MonoBehaviour
         // visible. Les dégâts suivent maintenant le rayon réel du VFX, frame
         // par frame (voir NovaRoutine), un ennemi n'est touché qu'au moment où
         // l'anneau l'atteint visuellement.
-        if (_novaVFXPrefab != null)
-            StartCoroutine(NovaRoutine());
-        else
-            ApplyNovaDamage(_novaRadius, null); // pas de VFX à synchroniser : dégâts instantanés comme avant
+        StartCoroutine(NovaRoutine());
     }
 
     private void ApplyNovaDamage(float radius, HashSet<Collider> alreadyHit)
@@ -262,16 +257,13 @@ public class CrystalSystem : MonoBehaviour
         }
     }
 
+    // MODIFIÉ (2026-11-28) - onde de mana au sol (ManaWaveVFX) à la place des cylindres bleus. Le front suit exactement le
+    // rayon des dégâts, comme avant ; les anciens prefabs de Nova et d'Ultime ont été supprimés (2026-12-02).
     private IEnumerator NovaRoutine()
     {
-        // MODIFIE (2026-09-17) - retour utilisateur : "je veux que tu changes en
-        // Y la position de la Nova, comme pour les flaques de boue". Le pivot du
-        // joueur (transform.position.y) est à hauteur de torse (~1,5), pas au
-        // sol - le VFX flottait donc en l'air au lieu d'être une onde de choc au
-        // sol. Même logique que WeaponMudPuddle._groundY (spawnPos.y = _groundY).
-        Vector3 vfxSpawnPos = transform.position;
-        vfxSpawnPos.y = _novaGroundY;
-        GameObject vfx = Instantiate(_novaVFXPrefab, vfxSpawnPos, Quaternion.identity);
+        Vector3 center = transform.position;
+        center.y = _novaGroundY;
+        ManaWaveVFX wave = ManaWaveVFX.Spawn(center, _novaRadius);
         float elapsed = 0f;
         var alreadyHit = new HashSet<Collider>();
 
@@ -279,32 +271,66 @@ public class CrystalSystem : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float currentRadius = Mathf.Lerp(0f, _novaRadius, elapsed / _novaVFXDuration);
-            vfx.transform.localScale = new Vector3(currentRadius * 2f, 0.05f, currentRadius * 2f);
+            wave.SetFront(elapsed / _novaVFXDuration);
 
             ApplyNovaDamage(currentRadius, alreadyHit);
 
             yield return null;
         }
-        Destroy(vfx);
+        wave.Release(0.28f);
     }
 
-    private IEnumerator ShowUltVFX()
+    // L'Ultime couvre tout l'écran : trois ondes qui se suivent, et la version renforcée (2 charges) avec un front doré.
+    private IEnumerator ShowEmpoweredUltVFX(Vector3 center)
     {
-        if (_ultVFXPrefab == null) yield break;
-
-        Vector3 vfxSpawnPos = transform.position;
-        vfxSpawnPos.y = _ultGroundY;
-        GameObject vfx = Instantiate(_ultVFXPrefab, vfxSpawnPos, Quaternion.identity);
-        float elapsed = 0f;
-
-        while (elapsed < _ultVFXDuration)
+        const float Radius = 48f, Travel = 1.25f, Gap = 0.24f;
+        var waves = new ManaWaveVFX[3];
+        ManaWaveVFX heart = ManaWaveVFX.Spawn(center + Vector3.up * 0.04f, 13f, true, 3f);
+        for (float elapsed = 0f; elapsed < Travel + Gap * 2f; elapsed += Time.unscaledDeltaTime)
         {
-            elapsed += Time.unscaledDeltaTime;
-            float scale = Mathf.Lerp(0f, _ultRange * 2f, elapsed / _ultVFXDuration);
-            vfx.transform.localScale = new Vector3(scale, 0.05f, scale);
+            for (int i = 0; i < waves.Length; i++)
+            {
+                float t = (elapsed - Gap * i) / Travel;
+                if (t < 0f || t > 1f) continue;
+                if (waves[i] == null) waves[i] = ManaWaveVFX.Spawn(center + Vector3.up * (0.01f * i), Radius, true, 7f - i);
+                waves[i].SetFront(t);
+            }
+            heart.SetFront(Mathf.Clamp01(elapsed / 0.5f));
             yield return null;
         }
-        Destroy(vfx);
+        foreach (ManaWaveVFX wave in waves)
+            if (wave != null) wave.Release(0.5f);
+        heart.Release(0.6f);
+    }
+
+    private IEnumerator ShowUltVFX(bool empowered)
+    {
+        Vector3 center = transform.position;
+        center.y = _ultGroundY;
+        // 2026-11-28 : renforcé (x2), il frappe toute la carte - mise en scène à part, bien plus grande que l'écran
+        if (empowered)
+        {
+            yield return ShowEmpoweredUltVFX(center);
+            yield break;
+        }
+        float radius = Mathf.Min(_ultRange, 30f);
+        float duration = Mathf.Max(0.35f, _ultVFXDuration);
+
+        ManaWaveVFX main = ManaWaveVFX.Spawn(center, radius, empowered, 2.8f);
+        ManaWaveVFX second = null, heart = ManaWaveVFX.Spawn(center + Vector3.up * 0.02f, 4.2f, empowered, 1.6f);
+        float elapsed = 0f;
+        while (elapsed < duration * 1.35f)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            main.SetFront(1f - Mathf.Pow(1f - Mathf.Clamp01(elapsed / duration), 2f));
+            heart.SetFront(Mathf.Clamp01(elapsed / (duration * 0.45f)));
+            if (second == null && elapsed > duration * 0.28f) second = ManaWaveVFX.Spawn(center + Vector3.up * 0.01f, radius * 0.72f, empowered, 1.9f);
+            if (second != null) second.SetFront(Mathf.Clamp01((elapsed - duration * 0.28f) / duration));
+            yield return null;
+        }
+        main.Release(0.45f);
+        if (second != null) second.Release(0.45f);
+        heart.Release(0.7f);
     }
 
     private IEnumerator HitstopRoutine()

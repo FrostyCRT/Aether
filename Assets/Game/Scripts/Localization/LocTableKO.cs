@@ -322,7 +322,7 @@ public static class LocTableKO
         { "Le Cristal est chargé : {0} déclenche l'Ultime. Il blesse tous les ennemis, les ralentit et attire toutes les gemmes au sol.", "크리스탈 충전 완료： {0} 입력으로 궁극기를 발동합니다． 모든 적에게 피해를 주고 둔화시키며 바닥의 보석을 전부 끌어당깁니다．" },
         { "ENTRAÎNEMENT TERMINÉ", "훈련 완료" }, { "Vous connaissez l'essentiel. Les vraies parties vous attendent.", "기본은 모두 익혔습니다． 실전이 기다립니다．" },
         { "Passer l'entraînement", "훈련 건너뛰기" }, { "Déplacez-vous avec {0}.", "{0} 입력으로 이동하세요．" }, { "UN ÉCLAT APPARAÎT !", "조각이 나타났다！" },
-        { "Allez le ramasser pour déclencher l'Éclipse.", "주워서 일식을 일으키세요．" }, { "ÉCLIPSE", "일식" }, { "Vos dégâts augmentent, mais les ennemis affluent.", "피해량이 늘지만 적도 몰려옵니다．" },
+        { "Allez le ramasser pour déclencher l'Éclipse.", "주워서 일식을 일으키세요．" }, { "ÉCLIPSE", "일식" }, { "Vos dégâts augmentent, mais le nombre d'ennemis aussi.", "피해량이 늘지만 적의 수도 늘어납니다．" },
         { "LE JOUR SE LÈVE", "날이 밝는다" }, { "Éclats de l'éclipse : +{0}", "일식 파편： +{0}" }, { "Éclipse", "일식" }, { "+{0} éclats gagnés", "파편 +{0}개 획득" },
         { "Achetés avec de l'Or", "골드로 구매" }, { "GOBELIN DORÉ !", "황금 고블린！" }, { "Rattrapez-le avant qu'il ne s'échappe !", "도망치기 전에 잡으세요！" },
         { "TROP TARD !", "너무 늦었다！" }, { "Le Gobelin doré s'est échappé.", "황금 고블린이 도망쳤다．" }, { "GOBELIN DORÉ ATTRAPÉ !", "황금 고블린 포획！" },
@@ -338,5 +338,6 @@ public static class LocTableKO
         // ======================================================== Tir de base en 3 paliers : Double Tir, Triple Tir, Déluge (2026-11-25) ----
         { "Triple Tir", "트리플 샷" }, { "Déluge", "대홍수" }, { "Ton tir de base tire deux fois de suite", "기본 공격이 두 번 연속 발사됩니다" },
         { "Ton tir de base tire trois fois de suite", "기본 공격이 세 번 연속 발사됩니다" }, { "Ton tir de base devient un jet continu", "기본 공격이 끊임없는 물줄기가 됩니다" },
+        { "Défi + Gobelin doré : {0}", "도전 ＋ 황금 고블린： {0}" },
     };
 }

@@ -22,13 +22,23 @@ public class EnemyAnimatorController : MonoBehaviour
         _vatRenderer = transform.root.GetComponentInChildren<VATAnimatedRenderer>(true);
     }
 
-    public void SetAttacking(bool isAttacking)
+    public void SetAttacking(bool isAttacking, float loopSeconds = 0f)
     {
         if (_animator != null)
             _animator.SetBool("IsAttacking", isAttacking);
         else if (_vatRenderer != null)
-            _vatRenderer.SetAttacking(isAttacking);
+            _vatRenderer.SetAttacking(isAttacking, loopSeconds);
     }
+
+    public void EnterIdle()
+    {
+        if (_animator != null) { _animator.SetBool("IsAttacking", false); _animator.speed = 0f; }
+        else if (_vatRenderer != null) _vatRenderer.EnterIdle();
+    }
+
+    // Impacts synchronisés avec l'animation (ennemis VAT dont le moment d'impact est réglé).
+    public bool DrivesImpacts => _animator == null && _vatRenderer != null && _vatRenderer.HasImpact;
+    public bool ConsumeImpact() => _vatRenderer != null && _vatRenderer.ConsumeImpact();
 
     // AJOUTE - fige l'Animator sur l'image actuelle (speed = 0) plutot que de le
     // laisser boucler dans le vide. Solution retenue en l'absence de clip idle

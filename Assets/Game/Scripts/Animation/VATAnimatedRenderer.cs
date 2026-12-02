@@ -33,6 +33,23 @@ public class VATAnimatedRenderer : MonoBehaviour
     // à -30 dans son Inspector - rien d'autre n'y touche).
     [SerializeField] private float _attackLocalYRotation = 0f;
 
+    // AJOUTÉ (2026-11-28, retour utilisateur : « la morsure d'un loup doit être sur le moment où il se prend les dégâts ») -
+    // moment d'impact dans le clip d'attaque (0..1), mesuré sur les images cuites ; < 0 = pas d'impact synchronisé.
+    [SerializeField] private float _attackImpact = -1f;
+    private float _attackSpeed = 1f;
+    private int _impactsReached, _impactsConsumed;
+    public bool HasImpact => _attackImpact >= 0f;
+    public string CurrentClipName => _hasClip ? _currentClip.clipName : "";
+    public float ClipPhase => _hasClip && _currentClip.length > 0f ? _time / _currentClip.length % 1f : 0f;
+
+    // Vrai une fois par boucle d'attaque, à l'image d'impact.
+    public bool ConsumeImpact()
+    {
+        if (_impactsConsumed >= _impactsReached) return false;
+        _impactsConsumed = _impactsReached;
+        return true;
+    }
+
     private MeshRenderer _renderer;
     private MaterialPropertyBlock _props;
     private static readonly int VatFrameID = Shader.PropertyToID("_VatFrame");
@@ -59,6 +76,8 @@ public class VATAnimatedRenderer : MonoBehaviour
     {
         PlaybackSpeed = 1f;
         _paused = false;
+        _attackSpeed = 1f;
+        _impactsReached = _impactsConsumed = 0;
         _hasClip = false; // un ennemi qui revient du pool ne doit pas garder la frame de sa vie precedente
         if (_clipSet != null && _clipSet.clips != null && _clipSet.clips.Length > 0)
         {
@@ -71,12 +90,14 @@ public class VATAnimatedRenderer : MonoBehaviour
     // AJOUTÉ - equivalent VAT de EnemyAnimatorController.SetAttacking(bool) (qui appelait auparavant
     // Animator.SetBool("IsAttacking", ...)). Pont transparent : EnemyBase/EnemyShooter/etc. n'ont pas changé une
     // ligne, EnemyAnimatorController route juste vers l'un ou l'autre selon ce qui est present sur le prefab.
-    public void SetAttacking(bool isAttacking)
+    // loopSeconds > 0 : la boucle d'attaque dure exactement ce temps (une morsure par délai de dégâts).
+    public void SetAttacking(bool isAttacking, float loopSeconds = 0f)
     {
         string idle = string.IsNullOrEmpty(_idleClipName) && _clipSet != null && _clipSet.clips.Length > 0
             ? _clipSet.clips[0].clipName
             : _idleClipName;
         SetClip(isAttacking ? _attackClipName : idle);
+        _attackSpeed = isAttacking && loopSeconds > 0f && _hasClip ? _currentClip.length / loopSeconds : 1f;
 
         transform.localRotation = Quaternion.Euler(0f, isAttacking ? _attackLocalYRotation : 0f, 0f);
     }
@@ -92,13 +113,25 @@ public class VATAnimatedRenderer : MonoBehaviour
                 bool isNewClip = !_hasClip || _currentClip.clipName != clipName;
                 _currentClip = _clipSet.clips[i];
                 _hasClip = true;
-                if (isNewClip) _time = 0f;
+                if (isNewClip) { _time = 0f; _impactsReached = _impactsConsumed = 0; _attackSpeed = 1f; }
                 return;
             }
         }
     }
 
     public void SetPaused(bool paused) => _paused = paused;
+
+    // AJOUTÉ (2026-11-28) - repos à la mort du joueur : plus d'attaque. Les volants continuent de battre des ailes (« Flap »),
+    // les autres n'ont pas de clip de repos : ils se posent sur la première image de leur clip de base.
+    public void EnterIdle()
+    {
+        SetAttacking(false);
+        _attackSpeed = 1f;
+        bool hovering = _hasClip && (_currentClip.clipName == "Flap" || _currentClip.clipName == "Idle");
+        if (!hovering) _time = 0f;
+        _paused = !hovering;
+        _impactsConsumed = _impactsReached;
+    }
 
     // AJOUTÉ - expose la frame courante pour VATBoneAttachment (objets tenus en main - sarbacane du Goblin etc.)
     // qui doivent suivre la MÊME frame que le corps, sans dupliquer le calcul de temps/bouclage ci-dessus.
@@ -109,9 +142,11 @@ public class VATAnimatedRenderer : MonoBehaviour
         if (!_hasClip || _currentClip.frameCount <= 0) return;
 
         if (!_paused)
-            _time += Time.deltaTime * PlaybackSpeed;
+            _time += Time.deltaTime * PlaybackSpeed * _attackSpeed;
 
         float length = Mathf.Max(0.0001f, _currentClip.length);
+        if (_attackImpact >= 0f && _currentClip.clipName == _attackClipName)
+            _impactsReached = Mathf.Max(_impactsReached, Mathf.FloorToInt(_time / length - _attackImpact) + 1);
         float loopedTime = _time % length;
         float normalized = loopedTime / length;
         float exact = normalized * _currentClip.frameCount;

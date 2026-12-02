@@ -793,7 +793,7 @@
 751| ¡APARECE UN FRAGMENTO!
 752| Ve a recogerlo para desencadenar el Eclipse.
 753| ECLIPSE
-754| Tu daño aumenta, pero los enemigos acuden en masa.
+754| Tu daño aumenta, pero también el número de enemigos.
 755| AMANECE
 756| Fragmentos del eclipse: +{0}
 757| Eclipse
@@ -826,3 +826,4 @@
 782| Tu ataque básico dispara dos veces seguidas
 783| Tu ataque básico dispara tres veces seguidas
 784| Tu ataque básico se convierte en un chorro continuo
+785| Desafío + Goblin dorado: {0}

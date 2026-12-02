@@ -196,9 +196,11 @@ public class ManaShield : MonoBehaviour
         _bubbleRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         _bubbleRenderer.receiveShadows = false;
 
-        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader == null) shader = Shader.Find("Sprites/Default");
-        Material mat = new Material(shader);
+        // CORRIGÉ (2026-11-29) - dans un build, URP/Unlit n'était référencé par aucun contenu : Unity le retirait et la bulle
+        // retombait en silence sur un shader de secours. Le matériau modèle (Resources) force son inclusion.
+        Material template = Resources.Load<Material>("FX/M_ManaBubble");
+        Material mat = template != null ? new Material(template)
+                     : new Material(Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default"));
         mat.color = _bubbleColor;
         // CORRIGE (2026-09-16) - retour utilisateur : "elle n'est pas
         // transparente, elle va dessus Kael et on ne voit que la sphère".

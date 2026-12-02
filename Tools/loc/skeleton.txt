@@ -788,7 +788,7 @@
 751	UN ÉCLAT APPARAÎT !	A SHARD APPEARS!
 752	Allez le ramasser pour déclencher l'Éclipse.	Go and grab it to trigger the Eclipse.
 753	ÉCLIPSE	ECLIPSE
-754	Vos dégâts augmentent, mais les ennemis affluent.	Your damage increases, but enemies pour in.
+754	Vos dégâts augmentent, mais le nombre d'ennemis aussi.	Your damage increases, but so does the number of enemies.
 755	LE JOUR SE LÈVE	DAWN BREAKS
 756	Éclats de l'éclipse : +{0}	Eclipse shards: +{0}
 757	Éclipse	Eclipse
@@ -823,3 +823,4 @@
 782	Ton tir de base tire deux fois de suite	Your basic attack fires twice in a row
 783	Ton tir de base tire trois fois de suite	Your basic attack fires three times in a row
 784	Ton tir de base devient un jet continu	Your basic attack becomes a continuous stream
+785	Défi + Gobelin doré : {0}	Challenge + Golden Goblin: {0}

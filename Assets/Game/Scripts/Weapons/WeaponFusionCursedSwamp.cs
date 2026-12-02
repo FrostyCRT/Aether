@@ -9,7 +9,8 @@ using System.Collections.Generic;
 // "Marécage Maudit" n'était qu'une Boue teintée en vert dont les flaques déclenchaient des chaînes de foudre. Devient
 // "Tourbière Magnétique", le seul CONTRÔLE DE FOULE du jeu (aucune autre arme ne déplace les ennemis) :
 //  1. Des tourbières électrisées apparaissent sur les groupes d'ennemis proches du joueur (identité Boue : ralentit,
-//     DPS continu, même prefab poolé MudPuddleZone).
+//     DPS continu, même prefab poolé MudPuddleZone). 2026-11-28 : jamais à vide, le boss d'abord (surcharge double sur
+//     lui), et chaque tourbière GLISSE vers sa proie pendant la charge.
 //  2. Pendant la charge, elles ASPIRENT les ennemis vers leur centre (EnemyBase.PullTowards) et crépitent d'arcs de
 //     plus en plus nombreux, la flaque passant du brun boueux à l'or de la foudre : le joueur voit la charge monter.
 //  3. À la fin de la charge, surcharge : la foudre tombe du ciel au centre et frappe tout le groupe rassemblé
@@ -17,7 +18,7 @@ using System.Collections.Generic;
 // Effets de charge et de surcharge dédiés : voir MagneticBogVFX.
 // Regrouper les ennemis profite aussi à toutes les autres armes de zone du joueur. La frappe active autonome de la
 // Foudre est conservée telle quelle (retour utilisateur du 2026-10-05 : la fusionner ne doit jamais la retirer).
-// Les boss ne sont jamais aspirés, mais subissent la flaque et la surcharge.
+// Les boss ne sont jamais aspirés : c'est la tourbière qui les suit.
 // Nom de classe et fusionResultId "CursedSwamp" conservés : ils sont référencés par l'asset SO_Fusion_CursedSwamp et
 // les sauvegardes.
 public class WeaponFusionCursedSwamp : MonoBehaviour
@@ -26,7 +27,7 @@ public class WeaponFusionCursedSwamp : MonoBehaviour
     [SerializeField] private float _bogInterval = 3f;
     [SerializeField] private int _bogCount = 3;
     [SerializeField] private float _chargeDuration = 2.5f;
-    [SerializeField] private float _bogRadius = 3f;
+    [SerializeField] private float _bogRadius = 3.8f;
     [SerializeField] private float _slowMultiplier = 0.5f;
     [SerializeField] private float _groundY = 0.2f;
     // Tourbe sombre (bien plus foncée que la Boue normale) qui se réchauffe à peine pendant la charge : un or franc sur
@@ -36,26 +37,28 @@ public class WeaponFusionCursedSwamp : MonoBehaviour
     [SerializeField] private Color _chargedTint = new Color(0.4f, 0.32f, 0.14f);
 
     [Header("Placement")]
-    [SerializeField] private float _targetSearchRange = 13f;
-    [SerializeField] private float _minBogSpacing = 5f;
-    [SerializeField] private float _fallbackDistance = 4f;
+    [SerializeField] private float _targetSearchRange = 14f;
+    [SerializeField] private float _minBogSpacing = 6f;
+    [SerializeField] private float _enemyFollowSpeed = 3.5f;
+    [SerializeField] private float _bossFollowSpeed = 8f;
+    [SerializeField] private float _followRange = 8f;
 
     [Header("Aspiration")]
     // MODIFIÉ (2026-10-27, retour utilisateur : "la range de la zone d'attraction est trop grande, fais-la presque de la
     // même taille que la flaque de boue, mais un peu plus grande") - 6 -> 3,6 (flaque : 3).
-    [SerializeField] private float _pullRadius = 3.6f;
+    [SerializeField] private float _pullRadius = 4.4f;
     [SerializeField] private float _pullSpeed = 6f;
     [SerializeField] private float _pullMinDistance = 0.7f;
 
     [Header("Arcs pendant la charge (Foudre)")]
     [SerializeField] private float _arcInterval = 0.4f;
-    [SerializeField] private float _crackleIntervalStart = 0.22f;
-    [SerializeField] private float _crackleIntervalEnd = 0.05f;
+    [SerializeField] private float _crackleIntervalStart = 0.34f;
+    [SerializeField] private float _crackleIntervalEnd = 0.13f;
 
     [Header("Surcharge")]
-    [SerializeField] private float _detonationRadius = 3.6f;
+    [SerializeField] private float _detonationRadius = 4.4f;
     [SerializeField] private int _maxDetonationBolts = 8;
-    [SerializeField] private float _skyBoltHeight = 12f;
+    [SerializeField] private float _bossDetonationMultiplier = 2f;
 
     [Header("Frappe ACTIVE (comportement de la Foudre seule, préservé tel quel)")]
     [SerializeField] private float _activeStrikeInterval = 1f;
@@ -73,16 +76,16 @@ public class WeaponFusionCursedSwamp : MonoBehaviour
         public float Age;
         public float NextArc;
         public float NextCrackle;
+        public BossBase Boss;                      // proie à suivre, le cas échéant
+        public MagneticBogChargeRunner Effects;
     }
 
     private readonly List<Bog> _bogs = new List<Bog>();
     private readonly List<Vector3> _candidates = new List<Vector3>();
-    private readonly List<Vector3> _chosen = new List<Vector3>();
     private readonly List<EnemyBase> _arcTargets = new List<EnemyBase>();
     private readonly HashSet<int> _hitBosses = new HashSet<int>();
     private static readonly Collider[] _buffer = new Collider[96];
 
-    private GameObject _puddlePrefab;
     private float _bogDps;
     private float _arcDamage;
     private float _detonationDamage;
@@ -90,9 +93,8 @@ public class WeaponFusionCursedSwamp : MonoBehaviour
     private float _bogTimer;
     private float _activeStrikeTimer;
 
-    public void Init(GameObject puddlePrefab, float inheritedPuddleDamage, float inheritedLightningDamage)
+    public void Init(float inheritedPuddleDamage, float inheritedLightningDamage)
     {
-        _puddlePrefab = puddlePrefab;
         // PREMIER JET (2026-10-27) - à remesurer en jeu. Valeurs héritées déjà boostées par les picks (pas de second
         // bonus de Réputation ici, voir WeaponFusionScorchedEarth.Init). La surcharge porte l'essentiel : un groupe
         // aspiré prend 2,5x la Foudre maxée d'un coup, toutes les 3 s, sur chacune des 3 tourbières.
@@ -122,15 +124,15 @@ public class WeaponFusionCursedSwamp : MonoBehaviour
             if (nearest != null)
             {
                 _activeStrikeTimer = 0f;
-                LightningChainUtility.Trigger(this, nearest, _activeStrikeDamage, _maxChains, _chainRange);
+                LightningChainUtility.Trigger(this, nearest, _activeStrikeDamage, _maxChains, _chainRange, bolts3D: true, boltScale: 0.65f);
             }
         }
 
         _bogTimer += Time.deltaTime;
         if (_bogTimer >= _bogInterval)
         {
-            _bogTimer = 0f;
-            SpawnBogs();
+            // aucun ennemi à portée : la vague reste prête et part dès qu'il y en a un
+            _bogTimer = SpawnBogs() ? 0f : _bogInterval - 0.2f;
         }
 
         for (int i = _bogs.Count - 1; i >= 0; i--)
@@ -156,48 +158,54 @@ public class WeaponFusionCursedSwamp : MonoBehaviour
 
     // ---------- Placement ----------
 
-    // Une tourbière par groupe : positions d'ennemis proches tirées au hasard, en gardant un écart minimum entre les
-    // tourbières (et avec celles encore actives). Places restantes : autour du joueur, pour que la fusion reste
-    // visible même sans ennemi à portée.
-    private void SpawnBogs()
+    // Une tourbière par cible : les boss d'abord, puis les paquets d'ennemis les plus denses, avec un écart minimum.
+    // Rien n'est jamais posé à vide. Renvoie faux s'il n'y avait aucune cible.
+    private bool SpawnBogs()
     {
-        if (ObjectPool.Instance == null || _puddlePrefab == null) return;
+        if (ObjectPool.Instance == null) return false;
 
         _candidates.Clear();
+        _hitBosses.Clear();
+        int placed = 0;
         int count = Physics.OverlapSphereNonAlloc(transform.position, _targetSearchRange, _buffer, EnemyLayers.Mask);
         for (int i = 0; i < count; i++)
         {
             Collider col = _buffer[i];
-            if (col == null || !col.CompareTag("Enemy")) continue;
-            _candidates.Add(col.transform.position);
+            if (col == null) continue;
+            if (col.TryGetComponent(out EnemyBase enemy))
+            {
+                _candidates.Add(enemy.transform.position);
+                continue;
+            }
+            BossBase boss = col.GetComponentInParent<BossBase>();
+            if (boss != null && placed < _bogCount && _hitBosses.Add(boss.GetInstanceID()))
+            {
+                SpawnBog(boss.transform.position, boss);
+                placed++;
+            }
         }
 
-        _chosen.Clear();
         float spacingSqr = _minBogSpacing * _minBogSpacing;
-        while (_candidates.Count > 0 && _chosen.Count < _bogCount)
+        while (placed < _bogCount)
         {
-            int pick = Random.Range(0, _candidates.Count);
-            Vector3 pos = _candidates[pick];
-            _candidates[pick] = _candidates[_candidates.Count - 1];
-            _candidates.RemoveAt(_candidates.Count - 1);
-            if (IsFarFromOthers(pos, spacingSqr)) _chosen.Add(pos);
+            int best = -1, bestScore = 0;
+            for (int i = 0; i < _candidates.Count; i++)
+            {
+                if (!IsFarFromOthers(_candidates[i], spacingSqr)) continue;
+                int score = 0;
+                for (int j = 0; j < _candidates.Count; j++)
+                    if (FlatSqr(_candidates[j] - _candidates[i]) <= _pullRadius * _pullRadius) score++;
+                if (score > bestScore) { bestScore = score; best = i; }
+            }
+            if (best < 0) break;
+            SpawnBog(_candidates[best], null);
+            placed++;
         }
-
-        float startAngle = Random.Range(0f, 360f);
-        for (int i = 0; _chosen.Count < _bogCount && i < _bogCount; i++)
-        {
-            float rad = (startAngle + 360f / _bogCount * i) * Mathf.Deg2Rad;
-            _chosen.Add(transform.position + new Vector3(Mathf.Cos(rad), 0f, Mathf.Sin(rad)) * _fallbackDistance);
-        }
-
-        for (int i = 0; i < _chosen.Count; i++)
-            SpawnBog(_chosen[i]);
+        return placed > 0;
     }
 
     private bool IsFarFromOthers(Vector3 pos, float spacingSqr)
     {
-        for (int i = 0; i < _chosen.Count; i++)
-            if (FlatSqr(_chosen[i] - pos) < spacingSqr) return false;
         for (int i = 0; i < _bogs.Count; i++)
             if (FlatSqr(_bogs[i].Center - pos) < spacingSqr) return false;
         return true;
@@ -205,28 +213,61 @@ public class WeaponFusionCursedSwamp : MonoBehaviour
 
     private static float FlatSqr(Vector3 v) => v.x * v.x + v.z * v.z;
 
-    private void SpawnBog(Vector3 position)
+    private void SpawnBog(Vector3 position, BossBase boss)
     {
         position = MapBoundaryUtils.ClampToZone(position);
         position.y = _groundY;
 
         GameObject puddleGO = ObjectPool.Instance.Get("MudPuddleZone", position, Quaternion.identity);
         if (puddleGO == null) return;
+        MudStorm.Attach(puddleGO.transform, _bogRadius);   // 2026-11-28 : la foudre doit se voir sur le marécage
         puddleGO.TryGetComponent(out MudPuddleZone zone);
         if (zone == null) return;
 
         // Durée de la flaque un peu plus longue que la charge : c'est la surcharge qui la fait disparaître.
         zone.Init(_chargeDuration + 0.5f, _bogRadius, _slowMultiplier, _bogDps);
         zone.SetColorTint(_mudTint);
-        MagneticBogVFX.SpawnCharge(position + Vector3.up * VfxLift, _bogRadius, _pullRadius, _chargeDuration);
-        _bogs.Add(new Bog { Center = position, Zone = zone, NextArc = _arcInterval, NextCrackle = 0f });
+        MagneticBogChargeRunner effects = MagneticBogVFX.SpawnCharge(position + Vector3.up * VfxLift, _bogRadius, _pullRadius, _chargeDuration);
+        _bogs.Add(new Bog { Center = position, Zone = zone, NextArc = _arcInterval, NextCrackle = 0f, Boss = boss, Effects = effects });
     }
 
     // ---------- Charge ----------
 
+    // La tourbière magnétique suit son boss (qu'elle ne peut pas aspirer). Sur des ennemis normaux elle reste FIXE tant
+    // qu'il en reste un à portée d'aspiration (2026-11-28 : les petits pas de côté gênaient) ; vidée, elle glisse vers
+    // l'ennemi le plus proche.
+    private void Follow(Bog bog)
+    {
+        Vector3 goal = bog.Center;
+        float speed = _enemyFollowSpeed;
+        if (bog.Boss != null && bog.Boss.isActiveAndEnabled)
+        {
+            goal = bog.Boss.transform.position;
+            speed = _bossFollowSpeed;
+        }
+        else
+        {
+            float nearest = _followRange * _followRange;
+            int count = Physics.OverlapSphereNonAlloc(bog.Center, _followRange, _buffer, EnemyLayers.Mask);
+            for (int i = 0; i < count; i++)
+            {
+                Collider col = _buffer[i];
+                if (col == null || !col.CompareTag("Enemy")) continue;
+                float distance = FlatSqr(col.transform.position - bog.Center);
+                if (distance < nearest) { nearest = distance; goal = col.transform.position; }
+            }
+            if (nearest <= _pullRadius * _pullRadius) return;
+        }
+        goal.y = bog.Center.y;
+        bog.Center = Vector3.MoveTowards(bog.Center, goal, speed * Time.deltaTime);
+        if (bog.Zone != null) bog.Zone.transform.position = bog.Center;
+        if (bog.Effects != null) bog.Effects.transform.position = bog.Center + Vector3.up * VfxLift;
+    }
+
     private void UpdateBog(Bog bog)
     {
         float charge = bog.Age / _chargeDuration;
+        Follow(bog);
 
         // La flaque s'illumine vers l'or de la foudre, avec un scintillement de plus en plus marqué en fin de charge.
         if (bog.Zone != null)
@@ -251,7 +292,7 @@ public class WeaponFusionCursedSwamp : MonoBehaviour
             if (_arcTargets.Count > 0)
             {
                 EnemyBase target = _arcTargets[Random.Range(0, _arcTargets.Count)];
-                LightningBoltVFX.SpawnBolt(bog.Center + Vector3.up * 0.3f, target.transform.position, LightningColor);
+                LightningBolt3D.Strike(bog.Center + Vector3.up * 0.5f, target.transform.position + Vector3.up * 0.7f, 0.5f, 0.17f);
                 target.TakeDamage(_arcDamage * PlayerBuffs.OutgoingDamageMultiplier, DamageNumberSpawner.ColorLightning);
             }
         }
@@ -262,9 +303,9 @@ public class WeaponFusionCursedSwamp : MonoBehaviour
             bog.NextCrackle = bog.Age + Mathf.Lerp(_crackleIntervalStart, _crackleIntervalEnd, charge);
             float angle = Random.Range(0f, Mathf.PI * 2f);
             Vector3 dir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
-            Vector3 from = bog.Center + Vector3.up * 0.15f + dir * Random.Range(0f, _bogRadius * 0.3f);
-            Vector3 to = bog.Center + Vector3.up * 0.15f + dir * Random.Range(_bogRadius * 0.6f, _bogRadius);
-            LightningBoltVFX.SpawnBolt(from, to, LightningColor, 0.12f, 0.06f);
+            Vector3 from = bog.Center + Vector3.up * 0.3f + dir * Random.Range(0f, _bogRadius * 0.3f);
+            Vector3 to = bog.Center + Vector3.up * 0.3f + dir * Random.Range(_bogRadius * 0.6f, _bogRadius);
+            LightningBolt3D.Strike(from, to, 0.22f, 0.1f);
         }
     }
 
@@ -275,9 +316,8 @@ public class WeaponFusionCursedSwamp : MonoBehaviour
         Vector3 center = bog.Center;
         if (bog.Zone != null) bog.Zone.ForceExpire();
 
-        LightningBoltVFX.SpawnBolt(center + Vector3.up * _skyBoltHeight, center, LightningColor, 0.28f, 0.4f);
-        LightningBoltVFX.SpawnBolt(center + new Vector3(0.6f, _skyBoltHeight, -0.4f), center, LightningColor, 0.22f, 0.2f);
-        LightningBoltVFX.SpawnStrikeFlash(center, LightningColor, 0.25f);
+        // l'éclair venu du ciel est dessiné par la gerbe (MagneticBogVFX.SpawnBurst -> Burst3DVFX)
+        LightningBolt3D.Flash(center + Vector3.up * 0.5f, 1.1f);
         MagneticBogVFX.SpawnBurst(center + Vector3.up * VfxLift, _detonationRadius);
         CameraShakeFX.Shake(0.2f);
 
@@ -294,7 +334,7 @@ public class WeaponFusionCursedSwamp : MonoBehaviour
             {
                 if (bolts < _maxDetonationBolts)
                 {
-                    LightningBoltVFX.SpawnBolt(center + Vector3.up * 0.3f, enemy.transform.position, LightningColor, 0.2f, 0.1f);
+                    LightningBolt3D.Strike(center + Vector3.up * 0.5f, enemy.transform.position + Vector3.up * 0.7f, 0.5f, 0.18f);
                     bolts++;
                 }
                 enemy.TakeDamage(damage, DamageNumberSpawner.ColorLightning);
@@ -303,7 +343,7 @@ public class WeaponFusionCursedSwamp : MonoBehaviour
 
             BossBase boss = col.GetComponentInParent<BossBase>();
             if (boss != null && _hitBosses.Add(boss.GetInstanceID()))
-                boss.TakeDamage(damage, DamageNumberSpawner.ColorLightning);
+                boss.TakeDamage(damage * _bossDetonationMultiplier, DamageNumberSpawner.ColorLightning);
         }
     }
 

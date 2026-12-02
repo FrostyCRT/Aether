@@ -34,6 +34,34 @@ public class BouncingOrbProjectile : MonoBehaviour
     // (ColorBouncingOrb, même teinte que les chiffres de dégâts).
     private TrailRenderer _trail;
 
+    // CORRIGÉ (2026-11-29, retour utilisateur : « quand l'orbe rebondit [...] des fois ça se double », « quand elles partent
+    // du milieu [...] une grosse épaisseur ») - le ruban se superposait à lui-même (demi-tour) ou à ceux des autres (départ
+    // commun). Au rebond, l'ancienne queue se rétracte en un instant puis repousse dans la nouvelle direction ; au
+    // départ, le sillage ne commence qu'une fois l'orbe écartée du centre, et s'élargit progressivement.
+    private const float TrailTime = 0.6f, TrailRetract = 0.1f;
+    private float _trailSince = 10f, _trailBorn = 10f;
+    private Vector3 _trailDirection, _spawnPosition;
+
+    private void UpdateTrail(float dt)
+    {
+        if (_trail == null) return;
+        if (!_trail.emitting)
+        {
+            if ((transform.position - _spawnPosition).sqrMagnitude < _orbRadius * _orbRadius * 4f) { _trailDirection = _direction; return; }
+            _trail.Clear();
+            _trail.emitting = true;
+            _trailBorn = 0f;
+        }
+        if (Vector3.Dot(_direction, _trailDirection) < 0.94f) _trailSince = 0f;   // virage de plus de 20°
+        _trailDirection = _direction;
+        _trailSince += dt;
+        _trailBorn += dt;
+        float length = _trailSince < TrailRetract ? Mathf.Lerp(TrailTime, 0.04f, _trailSince / TrailRetract)
+                     : Mathf.Min(TrailTime, 0.04f + (_trailSince - TrailRetract));
+        _trail.time = Mathf.Min(length, 0.04f + _trailBorn);
+        _trail.widthMultiplier = _orbRadius * 2.4f * Mathf.Lerp(0.35f, 1f, Mathf.Clamp01(_trailBorn / 0.35f));
+    }
+
     private void Awake()
     {
         _poolKey = name.Replace("(Clone)", "").Trim();
@@ -109,6 +137,12 @@ public class BouncingOrbProjectile : MonoBehaviour
         _groundY = groundY;
         _recentHits.Clear();
 
+        _spawnPosition = transform.position;
+        _spawnPosition.y = groundY;
+        _trailDirection = _direction;
+        _trailSince = 10f;
+        if (_trail != null) { _trail.Clear(); _trail.emitting = false; }
+
         if (_playerTransform == null)
         {
             GameObject player = GameObject.FindWithTag("Player");
@@ -154,6 +188,7 @@ public class BouncingOrbProjectile : MonoBehaviour
 
         nextPos.y = _groundY;
         transform.position = nextPos;
+        UpdateTrail(Time.deltaTime);
 
         CleanupHitCooldowns();
     }

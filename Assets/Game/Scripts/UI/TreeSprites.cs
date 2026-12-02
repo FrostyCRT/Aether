@@ -21,6 +21,17 @@ public static class TreeSprites
 
     // Couronne : le maximum de lumière est juste au-delà du cadre d'un médaillon (rayon ~0,5 du
     // sprite), pas au centre (caché de toute façon par le médaillon).
+    // Liseré serré autour d'un médaillon maîtrisé : trait net à 0,75 du rayon, léger débord lumineux vers l'extérieur.
+    private static Sprite _tightHalo;
+    public static Sprite TightHalo => Get(ref _tightHalo, 192, 192, (u, v) =>
+    {
+        float r = Mathf.Sqrt(u * u + v * v);
+        float line = (r - 0.755f) / 0.045f;
+        float outer = (r - 0.80f) / 0.11f;
+        float a = Mathf.Exp(-line * line) + (r > 0.755f ? 0.45f * Mathf.Exp(-outer * outer) : 0f);
+        return Mathf.Clamp01(a) * (1f - Smooth(0.94f, 1f, r));
+    });
+
     public static Sprite Ring => Get(ref _ring, 128, 128, (u, v) =>
     {
         float r = Mathf.Sqrt(u * u + v * v);

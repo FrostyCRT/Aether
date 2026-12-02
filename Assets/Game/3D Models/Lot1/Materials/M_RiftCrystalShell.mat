@@ -34,6 +34,7 @@ Material:
     - _IriShare: 0.35
     - _Iridescence: 0.12
     - _Mode: 0
+    - _Natural: 0
     - _ZWrite: 1
     m_Colors:
     - _ColorA: {r: 0.32, g: 0.66, b: 0.9, a: 1}

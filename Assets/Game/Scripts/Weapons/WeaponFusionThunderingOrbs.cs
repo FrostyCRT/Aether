@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 
 // FUSION (2026-09-27) : Orbitaux + Foudre, toutes les deux au palier max → cette arme les remplace [universelle].
@@ -31,7 +31,7 @@ public class WeaponFusionThunderingOrbs : MonoBehaviour
 {
     [Header("Orbes d'orage (hérités des Orbitaux, A/E)")]
     [SerializeField] private float _orbitRadius = 4.5f;
-    [SerializeField] private float _minOrbitRadius = 1.5f;
+    [SerializeField] private float _minOrbitRadius = 2.6f;
     [SerializeField] private float _maxOrbitRadius = 11f;   // MODIFIÉ (2026-11-06) - suit les Orbitaux (8 -> 10), était 9 puis 13
     [SerializeField] private float _rangeChangeSpeed = 2.5f;
     [SerializeField] private float _orbitSpeed = 190f;    // degrés par seconde
@@ -180,7 +180,7 @@ public class WeaponFusionThunderingOrbs : MonoBehaviour
             windup01 = (_surgeTimer - (_surgeInterval - _surgeWindup)) / _surgeWindup;
         }
 
-        _angle = Mathf.Repeat(_angle + _orbitSpeed * (1f + 0.6f * windup01) * dt, 360f);
+        _angle = Mathf.Repeat(_angle + _orbitSpeed * WeaponOrbital.WideOrbitSlowdown(_orbitRadius, 4.5f) * (1f + 0.6f * windup01) * dt, 360f);
         UpdateOrbPositions();
 
         _scanTimer += dt;
@@ -506,15 +506,15 @@ public class WeaponFusionThunderingOrbs : MonoBehaviour
             Vector3 to = new Vector3(p.x, p.y + body * BoltBodyHeight, p.z);
             if (h.surge)
             {
-                // Deux éclairs superposés (zigzags différents) : un large doré et un fin blanc, plus dense qu'un trait seul.
-                LightningBoltVFX.SpawnBolt(h.from, to, StormConstellationVisual.Bolt, 0.34f, h.sky ? 0.4f : 0.32f);
-                LightningBoltVFX.SpawnBolt(h.from, to, StormConstellationVisual.Spark, 0.24f, 0.12f);
+                // 2026-12-02 : éclair en relief, entre l'ancien trait et celui du sort Foudre
+                LightningBolt3D.Strike(h.from, to, 0.55f, h.sky ? 0.34f : 0.28f);
+                LightningBolt3D.Flash(to, 0.5f);
                 if (_visual != null) _visual.SpawnStar(new Vector3(p.x, p.y + body + 0.35f, p.z), h.sky);
             }
             else
             {
-                LightningBoltVFX.SpawnBolt(h.from, to, StormConstellationVisual.Bolt);
-                LightningBoltVFX.SpawnStrikeFlash(to, StormConstellationVisual.Bolt);
+                LightningBolt3D.Strike(h.from, to, 0.45f, 0.18f);
+                LightningBolt3D.Flash(to, 0.45f);
                 int id = h.enemy != null ? h.enemy.GetInstanceID() : h.boss.GetInstanceID();
                 Ionize(id, h.enemy, h.boss, h.col, now);
             }
@@ -546,13 +546,13 @@ public class WeaponFusionThunderingOrbs : MonoBehaviour
             if (closest != null)
             {
                 Vector3 p = closest.Position;
-                LightningBoltVFX.SpawnBolt(orb, new Vector3(p.x, 0.3f, p.z), StormConstellationVisual.Bolt, 0.1f, 0.05f);
+                LightningBolt3D.Strike(orb, new Vector3(p.x, 0.4f, p.z), 0.24f, 0.1f);
                 return;
             }
         }
 
         Vector2 r = Random.insideUnitCircle.normalized * Random.Range(0.5f, 1.1f);
-        LightningBoltVFX.SpawnBolt(orb, new Vector3(orb.x + r.x, 0.05f, orb.z + r.y), StormConstellationVisual.Bolt, 0.09f, 0.04f);
+        LightningBolt3D.Strike(orb, new Vector3(orb.x + r.x, 0.3f, orb.z + r.y), 0.2f, 0.09f);
     }
 
     private static readonly List<int> _pruneBuffer = new List<int>();

@@ -105,14 +105,15 @@ MonoBehaviour:
   _deathFxColor: {r: 0.4433962, g: 1, b: 0.55830973, a: 1}
   _deathSlowMotion: 1
   _arrivalFxEnabled: 1
-  _projectilePrefab: {fileID: 3850434933786925153, guid: 50b7828a1606993489083e8d2c39c0f9,
-    type: 3}
   _fireRate: 1.75
   _projectileCount: 12
   _chargeCooldown: 4.5
+  _chargeIntervalMin: 3
+  _chargeIntervalMax: 7
   _chargeWindupDuration: 1
   _bossName: Cerf Ancestral
   _bossMusicClip: {fileID: 8300000, guid: 737e7c132b871c4438bb5be4a0c2d911, type: 3}
+  _roarClip: {fileID: 0}
   _bodyRenderer: {fileID: 8833237698474772823}
   _emissionColorProperty: _EmissionColor
   _manaGlowColor: {r: 0.3, g: 0.6, b: 1, a: 1}
@@ -135,6 +136,7 @@ MonoBehaviour:
   _isWindingUpParam: IsWindingUp
   _isCruisingParam: IsCruising
   _isRecoveringParam: IsRecovering
+  _shotSpawnRadius: 3.2
   _jumpCooldown: 8
   _jumpWindupDuration: 0.8
   _jumpAirTime: 0.6
@@ -151,7 +153,7 @@ MonoBehaviour:
   _phase2Threshold: 0.5
   _rageThreshold: 0.35
   _phase2SpeedMultiplier: 1.4
-  _biteRange: 2.5
+  _biteRange: 4
   _deathAnimDuration: 1
 --- !u!1001 &1042701517578024386
 PrefabInstance:

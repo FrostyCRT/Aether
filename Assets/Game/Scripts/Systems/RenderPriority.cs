@@ -3,7 +3,7 @@ using UnityEngine;
 // AJOUTÉ (2026-11-27, retour utilisateur : « les projectiles ennemis doivent être la priorité, et après les ennemis ; les sorts
 // doivent être en dessous, et l'affichage des dégâts ne doit pas gêner ») - ORDRE D'AFFICHAGE à l'écran, de bas en haut :
 //   1. sol, décor, mare du Lotus, sorts du joueur (rendu normal) ;
-//   2. chiffres de dégâts (transparents, rendu normal) ;
+//   2. (les chiffres de dégâts sont depuis le 2026-11-28 au-dessus des ennemis, voir DamageNumberSpawner) ;
 //   3. ENNEMIS et boss : calque « EnemyVisual », redessinés APRÈS les transparents par le renderer URP (Render Objects,
 //      test de profondeur normal) -> au-dessus des sorts et des chiffres ;
 //   4. PROJECTILES ENNEMIS : calque « EnemyFX », dessinés en dernier SANS test de profondeur -> toujours visibles, même

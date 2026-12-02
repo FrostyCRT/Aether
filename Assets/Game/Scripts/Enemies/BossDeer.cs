@@ -28,7 +28,7 @@ public class BossDeer : BossBase
     [SerializeField] private float _phase2SpeedMultiplier = 1.4f;
 
     [Header("Cerf — Morsure")]
-    [SerializeField] private float _biteRange = 2f;
+    [SerializeField] private float _biteRange = 4f;
 
     [Header("Cerf — Mort")]
     [SerializeField] private float _deathAnimDuration = 2f;
@@ -124,9 +124,14 @@ public class BossDeer : BossBase
     {
         if (_jumpState != JumpState.None) return;
 
-        float distanceToPlayer = Vector3.Distance(transform.position, AimTarget.position);
+        // MODIFIÉ (2026-11-28, retour utilisateur : « augmente la range pour que le boss 2 puisse me mordre ») - distance à
+        // plat (avant : hauteur comprise, il fallait être dans son corps) : il s'arrête, mord et cesse de tirer dès que le
+        // joueur est à portée de tête ; la morsure ne s'interrompt qu'au-delà d'une petite marge.
+        Vector3 toAim = AimTarget.position - transform.position;
+        toAim.y = 0f;
+        float range = _biteRange * (IsSummoned ? _summonedScaleFactor : 1f);
 
-        if (distanceToPlayer <= _biteRange)
+        if (toAim.magnitude <= range + (_isBiting ? BiteKeepMargin : 0f))
         {
             _isBiting = true;
             RotateTowards(AimTarget.position - transform.position);
@@ -278,13 +283,13 @@ public class BossDeer : BossBase
     private void FireSpiralArm(float angleDeg)
     {
         Vector3 direction = Quaternion.Euler(0, angleDeg, 0) * Vector3.forward;
-        GameObject projectileGO = ObjectPool.Instance.Get("EnemyProjectile", transform.position, Quaternion.identity);
+        GameObject projectileGO = ObjectPool.Instance.Get("EnemyProjectile", ShotOrigin(direction), Quaternion.identity);
         if (projectileGO == null) return;
         projectileGO.TryGetComponent(out EnemyProjectile projectile);
         if (projectile != null) { projectile.Init(direction, "boss"); projectile.SetLook(BossProjectileLook); }
     }
 
-    protected override EnemyProjectile.Look BossProjectileLook => EnemyProjectile.Look.BossDeer;
+    protected override EnemyProjectile.Look BossProjectileLook => EnemyProjectile.Look.Spore;   // boss 2 : exactement le tir du Bulbe (2026-11-28, choix utilisateur)
 
     private void ShootSpiralProjectile()
     {
@@ -338,6 +343,17 @@ public class BossDeer : BossBase
         base.Die();
     }
 
+    protected override void EnterIdlePose()
+    {
+        _jumpState = JumpState.None;
+        _isBiting = false;
+        if (_telegraphObject != null) { _telegraphObject.Dismiss(); _telegraphObject = null; }
+        if (_deerAnimator == null) return;
+        _deerAnimator.SetBool("IsJumping", false);
+        _deerAnimator.SetBool("IsBiting", false);
+        _deerAnimator.SetBool("IsMoving", false);
+    }
+
     protected override void OnDestroy()
     {
         if (_telegraphObject != null)
@@ -356,6 +372,36 @@ public class BossDeer : BossBase
         _deerAnimator.SetBool("IsBiting", _isBiting);
         _deerAnimator.SetBool("IsMoving", isMoving);
         _deerAnimator.SetBool("IsPhase2", _isPhase2);
+        HandleBiteImpact();
+    }
+
+    // AJOUTÉ (2026-11-28) - dégâts de la morsure à l'instant où la tête arrive en avant (52 % du clip, mesuré). La vitesse de
+    // l'état « Bite » du contrôleur Cerf (0,867) donne une boucle de 1 s = le délai des dégâts de contact du prefab.
+    private const float BiteImpactPhase = 0.52f;
+    private const float BiteReachMargin = 0.5f;   // dégâts jusqu'à portée de morsure + cette marge, devant lui
+    private const float BiteKeepMargin = 0.5f;
+    private int _bitesDone;
+
+    protected override bool BodyContactMuted => _isBiting;
+
+    private void HandleBiteImpact()
+    {
+        AnimatorStateInfo info = _deerAnimator.GetCurrentAnimatorStateInfo(0);
+        if (_deerAnimator.IsInTransition(0) && _deerAnimator.GetNextAnimatorStateInfo(0).IsName("Bite"))
+            info = _deerAnimator.GetNextAnimatorStateInfo(0);
+        if (!info.IsName("Bite")) { _bitesDone = 0; return; }
+
+        int reached = Mathf.FloorToInt(info.normalizedTime - BiteImpactPhase) + 1;
+        if (reached <= _bitesDone) return;
+        _bitesDone = reached;
+        if (!_isBiting || _playerTransform == null) return;
+
+        Vector3 flat = _playerTransform.position - transform.position;
+        flat.y = 0f;
+        if (flat.magnitude <= (_biteRange + BiteReachMargin) * (IsSummoned ? _summonedScaleFactor : 1f)
+            && Vector3.Dot(transform.forward, flat.normalized) > 0.3f   // la tête ne mord pas derrière lui
+            && _playerTransform.TryGetComponent(out HealthSystem health))
+            health.TryTakeContactDamage(_contactDamage * GameModes.EnemyDamageScale, _contactDamageCooldown * 0.8f, "boss");
     }
 
     private void OnDrawGizmos()

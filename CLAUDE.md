@@ -1,7 +1,6 @@
 # Aether Storm Survivor — reprise de travail pour Claude Code
 
-Fichier lu automatiquement par Claude Code à l'ouverture du projet. Écrit le 2026-11-27, au moment où l'utilisateur
-change de PC (et donc de conversation). **À la première réponse : prendre connaissance de ce fichier, de
+Fichier lu automatiquement par Claude Code à l'ouverture du projet. Écrit le 2026-11-27 (changement de PC), mis à jour le 2026-11-28. **À la première réponse : prendre connaissance de ce fichier, de
 `Claude_Memoire/MEMORY.md` et des fichiers qu'il référence, puis reprendre là où on en était, sans tout redemander.**
 
 ## Le projet
@@ -25,7 +24,7 @@ de chaque section du jour).
   - rouge = réservé aux zones au sol à esquiver ; pas de cristaux ajoutés par défaut ; pas d'humanoïde modélisé par code.
 - Il apprécie l'honnêteté : dire clairement ce qui n'est pas au niveau et proposer une recommandation.
 
-## Où on en est (2026-11-27)
+## Où on en est (2026-11-28)
 **Sujet en cours : le boss 3, « Le Lotus de la Source ».**
 - Historique rapide : serpent -> Archonte (humanoïde, abandonné : « modèle 3D pas terminé ») -> **Lotus** (fleur sacrée
   rose de ~12 m sur une mare, cœur de cristal bleu). Validé visuellement par l'utilisateur (« c'est bien maintenant »).
@@ -41,7 +40,20 @@ de chaque section du jour).
      dégâts > sorts (calques de rendu 8/9/10 + Render Objects dans les 3 renderers URP).
 - Restes connus : illustration du Grimoire du boss 3 à refaire (elle montre encore un serpent) ; anciens modèles
   Archonte/serpent inutilisés dans `Assets/Game/3D Models/Boss3/` (ne les supprimer que s'il le demande).
-- **Rien n'est commité depuis le commit `84b1a33`** (beaucoup de travail en cours dans le dossier).
+- **Git** : tout est commité (dernier commit `cfbec8a`, 2026-11-27). Seul `Test et Remarques.txt` (notes perso) est modifié.
+- **Nouveau PC (2026-11-28)** : Blender 5.2 installé ; MCP Blender réinstallé (voir section ci-dessous). Le MCP Unity
+  `unity-mcp` marche ; l'ancienne entrée `unity` (npx @unity/mcp-server) échoue : l'ignorer.
+- **Idées / à faire (notes perso de l'utilisateur)** : mode coop 2 joueurs ; vérifier la fusion boue + foudre ;
+  animations Blender : cris des boss, mort du boss, morsure du dragon, marche/course du cerf ancestral (il court
+  parfois alors qu'il est lent).
+- **Avant version publique** : `SaveSystem.FreshSaveOnNewBuild` à remettre à `false` ; aucun bruitage encore.
+
+## MCP Blender (réinstallé le 2026-11-28)
+- uv installé par winget ; add-on copié dans `%APPDATA%\Blender Foundation\Blender\5.2\scripts\addons\addon.py`
+  (source : `blender_mcp/bundled/addon.py` du paquet `mcp-for-blender`) ; serveur déclaré au niveau utilisateur :
+  `uvx --system-certs --from mcp-for-blender python -m blender_mcp.server` (DISABLE_TELEMETRY=true).
+- Côté Blender : activer l'add-on (Édition > Préférences > Add-ons), puis dans la vue 3D (N) > onglet MCP > démarrer
+  le serveur. Dans un nouveau terminal, si `uvx` est introuvable, redémarrer le shell (PATH modifié par winget).
 
 ## Réinstaller la mémoire de Claude sur un nouveau PC
 La mémoire de Claude Code est rangée dans le dossier utilisateur, pas dans le projet. Pour la récupérer :

@@ -366,7 +366,7 @@ public static class LocTablePL
         { "ENTRAÎNEMENT TERMINÉ", "TRENING UKOŃCZONY" }, { "Vous connaissez l'essentiel. Les vraies parties vous attendent.", "Znasz już podstawy. Prawdziwe rozgrywki czekają." },
         { "Passer l'entraînement", "Pomiń trening" }, { "Déplacez-vous avec {0}.", "Poruszaj się za pomocą {0}." }, { "UN ÉCLAT APPARAÎT !", "POJAWIA SIĘ ODŁAMEK!" },
         { "Allez le ramasser pour déclencher l'Éclipse.", "Zbierz go, aby wywołać Zaćmienie." }, { "ÉCLIPSE", "ZAĆMIENIE" },
-        { "Vos dégâts augmentent, mais les ennemis affluent.", "Twoje obrażenia rosną, ale wrogów przybywa." }, { "LE JOUR SE LÈVE", "ŚWIT" },
+        { "Vos dégâts augmentent, mais le nombre d'ennemis aussi.", "Twoje obrażenia rosną, ale liczba wrogów też." }, { "LE JOUR SE LÈVE", "ŚWIT" },
         { "Éclats de l'éclipse : +{0}", "Odłamki zaćmienia: +{0}" }, { "Éclipse", "Zaćmienie" }, { "+{0} éclats gagnés", "+{0} odłamków zdobyto" },
         { "Achetés avec de l'Or", "Kupowane za złoto" }, { "GOBELIN DORÉ !", "ZŁOTY GOBLIN!" }, { "Rattrapez-le avant qu'il ne s'échappe !", "Złap go, zanim ucieknie!" },
         { "TROP TARD !", "ZA PÓŹNO!" }, { "Le Gobelin doré s'est échappé.", "Złoty goblin uciekł." }, { "GOBELIN DORÉ ATTRAPÉ !", "ZŁOTY GOBLIN ZŁAPANY!" },
@@ -383,6 +383,7 @@ public static class LocTablePL
         // ======================================================== Tir de base en 3 paliers : Double Tir, Triple Tir, Déluge (2026-11-25) ----
         { "Triple Tir", "Potrójny strzał" }, { "Déluge", "Potop" }, { "Ton tir de base tire deux fois de suite", "Twój podstawowy atak strzela dwa razy z rzędu" },
         { "Ton tir de base tire trois fois de suite", "Twój podstawowy atak strzela trzy razy z rzędu" }, { "Ton tir de base devient un jet continu", "Twój podstawowy atak staje się ciągłym strumieniem" },
+        { "Défi + Gobelin doré : {0}", "Wyzwanie + Złoty Goblin: {0}" },
 
         // ======================================================== Formes propres à cette langue
         { "victoires#few", "wygrane" },

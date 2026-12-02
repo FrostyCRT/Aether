@@ -211,6 +211,7 @@ MonoBehaviour:
   _idleClipName: Walk
   _attackClipName: Attack
   _attackLocalYRotation: 0
+  _attackImpact: 0.26415095
 --- !u!1001 &4120540356276198370
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -23,6 +23,7 @@ Shader "Aether/PaintedCrystal"
         _RimColor("Liseré du pourtour", Color) = (0.9, 0.96, 1, 1)
         _Glow("Intensité lumineuse", Range(0.3, 4)) = 1.1
         _Mode("Mode (0 enveloppe, 1 cœur)", Float) = 0
+        _Natural("Lumière naturelle (0 = lueur d'origine)", Range(0, 1)) = 0
         _CoreWhite("Cœur : part de blanc", Range(0, 1)) = 1
         [Enum(Off, 0, On, 1)] _ZWrite("ZWrite", Float) = 0
     }
@@ -36,7 +37,7 @@ Shader "Aether/PaintedCrystal"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         CBUFFER_START(UnityPerMaterial)
             half4 _ColorA, _ColorB, _DeepColor, _SkyColor, _EdgeColor, _RimColor;
-            half _EdgePixels, _EdgeOpacity, _Iridescence, _IriShare, _Alpha, _Glow, _Mode, _ZWrite, _CoreWhite;
+            half _EdgePixels, _EdgeOpacity, _Iridescence, _IriShare, _Alpha, _Glow, _Mode, _ZWrite, _CoreWhite, _Natural;
         CBUFFER_END
         ENDHLSL
 
@@ -105,7 +106,20 @@ Shader "Aether/PaintedCrystal"
                     col = lerp(col, _EdgeColor.rgb, edge * _EdgeOpacity);
                     alpha = saturate(_Alpha + rim * 0.35h + edge * _EdgeOpacity * 0.5h);
                 }
-                return half4(col * _Glow, alpha);
+                // lumière naturelle (2026-11-28) : le cristal est éclairé par le soleil au lieu de briller de lui-même
+                // (facettes ombrées, pas de blanc saturé ni de halo de bloom ; _Glow ne l'éclaircit plus que légèrement)
+                half3 lit = col * _Glow;
+                if (_Natural > 0.001h)
+                {
+                    half3 body = lerp(_DeepColor.rgb, baseC, 0.25h + 0.75h * tone);
+                    if (_Mode > 0.5h) body = lerp(body, half3(0.95h, 0.98h, 1.0h), 0.18h * ndv);
+                    body = lerp(body, _EdgeColor.rgb, edge * _EdgeOpacity * 0.45h);
+                    body += pow(saturate(dot(n, h)), 80.0h) * 0.35h;
+                    half3 nat = body * lerp(half3(1, 1, 1), sun.color, 0.5h) * (0.82h + 0.18h * ndl);
+                    nat = min(nat * (1.0h + max(_Glow - 1.0h, 0.0h) * 0.2h), 0.97h);
+                    lit = lerp(lit, nat, _Natural);
+                }
+                return half4(lit, alpha);
             }
             ENDHLSL
         }

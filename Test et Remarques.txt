@@ -8,8 +8,6 @@ https://github.com/Panniantong/Agent-Reach.git
 
 Mode coop ? deux joueurs dans la partie.
 
-faire un check de la fusion boue + foudre
-
 Animations avec Claude code dans Blender:
 Cris des boss
 animation de mort du boss
@@ -17,9 +15,15 @@ attaque du dragon en morsure
 revoir les animations de marche et run du cerf ancestral, parce que des fois il est en animation de course, alors qu'il est lent.
 
 
-revoir les priorité qui passent devant l'écran des éléments, par exemple, les projectiles ennemis doivent être la priorité, et après les ennemis.
-En gros les sorts doivent être en dessous, et l'affichage des dégâts ne doit pas gêner des éléments.
+dans le didacticiel, parfois le panel est grand et le texte est petit en largeur, tu peux allonger le texte parce que le panel le permet, par contre ne change rien à la taille du panel ou la taille du texte, juste étire sur les côté si c'est possible, notamment dans la partie d'entrainement avec les messages en haut à droite. Par contre du coup il y aurait des vides en bas parce que le texte tiendrait sur moins de ligne, il faut toujours qu'il y ait le même écart entre le titre et le bas du panel.
+
+et aussi il faut éviter les ; dans le jeu, par exemple j'en ai vu un dans le tuto, a la fin de la première partie dans le message sur le panel de didacticiel.
 
 
 
-revoir les paterns du boss 3, surtout le cd du dash
+
+
+
+
+
+

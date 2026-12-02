@@ -25,18 +25,15 @@ public class BossChest : MonoBehaviour
     [Header("Ouverture")]
     [SerializeField] private float _hitstopDuration = 0.1f;
     [SerializeField] private float _hitstopScale = 0.3f;
-    [SerializeField] private Color _openRingColor = new Color(1f, 0.85f, 0.4f);
-    [SerializeField] private float _openRingRadius = 3f;
-    [SerializeField] private float _openRingDuration = 0.45f;
     [SerializeField] private float _cameraShakeAmount = 0.4f;
 
-    private static readonly int BaseColorID = Shader.PropertyToID("_BaseColor");
-    // Teinte or/ambre distincte des gemmes d'XP normales (MAT_Gem partagé, blanc par défaut - voir
-    // MudPuddleZone.SetColorTint pour le même principe de teinte via MaterialPropertyBlock sur un matériau commun).
-    private static readonly Color ChestTint = new Color(1f, 0.78f, 0.25f);
+    // MODIFIÉ (2026-11-28) - vrai coffre (Blender/build_boss_chest.py) : il s'ouvre au ramassage, face à la caméra, sur un
+    // tas de pièces, avec une célébration (ChestRewardVFX). Le couvercle est l'enfant « Lid » (pivot sur la charnière).
+    private const float LidOpenAngle = -108f;
+    private const float LidOpenTime = 0.32f;
+    private const float LidHoldTime = 1.5f;    // le temps de voir les récompenses sortir avant la montée de niveau
+    private Transform _lid;
 
-    private MeshRenderer _meshRenderer;
-    private MaterialPropertyBlock _propBlock;
     private Vector3 _baseScale;
     private float _bobPhase;
     private float _groundY;
@@ -47,14 +44,8 @@ public class BossChest : MonoBehaviour
     private void Awake()
     {
         _poolKey = name.Replace("(Clone)", "").Trim();
-        _meshRenderer = GetComponentInChildren<MeshRenderer>();
-        _propBlock = new MaterialPropertyBlock();
-        if (_meshRenderer != null)
-        {
-            _meshRenderer.GetPropertyBlock(_propBlock);
-            _propBlock.SetColor(BaseColorID, ChestTint);
-            _meshRenderer.SetPropertyBlock(_propBlock);
-        }
+        foreach (Transform child in GetComponentsInChildren<Transform>(true))
+            if (child.name == "Lid") _lid = child;
         _baseScale = transform.localScale;
         _bobPhase = Random.Range(0f, 6.28f);
     }
@@ -67,14 +58,30 @@ public class BossChest : MonoBehaviour
     private int _picksOverride;
     private float _sizeScale = 1f;
 
-    public void Init(float groundY, int picks = 0, float sizeScale = 1f)
+    // AJOUTÉ (2026-11-29) - delay : le coffre n'apparaît qu'après l'éclatement du boss (il surgissait sous lui pendant sa
+    // mort). Temps de jeu, comme la séquence de mort. Ni visible ni ramassable d'ici là.
+    public void Init(float groundY, int picks = 0, float sizeScale = 1f, float delay = 0f)
     {
         _groundY = groundY;
         _picksOverride = picks;
         _sizeScale = sizeScale;
+        _spawnTime = Time.time + delay;
+        if (delay > 0f) SetCollectable(false);
     }
 
+    // le déclencheur est coupé pendant l'attente : rallumé, il détecte aussi un joueur déjà posé dessus
+    private void SetCollectable(bool on)
+    {
+        foreach (Collider c in GetComponentsInChildren<Collider>(true)) c.enabled = on;
+        _collectable = on;
+    }
+
+    private bool _collectable = true;
+
     private Vector3 TargetScale => _baseScale * _sizeScale;
+
+    // Escarmouche (2026-11-14) : coffre généreux, 4 tirages au lieu de 2 (GameModes.BossChestPicks).
+    private int Picks => _picksOverride > 0 ? _picksOverride : GameModes.BossChestPicks(_freePicks);
 
     private void OnEnable()
     {
@@ -82,7 +89,28 @@ public class BossChest : MonoBehaviour
         _sizeScale = 1f;
         _collected = false;
         _spawnTime = Time.time;
+        SetCollectable(true);
         transform.localScale = Vector3.zero;
+        transform.rotation = Quaternion.identity;
+        if (_lid != null) _lid.localRotation = Quaternion.identity;
+    }
+
+    private IEnumerator OpenLid()
+    {
+        Quaternion from = transform.rotation;
+        Quaternion facing = Quaternion.Euler(0f, 180f, 0f);   // façade vers la caméra
+        for (float t = 0f; t < LidOpenTime; t += Time.unscaledDeltaTime)
+        {
+            float k = t / LidOpenTime;
+            transform.rotation = Quaternion.Slerp(from, facing, Mathf.Clamp01(k * 2f));
+            if (_lid != null) _lid.localRotation = Quaternion.Euler(LidOpenAngle * EaseOutBack(k), 0f, 0f);
+            yield return null;
+        }
+        if (_lid != null) _lid.localRotation = Quaternion.Euler(LidOpenAngle, 0f, 0f);
+        transform.rotation = facing;
+        // 2026-11-28 : célébration (l'ancien cercle doré ressemblait à la Nova et à l'Ultime)
+        ChestRewardVFX.Spawn(transform.position, Picks);
+        yield return new WaitForSecondsRealtime(LidHoldTime);
     }
 
     private void Update()
@@ -91,6 +119,8 @@ public class BossChest : MonoBehaviour
         if (GameManager.Instance != null && (GameManager.Instance.IsGameOver || GameManager.Instance.IsPaused)) return;
 
         float t = Time.time - _spawnTime;
+        if (t < 0f) return;
+        if (!_collectable) SetCollectable(true);
 
         if (t < _popDuration)
         {
@@ -121,7 +151,6 @@ public class BossChest : MonoBehaviour
         if (!other.CompareTag("Player")) return;
         _collected = true;
 
-        ExpandingRingVFX.Spawn(transform.position, _openRingRadius, _openRingColor, _openRingDuration);
         CameraShakeFX.Shake(_cameraShakeAmount);
         StartCoroutine(OpenRoutine());
     }
@@ -135,12 +164,16 @@ public class BossChest : MonoBehaviour
         if (Mathf.Approximately(Time.timeScale, _hitstopScale))
             Time.timeScale = 1f;
 
+        // couvercle qui s'ouvre ; le jeu est figé le temps de voir le trésor
+        Time.timeScale = 0f;
+        yield return OpenLid();
+        if (Time.timeScale == 0f && (GameManager.Instance == null || !GameManager.Instance.IsGameOver)) Time.timeScale = 1f;
+
         // AJOUTÉ (2026-10-27, retour utilisateur : "les coffres à la mort de boss ne donnent pas de vrai niveau dans la
         // barre d'xp, alors que ça devrait le faire") - le coffre donne de VRAIS niveaux (+_freePicks au niveau affiché,
         // voir XPSystem.GrantBonusLevels) : la barre d'XP se remplit une fois par niveau puis revient à son avancement
         // d'avant. Jeu figé pendant cette animation (HUD visible), puis les choix de cartes s'ouvrent comme avant.
-        // Escarmouche (2026-11-14) : coffre généreux, 4 tirages au lieu de 2 (GameModes.BossChestPicks).
-        int picks = _picksOverride > 0 ? _picksOverride : GameModes.BossChestPicks(_freePicks);
+        int picks = Picks;
         float levelGain = XPSystem.Instance != null ? XPSystem.Instance.GrantBonusLevels(picks) : 0f;
         if (levelGain > 0f)
         {

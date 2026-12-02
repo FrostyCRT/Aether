@@ -56,6 +56,15 @@ public class LotusSourceFX : MonoBehaviour
 
     private void OnEnable() { _grow = 0f; if (_pond != null) _pond.localScale = Vector3.zero; }
 
+    // À la mort du boss : la mare est détachée et se résorbe seule.
+    public void ReleasePond()
+    {
+        if (_pond == null) return;
+        _pond.SetParent(null, true);
+        _pond.gameObject.AddComponent<PondDrain>();
+        _pond = null;
+    }
+
     private void LateUpdate()
     {
         // après la rotation du boss vers le joueur : le bassin reste immobile
@@ -115,5 +124,23 @@ public class LotusSourceFX : MonoBehaviour
                 _pads[i].localPosition = _padBase[i] + new Vector3(Mathf.Sin(ph) * 0.03f, Mathf.Sin(ph * 1.3f) * 0.004f, Mathf.Cos(ph * 0.8f) * 0.03f);
                 _pads[i].Rotate(0f, 4f * dt * (i % 2 == 0 ? 1f : -1f), 0f, Space.Self);
             }
+    }
+}
+
+// La mare se résorbe vers son centre puis disparaît (mort du Lotus).
+public class PondDrain : MonoBehaviour
+{
+    private const float Duration = 0.9f;
+    private Vector3 _scale;
+    private float _age;
+
+    private void Start() => _scale = transform.localScale;
+
+    private void Update()
+    {
+        _age += BossFX.KeepsPlayingWhileFrozen ? Time.unscaledDeltaTime : Time.deltaTime;
+        float k = Mathf.Clamp01(_age / Duration);
+        transform.localScale = _scale * (1f - k * k);
+        if (k >= 1f) Destroy(gameObject);
     }
 }

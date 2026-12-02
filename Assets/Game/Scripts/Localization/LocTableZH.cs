@@ -310,7 +310,7 @@ public static class LocTableZH
         { "Le Cristal est chargé : {0} déclenche l'Ultime. Il blesse tous les ennemis, les ralentit et attire toutes les gemmes au sol.", "水晶已充能：{0}释放大招。它会伤害所有敌人、使其减速，并吸引地面上所有的宝石。" },
         { "ENTRAÎNEMENT TERMINÉ", "训练完成" }, { "Vous connaissez l'essentiel. Les vraies parties vous attendent.", "你已掌握要领。真正的对局正等着你。" },
         { "Passer l'entraînement", "跳过训练" }, { "Déplacez-vous avec {0}.", "使用{0}移动。" }, { "UN ÉCLAT APPARAÎT !", "碎片出现了！" },
-        { "Allez le ramasser pour déclencher l'Éclipse.", "去拾取它，引发日蚀。" }, { "ÉCLIPSE", "日蚀" }, { "Vos dégâts augmentent, mais les ennemis affluent.", "你的伤害提高了，但敌人也蜂拥而至。" },
+        { "Allez le ramasser pour déclencher l'Éclipse.", "去拾取它，引发日蚀。" }, { "ÉCLIPSE", "日蚀" }, { "Vos dégâts augmentent, mais le nombre d'ennemis aussi.", "你的伤害提高了，但敌人数量也增加了。" },
         { "LE JOUR SE LÈVE", "天亮了" }, { "Éclats de l'éclipse : +{0}", "日蚀碎片：+{0}" }, { "Éclipse", "日蚀" }, { "+{0} éclats gagnés", "获得 +{0} 碎片" },
         { "Achetés avec de l'Or", "使用金币购买" }, { "GOBELIN DORÉ !", "黄金哥布林！" }, { "Rattrapez-le avant qu'il ne s'échappe !", "在它逃走之前抓住它！" },
         { "TROP TARD !", "太迟了！" }, { "Le Gobelin doré s'est échappé.", "黄金哥布林逃走了。" }, { "GOBELIN DORÉ ATTRAPÉ !", "抓住黄金哥布林了！" },
@@ -325,6 +325,6 @@ public static class LocTableZH
 
         // ======================================================== Tir de base en 3 paliers : Double Tir, Triple Tir, Déluge (2026-11-25) ----
         { "Triple Tir", "三重射击" }, { "Déluge", "洪流" }, { "Ton tir de base tire deux fois de suite", "普通攻击会连续发射两次" }, { "Ton tir de base tire trois fois de suite", "普通攻击会连续发射三次" },
-        { "Ton tir de base devient un jet continu", "普通攻击化作源源不断的激流" },
+        { "Ton tir de base devient un jet continu", "普通攻击化作源源不断的激流" }, { "Défi + Gobelin doré : {0}", "挑战＋黄金哥布林：{0}" },
     };
 }

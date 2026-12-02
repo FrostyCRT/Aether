@@ -75,17 +75,18 @@ MonoBehaviour:
   _healPlayerOnDeath: 1
   _deathSequenceEnabled: 1
   _deathSequenceDuration: 1.4
-  _deathFxColor: {r: 1, g: 0.72, b: 0.3, a: 1}
+  _deathFxColor: {r: 0.62, g: 0.36, b: 0.95, a: 1}
   _deathSlowMotion: 1
   _arrivalFxEnabled: 1
-  _projectilePrefab: {fileID: 3850434933786925153, guid: 50b7828a1606993489083e8d2c39c0f9,
-    type: 3}
   _fireRate: 3
   _projectileCount: 12
   _chargeCooldown: 3.5
+  _chargeIntervalMin: 3
+  _chargeIntervalMax: 7
   _chargeWindupDuration: 1
   _bossName: Le Dragon de Mana
   _bossMusicClip: {fileID: 8300000, guid: 737e7c132b871c4438bb5be4a0c2d911, type: 3}
+  _roarClip: {fileID: 0}
   _bodyRenderer: {fileID: 2006856479019548746}
   _emissionColorProperty: _EmissionColor
   _manaGlowColor: {r: 0.3, g: 0.6, b: 1, a: 1}
@@ -108,6 +109,7 @@ MonoBehaviour:
   _isWindingUpParam: IsWindingUp
   _isCruisingParam: IsCruising
   _isRecoveringParam: IsRecovering
+  _shotSpawnRadius: 3.6
 --- !u!54 &4482558440533347634
 Rigidbody:
   m_ObjectHideFlags: 0

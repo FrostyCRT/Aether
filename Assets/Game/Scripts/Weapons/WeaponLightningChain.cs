@@ -52,7 +52,7 @@ public class WeaponLightningChain : MonoBehaviour
             Transform nearest = FindNearestEnemy();
             if (nearest != null)
             {
-                LightningChainUtility.Trigger(this, nearest, _damage, _maxChains, _chainRange);   // cibles vérifiées entre deux sauts (voir l'utilitaire)
+                LightningChainUtility.Trigger(this, nearest, _damage, _maxChains, _chainRange, bolts3D: true);   // cibles vérifiées entre deux sauts (voir l'utilitaire)
                 _cooldownTimer = 0f;
             }
         }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 // AJOUTÉ (2026-10-27, refonte de la fusion Orbitaux + Foudre en Constellation Orageuse, voir WeaponFusionThunderingOrbs) -
 // visuel permanent de la fusion, piloté chaque image par l'arme (Render) :
+//  (2026-11-29 : sillage doux comme l'orbe de cristal, pierres plus petites, foudre intermittente)
 //  1. Orbes d'orage : cristaux 3D à 8 facettes (octaèdre allongé, normales plates) qui flottent au-dessus du sol en
 //     tournant sur eux-mêmes, avec une traînée or -> rose (Foudre -> Orbitaux) et un halo au sol. Pendant la charge de
 //     Surcharge, ils grossissent, blanchissent et tournent plus vite ; de petits arcs les relient au sol en permanence
@@ -42,8 +43,8 @@ public class StormConstellationVisual : MonoBehaviour
     private int _max;
     private Transform[] _orbs;
     private SpriteRenderer[] _orbGlows;
+    private Transform[] _fx;
     private TrailRenderer[] _trails;
-    private Material _orbMat;
     private float _flash;
 
     private Mesh _glowMesh, _shardMesh;
@@ -54,45 +55,67 @@ public class StormConstellationVisual : MonoBehaviour
     private float[] _starAge, _starSize;
     private int _nextStar;
 
-    private static Mesh _orbMesh;
+    private ElectricArcs _arcs;
+    private readonly Material[] _stoneMaterials = new Material[3];   // copies : la lueur des runes y est animée
+    private SpriteRenderer[] _flares, _flareStars;                    // éclats aux points de contact de la foudre
+    private static readonly Color RuneYellow = new Color(0.95f, 0.66f, 0.04f);
 
     public void Build(int maxOrbs)
     {
         _max = Mathf.Max(1, maxOrbs);
         _orbs = new Transform[_max];
         _orbGlows = new SpriteRenderer[_max];
+        _fx = new Transform[_max];
         _trails = new TrailRenderer[_max];
-        _orbMat = MakeOrbMaterial();
 
-        Material trailMat = new Material(Shader.Find("Sprites/Default"));
         for (int i = 0; i < _max; i++)
         {
-            _orbGlows[i] = FXSprites.MakeRenderer(transform, "OrbGlow" + i, FXSprites.Glow(), 10, 0.05f);
+            _orbGlows[i] = FXSprites.MakeRenderer(transform, "OrbGlow" + i, FXSprites.Glow(), -4, 0.05f);   // sous les gemmes d'XP
 
+            // MODIFIÉ (2026-11-29) - pierres taillées et gravées d'après l'illustration de la carte (build_thunder_stones.py)
             GameObject orb = new GameObject("StormOrb" + i);
             orb.transform.SetParent(transform, false);
-            orb.AddComponent<MeshFilter>().sharedMesh = OrbMesh();
+            orb.AddComponent<MeshFilter>();
             MeshRenderer mr = orb.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = _orbMat;
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            int design = i % 3;
+            foreach (Mesh mesh in Resources.LoadAll<Mesh>("ThunderStones/Stones"))
+                if (mesh.name == "Stone" + design) orb.GetComponent<MeshFilter>().sharedMesh = mesh;
+            if (_stoneMaterials[design] == null)
+            {
+                Material source = Resources.Load<Material>("ThunderStones/Stone" + design);
+                if (source != null) _stoneMaterials[design] = new Material(source);
+            }
+            mr.sharedMaterial = _stoneMaterials[design];
             mr.receiveShadows = false;
             _orbs[i] = orb.transform;
 
-            // Traînée sur un objet frère (pas enfant de l'orbe : elle ne doit pas hériter de sa rotation/échelle).
+            // habillage porté par un objet à part : il ne doit pas hériter de la taille de la pierre
+            var holder = new GameObject("StormFx" + i).transform;
+            holder.SetParent(transform, false);
+            ThunderStoneFX.Attach(holder);
+            _fx[i] = holder;
+
+            // sillage sur un objet frère : il ne doit hériter ni de la rotation ni de la taille de la pierre
             TrailRenderer tr = new GameObject("StormTrail" + i).AddComponent<TrailRenderer>();
             tr.transform.SetParent(transform, false);
-            tr.time = 0.22f;
-            tr.minVertexDistance = 0.05f;
-            tr.widthMultiplier = 0.42f;
-            tr.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
-            tr.sharedMaterial = trailMat;
-            tr.startColor = FXSprites.A(Bolt, 0.75f);
-            tr.endColor = FXSprites.A(Rose, 0f);
-            tr.sortingOrder = 11;
+            OrbitalProjectile.MakeSoftTrail(tr, 1.2f, 0.27f, new Color(1f, 0.92f, 0.55f, 0.5f), new Color(1f, 0.68f, 0.15f, 0f));
+            tr.sortingOrder = 3;
             tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             tr.receiveShadows = false;
             tr.emitting = false;
             _trails[i] = tr;
+
+        }
+
+        _arcs = new GameObject("StormArcs").AddComponent<ElectricArcs>();
+        _arcs.transform.SetParent(transform, false);
+        _arcs.Setup(_max);
+        _flares = new SpriteRenderer[_max * 2];
+        _flareStars = new SpriteRenderer[_max * 2];
+        for (int i = 0; i < _max * 2; i++)
+        {
+            _flares[i] = FXSprites.MakeRenderer(transform, "ArcFlare" + i, FXSprites.Glow(), 15, 0f);
+            _flareStars[i] = FXSprites.MakeRenderer(transform, "ArcFlareStar" + i, ChestRewardVFX.StarSprite(), 16, 0f);
         }
 
         _glowMesh = BuildQuadMesh("IonGlows", MaxMarks, FXSprites.Glow(), 8, out _glowVerts, out _glowColors);
@@ -142,39 +165,38 @@ public class StormConstellationVisual : MonoBehaviour
         float flicker = windup01 > 0f ? 0.5f + 0.5f * Mathf.Sin(time * Mathf.Lerp(10f, 45f, windup01)) : 0.5f;
 
         // Jamais blanc pur : un cristal surexposé se lit comme un carré blanc plat.
-        Color orbTint = Color.Lerp(new Color(1f, 0.78f, 0.3f), WhiteHot, 0.65f * Mathf.Clamp01(w * (0.6f + 0.4f * flicker) + _flash));
-        _orbMat.SetColor("_BaseColor", orbTint);
-        _orbMat.color = orbTint;
-        if (_orbMat.HasProperty("_EmissionColor")) _orbMat.SetColor("_EmissionColor", orbTint * (0.25f + 0.6f * w + 0.5f * _flash));
-
         for (int i = 0; i < _max; i++)
         {
             bool on = i < count;
             _orbs[i].gameObject.SetActive(on);
             _orbGlows[i].enabled = on;
+            _fx[i].gameObject.SetActive(on);
             if (!on) { _trails[i].emitting = false; _trails[i].Clear(); continue; }
 
             Vector3 local = orbPositions[i] - transform.position;
             local.y = 0f;
             float bob = 0.07f * Mathf.Sin(time * 3.1f + i * 1.7f);
-            float scale = 1.2f * (1f + 0.45f * w + 0.3f * _flash);
+            float scale = 1.35f * (1f + 0.2f * w + 0.12f * _flash);
 
             Transform orb = _orbs[i];
             orb.localPosition = local + Vector3.up * (OrbY + bob);
-            orb.localRotation = Quaternion.Euler(18f * Mathf.Sin(time * 1.3f + i), time * (140f + 260f * w) + i * 45f, 0f);
+            // grand côté dans le sens de la ronde, face gravée tournée vers la caméra, léger balancement
+            Vector3 radial = local.sqrMagnitude > 0.01f ? local.normalized : Vector3.forward;
+            orb.localRotation = Quaternion.Euler(-22f, 0f, 0f) * Quaternion.LookRotation(radial, Vector3.up)
+                              * Quaternion.Euler(7f * Mathf.Sin(time * 1.7f + i), 0f, 6f * Mathf.Sin(time * 2.3f + i * 2f));
             orb.localScale = Vector3.one * scale;
-
-            TrailRenderer tr = _trails[i];
-            tr.transform.localPosition = local + Vector3.up * OrbY;
-            if (!tr.emitting) { tr.Clear(); tr.emitting = true; }
-            tr.widthMultiplier = 0.42f * (1f + 0.4f * w);
+            _fx[i].localPosition = orb.localPosition;
+            _trails[i].transform.localPosition = local + Vector3.up * OrbY;
+            if (!_trails[i].emitting) { _trails[i].Clear(); _trails[i].emitting = true; }
 
             SpriteRenderer glow = _orbGlows[i];
             glow.transform.localPosition = local + Vector3.up * 0.05f;
-            FXSprites.SetFlat(glow, 2.2f * (1f + 0.7f * w + 0.5f * _flash) * (0.92f + 0.08f * flicker), 0f);
-            glow.color = FXSprites.A(Color.Lerp(Color.Lerp(Gold, Rose, 0.35f), WhiteHot, w), 0.5f + 0.35f * w + 0.3f * _flash);
+            FXSprites.SetFlat(glow, 2.2f * (1f + 0.5f * w + 0.35f * _flash) * (0.92f + 0.08f * flicker), 0f);
+            glow.color = FXSprites.A(Color.Lerp(Gold, WhiteHot, w), 0.4f + 0.3f * w + 0.2f * _flash);
         }
 
+        PulseRunes(windup01);
+        UpdateArcs(count, windup01);
         UpdateMarks(marks, windup01, time);
         UpdateStars(dt, time);
     }
@@ -182,6 +204,50 @@ public class StormConstellationVisual : MonoBehaviour
     // ------------------------------------------------------------------------------------------------------------
     // Ionisation : halos et éclats tournants (maillages dynamiques, quads posés à plat)
     // ------------------------------------------------------------------------------------------------------------
+
+    // Les runes battent au rythme de la foudre : jaune éclair, avec des éclats presque blancs.
+    private void PulseRunes(float windup01)
+    {
+        float flicker = Mathf.PerlinNoise(Time.time * 9f, 0.3f);
+        float surge = Mathf.Clamp01((flicker - 0.62f) * 4f) + _flash + windup01 * windup01;
+        Color glow = RuneYellow * (0.85f + 0.3f * flicker) + new Color(0.8f, 0.7f, 0.3f) * surge;
+        foreach (Material material in _stoneMaterials)
+            if (material != null) material.SetColor("_EmissionColor", glow);
+    }
+
+    // La foudre passe d'une pierre à la suivante par à-coups (un lien sur trois environ à la fois) ; la chaîne ne se
+    // referme entièrement que pendant la charge et la Surcharge. (Chaîne continue + filaments jugée « abusée ».)
+    private void UpdateArcs(int count, float windup01)
+    {
+        float boost = 1f + 0.4f * windup01 + 0.4f * _flash;
+        bool full = windup01 > 0f || _flash > 0f;
+        for (int i = 0; i < _max; i++)
+        {
+            _flares[i * 2].color = _flares[i * 2 + 1].color = Color.clear;
+            _flareStars[i * 2].color = _flareStars[i * 2 + 1].color = Color.clear;
+            bool linked = i < count && count > 1 && (full || Mathf.PerlinNoise(i * 5.7f, Time.time * 2.4f) > 0.56f);
+            if (!linked) { _arcs.Hide(i); continue; }
+
+            Vector3 p = _orbs[i].position, next = _orbs[(i + 1) % count].position;
+            Vector3 dir = (next - p).normalized;
+            Vector3 a = p + dir * 0.6f + Vector3.up * 0.3f, b = next - dir * 0.6f + Vector3.up * 0.3f;
+            _arcs.SetArc(i, a, b, 0.3f, 0.048f * boost, 0.85f);
+            Flare(i * 2, a, boost, i * 1.7f);
+            Flare(i * 2 + 1, b, boost, i * 3.1f + 1f);
+        }
+    }
+
+    private void Flare(int index, Vector3 world, float boost, float phase)
+    {
+        float pulse = 0.65f + 0.35f * Mathf.PerlinNoise(Time.time * 14f, phase);
+        SpriteRenderer glow = _flares[index], star = _flareStars[index];
+        glow.transform.position = world;
+        FXSprites.SetFlat(glow, 0.65f * boost * pulse, 0f);
+        glow.color = FXSprites.A(Gold, 0.6f);
+        star.transform.position = world + Vector3.up * 0.02f;
+        FXSprites.SetFlat(star, 0.45f * boost * pulse, Time.time * 90f + phase * 40f);
+        star.color = FXSprites.A(WhiteHot, 0.8f * pulse);
+    }
 
     private void UpdateMarks(List<Mark> marks, float windup01, float time)
     {
@@ -309,60 +375,11 @@ public class StormConstellationVisual : MonoBehaviour
     // Orbe 3D : octaèdre allongé (4 côtés, pointes haute et basse), normales plates par facette
     // ------------------------------------------------------------------------------------------------------------
 
-    private static Mesh OrbMesh()
-    {
-        if (_orbMesh != null) return _orbMesh;
-        const int sides = 4;
-        const float radius = 0.36f, top = 0.62f, bottom = -0.62f;
-        Vector3 up = new Vector3(0f, top, 0f), down = new Vector3(0f, bottom, 0f);
-        Vector3[] ring = new Vector3[sides];
-        for (int i = 0; i < sides; i++)
-        {
-            float a = i * Mathf.PI * 2f / sides;
-            ring[i] = new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius);
-        }
-
-        var verts = new List<Vector3>();
-        var tris = new List<int>();
-        for (int i = 0; i < sides; i++)
-        {
-            Vector3 r0 = ring[i], r1 = ring[(i + 1) % sides];
-            AddTri(verts, tris, up, r1, r0);
-            AddTri(verts, tris, down, r0, r1);
-        }
-        Mesh m = new Mesh { name = "StormOrb" };
-        m.SetVertices(verts);
-        m.SetTriangles(tris, 0);
-        m.RecalculateNormals();   // sommets non partagés : une normale par facette
-        m.RecalculateBounds();
-        _orbMesh = m;
-        return m;
-    }
-
-    private static void AddTri(List<Vector3> verts, List<int> tris, Vector3 a, Vector3 b, Vector3 c)
-    {
-        int s = verts.Count;
-        verts.Add(a); verts.Add(b); verts.Add(c);
-        tris.Add(s); tris.Add(s + 1); tris.Add(s + 2);
-    }
-
-    // Même shader (URP Lit) que les orbes des Orbitaux, avec émission : l'orbe d'orage brille par lui-même. Copie de leur
-    // matériau (jamais modifié lui-même), repli sur Sprites/Default si le prefab est introuvable.
-    private static Material MakeOrbMaterial()
-    {
-        GameObject orb = Resources.Load<GameObject>("OrbitalProjectile");
-        MeshRenderer src = orb != null ? orb.GetComponent<MeshRenderer>() : null;
-        Material m = src != null && src.sharedMaterial != null ? new Material(src.sharedMaterial) : new Material(Shader.Find("Sprites/Default"));
-        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.9f);
-        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.15f);
-        if (m.HasProperty("_EmissionColor")) m.EnableKeyword("_EMISSION");
-        return m;
-    }
-
     private void OnDestroy()
     {
-        if (_orbMat != null) Destroy(_orbMat);
         if (_glowMesh != null) Destroy(_glowMesh);
+        foreach (Material material in _stoneMaterials)
+            if (material != null) Destroy(material);
         if (_shardMesh != null) Destroy(_shardMesh);
     }
 }

@@ -56,16 +56,14 @@ public class WeaponFusionScorchedEarth : MonoBehaviour
 
     private float _burstDamage;
     private float _craterDps;
-    private GameObject _puddlePrefab;
     private float _strikeTimer = 0f;
     private static readonly Collider[] _overlapBuffer = new Collider[32];
 
     // Appelé une fois par UpgradeData.ApplyFusionResult, juste après AddComponent : startingDamagePerSecond vient
     // de la somme des dégâts hérités des deux armes fusionnées (déjà boostés par la Réputation/les picks précédents,
     // donc PAS de second bonus de Réputation ici, contrairement aux autres armes qui le lisent dans leur Awake()).
-    public void Init(GameObject puddlePrefab, float startingDamagePerSecond)
+    public void Init(float startingDamagePerSecond)
     {
-        _puddlePrefab = puddlePrefab;
         // PREMIER JET (2026-10-22, refonte météorites) - non encore mesuré avec [[balance-testing-dummies]] au
         // moment d'écrire ceci (à retoucher après playtest réel, même traitement que les autres premiers jets du
         // projet). Répartition : la moitié de la "puissance héritée" en dégât d'impact ponctuel par météore, l'autre
@@ -184,7 +182,11 @@ public class WeaponFusionScorchedEarth : MonoBehaviour
         Vector3 targetPos = startPos;
         targetPos.y = 0f;
 
-        GroundTelegraphFX telegraph = GroundTelegraphFX.Spawn(targetPos, _impactRadius, _scorchedTint, GroundTelegraphFX.Style.Zone);
+        // MODIFIÉ (2026-11-28) - plus de cercle de visée (il se lisait comme une zone de danger ennemie) : l'ombre du météore
+        // grandit et s'assombrit à mesure qu'il tombe.
+        SpriteRenderer shadow = FXSprites.MakeRenderer(null, "MeteorShadow", FXSprites.Glow(), -29, 0f);
+        shadow.transform.position = new Vector3(targetPos.x, 0.12f, targetPos.z);
+        Destroy(shadow.gameObject, _windupDuration + 3f);   // filet si l'arme disparaît en plein vol
         MeteorFallRunner meteor = MeteorFallVFX.Spawn(targetPos, _windupDuration, _meteorStartHeight);
 
         float t = 0f;
@@ -205,18 +207,23 @@ public class WeaponFusionScorchedEarth : MonoBehaviour
             {
                 targetPos = targetEnemy.position;
                 targetPos.y = 0f;
-                if (telegraph != null) telegraph.transform.position = new Vector3(targetPos.x, telegraph.transform.position.y, targetPos.z);
+                if (shadow != null) shadow.transform.position = new Vector3(targetPos.x, 0.12f, targetPos.z);
                 if (meteor != null) meteor.UpdateLandPosition(targetPos);
             }
 
             t += Time.deltaTime;
-            if (telegraph != null) telegraph.SetProgress(t / _windupDuration);
+            if (shadow != null)
+            {
+                float k = Mathf.Clamp01(t / _windupDuration);
+                FXSprites.SetFlat(shadow, _impactRadius * Mathf.Lerp(0.8f, 2.3f, k), 0f);
+                shadow.color = new Color(0.12f, 0.06f, 0.03f, Mathf.Lerp(0.25f, 0.85f, k));
+            }
             yield return null;
         }
 
         if (this == null || !gameObject.activeInHierarchy) yield break; // arme détruite (fusion suivante) pendant le windup
 
-        if (telegraph != null) telegraph.Impact();
+        if (shadow != null) Destroy(shadow.gameObject);
         FireExplosionVFX.Spawn(targetPos, _impactRadius);
         CameraShakeFX.Shake(0.25f); // Trauma "au max", pas additif (CameraShakeFX.Shake) - sans danger même si 3 météores impactent la même frame.
 
@@ -254,7 +261,7 @@ public class WeaponFusionScorchedEarth : MonoBehaviour
 
     private void SpawnCrater(Vector3 position, float craterDps)
     {
-        if (ObjectPool.Instance == null || _puddlePrefab == null) return;
+        if (ObjectPool.Instance == null) return;
 
         GameObject puddleGO = ObjectPool.Instance.Get("MudPuddleZone", position, Quaternion.identity);
         if (puddleGO == null) return;

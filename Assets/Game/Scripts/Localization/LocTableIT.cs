@@ -375,7 +375,7 @@ public static class LocTableIT
         { "ENTRAÎNEMENT TERMINÉ", "ADDESTRAMENTO COMPLETATO" }, { "Vous connaissez l'essentiel. Les vraies parties vous attendent.", "Conosci l'essenziale. Le partite vere ti aspettano." },
         { "Passer l'entraînement", "Salta l'addestramento" }, { "Déplacez-vous avec {0}.", "Muoviti con {0}." }, { "UN ÉCLAT APPARAÎT !", "COMPARE UN FRAMMENTO!" },
         { "Allez le ramasser pour déclencher l'Éclipse.", "Raccoglilo per scatenare l'Eclissi." }, { "ÉCLIPSE", "ECLISSI" },
-        { "Vos dégâts augmentent, mais les ennemis affluent.", "Il tuo danno aumenta, ma i nemici arrivano a ondate." },
+        { "Vos dégâts augmentent, mais le nombre d'ennemis aussi.", "Il tuo danno aumenta, ma anche il numero dei nemici." },
         { "LE JOUR SE LÈVE", "SORGE L'ALBA" }, { "Éclats de l'éclipse : +{0}", "Frammenti dell'eclissi: +{0}" }, { "Éclipse", "Eclissi" },
         { "+{0} éclats gagnés", "+{0} frammenti ottenuti" }, { "Achetés avec de l'Or", "Si acquistano con l'oro" }, { "GOBELIN DORÉ !", "GOBLIN D'ORO!" },
         { "Rattrapez-le avant qu'il ne s'échappe !", "Acchiappalo prima che scappi!" }, { "TROP TARD !", "TROPPO TARDI!" },
@@ -393,5 +393,6 @@ public static class LocTableIT
         // ======================================================== Tir de base en 3 paliers : Double Tir, Triple Tir, Déluge (2026-11-25) ----
         { "Triple Tir", "Colpo triplo" }, { "Déluge", "Diluvio" }, { "Ton tir de base tire deux fois de suite", "Il tuo attacco base spara due volte di fila" },
         { "Ton tir de base tire trois fois de suite", "Il tuo attacco base spara tre volte di fila" }, { "Ton tir de base devient un jet continu", "Il tuo attacco base diventa un getto continuo" },
+        { "Défi + Gobelin doré : {0}", "Sfida + Goblin dorato: {0}" },
     };
 }

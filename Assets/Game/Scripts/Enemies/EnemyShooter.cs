@@ -229,6 +229,12 @@ public class EnemyShooter : EnemyBase
         _fireTimer = 0f;   // redevenu normal, il ne tire pas dans la même frame
     }
 
+    protected override void HandleGameEnded()
+    {
+        base.HandleGameEnded();
+        if (_blowgunObject != null) _blowgunObject.SetActive(false);
+    }
+
     private void Shoot(Transform target)
     {
         if (ObjectPool.Instance == null) return;

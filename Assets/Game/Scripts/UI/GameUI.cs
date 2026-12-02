@@ -1173,11 +1173,16 @@ public class GameUI : MonoBehaviour
         {
             yield return StartCoroutine(CountUpNumber(goldText, 0, baseGold - goldenBonus, _goldCountUpDuration));
             yield return new WaitForSecondsRealtime(_challengeRevealDelay);
-            if (goldenChip != null && goldenChip.TryGetComponent(out CanvasGroup goldenGroup)) goldenGroup.alpha = 1f;
+            if (goldenChip != null && goldenChip.TryGetComponent(out CanvasGroup goldenGroup)) StartCoroutine(FadeInChip(goldenGroup));
             yield return StartCoroutine(CountUpNumber(goldText, baseGold - goldenBonus, baseGold, _bonusCountUpDuration));
         }
         else
+        {
+            // Défi + Gobelin doré réunis sur une seule ligne (2026-11-28) : la prime du gobelin attend la ligne commune.
+            if (goldenChip == null && goldenBonus > 0 && goldenBonus <= baseGold && challengeCompleted && totalGold > baseGold)
+                baseGold -= goldenBonus;
             yield return StartCoroutine(CountUpNumber(goldText, 0, baseGold, _goldCountUpDuration));
+        }
 
         if (challengeCompleted && totalGold > baseGold)
         {
@@ -1185,9 +1190,9 @@ public class GameUI : MonoBehaviour
 
             if (chipRoot != null)
             {
-                CanvasGroup chipGroup = chipRoot.GetComponent<CanvasGroup>();
-                if (chipGroup != null) chipGroup.alpha = 1f;
                 chipRoot.SetActive(true);
+                CanvasGroup chipGroup = chipRoot.GetComponent<CanvasGroup>();
+                if (chipGroup != null) StartCoroutine(FadeInChip(chipGroup));
                 // MODIFIE - challengeText.color = _challengeSuccessColor (#FFC94D)
                 // retire : c'est EXACTEMENT la meme teinte que le fond du chip
                 // (ChallengeChipBg, egalement #FFC94D) - le texte devenait
@@ -1204,7 +1209,8 @@ public class GameUI : MonoBehaviour
                 // utilisateur : plus parlant dans le vocabulaire jeu video).
                 // Voir ChallengeManager.FormatRewardMultiplier, partage avec
                 // PauseMenuUI.PullChallengeInfo().
-                challengeText.text = ChallengeRewardText(rewardGold);
+                challengeText.text = goldenChip == null && goldenBonus > 0
+                    ? ChallengeAndGoblinText(rewardGold + goldenBonus) : ChallengeRewardText(rewardGold);
             }
 
             yield return StartCoroutine(CountUpNumber(goldText, baseGold, totalGold, _bonusCountUpDuration));
@@ -2375,7 +2381,7 @@ public class GameUI : MonoBehaviour
     // AJOUTÉ (2026-11-18) - contour SOMBRE (le contour de ApplyReadableOutline est clair, fait pour du texte foncé sur parchemin) :
     // pour les grands textes colorés posés sur le décor du jeu (bandeaux d'événement, compteur de la nuit).
     private static readonly Dictionary<(TMP_FontAsset, float), Material> _darkOutlineCache = new Dictionary<(TMP_FontAsset, float), Material>();
-    public static void ApplyDarkOutline(TextMeshProUGUI text, float outlineWidth)
+    public static void ApplyDarkOutline(TMP_Text text, float outlineWidth)
     {
         if (text == null || text.font == null) return;
         var key = (text.font, outlineWidth);
@@ -2389,6 +2395,9 @@ public class GameUI : MonoBehaviour
         }
         text.fontSharedMaterial = shared;
     }
+
+    // police du HUD (Bangers), pour les textes créés par code dans le monde
+    public TMP_FontAsset HudFont => _timerText != null ? _timerText.font : null;
 
     public static void ApplyReadableOutline(TextMeshProUGUI text, float outlineWidth = 0.16f)
     {
@@ -2847,11 +2856,13 @@ public class GameUI : MonoBehaviour
         // défi réussi sans bonus = phrase de repli, sinon le cadre d'infos n'aurait aucun message.
         bool chipShown = challengeCompleted && totalGold > baseGold;
         int goldenBonus = GoldenGoblinBonus();
+        _victoryExtraChips.Clear();
+        _victoryFirstWinChip = null;
         PopulateVictoryQuietLine(recordShown, chipShown || goldenBonus > 0);
         EndInfoBox victoryInfo = EnsureEndInfoBox(_victoryPanel, _victoryStatsText, _victoryChallengeText, _victoryRecordHighlightText, _victoryQuietLineText);
         FillEndInfoStats(victoryInfo, mins, secs, killCount, level, victoryBossKills);
-        PrepareChallengeChip(_victoryChallengeText, chipShown, challengeRewardGold);
-        GameObject goldenChip = PrepareGoldenChip(_victoryChallengeText, goldenBonus);
+        PrepareChallengeChip(_victoryChallengeText, chipShown, challengeRewardGold, goldenBonus);
+        GameObject goldenChip = PrepareGoldenChip(_victoryChallengeText, chipShown ? 0 : goldenBonus);
         ShowFirstWinChip();
         ShowUnlockChip();
         LayoutEndInfoBox(_victoryPanel, victoryInfo);
@@ -2872,17 +2883,31 @@ public class GameUI : MonoBehaviour
         // logique anti-skip que le Game Over.
         if (_victoryRetryButton != null) _victoryRetryButton.interactable = false;
 
-        StartCoroutine(PlayVictoryGoldSequenceThenReveal(baseGold, totalGold, challengeCompleted, challengeRewardGold, goldenChip, goldenBonus));
-        StartCoroutine(CountUpNumber(_victoryEclatsText, 0, eclatsEarned, _eclatsCountUpDuration));
+        // Même rythme que l'or : le compteur monte jusqu'à la base, puis reprend quand le bandeau de la prime apparaît.
+        int firstWinEclats = _victoryFirstWinChip != null && MetaProgressionManager.Instance != null && MetaProgressionManager.Instance.Data != null
+            ? Mathf.Clamp(MetaProgressionManager.Instance.Data.lastRun.eclatsFirstWin, 0, eclatsEarned) : 0;
+        StartCoroutine(PlayVictoryGoldSequenceThenReveal(baseGold, totalGold, challengeCompleted, challengeRewardGold, goldenChip, goldenBonus,
+            eclatsEarned - firstWinEclats, eclatsEarned));
+        StartCoroutine(CountUpNumber(_victoryEclatsText, 0, eclatsEarned - firstWinEclats, _eclatsCountUpDuration));
     }
 
     // AJOUTE - equivalent de PlayGoldSequenceThenPreview mais pour la Victoire
     // (pas d'apercu de palier ici, volontairement) : deverrouille le bouton
     // Rejouer et signale a GameManager que le raccourci clavier peut s'activer,
     // uniquement une fois la sequence de comptage/reveal terminee.
-    private IEnumerator PlayVictoryGoldSequenceThenReveal(int baseGold, int totalGold, bool challengeCompleted, int challengeRewardGold, GameObject goldenChip = null, int goldenBonus = 0)
+    private IEnumerator PlayVictoryGoldSequenceThenReveal(int baseGold, int totalGold, bool challengeCompleted, int challengeRewardGold, GameObject goldenChip, int goldenBonus, int baseEclats, int totalEclats)
     {
         yield return StartCoroutine(PlayGoldSequence(_victoryGoldText, _victoryChallengeText, baseGold, totalGold, challengeCompleted, challengeRewardGold, goldenChip, goldenBonus));
+
+        // les autres lignes (première victoire, déblocage) arrivent l'une après l'autre
+        foreach (CanvasGroup chip in _victoryExtraChips)
+        {
+            if (chip == null) continue;
+            yield return new WaitForSecondsRealtime(ChipStagger);
+            yield return StartCoroutine(FadeInChip(chip));
+            if (chip == _victoryFirstWinChip && totalEclats > baseEclats)
+                yield return StartCoroutine(CountUpNumber(_victoryEclatsText, baseEclats, totalEclats, _bonusCountUpDuration));
+        }
 
         if (_victoryRetryButton != null) _victoryRetryButton.interactable = true;
         OnEndScreenRevealComplete?.Invoke();
@@ -3570,6 +3595,7 @@ public class GameUI : MonoBehaviour
 
     private const float EndInfoKeepHeight = 250f;      // cartes Or / Éclats quand les messages tiennent dans la hauteur de base
     private const float EndInfoKeepMinHeight = 200f;
+    private const float EndInfoKeepFloor = 170f;       // plancher des cartes quand les bandeaux sont nombreux
     private const float EndInfoGap = 16f;              // même écart que entre les cartes Or et Éclats
     private const float EndInfoStatsHeight = 80f;
     private static readonly Color32 EndInfoLabelColor = new Color32(0x6B, 0x55, 0x3C, 0xFF);
@@ -3782,11 +3808,13 @@ public class GameUI : MonoBehaviour
         float bottom = leftCol.InverseTransformPoint(corners[0]).y;
         float width = leftCol.rect.width;
 
+        FitEndInfoChips(box);
         box.root.sizeDelta = new Vector2(width, 0f);
         LayoutRebuilder.ForceRebuildLayoutImmediate(box.root);
         float available = top - bottom - EndInfoGap;
         float boxHeight = Mathf.Max(available - EndInfoKeepHeight, LayoutUtility.GetPreferredHeight(box.root));
-        float keepHeight = Mathf.Max(EndInfoKeepMinHeight, available - boxHeight);
+        float keepHeight = Mathf.Max(EndInfoKeepFloor, available - boxHeight);
+        boxHeight = Mathf.Min(boxHeight, available - keepHeight);
 
         Place(title, titleY, title.rect.height);
         Place(keep, top - keepHeight * 0.5f, keepHeight);
@@ -3797,6 +3825,32 @@ public class GameUI : MonoBehaviour
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = new Vector2(width, height);
             rt.anchoredPosition = new Vector2(0f, centerY);
+        }
+    }
+
+    // AJOUTÉ (2026-11-28, retour utilisateur : « plus d'espacement entre les cases [...] réduire le texte et sa taille pour que ça
+    // rentre ») - à partir de 3 bandeaux, bandeaux, texte et rangée de stats sont resserrés.
+    private void FitEndInfoChips(EndInfoBox box)
+    {
+        int chips = 0;
+        foreach (Transform child in box.root)
+            if (child.gameObject.activeSelf && child.GetComponent<Image>() != null) chips++;
+        bool compact = chips >= 3;
+
+        if (box.root.TryGetComponent(out VerticalLayoutGroup stack)) stack.spacing = compact ? 7f : 10f;
+        Transform stats = box.root.Find("Stats");
+        if (stats != null && stats.TryGetComponent(out LayoutElement statsLe)) statsLe.preferredHeight = compact ? 68f : EndInfoStatsHeight;
+
+        foreach (Transform child in box.root)
+        {
+            if (child.GetComponent<Image>() == null) continue;
+            if (child.TryGetComponent(out LayoutElement le)) le.preferredHeight = le.minHeight = compact ? 38f : 46f;
+            TextMeshProUGUI text = child.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (text == null) continue;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 14f;
+            text.fontSizeMax = compact ? 20f : 24f;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
         }
     }
 
@@ -3825,7 +3879,10 @@ public class GameUI : MonoBehaviour
     {
         if (string.IsNullOrEmpty(_victoryFirstWinMessage)) return;
         if (AddVictoryChip("FirstWinChip", TintEclatReward(_victoryFirstWinMessage)))
+        {
+            _victoryFirstWinChip = _victoryExtraChips[_victoryExtraChips.Count - 1];
             _victoryRecordHighlight.SetActive(false);
+        }
     }
 
     // AJOUTÉ (2026-11-12, retour utilisateur : « j'ai débloqué Lyra, sauf que ça ne s'est pas affiché ») - seul le Game Over
@@ -3857,7 +3914,10 @@ public class GameUI : MonoBehaviour
         copy.name = name;
         copy.transform.SetSiblingIndex(_victoryRecordHighlightText.transform.GetSiblingIndex());
         copy.SetActive(true);
-        if (copy.TryGetComponent(out CanvasGroup cg)) cg.alpha = 1f;
+        // Préparée transparente : révélée en fondu à son tour (PlayVictoryGoldSequenceThenReveal).
+        if (!copy.TryGetComponent(out CanvasGroup cg)) cg = copy.AddComponent<CanvasGroup>();
+        cg.alpha = 0f;
+        _victoryExtraChips.Add(cg);
         if (copy.TryGetComponent(out Image bg)) bg.color = ChipDarkBg;
         TextMeshProUGUI text = copy.GetComponentInChildren<TextMeshProUGUI>(true);
         text.color = ChipLightText;
@@ -3874,13 +3934,32 @@ public class GameUI : MonoBehaviour
 
     // Chip "Défi réussi" : présent dès l'ouverture (transparent) pour que le cadre ait déjà sa hauteur finale, puis
     // révélé par PlayGoldSequence au moment du bonus.
-    private static void PrepareChallengeChip(TextMeshProUGUI challengeText, bool show, int rewardGold)
+    private static string ChallengeAndGoblinText(int totalBonus)
+    {
+        return Loc.F("Défi + Gobelin doré : {0}", "<color=" + RewardGoldHex + ">" + ChallengeManager.FormatRewardGold(totalBonus) + "</color>");
+    }
+
+    private readonly List<CanvasGroup> _victoryExtraChips = new List<CanvasGroup>();
+    private CanvasGroup _victoryFirstWinChip;
+    private const float ChipFadeDuration = 0.35f, ChipStagger = 0.15f;
+
+    private static IEnumerator FadeInChip(CanvasGroup group)
+    {
+        for (float t = 0f; t < ChipFadeDuration && group != null; t += Time.unscaledDeltaTime)
+        {
+            group.alpha = t / ChipFadeDuration;
+            yield return null;
+        }
+        if (group != null) group.alpha = 1f;
+    }
+
+    private static void PrepareChallengeChip(TextMeshProUGUI challengeText, bool show, int rewardGold, int goldenBonus = 0)
     {
         GameObject chipRoot = ChallengeChipRoot(challengeText);
         if (chipRoot == null) return;
         chipRoot.SetActive(show);
         if (!show) return;
-        challengeText.text = ChallengeRewardText(rewardGold);
+        challengeText.text = goldenBonus > 0 ? ChallengeAndGoblinText(rewardGold + goldenBonus) : ChallengeRewardText(rewardGold);
         // Fond sombre : l'or (#FFD700) serait invisible sur l'ancien fond jaune du chip (#FFC94D).
         if (challengeText.transform.parent != null && challengeText.transform.parent.TryGetComponent(out Image chipBg)) chipBg.color = ChipDarkBg;
         challengeText.color = ChipLightText;
@@ -4460,9 +4539,10 @@ public class GameUI : MonoBehaviour
         // AJOUTÉ (2026-10-26) - cadre d'infos : stats, chip de défi, aperçu du prochain déblocage (voir EnsureEndInfoBox).
         EndInfoBox gameOverInfo = EnsureEndInfoBox(_gameOverPanel, _statsText, _gameOverChallengeText, _gameOverNextUnlockText);
         FillEndInfoStats(gameOverInfo, mins, secs, killCount, level, bossKillCount);
-        PrepareChallengeChip(_gameOverChallengeText, challengeCompleted && totalGold > baseGold, challengeRewardGold);
+        bool gameOverChipShown = challengeCompleted && totalGold > baseGold;
         int goldenBonus = GoldenGoblinBonus();
-        GameObject goldenChip = PrepareGoldenChip(_gameOverChallengeText, goldenBonus);
+        PrepareChallengeChip(_gameOverChallengeText, gameOverChipShown, challengeRewardGold, goldenBonus);
+        GameObject goldenChip = PrepareGoldenChip(_gameOverChallengeText, gameOverChipShown ? 0 : goldenBonus);
         PrepareNextUnlockText();
         LayoutEndInfoBox(_gameOverPanel, gameOverInfo);
 

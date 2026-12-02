@@ -800,7 +800,7 @@
 751| POJAWIA SIĘ ODŁAMEK!
 752| Zbierz go, aby wywołać Zaćmienie.
 753| ZAĆMIENIE
-754| Twoje obrażenia rosną, ale wrogów przybywa.
+754| Twoje obrażenia rosną, ale liczba wrogów też.
 755| ŚWIT
 756| Odłamki zaćmienia: +{0}
 757| Zaćmienie
@@ -833,3 +833,4 @@
 782| Twój podstawowy atak strzela dwa razy z rzędu
 783| Twój podstawowy atak strzela trzy razy z rzędu
 784| Twój podstawowy atak staje się ciągłym strumieniem
+785| Wyzwanie + Złoty Goblin: {0}

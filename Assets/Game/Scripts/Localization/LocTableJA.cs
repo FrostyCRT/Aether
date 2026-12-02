@@ -320,7 +320,7 @@ public static class LocTableJA
         { "Le Cristal est chargé : {0} déclenche l'Ultime. Il blesse tous les ennemis, les ralentit et attire toutes les gemmes au sol.", "クリスタル充填完了：{0}で必殺技を発動します。すべての敵にダメージを与えて減速させ、地面の宝石をすべて引き寄せます。" },
         { "ENTRAÎNEMENT TERMINÉ", "訓練完了" }, { "Vous connaissez l'essentiel. Les vraies parties vous attendent.", "基本はこれで完了です。本番の戦闘が待っています。" },
         { "Passer l'entraînement", "訓練をスキップ" }, { "Déplacez-vous avec {0}.", "{0}で移動します。" }, { "UN ÉCLAT APPARAÎT !", "欠片が出現した！" },
-        { "Allez le ramasser pour déclencher l'Éclipse.", "拾って皆既日食を起こそう。" }, { "ÉCLIPSE", "皆既日食" }, { "Vos dégâts augmentent, mais les ennemis affluent.", "ダメージが上がるが、敵も押し寄せる。" },
+        { "Allez le ramasser pour déclencher l'Éclipse.", "拾って皆既日食を起こそう。" }, { "ÉCLIPSE", "皆既日食" }, { "Vos dégâts augmentent, mais le nombre d'ennemis aussi.", "ダメージが上がるが、敵の数も増える。" },
         { "LE JOUR SE LÈVE", "夜が明ける" }, { "Éclats de l'éclipse : +{0}", "日食の欠片：+{0}" }, { "Éclipse", "日食" }, { "+{0} éclats gagnés", "欠片 +{0} 個獲得" },
         { "Achetés avec de l'Or", "ゴールドで購入" }, { "GOBELIN DORÉ !", "ゴールデンゴブリン！" }, { "Rattrapez-le avant qu'il ne s'échappe !", "逃げられる前に捕まえよう！" },
         { "TROP TARD !", "遅かった！" }, { "Le Gobelin doré s'est échappé.", "ゴールデンゴブリンに逃げられた。" }, { "GOBELIN DORÉ ATTRAPÉ !", "ゴールデンゴブリンを捕まえた！" },
@@ -336,5 +336,6 @@ public static class LocTableJA
         // ======================================================== Tir de base en 3 paliers : Double Tir, Triple Tir, Déluge (2026-11-25) ----
         { "Triple Tir", "トリプルショット" }, { "Déluge", "大洪水" }, { "Ton tir de base tire deux fois de suite", "通常攻撃が2回連続で発射される" },
         { "Ton tir de base tire trois fois de suite", "通常攻撃が3回連続で発射される" }, { "Ton tir de base devient un jet continu", "通常攻撃が途切れない奔流になる" },
+        { "Défi + Gobelin doré : {0}", "チャレンジ＋黄金のゴブリン：{0}" },
     };
 }

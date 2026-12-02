@@ -530,7 +530,7 @@ public static class LocTableEN
         { "UN ÉCLAT APPARAÎT !", "A SHARD APPEARS!" },
         { "Allez le ramasser pour déclencher l'Éclipse.", "Go and grab it to trigger the Eclipse." },
         { "ÉCLIPSE", "ECLIPSE" },
-        { "Vos dégâts augmentent, mais les ennemis affluent.", "Your damage increases, but enemies pour in." },
+        { "Vos dégâts augmentent, mais le nombre d'ennemis aussi.", "Your damage increases, but so does the number of enemies." },
         { "LE JOUR SE LÈVE", "DAWN BREAKS" },
         { "Éclats de l'éclipse : +{0}", "Eclipse shards: +{0}" },
         { "Éclipse", "Eclipse" },
@@ -566,6 +566,7 @@ public static class LocTableEN
         { "Ton tir de base tire deux fois de suite", "Your basic attack fires twice in a row" },
         { "Ton tir de base tire trois fois de suite", "Your basic attack fires three times in a row" },
         { "Ton tir de base devient un jet continu", "Your basic attack becomes a continuous stream" },
+        { "Défi + Gobelin doré : {0}", "Challenge + Golden Goblin: {0}" },
         // ==== SECTIONS SUIVANTES ====
     };
 }

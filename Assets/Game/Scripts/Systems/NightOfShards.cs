@@ -327,7 +327,7 @@ public class NightOfShards : MonoBehaviour
         BuildPlayerLight();
         if (GameUI.Instance != null)
             GameUI.Instance.ShowEventBanner(Loc.T("ÉCLIPSE"), NightBlue,
-                Loc.T("Vos dégâts augmentent, mais les ennemis affluent."), 2.4f);
+                Loc.T("Vos dégâts augmentent, mais le nombre d'ennemis aussi."), 2.4f);
         ApplyNight(0f);
     }
 

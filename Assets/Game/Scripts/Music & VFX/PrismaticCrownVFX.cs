@@ -16,8 +16,8 @@ using UnityEngine;
 // Racine jamais enfant du joueur : posée chaque image au SOL (hauteur absolue), rotation monde nulle.
 public class PrismaticCrownVisual : MonoBehaviour
 {
-    public static readonly Color Prism = new Color(0.35f, 0.95f, 0.85f);
-    public static readonly Color WhiteHot = new Color(0.92f, 1f, 0.98f);
+    public static readonly Color Prism = new Color(0.46f, 0.74f, 0.68f);   // adouci (2026-11-28 : « lumière trop néon »)
+    public static readonly Color WhiteHot = new Color(0.86f, 0.92f, 0.88f);
     private static readonly Color DeepTeal = new Color(0.05f, 0.42f, 0.42f);
 
     private const float BeamY = 0.15f;
@@ -130,14 +130,14 @@ public class PrismaticCrownVisual : MonoBehaviour
             SpriteRenderer glow = _crystalGlows[i];
             glow.transform.localPosition = local + Vector3.up * 0.06f;
             FXSprites.SetFlat(glow, 2.6f * (1f + 0.8f * chargeEase + 0.6f * _flash), 0f);
-            glow.color = FXSprites.A(Color.Lerp(Prism, WhiteHot, chargeEase), 0.5f + 0.35f * chargeEase + 0.3f * _flash);
+            glow.color = FXSprites.A(Color.Lerp(Prism, WhiteHot, chargeEase), 0.24f + 0.26f * chargeEase + 0.2f * _flash);
 
             // Rayon vers le cristal suivant : ondulation de largeur décalée par arête, blanchit pendant la charge.
             float shimmer = 1f + 0.12f * Mathf.Sin(time * 7f + i * 2.1f);
             Vector3 p0 = local + Vector3.up * BeamY;
             Vector3 p1 = nextLocal + Vector3.up * BeamY;
             SetBeam(_rimGlow[i], p0, p1, 0.75f * shimmer * (1f + 0.3f * chargeEase), FXSprites.A(Prism, 0.42f + 0.25f * density01));
-            SetBeam(_rimCore[i], p0, p1, 0.16f * shimmer, FXSprites.A(Color.Lerp(new Color(0.75f, 1f, 0.97f), WhiteHot, chargeEase), 0.95f));
+            SetBeam(_rimCore[i], p0, p1, 0.11f * shimmer, FXSprites.A(Color.Lerp(new Color(0.70f, 0.88f, 0.82f), WhiteHot, chargeEase), 0.82f));
 
             if (!laserOn) continue;
 

@@ -11,10 +11,10 @@ public static class LightningChainUtility
 
     // Déclenche une chaîne à partir de "firstTarget" déjà touché (il encaisse aussi les dégâts du 1er palier, comme
     // WeaponLightningChain). baseDamage = dégâts du 1er impact ; chaque saut suivant fait x0,7 le précédent.
-    public static void Trigger(MonoBehaviour host, Transform firstTarget, float baseDamage, int maxChains, float chainRange)
+    public static void Trigger(MonoBehaviour host, Transform firstTarget, float baseDamage, int maxChains, float chainRange, bool bolts3D = false, float boltScale = 1f)
     {
         if (host == null || !host.isActiveAndEnabled || firstTarget == null) return;
-        host.StartCoroutine(ChainRoutine(host.transform.position, firstTarget, baseDamage, maxChains, chainRange));
+        host.StartCoroutine(ChainRoutine(host.transform.position, firstTarget, baseDamage, maxChains, chainRange, bolts3D, boltScale));
     }
 
     // AJOUTE (2026-09-27, retour utilisateur) - même teinte que WeaponLightningChain (voir son commentaire) :
@@ -30,7 +30,7 @@ public static class LightningChainUtility
     // joueur) : la chaîne le frappait dès sa première image, à l'endroit où il venait d'apparaître. Chaque cible est
     // désormais retenue avec son numéro de vie (EnemyBase.Life) et la chaîne s'arrête si ce n'est plus le même ennemi
     // vivant. Les éclairs partent de la POSITION du coup précédent, plus de l'objet (qui pouvait avoir été déplacé).
-    private static System.Collections.IEnumerator ChainRoutine(Vector3 origin, Transform firstTarget, float baseDamage, int maxChains, float chainRange)
+    private static System.Collections.IEnumerator ChainRoutine(Vector3 origin, Transform firstTarget, float baseDamage, int maxChains, float chainRange, bool bolts3D, float boltScale)
     {
         List<GameObject> hit = new List<GameObject>();
         Transform current = firstTarget;
@@ -49,8 +49,14 @@ public static class LightningChainUtility
             // MODIFIE (2026-09-27, retour utilisateur : "un effet... qu'on voit quand la foudre frappe, et
             // qu'on voit le ricochet entre ennemis") - remplace le Debug.DrawLine (invisible hors Scene view de
             // l'éditeur) par un vrai éclair visible en jeu (LightningBoltVFX) + un flash au point d'impact.
-            LightningBoltVFX.SpawnBolt(from, at, _lightningVfxColor);
-            LightningBoltVFX.SpawnStrikeFlash(at, _lightningVfxColor);
+            // 2026-11-29 - le sort Foudre a ses éclairs en relief ; les fusions gardent pour l'instant le trait
+            if (bolts3D && i == 0) LightningBolt3D.Cast(from, at, boltScale);
+            else if (bolts3D) LightningBolt3D.Jump(from, at, boltScale);
+            else
+            {
+                LightningBoltVFX.SpawnBolt(from, at, _lightningVfxColor);
+                LightningBoltVFX.SpawnStrikeFlash(at, _lightningVfxColor);
+            }
             hit.Add(current.gameObject);
             from = at;
 

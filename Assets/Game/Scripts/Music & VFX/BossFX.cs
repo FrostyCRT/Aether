@@ -49,6 +49,7 @@ public class BossFX : MonoBehaviour
     private Vector3 _pillarBase;
 
     // Mort
+    private BossShatterFX _shatter;   // les pièces 3D (2026-11-29)
     private Transform _target;
     private Vector3 _basePos;
     private Vector3 _baseScale;
@@ -143,12 +144,8 @@ public class BossFX : MonoBehaviour
         _glowColor = glowColor;
         _pb = new MaterialPropertyBlock();
 
-        // Coup d'éclat initial.
-        Vector3 ground = new Vector3(_basePos.x, 0f, _basePos.z);
-        Vector3 mid = ground + Vector3.up * 1.2f;
-        StartFlash(mid, _radius * 2.5f, 0.3f);
-        ExpandingRingVFX.Spawn(ground + Vector3.up * 0.15f, _radius * 2.2f, FXSprites.A(_bright, 0.85f), 0.5f);
-        Burst(mid, 40, 4f, 11f, 0.9f, 0.5f, 1.0f, 0.12f, 0.3f, 12f);
+        // Coup d'éclat initial : les cristaux percent le sol et les éclats commencent à se détacher (BossShatterFX).
+        _shatter = BossShatterFX.Create(_basePos, _radius, color, _dur);
         // AJOUTÉ (2026-10-05) - coup d'éclat initial de la mort du boss : doit cogner fort.
         CameraShakeFX.Shake(0.55f);
 
@@ -160,6 +157,11 @@ public class BossFX : MonoBehaviour
     // Boucle
     // ------------------------------------------------------------------
 
+    // jeu figé mais la mort d'un boss doit finir : choix de compétence, ou écran de fin
+    public static bool KeepsPlayingWhileFrozen => Time.timeScale == 0f
+        && ((LevelUpManager.Instance != null && LevelUpManager.Instance.IsChoosing)
+            || (GameManager.Instance != null && GameManager.Instance.IsGameOver));
+
     private void Update()
     {
         float dt = Time.deltaTime;
@@ -167,7 +169,7 @@ public class BossFX : MonoBehaviour
         // mais pendant la sélection, l'animation du boss qui est en train de trembler pour disparaitre continue, il faut
         // [...] qu'elle se termine même quand il y a un level up") - pendant un écran de choix de compétence (jeu figé),
         // la mort du boss continue en temps réel jusqu'à son final ; elle reste figée dans le menu Pause.
-        if (_mode == Mode.Death && Time.timeScale == 0f && LevelUpManager.Instance != null && LevelUpManager.Instance.IsChoosing)
+        if (_mode == Mode.Death && KeepsPlayingWhileFrozen)
             dt = Time.unscaledDeltaTime;
         // AJOUTÉ (2026-11-21) - l'arrivée se joue en temps réel pendant le gel de l'arrivée du boss (BossIntro).
         if (_mode == Mode.Arrival && BossIntro.Active) dt = Time.unscaledDeltaTime;
@@ -205,25 +207,13 @@ public class BossFX : MonoBehaviour
                 Vector3 jitter = new Vector3(Random.Range(-1f, 1f), 0f, Random.Range(-1f, 1f)) * amp;
                 _target.position = _basePos + jitter;
 
-                // Rétrécissement final (ease-in cubique).
+                // Juste avant d'éclater, il se contracte puis se gonfle d'un coup.
                 float sk = Mathf.Clamp01((k - jitterEnd) / (1f - jitterEnd));
-                float scale = Mathf.Max(0.001f, 1f - sk * sk * sk);
+                float scale = sk < 0.75f ? 1f - 0.12f * (sk / 0.75f) : Mathf.Lerp(0.88f, 1.15f, (sk - 0.75f) / 0.25f);
                 _target.localScale = _baseScale * scale;
 
-                // Embrasement du corps.
+                // Embrasement du corps (contenu : au-delà, il devenait une silhouette blanche).
                 SetGlow(k);
-
-                // Braises qui montent, de plus en plus nombreuses.
-                _sparkAccum += Mathf.Lerp(20f, 70f, k) * dt;
-                while (_sparkAccum >= 1f)
-                {
-                    _sparkAccum -= 1f;
-                    Vector2 p = Random.insideUnitCircle * _radius * 0.6f;
-                    Vector3 origin = new Vector3(_basePos.x + p.x, 0.3f, _basePos.z + p.y);
-                    Color c = Color.Lerp(_bright, _hot, Random.value);
-                    Emit(origin, new Vector3(Random.Range(-0.6f, 0.6f), Random.Range(2.5f, 5.5f), Random.Range(-0.6f, 0.6f)),
-                        Random.Range(0.6f, 1.1f), Random.Range(0.1f, 0.24f), 0f, c);
-                }
 
                 if (_t >= _dur) Finale();
             }
@@ -233,17 +223,12 @@ public class BossFX : MonoBehaviour
     private void Finale()
     {
         _finaleDone = true;
-
-        Vector3 ground = new Vector3(_basePos.x, 0f, _basePos.z);
-        Vector3 mid = ground + Vector3.up * 1.4f;
-
-        StartFlash(mid, _radius * 5.5f, 0.5f);
-        StartPillar(ground, _radius * 3.5f, _radius * 1.1f, 0.8f);
-        ExpandingRingVFX.Spawn(ground + Vector3.up * 0.15f, _radius * 3.6f, FXSprites.A(_bright, 0.9f), 0.6f);
-        ExpandingRingVFX.Spawn(ground + Vector3.up * 0.15f, _radius * 2.0f, FXSprites.A(_hot, 0.8f), 0.4f);
-        Burst(mid, 90, 5f, 14f, 0.9f, 0.7f, 1.3f, 0.14f, 0.34f, 12f);
+        if (_shatter != null) _shatter.Burst();
         // AJOUTÉ (2026-10-05) - LE grand final : la plus grosse secousse du jeu, à la mesure du moment.
         CameraShakeFX.Shake(0.9f);
+
+        // la mare du Lotus se retire en douceur au lieu de disparaître d'un coup avec lui
+        if (_target != null && _target.TryGetComponent(out LotusSourceFX lotus)) lotus.ReleasePond();
 
         if (_target != null) Destroy(_target.gameObject);
         _target = null;
@@ -253,7 +238,7 @@ public class BossFX : MonoBehaviour
     {
         if (_glowRenderer == null) return;
         _glowRenderer.GetPropertyBlock(_pb);
-        _pb.SetColor(_glowProp, _glowColor * Mathf.Lerp(0f, 5f, k));
+        _pb.SetColor(_glowProp, _glowColor * Mathf.Lerp(0f, 1.6f, k * k));
         _glowRenderer.SetPropertyBlock(_pb);
     }
 

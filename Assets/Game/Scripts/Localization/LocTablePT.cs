@@ -370,7 +370,7 @@ public static class LocTablePT
         { "ENTRAÎNEMENT TERMINÉ", "TREINAMENTO CONCLUÍDO" }, { "Vous connaissez l'essentiel. Les vraies parties vous attendent.", "Você já conhece o essencial. As partidas de verdade esperam por você." },
         { "Passer l'entraînement", "Pular o treinamento" }, { "Déplacez-vous avec {0}.", "Mova-se com {0}." }, { "UN ÉCLAT APPARAÎT !", "UM FRAGMENTO APARECE!" },
         { "Allez le ramasser pour déclencher l'Éclipse.", "Vá buscá-lo para desencadear o Eclipse." }, { "ÉCLIPSE", "ECLIPSE" },
-        { "Vos dégâts augmentent, mais les ennemis affluent.", "Seu dano aumenta, mas os inimigos chegam em massa." }, { "LE JOUR SE LÈVE", "O DIA AMANHECE" },
+        { "Vos dégâts augmentent, mais le nombre d'ennemis aussi.", "Seu dano aumenta, mas o número de inimigos também." }, { "LE JOUR SE LÈVE", "O DIA AMANHECE" },
         { "Éclats de l'éclipse : +{0}", "Fragmentos do eclipse: +{0}" }, { "Éclipse", "Eclipse" }, { "+{0} éclats gagnés", "+{0} fragmentos ganhos" },
         { "Achetés avec de l'Or", "Compradas com ouro" }, { "GOBELIN DORÉ !", "GOBLIN DOURADO!" }, { "Rattrapez-le avant qu'il ne s'échappe !", "Pegue-o antes que ele fuja!" },
         { "TROP TARD !", "TARDE DEMAIS!" }, { "Le Gobelin doré s'est échappé.", "O goblin dourado fugiu." }, { "GOBELIN DORÉ ATTRAPÉ !", "GOBLIN DOURADO CAPTURADO!" },
@@ -387,5 +387,6 @@ public static class LocTablePT
         // ======================================================== Tir de base en 3 paliers : Double Tir, Triple Tir, Déluge (2026-11-25) ----
         { "Triple Tir", "Tiro Triplo" }, { "Déluge", "Dilúvio" }, { "Ton tir de base tire deux fois de suite", "Seu ataque básico dispara duas vezes seguidas" },
         { "Ton tir de base tire trois fois de suite", "Seu ataque básico dispara três vezes seguidas" }, { "Ton tir de base devient un jet continu", "Seu ataque básico vira um jato contínuo" },
+        { "Défi + Gobelin doré : {0}", "Desafio + Goblin Dourado: {0}" },
     };
 }

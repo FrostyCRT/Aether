@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 
 // Instance poolée spawnée par WeaponMudPuddle. Reste statique au sol pendant _duration,
@@ -139,6 +139,21 @@ public class MudPuddleZone : MonoBehaviour
         }
     }
 
+    // MODIFIÉ (2026-11-28, retour utilisateur : « les dégâts doivent être infligés que sur le modèle 3D, pas sur de
+    // l'invisible à côté ») - avant, effleurer la zone avec la boîte de collision suffisait. Il faut maintenant que le
+    // centre de l'ennemi soit sur la boue visible (boss, très larges : leur point le plus proche).
+    public const float EdgeRatio = 0.92f;   // bord de la flaque dans le shader Aether/MudPool
+
+    private bool StandsInMud(Collider hit)
+    {
+        Vector3 point = hit.transform.position;
+        if (hit.GetComponentInParent<BossBase>() != null) point = hit.ClosestPoint(transform.position);
+        point -= transform.position;
+        point.y = 0f;
+        float reach = _currentRadius * EdgeRatio;
+        return point.sqrMagnitude <= reach * reach;
+    }
+
     private void Tick()
     {
         _inRangeThisTick.Clear();
@@ -151,6 +166,7 @@ public class MudPuddleZone : MonoBehaviour
         {
             Collider hit = _overlapBuffer[i];
             if (hit == null || !hit.CompareTag("Enemy")) continue;
+            if (!StandsInMud(hit)) continue;
 
             int enemyId = hit.GetInstanceID();
             if (_inRangeThisTick.Contains(enemyId)) continue;

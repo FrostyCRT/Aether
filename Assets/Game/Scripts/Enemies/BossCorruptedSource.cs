@@ -48,8 +48,6 @@ public class BossCorruptedSource : BossBase
     // moins mobile ») - délai minimum entre deux Frappes ; pendant ce délai, une autre attaque est choisie à la place.
     [SerializeField] private float _strikeCooldown = 10f;
     private float _lastStrikeTime = -999f;
-    // OBSOLÈTE (2026-10-03) : remplacé par GroundTelegraphFX (zone de danger animée construite en code). Peut rester vide.
-    [SerializeField] private GameObject _strikeTelegraphPrefab;
     [Tooltip("Couleur du signal de la Frappe (zone d'impact au sol).")]
     [SerializeField] private Color _strikeTelegraphColor = new Color(1f, 0.28f, 0.18f, 1f);
 
@@ -58,8 +56,6 @@ public class BossCorruptedSource : BossBase
     [SerializeField] private float _waveMaxRadius = 9f;
     [SerializeField] private float _slowDuration = 3f;
     [SerializeField] private float _slowMultiplier = 0.4f;
-    // OBSOLÈTE (2026-10-03) : remplacé par GroundTelegraphFX (onde animée construite en code). Peut rester vide.
-    [SerializeField] private GameObject _waveRingPrefab;
     [Tooltip("Couleur de l'onde de la Vague de Corruption.")]
     [SerializeField] private Color _waveColor = new Color(0.62f, 0.28f, 1f, 1f);
 
@@ -67,7 +63,6 @@ public class BossCorruptedSource : BossBase
     [SerializeField] private float _diveCheckInterval = 4f;
     [SerializeField] private float _repositionTelegraphDuration = 0.6f; // fissures avant le départ
     [SerializeField] private float _repositionTravelDuration = 1f;
-    [SerializeField] private GameObject _crackTrailPrefab; // fissures qui suivent le trajet, purement visuel
     [SerializeField] private GameObject _resurfaceBurstPrefab;
     [SerializeField] private float _resurfaceBurstRadius = 3f;
     [SerializeField] private float _resurfaceBurstDamage = 15f;
@@ -78,10 +73,6 @@ public class BossCorruptedSource : BossBase
     [SerializeField] private GameObject _miniBoss1Prefab;
     [SerializeField] private GameObject _miniBoss2Prefab;
     [SerializeField] private float _summonWindupDuration = 2f;
-    // OBSOLÈTE (2026-10-01) : l'ancien cercle violet simple. Remplacé par SummonPortalFX (effet construit en code, voir
-    // la section "Invocation — effet visuel" juste en dessous). Champ conservé uniquement pour ne pas casser la
-    // sérialisation du prefab : il peut être laissé vide, il n'est plus utilisé.
-    [SerializeField] private GameObject _riftPortalPrefab;
     [SerializeField] private float _summonedVisualScale = 0.75f; // MODIFIÉ — remplace _miniBossVisualChildName, était 0.6f codé en dur
     // AJOUTE (2026-09-15) - delai minimum entre deux Invocations : avant,
     // seule la presence d'un mini-boss VIVANT bloquait un nouveau Summon
@@ -118,8 +109,6 @@ public class BossCorruptedSource : BossBase
     [SerializeField] private float _implosionPullForce = 15f;
     [SerializeField] private float _implosionRadius = 10f;
     [SerializeField] private float _implosionDamage = 40f;
-    // OBSOLÈTE (2026-10-03) : remplacé par GroundTelegraphFX (zone qui se remplit + anneaux qui aspirent vers le centre).
-    [SerializeField] private GameObject _implosionWarningPrefab;
     [Tooltip("Couleur du signal de l'Implosion.")]
     [SerializeField] private Color _implosionColor = new Color(0.78f, 0.22f, 1f, 1f);
 
@@ -360,6 +349,8 @@ public class BossCorruptedSource : BossBase
         return Mathf.Max(0f, Vector3.Dot(d, transform.forward));
     }
 
+    private const float BiteSnapDelay = 0.63f;   // 0,45 x 1,4 s (Blender/lotus_rig.py, clip_bite)
+
     private IEnumerator RearingStrikeAttack()
     {
         _lockRotation = true;
@@ -386,12 +377,15 @@ public class BossCorruptedSource : BossBase
         GroundTelegraphFX telegraph = GroundTelegraphFX.Spawn(impactPos, _strikeImpactRadius, _strikeTelegraphColor, GroundTelegraphFX.Style.Zone);
         Track(telegraph.gameObject);
 
+        // la préparation est raccourcie du temps que les pétales mettent à claquer après l'atterrissage : l'alerte totale
+        // avant les dégâts ne change pas
+        float windup = Mathf.Max(0.5f, _rearWindupDuration - BiteSnapDelay);
         float t = 0f;
-        while (t < _rearWindupDuration)
+        while (t < windup)
         {
             t += Time.deltaTime;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRot, _bodyRotationSpeed * 2f * Time.deltaTime);
-            if (telegraph != null) telegraph.SetProgress(t / _rearWindupDuration);
+            if (telegraph != null) telegraph.SetProgress(t / windup);
             yield return null;
         }
 
@@ -428,9 +422,10 @@ public class BossCorruptedSource : BossBase
             if (telegraph != null) telegraph.SetProgress(1f);
             yield return null;
         }
-        _contactDamageSuppressed = false;
-
+        // MODIFIÉ (2026-11-28) - dégâts au claquement des pétales (45 % du clip « Bite »), pas à l'atterrissage
         if (_animator != null) _animator.SetTrigger("Bite");
+        yield return new WaitForSeconds(BiteSnapDelay);
+        _contactDamageSuppressed = false;
         if (telegraph != null) telegraph.Impact();
 
         Collider[] hits = Physics.OverlapSphere(new Vector3(impactPos.x, endPos.y, impactPos.z), _strikeImpactRadius);
@@ -483,16 +478,23 @@ public class BossCorruptedSource : BossBase
     // position proche du joueur. Télégraphié par des fissures qui suivent le trajet.
     private IEnumerator LeashWatcher()
     {
+        // MODIFIÉ (2026-11-28, retour utilisateur : « quand on s'éloigne trop il ne fait plus son déplacement ») - actif dans les
+        // DEUX phases ; contrôle toutes les 0,5 s (avant : à intervalle long, il tombait souvent pendant une attaque), puis
+        // _diveCheckInterval secondes de recharge après un déplacement.
+        var poll = new WaitForSeconds(0.5f);
         while (_currentHealth > 0f)
         {
-            yield return new WaitForSeconds(_diveCheckInterval);
+            yield return poll;
 
-            if (!_isPhase2 || _isRepositioning || _isAttacking) continue;
+            if (_isRepositioning || _isAttacking) continue;
             if (GameManager.Instance != null && (GameManager.Instance.IsPaused || GameManager.Instance.IsGameOver)) continue;
 
             float dist = Vector3.Distance(transform.position, AimTarget.position);
             if (dist > _anchorLeashRadius)
+            {
                 yield return StartCoroutine(RepositionSlither());
+                yield return new WaitForSeconds(_diveCheckInterval);
+            }
         }
     }
 
@@ -510,12 +512,8 @@ public class BossCorruptedSource : BossBase
         targetPos = MapBoundaryUtils.ClampToZone(new Vector3(targetPos.x, transform.position.y, targetPos.z));
         Vector3 travel = targetPos - transform.position; travel.y = 0f;
         Quaternion targetRot = travel.sqrMagnitude > 0.01f ? Quaternion.LookRotation(travel.normalized) : transform.rotation;
-        GroundTelegraphFX arrival = GroundTelegraphFX.Spawn(targetPos, _resurfaceBurstRadius, _waveColor, GroundTelegraphFX.Style.Zone);
+        GroundTelegraphFX arrival = GroundTelegraphFX.Spawn(targetPos, _resurfaceBurstRadius, _strikeTelegraphColor, GroundTelegraphFX.Style.Zone); // même zone que la Frappe
         Track(arrival.gameObject);
-
-        GameObject crackTrail = null;
-        if (_crackTrailPrefab != null)
-            crackTrail = Track(Instantiate(_crackTrailPrefab, transform.position, targetRot));
 
         float telegraphElapsed = 0f;
         while (telegraphElapsed < _repositionTelegraphDuration)
@@ -535,11 +533,9 @@ public class BossCorruptedSource : BossBase
         {
             elapsed += Time.deltaTime;
             transform.position = Vector3.Lerp(startPos, targetPos, elapsed / _repositionTravelDuration);
-            if (crackTrail != null) crackTrail.transform.position = transform.position;
             yield return null;
         }
 
-        if (crackTrail != null) Destroy(crackTrail);
         _contactDamageSuppressed = false;
         if (arrival != null) arrival.Impact();
 
@@ -847,6 +843,20 @@ public class BossCorruptedSource : BossBase
     // ForceKill() (sa propre Die() ne redéclenche jamais OnBossDied() elle-même, voir IsSummoned dans BossBase) :
     // la Victoire ne se déclenche donc qu'une fois le mini-boss déjà mort (XP/kill comptés), même si sa propre
     // séquence de mort visuelle continue en arrière-plan.
+    protected override void EnterIdlePose()
+    {
+        foreach (GameObject effect in _transientEffects)
+            if (effect != null) Destroy(effect);
+        _transientEffects.Clear();
+        _isRepositioning = false;
+        if (_animator == null) return;
+        _animator.SetBool("IsCoiling", false);
+        _animator.ResetTrigger("Slither");
+        _animator.ResetTrigger("Bite");
+        _animator.ResetTrigger("Dance");
+        _animator.CrossFade("Idle", 0.3f);
+    }
+
     protected override void Die()
     {
         if (MiniBossAlive)

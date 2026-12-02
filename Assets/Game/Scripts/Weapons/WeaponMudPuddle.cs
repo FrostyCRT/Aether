@@ -8,7 +8,7 @@ public class WeaponMudPuddle : MonoBehaviour
     [SerializeField] private float _spawnInterval = 4f;
     [SerializeField] private float _puddleDuration = 3f;
     // MODIFIE - 1.3 -> 1.8 (+38%), flaques agrandies a la demande de l'utilisateur.
-    [SerializeField] private float _puddleRadius = 1.8f;
+    [SerializeField] private float _puddleRadius = 2.05f;   // 2026-11-29 : « légèrement plus grande » (était 1,8)
     [SerializeField] private float _slowMultiplier = 0.6f; // -40%
 
     [Tooltip("Dégâts par seconde infligés par une flaque. Le doc de design ne mentionnait que du ralentissement — ce léger DPS a été ajouté pour que l'upgrade ait une contribution offensive sur 15 min, cohérent avec la fusion 'Marécage Maudit' qui parle de DPS accru. Mets à 0 si tu préfères un pur outil de contrôle.")]
@@ -29,7 +29,6 @@ public class WeaponMudPuddle : MonoBehaviour
     [SerializeField] private int _puddleCount = 3;
 
     [Header("Références")]
-    [SerializeField] private GameObject _puddlePrefab;
 
     private float _waveTimer = 0f;
     private readonly List<GameObject> _activePuddles = new List<GameObject>();
@@ -46,10 +45,8 @@ public class WeaponMudPuddle : MonoBehaviour
         }
     }
 
-    public void Init(GameObject puddlePrefab)
-    {
-        _puddlePrefab = puddlePrefab;
-    }
+    // 2026-12-02 : plus de prefab passé (les flaques viennent du pool « MudPuddleZone »)
+    public void Init() { }
 
     public void AddPuddle()
     {
@@ -80,7 +77,7 @@ public class WeaponMudPuddle : MonoBehaviour
 
     private void SpawnWave()
     {
-        if (ObjectPool.Instance == null || _puddlePrefab == null) return;
+        if (ObjectPool.Instance == null) return;
 
         ForceExpireAllActivePuddles();
 

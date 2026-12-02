@@ -370,7 +370,7 @@ public static class LocTableDE
         { "ENTRAÎNEMENT TERMINÉ", "TRAINING ABGESCHLOSSEN" }, { "Vous connaissez l'essentiel. Les vraies parties vous attendent.", "Du kennst nun das Wichtigste. Die echten Runs warten." },
         { "Passer l'entraînement", "Training überspringen" }, { "Déplacez-vous avec {0}.", "Bewege dich mit {0}." }, { "UN ÉCLAT APPARAÎT !", "EIN SPLITTER ERSCHEINT!" },
         { "Allez le ramasser pour déclencher l'Éclipse.", "Hol ihn dir, um die Finsternis auszulösen." }, { "ÉCLIPSE", "FINSTERNIS" },
-        { "Vos dégâts augmentent, mais les ennemis affluent.", "Dein Schaden steigt, aber die Gegner strömen herbei." },
+        { "Vos dégâts augmentent, mais le nombre d'ennemis aussi.", "Dein Schaden steigt, aber auch die Zahl der Gegner." },
         { "LE JOUR SE LÈVE", "DER TAG ERWACHT" }, { "Éclats de l'éclipse : +{0}", "Finsternis-Splitter: +{0}" }, { "Éclipse", "Finsternis" },
         { "+{0} éclats gagnés", "+{0} Splitter erhalten" }, { "Achetés avec de l'Or", "Mit Gold gekauft" }, { "GOBELIN DORÉ !", "GOLDGOBLIN!" },
         { "Rattrapez-le avant qu'il ne s'échappe !", "Schnapp ihn dir, bevor er entkommt!" }, { "TROP TARD !", "ZU SPÄT!" },
@@ -388,5 +388,6 @@ public static class LocTableDE
         // ======================================================== Tir de base en 3 paliers : Double Tir, Triple Tir, Déluge (2026-11-25) ----
         { "Triple Tir", "Dreifachschuss" }, { "Déluge", "Sintflut" }, { "Ton tir de base tire deux fois de suite", "Dein Standardangriff feuert zweimal hintereinander" },
         { "Ton tir de base tire trois fois de suite", "Dein Standardangriff feuert dreimal hintereinander" }, { "Ton tir de base devient un jet continu", "Dein Standardangriff wird zu einem Dauerstrahl" },
+        { "Défi + Gobelin doré : {0}", "Herausforderung + Goldener Goblin: {0}" },
     };
 }

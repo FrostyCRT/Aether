@@ -40,6 +40,10 @@ public class EnemyProjectile : MonoBehaviour
     //  - Source corrompue (Serpent de la Faille, obsidienne) = ÉCLAT D'OBSIDIENNE effilé à cœur bordeaux sourd, pointe dans
     //    le sens du tir, vrille sur l'axe de vol ; ses cristaux de pulsation sont à cœur INDIGO (nuance voulue : on ne doit
     //    pas confondre les cristaux et leurs tirs). Vapeur verte retirée.
+    // REFAIT (2026-11-28, retour utilisateur : « fais simple comme les projectiles de l'ennemi shooter et de la bulbe [...] tu
+    // changes légèrement la couleur » - les modèles très détaillés cachaient le boss) :
+    //  - Dragon = le globe liquide du Gobelin, en gris nuit à reflets argent (mêmes mouvements : étiré, ondule, vrille) ;
+    //  - Cerf = la spore duveteuse du Bulbe, en blanc crème (même culbute).
     public enum Look { Plain, Venom, Spore, BossDragon, BossDeer, BossSource }
     [SerializeField] private Transform _bossDragonVisual;
     [SerializeField] private Transform _bossDeerVisual;
@@ -63,6 +67,11 @@ public class EnemyProjectile : MonoBehaviour
     private static float _sporeNightApplied = -1f;
     private Vector3 _venomBaseScale;
     private Transform _venomMesh;
+    private Transform _liquid;
+    private Vector3 _gobelinBaseScale, _dragonBaseScale;
+    private static Material _dragonCoreRuntimeMat, _bossDeerRuntimeMat;
+    [SerializeField] private Color _bossDragonEmission = new Color(0.42f, 0.45f, 0.52f);
+    [SerializeField] private Color _bossDeerEmission = new Color(0.42f, 0.4f, 0.36f);
     private float _venomSpin;
     private float _venomPhase;
 
@@ -81,33 +90,26 @@ public class EnemyProjectile : MonoBehaviour
         _tumbleAxis = Random.onUnitSphere;
         // dard du Dragon / épine du Cerf : pointe (-Z du modèle) dans le sens du tir
         Vector3 aim = _direction.sqrMagnitude > 1e-4f ? _direction : Vector3.forward;
-        if (look == Look.BossDragon && _bossDragonVisual != null)
-            _bossDragonVisual.rotation = Quaternion.LookRotation(aim, Vector3.up) * Quaternion.Euler(0f, 180f, 0f);
-        if (look == Look.BossDeer && _bossDeerVisual != null)
-            _bossDeerVisual.rotation = Quaternion.LookRotation(aim, Vector3.up) * Quaternion.Euler(0f, 180f, Random.value * 360f);
+        if (look == Look.BossDeer && _bossDeerVisual != null) UseGlowCopy(_bossDeerVisual, 0, ref _bossDeerRuntimeMat, _bossDeerEmission);
         if (look == Look.BossSource && _bossSourceVisual != null)
             _bossSourceVisual.rotation = Quaternion.LookRotation(aim, Vector3.up) * Quaternion.Euler(0f, 180f, 0f);   // à plat (voir Update)
-        if (look == Look.Venom && _venomVisual != null)
+        _liquid = look == Look.Venom ? _venomVisual : look == Look.BossDragon ? _bossDragonVisual : null;
+        _venomMesh = null;
+        if (_liquid != null)
         {
             // le globe (enfant "Mesh") porte l'étirement ; le parent garde les particules et s'oriente dans le sens du vol
-            if (_venomMesh == null)
+            bool boss = look == Look.BossDragon;
+            Transform mesh = _liquid.Find("Mesh");
+            if (mesh != null)
             {
-                _venomMesh = _venomVisual.Find("Mesh");
-                if (_venomMesh != null)
-                {
-                    _venomBaseScale = _venomMesh.localScale;
-                    // cœur lumineux (2e matériau) : copie partagée avec l'émission réellement active
-                    Renderer vr = _venomMesh.GetComponent<Renderer>();
-                    Material[] mats = vr != null ? vr.sharedMaterials : null;
-                    if (mats != null && mats.Length > 1 && mats[1] != null)
-                    {
-                        if (_venomCoreRuntimeMat == null) _venomCoreRuntimeMat = EmissiveCopy(mats[1], " (jeu)");
-                        mats[1] = _venomCoreRuntimeMat;
-                        vr.sharedMaterials = mats;
-                    }
-                }
+                _venomMesh = mesh;
+                if (boss) { if (_dragonBaseScale == Vector3.zero) _dragonBaseScale = mesh.localScale; _venomBaseScale = _dragonBaseScale; }
+                else { if (_gobelinBaseScale == Vector3.zero) _gobelinBaseScale = mesh.localScale; _venomBaseScale = _gobelinBaseScale; }
+                // cœur lumineux (2e matériau) : copie partagée avec l'émission réellement active
+                if (boss) UseGlowCopy(mesh, 1, ref _dragonCoreRuntimeMat, _bossDragonEmission);
+                else UseGlowCopy(mesh, 1, ref _venomCoreRuntimeMat, null);
             }
-            _venomVisual.rotation = Quaternion.LookRotation(_direction.sqrMagnitude > 1e-4f ? _direction : Vector3.forward, Vector3.up);
+            _liquid.rotation = Quaternion.LookRotation(_direction.sqrMagnitude > 1e-4f ? _direction : Vector3.forward, Vector3.up);
             _venomSpin = Random.value * 360f;
             _venomPhase = Random.value * 10f;
         }
@@ -139,6 +141,22 @@ public class EnemyProjectile : MonoBehaviour
         m.EnableKeyword("_EMISSION");
         m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
         return m;
+    }
+
+    // Remplace le matériau n° index par une copie partagée dont l'émission est réellement active (voir EmissiveCopy) ;
+    // emission null = celle du matériau d'origine.
+    private static void UseGlowCopy(Transform target, int index, ref Material copy, Color? emission)
+    {
+        Renderer r = target.GetComponent<Renderer>();
+        Material[] mats = r != null ? r.sharedMaterials : null;
+        if (mats == null || mats.Length <= index || mats[index] == null || mats[index] == copy) return;
+        if (copy == null)
+        {
+            copy = EmissiveCopy(mats[index], " (jeu)");
+            if (emission.HasValue) copy.SetColor("_EmissionColor", emission.Value);
+        }
+        mats[index] = copy;
+        r.sharedMaterials = mats;
     }
 
     private static void ShowVisual(Transform visual, bool on)
@@ -205,7 +223,7 @@ public class EnemyProjectile : MonoBehaviour
 
         transform.position += _direction * _speed * Time.deltaTime;
 
-        if (_look == Look.Venom && _venomMesh != null)
+        if ((_look == Look.Venom || _look == Look.BossDragon) && _venomMesh != null)
         {
             _venomSpin += _venomSpinSpeed * Time.deltaTime;
             _venomPhase += Time.deltaTime;
@@ -215,8 +233,8 @@ public class EnemyProjectile : MonoBehaviour
             _venomMesh.localRotation = Quaternion.AngleAxis(_venomSpin, Vector3.forward);
             _venomMesh.localScale = Vector3.Scale(_venomBaseScale, new Vector3(1f / Mathf.Sqrt(_venomStretch) - w * 0.5f, 1f / Mathf.Sqrt(_venomStretch) - w * 0.5f, _venomStretch + w));
         }
-        else if (_look == Look.BossDeer && _bossDeerVisual != null && _direction.sqrMagnitude > 1e-4f)
-            _bossDeerVisual.rotation = Quaternion.AngleAxis(240f * Time.deltaTime, _direction) * _bossDeerVisual.rotation;   // vrille sur l'axe de vol
+        else if (_look == Look.BossDeer && _bossDeerVisual != null)
+            _bossDeerVisual.rotation = Quaternion.AngleAxis(_sporeTumbleSpeed * Time.deltaTime, _tumbleAxis) * _bossDeerVisual.rotation;
         else if (_look == Look.BossSource && _bossSourceVisual != null && _direction.sqrMagnitude > 1e-4f)
         {
             // MODIFIÉ (2026-11-26, Archonte v2) - plume-lame de lumière PLATE : une vrille la montrait de profil (invisible)

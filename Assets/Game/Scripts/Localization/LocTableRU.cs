@@ -367,7 +367,7 @@ public static class LocTableRU
         { "ENTRAÎNEMENT TERMINÉ", "ТРЕНИРОВКА ЗАВЕРШЕНА" }, { "Vous connaissez l'essentiel. Les vraies parties vous attendent.", "Вы знаете главное. Настоящие забеги ждут вас." },
         { "Passer l'entraînement", "Пропустить тренировку" }, { "Déplacez-vous avec {0}.", "Двигайтесь с помощью {0}." },
         { "UN ÉCLAT APPARAÎT !", "ПОЯВИЛСЯ ОСКОЛОК!" }, { "Allez le ramasser pour déclencher l'Éclipse.", "Подберите его, чтобы начать Затмение." },
-        { "ÉCLIPSE", "ЗАТМЕНИЕ" }, { "Vos dégâts augmentent, mais les ennemis affluent.", "Ваш урон растёт, но врагов становится больше." },
+        { "ÉCLIPSE", "ЗАТМЕНИЕ" }, { "Vos dégâts augmentent, mais le nombre d'ennemis aussi.", "Ваш урон растёт, но врагов становится больше." },
         { "LE JOUR SE LÈVE", "НАСТУПАЕТ РАССВЕТ" }, { "Éclats de l'éclipse : +{0}", "Осколки затмения: +{0}" }, { "Éclipse", "Затмение" },
         { "+{0} éclats gagnés", "Получено осколков: +{0}" }, { "Achetés avec de l'Or", "Покупаются за золото" }, { "GOBELIN DORÉ !", "ЗОЛОТОЙ ГОБЛИН!" },
         { "Rattrapez-le avant qu'il ne s'échappe !", "Поймайте его, пока он не сбежал!" }, { "TROP TARD !", "СЛИШКОМ ПОЗДНО!" },
@@ -385,6 +385,7 @@ public static class LocTableRU
         // ======================================================== Tir de base en 3 paliers : Double Tir, Triple Tir, Déluge (2026-11-25) ----
         { "Triple Tir", "Тройной выстрел" }, { "Déluge", "Потоп" }, { "Ton tir de base tire deux fois de suite", "Твоя базовая атака стреляет дважды подряд" },
         { "Ton tir de base tire trois fois de suite", "Твоя базовая атака стреляет трижды подряд" }, { "Ton tir de base devient un jet continu", "Твоя базовая атака превращается в непрерывную струю" },
+        { "Défi + Gobelin doré : {0}", "Испытание + Золотой гоблин: {0}" },
 
         // ======================================================== Formes propres à cette langue
         { "victoires#few", "победы" },
