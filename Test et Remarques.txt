@@ -16,3 +16,5 @@ les projectiles ne vont pas en plein milieu de leur cible, c'est sans doute à c
 
 
 mettre les textes en Banger-regular en gras pour tous, et dire tout les changements qui vont être fait avant de commencer pour que je valide.
+
+les pièces lachées par le gobelin ont un contour trop noir, trouve un entre deux.

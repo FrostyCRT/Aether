@@ -468,7 +468,7 @@ public class BossBase : MonoBehaviour
         // AJOUTÉ (2026-12-05, « après sa morsure, si le joueur s'éloigne, il déclenche ses projectiles directement, le
         // joueur s'en prend forcément un ») - répit après une morsure, le temps de s'éloigner de la gerbe de tirs.
         // 2026-12-06 : la règle « pas de tir à moins de 6,9 m » a été retirée à la demande de l'utilisateur ; seul reste ce
-        // délai de 0,5 s après la dernière morsure, puis la gerbe part aussitôt (le temps de quitter la zone de morsure).
+        // délai (DragonShotPauseAfterBite, 1 s) après la dernière morsure, puis la gerbe part aussitôt (le temps de quitter la zone de morsure).
         if (_shotPauseAfterBite > 0f)
         {
             _shotPauseAfterBite -= Time.deltaTime;
