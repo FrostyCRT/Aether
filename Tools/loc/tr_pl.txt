@@ -67,8 +67,8 @@
 59| Karta 1
 60| Karta 2
 61| Karta 3
-62| Orbita: bliżej
-63| Orbita: dalej
+62| Kamienie runiczne: bliżej
+63| Kamienie runiczne: dalej
 64| Pauza
 65| Zryw: błyskawiczny doskok, chwilowa nietykalność, pochłania pociski
 66| Uwalnia supermoc, gdy kryształ jest naładowany
@@ -381,9 +381,9 @@
 359| Błotny ślad
 360| Twoje kule zostawiają smugę błota, która spowalnia i rani wrogów
 361| Aura
-362| Strefa aury
+362| Tworzy stałe pole wokół ciebie, które rani i spowalnia pobliskich wrogów
 363| Kryształowa kula
-364| Szlifowane kule bez przerwy odbijają się po arenie i ranią trafionych wrogów
+364| Kryształowe kule bez przerwy odbijają się po arenie i ranią wrogów, przez których przelatują
 365| Obrażenia +
 366| +20% obrażeń wszystkich ataków
 367| Podwójny strzał
@@ -423,7 +423,7 @@
 401| Jedno ostrze więcej w każdej salwie
 402| Przebija o {0} wrogów więcej
 403| Przebija o {0} wroga więcej
-404| Odblokowuje szlifowaną kulę, która odbija się i przebija wrogów
+404| Odblokowuje kryształową kulę odbijającą się po arenie
 405| +{0}% prędkości
 406| +1 dodatkowa kula
 
@@ -511,7 +511,7 @@
 481| wszyscy 3 bossowie
 482| Jeden boss na minutę: {0}, każdy 3 razy i za każdym razem silniejszy. Łącznie bossów: {1}, czas: {1} min.
 483| Wszystkie ulepszenia na maksa i żadnych wrogów, ale wszyscy 3 bossowie naraz. Przetrwaj i pokonaj ich wszystkich.
-484| Stawiaj czoła coraz liczniejszym falom wrogów i pokonaj wszystkich 3 bossów w 15 minut, aby wygrać rozgrywkę
+484| Stawiaj czoła coraz liczniejszym falom wrogów i wytrwaj do końca, aby wygrać rozgrywkę
 485| wygrana
 486| wygranych
 487| Rekord: {0}  ·  bossowie: {1}
@@ -646,7 +646,7 @@
 605| Rzuca salwy {0} ostrzy, które przebijają wrogów, a potem wracają
 606| Wyładowanie elektryczne przeskakujące na {0} pobliskich wrogów
 + Lance {0} orbes qui rebondissent sans arrêt dans l'arène et blessent les ennemis touchés#few| Wystrzeliwuje {0} kule, które bez przerwy odbijają się po arenie i ranią każdego trafionego wroga
-+ {0} pierres gravitent autour de toi et frappent les ennemis au contact#few| {0} kamienie runiczne krążą wokół ciebie i ranią wrogów przy kontakcie
++ {0} pierres gravitent autour de vous et frappent les ennemis au contact#few| {0} kamienie runiczne krążą wokół ciebie i ranią wrogów przy kontakcie
 + Fait apparaître {0} flaques de boue qui ralentissent et blessent les ennemis qui s'y trouvent#few| Tworzy {0} kałuże błota, które spowalniają i ranią stojących w nich wrogów
 
 ## Écrans de fin : intitulés des cases de stats
@@ -714,7 +714,7 @@
 666| Źródła złota
 667| Pierwsze zwycięstwo
 668| POTYCZKA
-669| Pełna rozgrywka w 5 minut: rośnij w siłę w zawrotnym tempie, przetrwaj Szał i pokonaj ostatniego bossa
+669| Krótka, intensywna rozgrywka: rośnij w siłę w zawrotnym tempie i przetrwaj do końca
 670| Ostatni boss w toku
 671| Boss w toku
 672| Szał!
@@ -754,14 +754,14 @@
 705| BOHATEROWIE
 706| ROZGRYWKA
 707| GRIMUAR
-708| Umiejętności to stałe bonusy kupowane za złoto zdobyte w rozgrywkach. Kliknij węzeł, aby zobaczyć jego szczegóły.
+708| Umiejętności to stałe bonusy kupowane za złoto zdobyte w rozgrywkach.
 709| TRENING
 710| Prowadzona rozgrywka treningowa przedstawia sterowanie. Możesz też od razu zacząć rozgrywkę bez pomocy.
 711| Trening
 712| Pomiń
 713| PIERWSZA ROZGRYWKA UKOŃCZONA
-714| Zgromadzone złoto wystarczy na pierwszy węzeł w Umiejętnościach.
-715| Pierwszy węzeł kosztuje {0} złota; masz {1}. Graj dalej, aby go zdobyć.
+714| Zgromadzone złoto wystarczy na pierwszą umiejętność.
+715| Pierwsza umiejętność kosztuje {0} złota, masz {1}. Graj dalej, aby ją zdobyć.
 716| Jasne
 717| RUCH
 718| NOWY POZIOM
@@ -782,12 +782,12 @@
 733| Każdy bohater ma własny styl walki i własne drzewko umiejętności. Pozostali bohaterowie odblokowują się z postępem.
 734| Wybierz tryb gry i poziom trudności, a potem zacznij przyciskiem Graj. Wyższe poziomy trudności odblokowują się z postępem.
 735| Grimuar zapisuje twoje odkrycia. Każde nowe odkrycie przynosi nagrodę.
-736| Tutaj możesz kupować stałe bonusy za swoje odłamki.
+736| Reputacja daje stałe bonusy kupowane za odłamki.
 737| AUTOMATYCZNY OGIEŃ
 738| Zbliża się wróg. Twój bohater celuje i strzela automatycznie: skup się na ruchu, aby utrzymać dystans.
 739| Pokonani wrogowie zostawiają kryształy doświadczenia. Przejdź po nich, aby je zebrać.
 740| Pokonuj wrogów i zbieraj ich kryształy, aż pasek doświadczenia się zapełni.
-741| Zwróć się w stronę pocisku i wykonaj dash przez niego ({0}). Dash czyni cię niezwyciężonym: pocisk zostaje pochłonięty, wyzwala Novę raniącą pobliskich wrogów i ładuje Kryształ supermocy.
+741| Przytrzymaj kierunek w stronę pocisku i wykonaj dash przez niego ({0}). Dash czyni cię niezwyciężonym: pocisk zostaje pochłonięty, wyzwala Novę raniącą pobliskich wrogów i ładuje Kryształ supermocy.
 742| OFENSYWNY DASH
 743| Dash to nie tylko sposób na poruszanie się: to także atak. Pochłonięty pocisk zadaje obrażenia Novą i ładuje supermoc, ale źle wymierzony dash zostawia cię bez ochrony.
 744| POCHŁANIANIE
@@ -834,3 +834,9 @@
 783| Twój podstawowy atak strzela trzy razy z rzędu
 784| Twój podstawowy atak staje się ciągłym strumieniem
 785| Wyzwanie + Złoty Goblin: {0}
+786| POZIOM TRUDNOŚCI
+
+## Grimoire : ce que fait chaque boss en jeu (2026-12-05)
+787| Ściga cię, plując salwami jadu we wszystkie strony. Przed szarżą zaznacza swój tor na ziemi, a potem pędzi prosto przed siebie. Jeśli zostaniesz blisko jego paszczy, ugryzie cię
+788| Bez przerwy wystrzeliwuje podwójną spiralę pocisków i skacze na ciebie: miejsce lądowania widać na ziemi. Z bliska przestaje strzelać i gryzie. Przy połowie zdrowia przyspiesza, a potem wpada w szał: szybsza spirala i częstsze skoki
+789| Zakotwiczone w swoim stawie, obraca kryształy strzelające seriami, uderza w okrąg zaznaczony na ziemi i wypuszcza falę, która cię spowalnia. Przy połowie zdrowia przyzywa echo Smoka lub Jelenia i przyciąga cię do siebie, zanim wybuchnie

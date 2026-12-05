@@ -598,7 +598,7 @@ public class PauseMenuUI : MonoBehaviour
             // trompeur ("moins d'une minute" pendant potentiellement des heures).
             _challengeInfoText.text = minutes > 0
                 ? Loc.T("Défi déjà réussi cette heure !") + "\n" + Loc.F("Nouveau défi dans {0} min", minutes)
-                : Loc.T("Défi déjà réussi cette heure !") + "\n" + Loc.T("Nouveau défi à ta prochaine partie !");
+                : Loc.T("Défi déjà réussi cette heure !") + "\n" + Loc.T("Nouveau défi à votre prochaine partie !");
             return;
         }
 

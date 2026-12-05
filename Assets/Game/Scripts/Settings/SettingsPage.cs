@@ -513,9 +513,9 @@ public class SettingsPage : MonoBehaviour
 
         _captureTitle.text = GameInput.ActionLabel(action).ToUpperInvariant();
         _captureHint.text = _capPad
-            ? (UnityEngine.InputSystem.Gamepad.current != null ? Loc.T("Appuie sur un bouton de la manette") : Loc.T("Aucune manette détectée : branche-en une"))
+            ? (UnityEngine.InputSystem.Gamepad.current != null ? Loc.T("Appuyez sur un bouton de la manette") : Loc.T("Aucune manette détectée : branchez-en une"))
               + "\n<color=#9C93AE>" + Loc.T("Échap : annuler     Retour arrière : effacer") + "</color>"
-            : Loc.T("Appuie sur une touche ou un bouton de souris") + "\n<color=#9C93AE>" + Loc.T("Échap : annuler     Retour arrière : effacer") + "</color>";
+            : Loc.T("Appuyez sur une touche ou un bouton de souris") + "\n<color=#9C93AE>" + Loc.T("Échap : annuler     Retour arrière : effacer") + "</color>";
         _captureRoot.SetActive(true);
         if (row != null) row.SetCaptureVisual(slot, true);
     }
@@ -553,7 +553,7 @@ public class SettingsPage : MonoBehaviour
         }
         else if (r.blocked)
         {
-            Toast(Loc.F("« {0} » est la seule touche de « {1} » : libère-la d'abord", GameInput.KeyLabel(key), GameInput.ActionLabel(r.displaced)));
+            Toast(Loc.F("« {0} » est la seule touche de « {1} » : libérez-la d'abord", GameInput.KeyLabel(key), GameInput.ActionLabel(r.displaced)));
         }
         else if (r.hasDisplaced)
         {
@@ -626,7 +626,7 @@ public class SettingsPage : MonoBehaviour
         // préparation sera fermée" était une tournure passive et confuse pour un simple message de confirmation
         // de fermeture du jeu depuis le menu.
         // Déjà confirmé ici : QuitNow() ferme sans rouvrir la fenêtre de confirmation d'Alt+F4 (voir QuitConfirm).
-        Confirm(Loc.T("QUITTER LE JEU ?"), Loc.T("Le jeu va se fermer. Tes réglages sont enregistrés."), Loc.T("Quitter"), QuitConfirm.QuitNow);
+        Confirm(Loc.T("QUITTER LE JEU ?"), Loc.T("Le jeu va se fermer. Vos réglages sont enregistrés."), Loc.T("Quitter"), QuitConfirm.QuitNow);
     }
 
     private void Confirm(string title, string body, string yesLabel, Action onYes)

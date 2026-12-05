@@ -77,6 +77,10 @@ public class MenuBackgroundController : MonoBehaviour
     };
 
     private static readonly int GustId = Shader.PropertyToID("_Gust");
+    // CORRIGÉ (2026-12-05, retour utilisateur : « à un moment il n'y a plus d'animation de background dans l'accueil ») - le
+    // shader utilisait _Time (temps du jeu) : revenu au menu avec Time.timeScale resté à 0 (pause, écran de fin...), le décor se
+    // figeait alors que les feuilles (temps réel) bougeaient encore. Il reçoit maintenant le temps réel.
+    private static readonly int WindTimeId = Shader.PropertyToID("_WindTime");
     private static readonly int SwayId = Shader.PropertyToID("_Sway");
 
     private const int SlotCount = 6;
@@ -204,13 +208,21 @@ public class MenuBackgroundController : MonoBehaviour
         _slots[best].sprite = SpriteFor(key);
         if (_mats[best] != null) ApplyZones(_mats[best], key / 3);
         _slots[best].transform.SetAsLastSibling();
-        // les éléments posés sur le décor (feuilles...) restent devant les fonds
+        KeepFrontOnTop();
+        _dirtyLayout = true;
+        return best;
+    }
+
+    // Les éléments posés sur le décor (feuilles, oiseaux...) restent devant les fonds.
+    // CORRIGÉ (2026-12-05, retour utilisateur : « quand on change rapidement de difficulté, les animations comme les feuilles
+    // ou les oiseaux s'enlèvent ») - revenir vite sur un fond encore en mémoire le remettait au premier plan SANS repasser
+    // ces éléments devant lui : ils restaient cachés derrière.
+    private void KeepFrontOnTop()
+    {
         _front.Clear();
         foreach (Transform child in transform)
             if (!child.TryGetComponent(out Image img) || System.Array.IndexOf(_slots, img) < 0) _front.Add(child);
         foreach (Transform child in _front) child.SetAsLastSibling();
-        _dirtyLayout = true;
-        return best;
     }
 
     private void Update()
@@ -227,7 +239,7 @@ public class MenuBackgroundController : MonoBehaviour
         {
             _currentKey = wanted;
             if (top < 0) top = Assign(wanted);
-            else _slots[top].transform.SetAsLastSibling();
+            else { _slots[top].transform.SetAsLastSibling(); KeepFrontOnTop(); }
         }
         if (top >= 0)
         {
@@ -268,6 +280,7 @@ public class MenuBackgroundController : MonoBehaviour
             if (_mats[i] == null) continue;
             _mats[i].SetFloat(GustId, Gust);
             _mats[i].SetFloat(SwayId, factor);
+            _mats[i].SetFloat(WindTimeId, t);
         }
     }
 

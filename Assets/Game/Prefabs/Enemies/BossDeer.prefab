@@ -114,6 +114,7 @@ MonoBehaviour:
   _bossName: Cerf Ancestral
   _bossMusicClip: {fileID: 8300000, guid: 737e7c132b871c4438bb5be4a0c2d911, type: 3}
   _roarClip: {fileID: 0}
+  _arrivalFreeze: 4
   _bodyRenderer: {fileID: 8833237698474772823}
   _emissionColorProperty: _EmissionColor
   _manaGlowColor: {r: 0.3, g: 0.6, b: 1, a: 1}
@@ -136,6 +137,8 @@ MonoBehaviour:
   _isWindingUpParam: IsWindingUp
   _isCruisingParam: IsCruising
   _isRecoveringParam: IsRecovering
+  _biteAttack: 0
+  _dragonBiteRange: 6
   _shotSpawnRadius: 3.2
   _jumpCooldown: 8
   _jumpWindupDuration: 0.8

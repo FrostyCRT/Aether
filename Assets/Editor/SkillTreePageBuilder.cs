@@ -797,7 +797,7 @@ public static class SkillTreePageBuilder
         RectTransform goldRow = NewRt("GoldRow", root);
         Le(goldRow.gameObject, 34, 34);
         RectTransform gl = NewRt("GoldLabel", goldRow); Corner(gl, new Vector2(0, 0.5f), 0, 0, 160, 34);
-        AddText(gl, "TON OR", 22, Muted, TextAlignmentOptions.MidlineLeft);
+        AddText(gl, "VOTRE OR", 22, Muted, TextAlignmentOptions.MidlineLeft);
         RectTransform after = NewRt("AfterValue", goldRow); Corner(after, new Vector2(0, 0.5f), 150, 0, 200, 34);
         TextMeshProUGUI afterT = AddText(after, "reste 0", 22, Muted, TextAlignmentOptions.MidlineLeft);
         RectTransform gv = NewRt("GoldValue", goldRow); Corner(gv, new Vector2(1, 0.5f), 0, 0, 140, 34);

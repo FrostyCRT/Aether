@@ -2,49 +2,41 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// AJOUTÉ (2026-10-20, refonte du carrousel de difficulté - "au lieu de mettre des cases moches [...] je veux faire
-// quelque chose de graphique, un vrai carrousel en 2D, avec une image minimalisée de la map [...] stylisée en
-// cartoon avec l'éclairage de la difficulté, donc jour/crépuscule/nuit") - remplace DifficultySelector.cs (toujours
-// sur le disque, plus utilisé sur cette page) : flèches gauche/droite qui font défiler les 3 paliers, nom du
-// palier, et un emplacement de prévisualisation (_previewImage) prêt à recevoir le futur diorama 3D de
-// l'utilisateur (modèles générés via Tripo3D - voir A_MODELISER_3D.md) - en attendant, affiche un dégradé de ciel
-// procédural (MenuSprites.SkyGradient) teinté avec la VRAIE couleur de lumière du palier en jeu
-// (DifficultyTiers.LightColor/LightIntensity, voir GameSceneSettingsApplier), assombri progressivement pour lire
-// clairement comme jour/crépuscule/nuit - retour utilisateur explicite : "ça change l'éclairage selon ce qu'on voit
-// en jeu". Remplacer _previewImage par un RawImage affichant la future RenderTexture du diorama n'affectera ni ce
-// script ni la mise en page : seul le contenu visuel de l'emplacement change.
+// SÉLECTEUR DE DIFFICULTÉ de l'Accueil (Classique, Sans fin, Ruée de boss) : flèches ‹ › + libellé « DIFFICULTÉ » + nom du palier.
 //
-// Visible en Classique, Sans fin ET Ruée de boss (plus seulement le Classique, voir DifficultyTiers - le palier a
-// maintenant un vrai effet de jeu sur ces 3 modes). Jamais de palier verrouillé : revenir à Modéré reste gratuit,
-// même logique que l'ancien DifficultySelector. MODIFIÉ (2026-10-29) : les paliers Violent et Apocalyptique se
-// débloquent par une victoire dans le palier précédent (cadenas, voir Refresh).
+// Historique : 2026-10-20 carrousel avec aperçu (dégradé de ciel), 2026-12-02 diorama 3D, 2026-12-04 emblème peint.
+// REFAIT (2026-12-04, retour utilisateur : « il faut que ça reste dans la DA, pas besoin d'une image ni d'indicateur de
+// multiplicateur ») - plus aucune image : le FOND de l'Accueil montre déjà le palier (jour / crépuscule / nuit, voir
+// MenuBackgroundController). Ce composant n'est plus qu'une ligne de texte posée sur la même pastille que le mode de jeu,
+// au-dessus de lui (bloc de lancement unique, en bas de l'écran, le décor reste libre). Le nom prend la couleur du palier
+// (or / orange / violet clair).
+//
+// Paliers Violent et Apocalyptique débloqués par une victoire dans le palier précédent (2026-10-29) : nom grisé + petit
+// cadenas collé à gauche du nom ; le bouton Jouer est grisé et la raison s'affiche sous le mode (GameModes.BlockReason).
 public class DifficultyCarousel : MonoBehaviour
 {
     [SerializeField] private Button _leftButton;
     [SerializeField] private Button _rightButton;
     [SerializeField] private TextMeshProUGUI _tierNameText;
-    [SerializeField] private Image _previewImage;
-    // AJOUTÉ (2026-12-02) - diorama de chaque palier (jour / crépuscule / nuit), rendu dans Blender : Blender/build_diorama*.py.
-    // Vide = ancien dégradé de ciel.
-    [SerializeField] private Sprite[] _tierSprites = new Sprite[3];
+    [SerializeField] private TextMeshProUGUI _labelText;          // « DIFFICULTÉ »
     [Tooltip("Comme DifficultySelector._contentRoot : seule la racine (ce composant) doit rester active en permanence pour que Update() continue de tourner et puisse réafficher ce contenu plus tard.")]
     [SerializeField] private GameObject _contentRoot;
+    [Tooltip("Pastille du mode de jeu (ModeSelector/Pill), agrandie vers le haut de _pillExtension quand la difficulté est affichée.")]
+    [SerializeField] private RectTransform _sharedPill;
+    [SerializeField] private float _pillExtension = 84f;
+    private bool _pillSynced;
 
-    [SerializeField] private Color _activeColor = new Color(1f, 0.79f, 0.30f, 1f);
+    [Tooltip("Couleur du nom par palier : Modéré, Violent, Apocalyptique.")]
+    [SerializeField] private Color[] _tierColors =
+    {
+        new Color(1f, 0.79f, 0.30f, 1f),
+        new Color(1f, 0.56f, 0.26f, 1f),
+        new Color(0.74f, 0.60f, 1f, 1f),
+    };
 
-    // AJOUTÉ (2026-10-29, retour utilisateur : "il faut réussir une partie en difficulté modéré pour débloquer la difficulté
-    // suivante, tu peux mettre un cadenas") - un palier verrouillé reste visible (on peut le regarder), mais son aperçu est
-    // assombri, son nom grisé et un cadenas (même médaillon que l'arbre de compétences) est posé au centre ; le bouton
-    // Jouer est grisé et la raison s'affiche sous le mode (GameModeSelector / GameModes.BlockReason).
     [SerializeField] private Sprite _lockIcon;
-    [SerializeField] private Sprite _lockDisc;
     [SerializeField] private Color _lockedColor = new Color(0.6f, 0.58f, 0.55f, 1f);
-    private GameObject _lockBadge;
-
-    // Assombrissement progressif appliqué PAR-DESSUS la vraie teinte de lumière du palier (DifficultyTiers.LightColor)
-    // pour que le dégradé de prévisualisation se lise sans ambiguïté comme jour -> crépuscule -> nuit, même si les
-    // teintes réelles du jeu (or chaud / ambre / violet) ne sont pas conçues pour varier en LUMINOSITÉ par elles-mêmes.
-    private static readonly float[] TimeOfDayDarkness = { 0.95f, 0.55f, 0.20f };
+    private Image _lock;
 
     private void Awake()
     {
@@ -60,26 +52,34 @@ public class DifficultyCarousel : MonoBehaviour
         }
     }
 
-    // CORRIGÉ (2026-11-21, vérification de l'Éclipse en 11 langues) - le nom du palier n'était réécrit qu'à l'activation : une langue
-    // changée pendant que l'Accueil est affiché (choix de langue de la visite « ? ») laissait l'ancien nom (« HEFTIG » en chinois).
+    // Réécrit aussi au changement de langue (voir correctif du 2026-11-21 : nom resté dans l'ancienne langue).
     private void OnEnable() { Refresh(); Loc.Changed += Refresh; }
     private void OnDisable() => Loc.Changed -= Refresh;
 
-    // Polling léger (même style que DifficultySelector.Update(), aucune référence directe entre les 2 scripts) -
-    // ce carrousel n'a de sens que pour les 3 modes dont le palier a un vrai effet de jeu.
+    // Polling léger : ce sélecteur n'a de sens que pour les modes dont le palier a un vrai effet de jeu.
     private void Update()
     {
         if (_contentRoot == null) return;
         bool shouldShow = GameModes.UsesDifficultyTier;
-        if (_contentRoot.activeSelf != shouldShow)
+        if (_contentRoot.activeSelf != shouldShow || !_pillSynced)
         {
             _contentRoot.SetActive(shouldShow);
+            // la pastille du mode s'agrandit vers le haut pour accueillir la difficulté (un seul bloc de lancement)
+            if (_sharedPill != null) _sharedPill.offsetMax = new Vector2(_sharedPill.offsetMax.x, shouldShow ? _pillExtension : 0f);
+            _pillSynced = true;
             if (shouldShow) Refresh();
         }
     }
 
+    // AJOUTÉ (2026-12-05, retour utilisateur : « met un délai de 1 s avant de pouvoir réappuyer sur la flèche pour changer ») -
+    // le fond change en fondu : on laisse le temps de le voir avant le palier suivant.
+    private const float StepCooldown = 1f;
+    private float _nextStepTime;
+
     private void Step(int direction)
     {
+        if (Time.unscaledTime < _nextStepTime) return;
+        _nextStepTime = Time.unscaledTime + StepCooldown;
         int count = System.Enum.GetValues(typeof(DifficultyTier)).Length;
         int next = ((int)DifficultyTiers.Current + direction + count) % count;
         DifficultyTiers.Current = (DifficultyTier)next;
@@ -91,57 +91,40 @@ public class DifficultyCarousel : MonoBehaviour
         DifficultyTier tier = DifficultyTiers.Current;
         bool locked = !GameModes.IsTierUnlocked(tier);
 
-        if (_tierNameText != null)
-        {
-            _tierNameText.text = DifficultyTiers.TierName(tier);
-            _tierNameText.color = locked ? _lockedColor : _activeColor;
-        }
+        if (_labelText != null) _labelText.text = Loc.T("DIFFICULTÉ");
+        if (_tierNameText == null) return;
 
-        if (_previewImage != null)
-        {
-            Sprite diorama = _tierSprites != null && (int)tier < _tierSprites.Length ? _tierSprites[(int)tier] : null;
-            if (diorama != null)
-            {
-                _previewImage.sprite = diorama;
-                _previewImage.preserveAspect = true;
-            }
-            else
-            {
-                Color lightTint = DifficultyTiers.LightColor(tier);
-                float darkness = TimeOfDayDarkness[(int)tier];
-                _previewImage.sprite = MenuSprites.SkyGradient(lightTint * darkness);
-            }
-            _previewImage.color = locked ? new Color(0.72f, 0.72f, 0.78f, 1f) : Color.white;
-            EnsureLockBadge();
-            if (_lockBadge != null) _lockBadge.SetActive(locked);
-        }
+        _tierNameText.text = DifficultyTiers.TierName(tier);
+        int i = (int)tier;
+        Color c = _tierColors != null && i < _tierColors.Length ? _tierColors[i] : Color.white;
+        _tierNameText.color = locked ? _lockedColor : c;
+
+        EnsureLock();
+        if (_lock != null) _lock.gameObject.SetActive(locked);
     }
 
-    private void EnsureLockBadge()
+    // Cadenas collé à gauche du nom, quelle que soit sa longueur (11 langues) : mesuré sur le texte réellement affiché
+    // (textBounds), pas sur GetPreferredValues (faux tant que le texte n'a pas été reconstruit).
+    private void LateUpdate()
     {
-        if (_lockBadge != null || _lockIcon == null) return;
-        _lockBadge = new GameObject("LockBadge", typeof(RectTransform));
-        RectTransform rt = (RectTransform)_lockBadge.transform;
-        rt.SetParent(_previewImage.transform, false);
-        // MODIFIÉ (2026-12-02) : posé sur le bas du socle du diorama pour ne pas masquer l'ennemi au centre.
-        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.16f);
-        rt.sizeDelta = new Vector2(76f, 76f);
-        if (_lockDisc != null)
-        {
-            Image disc = _lockBadge.AddComponent<Image>();
-            disc.sprite = _lockDisc;
-            disc.color = new Color(0.08f, 0.06f, 0.05f, 0.85f);
-            disc.raycastTarget = false;
-        }
-        GameObject icon = new GameObject("Icon", typeof(RectTransform), typeof(Image));
-        RectTransform irt = (RectTransform)icon.transform;
-        irt.SetParent(rt, false);
-        irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.5f);
-        irt.sizeDelta = new Vector2(46f, 46f);
-        Image img = icon.GetComponent<Image>();
-        img.sprite = _lockIcon;
-        img.preserveAspect = true;
-        img.color = _activeColor;
-        img.raycastTarget = false;
+        if (_lock == null || !_lock.gameObject.activeInHierarchy) return;
+        Bounds b = _tierNameText.textBounds;
+        if (b.size.x <= 0f) return;
+        _lock.rectTransform.anchoredPosition = new Vector2(b.min.x - 20f, b.center.y + 1f);
+    }
+
+    private void EnsureLock()
+    {
+        if (_lock != null || _lockIcon == null) return;
+        var go = new GameObject("Lock", typeof(RectTransform), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(_tierNameText.rectTransform, false);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(30f, 30f);
+        _lock = go.GetComponent<Image>();
+        _lock.sprite = _lockIcon;
+        _lock.preserveAspect = true;
+        _lock.color = _lockedColor;
+        _lock.raycastTarget = false;
     }
 }

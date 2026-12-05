@@ -148,10 +148,13 @@ public class WaveManager : MonoBehaviour
         if (gm == null || gm.IsGameOver) yield break;
         AudioClip roar = null;
         foreach (BossBase t in _titans) if (t != null && t.RoarClip != null) { roar = t.RoarClip; break; }
+        float freeze = BossIntro.DefaultFreeze;   // le plus long des gels des titans (maximum : le gel finit avec le dernier cri)
+        foreach (BossBase t in _titans) if (t != null) freeze = Mathf.Max(freeze, t.ArrivalFreeze);
         gm.SetIntroLock(true);
         _arrivalLocked = true;
-        BossIntro.Begin(roar);
-        yield return new WaitForSecondsRealtime(BossIntro.FreezeDuration);
+        BossIntro.Begin(roar, freeze);
+        float frozen = 0f;
+        while (frozen < BossIntro.FreezeDuration) { frozen += Time.unscaledDeltaTime; yield return null; }
         EndArrivalFreeze();
     }
 
@@ -380,11 +383,14 @@ public class WaveManager : MonoBehaviour
 
         gm.SetIntroLock(true);
         _arrivalLocked = true;
-        BossIntro.Begin(prefabBoss != null ? prefabBoss.RoarClip : null);
+        BossIntro.Begin(prefabBoss != null ? prefabBoss.RoarClip : null, prefabBoss != null ? prefabBoss.ArrivalFreeze : BossIntro.DefaultFreeze);
         ClearAllEnemies(puffs: true);
         SpawnBossNow(bossNumber);
 
-        yield return new WaitForSecondsRealtime(BossIntro.FreezeDuration);
+        // MODIFIÉ (2026-12-05) - FreezeDuration relu à chaque image : le gel s'arrête dès la fin du cri du boss
+        // (BossIntro.RoarFinished), _arrivalFreeze n'étant plus qu'un maximum.
+        float frozen = 0f;
+        while (frozen < BossIntro.FreezeDuration) { frozen += Time.unscaledDeltaTime; yield return null; }
 
         EndArrivalFreeze();
         if (MusicStarter.Instance != null) MusicStarter.Instance.PlayNow(prefabBoss != null ? prefabBoss.BossMusicClip : null);

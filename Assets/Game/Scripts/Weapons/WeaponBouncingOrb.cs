@@ -89,7 +89,7 @@ public class WeaponBouncingOrb : MonoBehaviour
         }
         while (_orbs.Count < _orbCount)
         {
-            GameObject orbGO = ObjectPool.Instance.Get("BouncingOrbProjectile", transform.position, Quaternion.identity);
+            GameObject orbGO = ObjectPool.Instance.Get("BouncingOrbProjectile", WeaponBase.StaffOrigin(this), Quaternion.identity);   // (2026-12-05) sort du cristal du bâton
             if (orbGO == null) break;
             orbGO.TryGetComponent(out BouncingOrbProjectile proj);
             if (proj != null)

@@ -89,6 +89,8 @@ public class CrystalSystem : MonoBehaviour
             TriggerUlt();
     }
 
+    public float NovaRadius => _novaRadius;
+
     public void AbsorbProjectile()
     {
         TriggerNova();
@@ -281,6 +283,11 @@ public class CrystalSystem : MonoBehaviour
     }
 
     // L'Ultime couvre tout l'écran : trois ondes qui se suivent, et la version renforcée (2 charges) avec un front doré.
+    // AJOUTÉ (2026-12-05, retour utilisateur : « au déclenchement de l'ultime, il faut que la zone suive le joueur ») - les ondes
+    // sont recentrées sur le héros à chaque image tant qu'elles s'étendent.
+    private Vector3 UltCenter(float dy) => new Vector3(transform.position.x, _ultGroundY + dy, transform.position.z);
+    private static void Follow(ManaWaveVFX w, Vector3 p) { if (w != null) w.transform.position = p; }
+
     private IEnumerator ShowEmpoweredUltVFX(Vector3 center)
     {
         const float Radius = 48f, Travel = 1.25f, Gap = 0.24f;
@@ -294,8 +301,10 @@ public class CrystalSystem : MonoBehaviour
                 if (t < 0f || t > 1f) continue;
                 if (waves[i] == null) waves[i] = ManaWaveVFX.Spawn(center + Vector3.up * (0.01f * i), Radius, true, 7f - i);
                 waves[i].SetFront(t);
+                Follow(waves[i], UltCenter(0.01f * i));
             }
             heart.SetFront(Mathf.Clamp01(elapsed / 0.5f));
+            Follow(heart, UltCenter(0.04f));
             yield return null;
         }
         foreach (ManaWaveVFX wave in waves)
@@ -326,6 +335,9 @@ public class CrystalSystem : MonoBehaviour
             heart.SetFront(Mathf.Clamp01(elapsed / (duration * 0.45f)));
             if (second == null && elapsed > duration * 0.28f) second = ManaWaveVFX.Spawn(center + Vector3.up * 0.01f, radius * 0.72f, empowered, 1.9f);
             if (second != null) second.SetFront(Mathf.Clamp01((elapsed - duration * 0.28f) / duration));
+            Follow(main, UltCenter(0f));
+            Follow(second, UltCenter(0.01f));
+            Follow(heart, UltCenter(0.02f));
             yield return null;
         }
         main.Release(0.45f);

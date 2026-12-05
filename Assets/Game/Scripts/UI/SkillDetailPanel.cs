@@ -334,24 +334,24 @@ public class SkillDetailPanel : MonoBehaviour
         {
             // AJOUTÉ (2026-11-11) - personnage pas encore débloqué : le dire, plutôt que « sélectionne-le » (impossible)
             label = Loc.T("VERROUILLÉ");
-            status = Loc.F("Débloque {0} pour acheter cette compétence", owner);
+            status = Loc.F("Débloquez {0} pour acheter cette compétence", owner);
             statusColor = SkillTreeStyle.Warn;
         }
         else if (!activeBranch)
         {
             label = Loc.T("INDISPONIBLE");
-            status = Loc.F("Sélectionne {0} dans l'onglet Personnages pour acheter", owner);
+            status = Loc.F("Sélectionnez {0} dans l'onglet Personnages pour acheter", owner);
         }
         else if (!unlockable)
         {
             label = Loc.T("VERROUILLÉ");
-            status = Loc.T("Débloque d'abord les prérequis ci-dessus");
+            status = Loc.T("Débloquez d'abord les prérequis ci-dessus");
             statusColor = SkillTreeStyle.Warn;
         }
         else if (gold < cost)
         {
             label = Loc.T("OR INSUFFISANT");
-            status = Loc.F("Il te manque {0} or", cost - gold);
+            status = Loc.F("Il vous manque {0} or", cost - gold);
             statusColor = SkillTreeStyle.Warn;
         }
         else
@@ -362,7 +362,7 @@ public class SkillDetailPanel : MonoBehaviour
 
         // ligne coût : masquée quand il n'y a plus rien à acheter
         // La LIGNE entière disparaît (pas seulement ses éléments) : sinon elle garde ses 50 px et laisse un
-        // vide entre le dernier séparateur et "TON OR" ; la fiche, en mise en page automatique, rétrécit.
+        // vide entre le dernier séparateur et "VOTRE OR" ; la fiche, en mise en page automatique, rétrécit.
         _costLabel.transform.parent.gameObject.SetActive(hasCost);
         _costLabel.gameObject.SetActive(hasCost);
         _costValue.gameObject.SetActive(hasCost);

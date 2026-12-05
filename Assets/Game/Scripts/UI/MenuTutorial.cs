@@ -157,19 +157,6 @@ public class MenuTutorial : MonoBehaviour
 
     private bool OnPanel(GameObject panel) => panel != null && _menu.CurrentPanel == panel;
 
-    // Nœud de départ de la branche du héros choisi (celui qu'on peut regarder sans rien acheter).
-    private string FirstNodePath()
-    {
-        int hero = MetaProgressionManager.Instance != null ? MetaProgressionManager.Instance.GetSelectedCharacterIndex() : 0;
-        return "UpgradesPanel/TreeContainer/" + (hero == 1 ? "Node_Vitality" : hero == 2 ? "Node_Dash" : "Node_Concentration");
-    }
-
-    private bool NodePanelOpen()
-    {
-        RectTransform p = Find("UpgradesPanel/NodeDetailPanel");
-        return p != null && p.gameObject.activeInHierarchy;
-    }
-
     private List<TutorialStep> WelcomeSteps()
     {
         return new List<TutorialStep>
@@ -220,6 +207,62 @@ public class MenuTutorial : MonoBehaviour
         };
     }
 
+    // Fond sombre derrière les sélecteurs Difficulté / Mode de jeu (sans le bouton Jouer), le temps de l'étape « Partie ».
+    private RectTransform _playBackdrop;
+    private const float PlayBackdropPad = 16f;
+
+    private void ShowPlayBackdrop()
+    {
+        RectTransform panel = Find("MenuPanel/HomeCommandPanel");
+        if (panel == null) return;
+        Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = new Vector2(float.MinValue, float.MinValue);
+        Vector3[] c = new Vector3[4];
+        foreach (string path in new[] { "DifficultyCarousel/Content/TierLabel", "DifficultyCarousel/Content/LeftArrow", "DifficultyCarousel/Content/RightArrow",
+                                         "ModeSelector/LeftArrow", "ModeSelector/RightArrow", "ModeSelector/ModeDescription", "ModeSelector/ModeRecord" })
+        {
+            RectTransform r = panel.Find(path) as RectTransform;
+            if (r == null || !r.gameObject.activeInHierarchy) continue;
+            r.GetWorldCorners(c);
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 p = panel.InverseTransformPoint(c[i]);
+                min = Vector2.Min(min, p); max = Vector2.Max(max, p);
+            }
+        }
+        if (min.x > max.x) return;
+        if (_playBackdrop == null)
+        {
+            GameObject go = new GameObject("TutorialBackdrop", typeof(RectTransform), typeof(Image));
+            _playBackdrop = go.GetComponent<RectTransform>();
+            Image img = go.GetComponent<Image>();
+            img.sprite = TutorialOverlay.RoundSprite();
+            img.type = Image.Type.Sliced;
+            // (2026-12-05) plus foncé que le voile du didacticiel (0,80) : sinon le bloc semblait ne pas avoir de fond du tout
+            img.color = new Color(0.03f, 0.02f, 0.015f, 0.95f);
+            img.raycastTarget = false;
+        }
+        _playBackdrop.SetParent(panel, false);
+        _playBackdrop.SetSiblingIndex(0);   // derrière le contenu
+        _playBackdrop.anchorMin = _playBackdrop.anchorMax = _playBackdrop.pivot = new Vector2(0.5f, 0.5f);
+        min -= Vector2.one * PlayBackdropPad; max += Vector2.one * PlayBackdropPad;
+        _playBackdrop.sizeDelta = max - min;
+        _playBackdrop.anchoredPosition = (min + max) * 0.5f - (Vector2)panel.rect.center;
+        _playBackdrop.gameObject.SetActive(true);
+        // (2026-12-05, « j'ai l'impression qu'il y a 2 fonds noirs, garde en juste un ») - le fond propre au sélecteur de
+        // mode (Pill) est masqué le temps de l'étape.
+        _pill = panel.Find("ModeSelector/Pill") != null ? panel.Find("ModeSelector/Pill").GetComponent<Graphic>() : null;
+        if (_pill != null) { _pillWasOn = _pill.enabled; _pill.enabled = false; }
+    }
+
+    private Graphic _pill;
+    private bool _pillWasOn;
+
+    private void HidePlayBackdrop()
+    {
+        if (_playBackdrop != null) _playBackdrop.gameObject.SetActive(false);
+        if (_pill != null) { _pill.enabled = _pillWasOn; _pill = null; }
+    }
+
     private List<TutorialStep> HomeSteps(bool withPractice)
     {
         List<TutorialStep> l = new List<TutorialStep>
@@ -228,8 +271,12 @@ public class MenuTutorial : MonoBehaviour
             {
                 Title = () => Loc.T("PARTIE"),
                 Body = () => Loc.T("Choisissez un mode de jeu et une difficulté, puis lancez la partie avec Jouer. Les difficultés supérieures se débloquent en progressant."),
-                Target = () => Find("MenuPanel/HomeCommandPanel"),
-                Tight = true,
+                // MODIFIÉ (2026-12-05, retour utilisateur : « il faut mettre un petit fond noir transparent derrière, et ne pas
+                // prendre l'encadrement du bouton Jouer ») - projecteur sur un fond sombre posé derrière les deux sélecteurs.
+                Target = () => _playBackdrop,
+                Padding = 6f,
+                OnEnter = ShowPlayBackdrop,
+                OnExit = HidePlayBackdrop,
                 Panel = () => _menu.MenuPanelObject,
             },
             new TutorialStep
@@ -263,20 +310,13 @@ public class MenuTutorial : MonoBehaviour
             new TutorialStep
             {
                 Title = () => Loc.T("ARBRE DE COMPÉTENCES"),
-                Body = () => Loc.T("Les compétences sont des bonus permanents achetés avec l'Or gagné en partie. Cliquez sur un nœud pour consulter son détail."),
-                Target = () => Find(FirstNodePath()),
-                Tight = true,
-                RequireAction = true,
-                PassClicks = true,
-                DoneWhen = NodePanelOpen,
+                // SIMPLIFIÉ (2026-12-05, retour utilisateur : « le terme nœud n'a jamais été mis dans le jeu […] quand on clique
+                // ça enlève le panel de didacticiel, ça n'ouvre pas le panel de description […] une phrase simple de
+                // présentation, comme pour la page de réputation ») - plus de clic imposé sur une compétence.
+                Body = () => Loc.T("Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie."),
+                NextLabel = () => Loc.T("Compris"),
+                ShowSkip = false,
                 Panel = () => _menu.UpgradesPanelObject,
-                SkipLabel = () => Loc.T("Passer"),
-                SkipConfirm = false,
-                OnExit = () =>
-                {
-                    RectTransform close = Find("UpgradesPanel/NodeDetailPanel/CloseButton");
-                    if (close != null && close.TryGetComponent(out Button b)) b.onClick.Invoke();
-                },
             }
         };
     }
@@ -288,7 +328,7 @@ public class MenuTutorial : MonoBehaviour
             new TutorialStep
             {
                 Title = () => Loc.T("RÉPUTATION"),
-                Body = () => Loc.T("Ici, vous pouvez acheter des bonus permanents avec vos Éclats."),
+                Body = () => Loc.T("La Réputation offre des bonus permanents qui s'achètent avec vos Éclats."),
                 NextLabel = () => Loc.T("Compris"),
                 ShowSkip = false,
                 Panel = () => _menu.ReputationPanelObject,
@@ -327,7 +367,8 @@ public class MenuTutorial : MonoBehaviour
         RunTour(steps, ok =>
         {
             _running = false;
-            if (!ok) Tutorial.DisableHints();   // « Passer » : plus aucune visite
+            // CORRIGÉ (2026-12-05, « des fois le didacticiel de la réputation ne s'affiche pas ») - « Passer » sur la visite
+            // d'une page coupait TOUTES les visites restantes (DisableHints) : la page Réputation ne se présentait plus.
         });
     }
 
@@ -382,6 +423,9 @@ public class MenuTutorial : MonoBehaviour
         yield return new WaitForSecondsRealtime(1.4f);
         MetaProgressionManager meta = MetaProgressionManager.Instance;
         if (meta == null || _menu == null || _canvas == null) yield break;
+        // CORRIGÉ (2026-12-05, retour utilisateur : didacticiel fait sans lancer de partie, jeu relancé -> « première partie
+        // terminée » s'affichait) - le conseil ne vient qu'au retour d'une vraie partie jouée pendant cette session.
+        if (!MetaProgressionManager.RunFinishedThisSession) yield break;
         if (!Tutorial.HintsEnabled || Tutorial.Seen(Tutorial.Hint.AfterFirstRun) || meta.Data.totalRuns < 1) yield break;
         if (TutorialOverlay.IsShowing || SettingsPage.ModalOpen || QuitConfirm.IsOpen) yield break;
         _menu.ShowMenu();
@@ -396,8 +440,8 @@ public class MenuTutorial : MonoBehaviour
         {
             Title = () => Loc.T("PREMIÈRE PARTIE TERMINÉE"),
             Body = canBuy
-                ? (System.Func<string>)(() => Loc.T("L'Or accumulé suffit pour acheter un premier nœud dans Compétences."))
-                : (() => Loc.F("Le premier nœud coûte {0} Or ; vous en avez {1}. Continuez à jouer pour l'obtenir.", Loc.Int(cost), Loc.Int(gold))),
+                ? (System.Func<string>)(() => Loc.T("L'Or accumulé suffit pour acheter une première compétence."))
+                : (() => Loc.F("La première compétence coûte {0} Or, vous en avez {1}. Continuez à jouer pour l'obtenir.", Loc.Int(cost), Loc.Int(gold))),
             Target = () => Find("TabBar/TabUpgrades"),
             Tight = true,
             NextLabel = () => Loc.T("Compris"),

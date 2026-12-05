@@ -92,7 +92,7 @@ public class QuitConfirm : MonoBehaviour
         // MODIFIÉ (2026-11-11, retour utilisateur : "quand on quitte sous Alt F4, c'est quand même écrit que ça sauvegarde les
         // paramètres choisis, alors qu'on n'était pas forcément dans la page des paramètres, enlève ce message") - hors partie,
         // plus de message : la fenêtre se resserre sur le titre et les boutons.
-        _body.text = inRun ? Loc.T("Ta partie en cours sera perdue") : "";
+        _body.text = inRun ? Loc.T("Votre partie en cours sera perdue") : "";
         ApplyLayout(inRun);
         _yesText.text = Loc.T("Quitter");
         _noText.text = Loc.T("Annuler");

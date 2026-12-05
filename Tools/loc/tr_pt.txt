@@ -65,8 +65,8 @@
 59| Carta 1
 60| Carta 2
 61| Carta 3
-62| Órbita: aproximar
-63| Órbita: afastar
+62| Pedras rúnicas: aproximar
+63| Pedras rúnicas: afastar
 64| Pausa
 65| Dash: deslocamento rápido, invencível por um instante, absorve projéteis
 66| Ativa a suprema quando o cristal estiver carregado
@@ -330,7 +330,7 @@
 314| Nova Ampliada
 315| Aumenta o raio da Nova de Cristal.
 316| Dash Fantasma
-317| Desbloqueia um clone espectral, ativado por uma tecla própria: por 3 segundos ele atrai todos os inimigos e você fica invencível; depois ele explode e causa 1.200 de dano ao redor. Recarga: 8 segundos.
+317| Desbloqueia um clone espectral, ativado por uma tecla própria: por 3 segundos ele atrai todos os inimigos e você fica invencível. Depois ele explode e causa 1.200 de dano ao redor. Recarga: 8 segundos.
 318| TALENTO ÚNICO
 319| NÍVEL {0} / {1}
 320| desbloqueado
@@ -379,9 +379,9 @@
 359| Rastro de Lama
 360| Seus orbes deixam um rastro de lama que retarda e fere os inimigos
 361| Aura
-362| Zona de Aura
+362| Cria um campo permanente ao seu redor que fere e deixa lentos os inimigos próximos
 363| Orbe de cristal
-364| Esferas lapidadas ricocheteiam sem parar pela arena e ferem os inimigos atingidos
+364| Orbes de cristal ricocheteiam sem parar pela arena e ferem os inimigos que atravessam
 365| Dano +
 366| +20% de dano em todos os seus ataques
 367| Tiro Duplo
@@ -421,9 +421,9 @@
 401| Uma lâmina a mais em cada rajada
 402| Perfura mais {0} inimigos
 403| Perfura mais {0} inimigo
-404| Desbloqueia uma esfera lapidada que ricocheteia e atravessa os inimigos
+404| Desbloqueia um orbe de cristal que quica pela arena
 405| +{0}% de velocidade
-406| +1 esfera adicional
+406| +1 orbe adicional
 
 ## Personnages
 407| DISTÂNCIA
@@ -509,7 +509,7 @@
 481| os 3 chefes
 482| Um chefe por minuto: {0}, cada um 3 vezes e cada vez mais forte. No total, {1} chefes em {1} minutos.
 483| Todas as melhorias no máximo e nenhum inimigo, mas os 3 chefes ao mesmo tempo. Sobreviva e derrube todos.
-484| Enfrente ondas de inimigos cada vez maiores e derrote os 3 chefes em 15 minutos para vencer a partida
+484| Enfrente ondas de inimigos cada vez maiores e resista até o fim para vencer a partida
 485| vitória
 486| vitórias
 487| Recorde: {0}  ·  chefes: {1}
@@ -706,7 +706,7 @@
 666| Origem do ouro
 667| 1ª vitória
 668| ESCARAMUÇA
-669| Uma partida completa em 5 minutos: fique mais forte a toda velocidade, sobreviva ao Frenesi e derrote o chefe final
+669| Uma partida curta e intensa: fique mais forte a toda velocidade e sobreviva até o fim
 670| Chefe final em andamento
 671| Chefe em andamento
 672| Frenesi!
@@ -746,14 +746,14 @@
 705| HERÓIS
 706| PARTIDA
 707| GRIMÓRIO
-708| As habilidades são bônus permanentes comprados com o ouro ganho nas partidas. Clique em um nó para ver os detalhes dele.
+708| As habilidades são bônus permanentes comprados com o ouro ganho nas partidas.
 709| TREINO
 710| Uma partida de treino guiada apresenta os controles. Também é possível começar uma partida direto, sem ajuda.
 711| Treino
 712| Pular
 713| PRIMEIRA PARTIDA CONCLUÍDA
-714| O ouro acumulado basta para comprar um primeiro nó em Habilidades.
-715| O primeiro nó custa {0} de ouro; você tem {1}. Continue jogando para conseguir.
+714| O ouro acumulado basta para comprar uma primeira habilidade.
+715| A primeira habilidade custa {0} de ouro, você tem {1}. Continue jogando para conseguir.
 716| Entendi
 717| MOVIMENTO
 718| NOVO NÍVEL
@@ -774,12 +774,12 @@
 733| Cada herói tem o seu próprio estilo de combate e árvore de habilidades. Os outros heróis são desbloqueados com o progresso.
 734| Escolha um modo de jogo e uma dificuldade e comece com Jogar. Dificuldades maiores são desbloqueadas com o progresso.
 735| O Grimório registra as suas descobertas. Cada nova descoberta rende uma recompensa.
-736| Aqui você pode comprar bônus permanentes com seus fragmentos.
+736| A Reputação oferece bônus permanentes comprados com seus fragmentos.
 737| TIRO AUTOMÁTICO
 738| Um inimigo se aproxima. Seu herói mira e atira automaticamente: concentre-se em se mover para manter a distância.
 739| Inimigos derrotados soltam gemas de experiência. Passe por cima delas para pegá-las.
 740| Derrote inimigos e pegue as gemas deles até encher a barra de experiência.
-741| Vire-se para o projétil e faça um dash através dele ({0}). O dash deixa você invencível: o projétil é absorvido, aciona uma Nova que fere os inimigos próximos e carrega o Cristal da suprema.
+741| Mantenha a direção do projétil pressionada e faça um dash através dele ({0}). O dash deixa você invencível: o projétil é absorvido, aciona uma Nova que fere os inimigos próximos e carrega o Cristal da suprema.
 742| DASH OFENSIVO
 743| O dash não é apenas uma forma de se mover: também é um ataque. Absorver um projétil causa dano com a Nova e carrega a suprema, mas um dash mal cronometrado deixa você exposto.
 744| ABSORÇÃO
@@ -826,3 +826,9 @@
 783| Seu ataque básico dispara três vezes seguidas
 784| Seu ataque básico vira um jato contínuo
 785| Desafio + Goblin Dourado: {0}
+786| DIFICULDADE
+
+## Grimoire : ce que fait chaque boss en jeu (2026-12-05)
+787| Ele persegue você cuspindo rajadas de veneno em todas as direções. Antes de investir, marca a trajetória no chão e depois avança em linha reta. Se você ficar perto da boca dele, ele morde
+788| Dispara sem parar uma espiral dupla de projéteis e salta em você: a zona de pouso aparece no chão. De perto, para de atirar para morder você. Com metade da vida, fica mais rápido e depois se enfurece: espiral mais rápida e saltos mais frequentes
+789| Ancorada em seu lago, faz girar cristais que disparam em rajadas, desaba sobre um círculo marcado no chão e libera uma onda que deixa você mais lento. Com metade da vida, invoca o eco do Dragão ou do Cervo e puxa você para perto antes de explodir

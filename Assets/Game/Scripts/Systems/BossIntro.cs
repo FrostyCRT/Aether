@@ -17,7 +17,10 @@ using UnityEngine.UI;
 public class BossIntro : MonoBehaviour
 {
     public const float MusicFadeOut = 0.8f;
-    public const float FreezeDuration = 1.5f;
+    // 1,5 s avant le 2026-12-05 (cris des boss jugés trop rapides : on laisse le temps à l'animation). Depuis, durée propre
+    // à chaque boss (BossBase.ArrivalFreeze, passée à Begin) : le dragon a un cri plus long que les autres.
+    public const float DefaultFreeze = 3f;
+    public static float FreezeDuration { get; private set; } = DefaultFreeze;
 
     private const float BandHeightFraction = 0.08f;   // hauteur de chaque bande, en part de l'écran (0,11 mordait sur le nom du boss)
     private const float BandsIn = 0.3f, BandsOut = 0.4f;
@@ -34,8 +37,10 @@ public class BossIntro : MonoBehaviour
     private Coroutine _routine;
 
     // Début du gel : bandes, liseré, cri. Le gel lui-même (SetIntroLock) est posé par l'appelant.
-    public static void Begin(AudioClip roar)
+    public static void Begin(AudioClip roar, float freeze = DefaultFreeze)
     {
+        FreezeDuration = Mathf.Max(0.5f, freeze);
+        _roarsRunning = 0;
         Active = true;
         Ensure();
         if (_instance._routine != null) _instance.StopCoroutine(_instance._routine);
@@ -44,6 +49,20 @@ public class BossIntro : MonoBehaviour
 
     // Fin du gel : les bandes et le liseré repartent tout seuls (fin de Play).
     public static void End() => Active = false;
+
+    // AJOUTÉ (2026-12-05, « quand son cri termine, direct après ça se lance ») - appelé par le boss quand son animation de
+    // cri se termine : le gel s'arrête à cet instant (FreezeDuration devient le temps déjà écoulé ; WaveManager attend
+    // FreezeDuration en le relisant à chaque image). FreezeDuration reste le maximum si le cri ne finit jamais.
+    // Plusieurs boss qui crient ensemble (mode 3 Titans) : le gel attend la fin du dernier cri.
+    private static int _roarsRunning;
+    public static void RoarStarted() => _roarsRunning++;
+    public static void RoarFinished()
+    {
+        _roarsRunning = Mathf.Max(0, _roarsRunning - 1);
+        if (_roarsRunning > 0 || !Active || _instance == null || _instance._routine == null) return;
+        FreezeDuration = Mathf.Min(FreezeDuration, Mathf.Max(0.5f, _instance._elapsed));
+    }
+    private float _elapsed;
 
     private void OnDestroy()
     {
@@ -125,11 +144,12 @@ public class BossIntro : MonoBehaviour
     {
         if (roar != null && _audio != null) _audio.PlayOneShot(roar);
 
-        float total = FreezeDuration + BandsOut;
         float t = 0f;
-        while (t < total)
+        _elapsed = 0f;
+        while (t < FreezeDuration + BandsOut)   // relu à chaque image : RoarFinished peut raccourcir le gel
         {
             t += Time.unscaledDeltaTime;
+            _elapsed = t;
 
             // bandes : glissent en BandsIn, restent pendant le gel, repartent en BandsOut une fois le jeu repris
             float bands = t < FreezeDuration

@@ -122,21 +122,21 @@ public class GameModeSelector : MonoBehaviour
         if (_playButton != null)
         {
             _playButton.interactable = blocked.Length == 0;
-            // le bouton n'a pas de teinte « désactivé » visible (habillage de HomeCommandPanelFX) : on l'estompe
+            // MODIFIÉ (2026-12-05, retour utilisateur : « le bouton Jouer se met trop transparent ») - bloqué, il s'assombrit
+            // (comme le bouton Sélectionner d'un personnage déjà choisi) au lieu de devenir transparent.
             CanvasGroup group = _playButton.GetComponent<CanvasGroup>();
-            if (group == null) group = _playButton.gameObject.AddComponent<CanvasGroup>();
-            group.alpha = blocked.Length == 0 ? 1f : 0.45f;
+            if (group != null) group.alpha = 1f;
+            ColorBlock cb = _playButton.colors;
+            cb.disabledColor = new Color(0.42f, 0.40f, 0.38f, 1f);
+            _playButton.colors = cb;
         }
 
         bool multiple = GameModes.Count > 1;
         if (_leftButton != null) _leftButton.gameObject.SetActive(multiple);
         if (_rightButton != null) _rightButton.gameObject.SetActive(multiple);
 
-        if (animate && isActiveAndEnabled)
-        {
-            if (_punchRoutine != null) StopCoroutine(_punchRoutine);
-            _punchRoutine = StartCoroutine(Punch());
-        }
+        // (2026-12-05) plus de rebond du nom au changement de mode (retour utilisateur : pas d'effet rebond au clic)
+
     }
 
     private static string Clock(float seconds)

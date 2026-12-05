@@ -333,9 +333,15 @@ public class MetaProgressionManager : MonoBehaviour
     public int PreviousBestLevel { get; private set; }
     public int PreviousBestGoldInRun { get; private set; }
 
+    // Une vraie partie (pas l'entraînement) s'est terminée depuis le lancement du jeu.
+    public static bool RunFinishedThisSession;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetRunFlag() { RunFinishedThisSession = false; }
+
     public void SaveRunResults(float runTime, int kills, int levelReached, int bossKills, bool victory)
     {
         if (Data == null) LoadData();
+        if (!Tutorial.PracticeActive) RunFinishedThisSession = true;   // conseil « première partie terminée » (MenuTutorial)
         Data.totalRuns++;
         Data.totalGold += RunGold;
         GameMode mode = GameModes.Current;

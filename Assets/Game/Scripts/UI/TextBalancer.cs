@@ -231,6 +231,15 @@ public static class TextBalancer
     // AJOUTÉ (2026-10-29) - texte placé APRÈS coup dans une mise en page qui pilote sa largeur (ex. le prix d'une carte de
     // Réputation, passé dans une rangée automatique) : son état a pu être mémorisé avant, avec des marges d'équilibrage
     // qui décalaient le texte. Il n'est plus jamais touché, marges remises à zéro.
+    // AJOUTÉ (2026-12-05, retour utilisateur sur le didacticiel : « le panel est grand et le texte est petit en largeur ») - texte
+    // centré qui garde TOUTE la largeur de son cadre (pas de resserrement d'équilibrage) ; les espaces insécables restent posés.
+    public static void KeepFullWidth(TextMeshProUGUI t)
+    {
+        if (t == null) return;
+        GetState(t).noBalance = true;
+        t.margin = GetState(t).baseMargin;
+    }
+
     public static void Ignore(TextMeshProUGUI t)
     {
         if (t == null) return;

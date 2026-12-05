@@ -55,7 +55,7 @@ public class CloseButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExi
     private float ScaleFor(float t)
     {
         float eased = t * t * (3f - 2f * t);
-        return Mathf.Lerp(1f, _pressed ? _pressScale : _hoverScale, eased);
+        return Mathf.Lerp(1f, _hoverScale, eased);   // (2026-12-05) plus d'écrasement au clic, comme les onglets
     }
 
     private void Apply()

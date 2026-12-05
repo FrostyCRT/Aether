@@ -83,7 +83,7 @@ public static class SkillTreeData
             displayName = "Concentration",
             // CORRIGÉ (2026-10-25, relecture des descriptions) - le texte annonçait +8 %/s à tous les paliers, alors que
             // la montée réelle est de 2/3/5 %/s depuis le 2026-09-16 (MetaProgressionManager.GetConcentrationRampPerSecond).
-            description = "Chaque seconde sans subir de dégâts augmente tes dégâts, jusqu'à un plafond. Le bonus retombe à zéro à chaque coup reçu.",
+            description = "Chaque seconde sans subir de dégâts augmente vos dégâts, jusqu'à un plafond. Le bonus retombe à zéro à chaque coup reçu.",
             isUnique = false,
             level1Desc = "+2% / s, plafond +15%",
             level2Desc = "+3% / s, plafond +30%",
@@ -100,7 +100,7 @@ public static class SkillTreeData
             displayName = "Cadence",
             // MODIFIÉ (2026-11-11, équilibrage choisi par l'utilisateur) - le bonus s'applique à toutes les armes de tir
             // (tir de base, Boule de feu, Chaîne d'éclairs, Shurikens, Lames ricochets), valeurs baissées en conséquence.
-            description = "Augmente la cadence de tous tes sorts de tir.",
+            description = "Augmente la cadence de tous vos sorts de tir.",
             isUnique = false,
             level1Desc = "+8%",
             level2Desc = "+16%",
@@ -118,7 +118,7 @@ public static class SkillTreeData
             // CORRIGÉ (2026-10-25) - seuls les projectiles du tir de base (WeaponBase.FireProjectile) peuvent exploser.
             // MODIFIÉ (2026-10-27, retour utilisateur : "très peu efficace en jeu") - 1 projectile sur 4, dégâts complets,
             // grand rayon (au lieu de 15 % de chance, 50 % des dégâts, rayon 2). Voir WeaponBase.FireProjectile.
-            description = "Un projectile sur 4 de ton tir de base explose à l'impact et inflige tous ses dégâts aux ennemis proches.",
+            description = "Un projectile sur 4 de votre tir de base explose à l'impact et inflige tous ses dégâts aux ennemis proches.",
             isUnique = true,
             costLevel1 = 50000,
             prerequisites = new[] { "concentration" }, // MODIFIÉ — était "damage"
@@ -146,7 +146,7 @@ public static class SkillTreeData
         {
             displayName = "Surpuissance",
             // CORRIGÉ (2026-10-25) - la durée réelle est de 10 s depuis le 2026-10-22 (CrystalSystem.OverpowerBuff).
-            description = "Après l'Ultime, tes dégâts sont doublés pendant 10 secondes.",
+            description = "Après l'Ultime, vos dégâts sont doublés pendant 10 secondes.",
             isUnique = true,
             costLevel1 = 120000,
             prerequisites = new[] { "fragmentation", "crystalDamage" },
@@ -159,7 +159,7 @@ public static class SkillTreeData
         AddNode("vitality", new NodeData
         {
             displayName = "Vitalité",
-            description = "Augmente tes points de vie maximum.",
+            description = "Augmente vos points de vie maximum.",
             isUnique = false,
             level1Desc = "+15%",
             level2Desc = "+30%",
@@ -192,7 +192,7 @@ public static class SkillTreeData
         {
             displayName = "Second Souffle",
             // CORRIGÉ (2026-10-25) - ajoute les 3 s d'invincibilité de HealthSystem.TriggerSecondWind, jamais mentionnées.
-            description = "Une fois par partie, tu survis à un coup fatal avec 1 PV, puis tu deviens invincible pendant 3 secondes.",
+            description = "Une fois par partie, vous survivez à un coup fatal avec 1 PV, puis vous devenez invincible pendant 3 secondes.",
             isUnique = true,
             costLevel1 = 50000,
             prerequisites = new[] { "vitality" },
@@ -245,7 +245,7 @@ public static class SkillTreeData
         AddNode("dash", new NodeData
         {
             displayName = "Dash Amélioré",
-            description = "Réduit le temps de recharge du dash. Ton dash blesse aussi les ennemis qu'il traverse : 150 / 250 / 400 dégâts selon le niveau.",
+            description = "Réduit le temps de recharge du dash. Votre dash blesse aussi les ennemis qu'il traverse : 150 / 250 / 400 dégâts selon le niveau.",
             isUnique = false,
             level1Desc = "Recharge -0,3 s",
             level2Desc = "Recharge -0,6 s",
@@ -301,7 +301,7 @@ public static class SkillTreeData
             // Pas de nom de touche ici : depend des futurs parametres de remapping.
             // CORRIGÉ (2026-10-25) - valeurs réelles du prefab de Lyra : 3 s (et non 2), recharge 8 s, TOUS les ennemis
             // ciblent le clone (PlayerController.TryAttractToPhantom, sans rayon) et le joueur est invincible pendant ce temps.
-            description = "Débloque un Clone spectral, activable via une touche dédiée : pendant 3 secondes, il attire tous les ennemis et tu deviens invincible, puis il explose et inflige 1 200 dégâts autour de lui. Recharge : 8 secondes.",
+            description = "Débloque un Clone spectral, activable via une touche dédiée : pendant 3 secondes, il attire tous les ennemis et vous devenez invincible, puis il explose et inflige 1 200 dégâts autour de lui. Recharge : 8 secondes.",
             isUnique = true,
             costLevel1 = 120000,
             prerequisites = new[] { "crystalMastery", "novaRadius" },

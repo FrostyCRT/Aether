@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SO_Upgrade_Heal
   m_EditorClassIdentifier: 
   upgradeName: Soin
-  description: Restaure 50% de tes PV max
+  description: Restaure 50% de vos PV max
   icon: {fileID: 21300000, guid: ea8ae58ddc2b8b64eae536dda9d68836, type: 3}
   upgradeType: 2
   value: 1

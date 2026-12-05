@@ -47,6 +47,8 @@ public static class SaveSystem
     // conseil « après la 1re partie »). Repérée par Application.buildGUID. À METTRE À false avant une vraie sortie.
     private const bool FreshSaveOnNewBuild = true;
 
+    // Fait au tout début du lancement (avant la lecture de la langue et des réglages), pas seulement au 1er chargement.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void WipeSaveOnNewBuild()
     {
         if (!FreshSaveOnNewBuild || Application.isEditor) return;
@@ -54,6 +56,9 @@ public static class SaveSystem
         if (PlayerPrefs.GetString(key, "") == Application.buildGUID) return;
         try { if (File.Exists(_savePath)) File.Delete(_savePath); if (File.Exists(_backupPath)) File.Delete(_backupPath); }
         catch (Exception e) { Debug.LogWarning($"Effacement de la sauvegarde impossible : {e.Message}"); }
+        // AJOUTÉ (2026-12-05, « comme si c'était la première fois qu'un joueur lançait le jeu ») - réglages remis à zéro aussi
+        // (langue = celle du système, touches, difficulté, mode...). Les préférences d'une build sont séparées de l'éditeur.
+        PlayerPrefs.DeleteAll();
         PlayerPrefs.SetString(key, Application.buildGUID);
         PlayerPrefs.Save();
     }

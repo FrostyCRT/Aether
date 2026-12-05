@@ -27,7 +27,9 @@ public class ButtonHoverFX : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     // AJOUTÉ (2026-11-22, retour utilisateur sur le bouton Grimoire : « quand on maintient le clic, ça creuse l'image, ça fait
     // un rebond déstabilisant ») - faux : pas d'enfoncement à l'appui, le bouton garde son grossissement de survol.
-    public bool PressDip = true;
+    // MODIFIÉ (2026-12-05, retour utilisateur : « au clic, il faut éviter l'effet rebond actuel [...] faire comme les onglets ») -
+    // désactivé partout : au clic, le bouton garde simplement son grossissement de survol.
+    public bool PressDip = false;
 
     public void OnPointerEnter(PointerEventData e) { _hover = true; Wake(); }
     public void OnPointerExit(PointerEventData e) { _hover = false; _pressed = false; Wake(); }

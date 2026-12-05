@@ -93,6 +93,7 @@ Shader "Aether/UI/WindSway"
 
             float _Gust;
             float _Sway;
+            float _WindTime;   // temps réel fourni par MenuBackgroundController (indépendant de Time.timeScale)
             float _WindCount;
             float4 _WindA[12];   // xy : centre (UV), zw : rayons (UV)
             float4 _WindB[12];   // x : amplitude en U, y : amplitude en V (UV), z : vitesse, w : fréquence spatiale
@@ -115,7 +116,7 @@ Shader "Aether/UI/WindSway"
             {
                 float2 uv = IN.texcoord;
                 float2 off = float2(0, 0);
-                float t = _Time.y;
+                float t = _WindTime;
 
                 for (int i = 0; i < 12; i++)
                 {

@@ -53,9 +53,13 @@ public class BossBase : MonoBehaviour
 
     // AJOUTÉ (2026-11-21, arrivée des boss - BossIntro) - cri joué au moment où le boss tombe, pendant le gel de l'arrivée.
     // Vide = pas de cri (en attente des fichiers audio de l'utilisateur).
-    [Tooltip("Cri du boss à son arrivée (joué pendant le gel de 1,5 s). Vide = pas de cri.")]
+    [Tooltip("Cri du boss à son arrivée (joué pendant le gel de l'arrivée). Vide = pas de cri.")]
     [SerializeField] protected AudioClip _roarClip;
     public AudioClip RoarClip => _roarClip;
+    // AJOUTÉ (2026-12-05) - durée du gel de l'arrivée pour ce boss : le temps de jouer son animation de cri en entier.
+    [Tooltip("Durée (s, temps réel) du gel de l'arrivée de ce boss, le temps de son animation « Roar ».")]
+    [SerializeField] protected float _arrivalFreeze = BossIntro.DefaultFreeze;
+    public float ArrivalFreeze => _arrivalFreeze;
 
     [Header("Visuel Charge")]
     [SerializeField] protected Renderer _bodyRenderer;
@@ -101,6 +105,25 @@ public class BossBase : MonoBehaviour
     [SerializeField] protected string _isWindingUpParam = "IsWindingUp";
     [SerializeField] protected string _isCruisingParam = "IsCruising";
     [SerializeField] protected string _isRecoveringParam = "IsRecovering";
+
+    // AJOUTÉ (2026-12-05, demande utilisateur : « attaque du dragon en morsure ») - morsure en vol du dragon (boss 1),
+    // animation « Bite » faite dans Blender (Blender/drake_boss_anims.py -> Drake_BossAnims.glb). Coché sur BossBase.prefab
+    // seulement. Le dragon s'arrête et mord en boucle tant que le joueur est à portée (voir TickDragonBite).
+    [Header("Morsure (dragon)")]
+    [SerializeField] protected bool _biteAttack = false;
+    // Portée = là où est vraiment sa gueule (mesuré en jeu le 2026-12-05 : bout du museau à 3,84 m du centre au claquement,
+    // héros de 0,9 m de rayon). 6 m avant (« trop grande range, il faut que ça reste à portée de sa gueule »).
+    [SerializeField] protected float _dragonBiteRange = 4.4f;      // distance à plat, au prefab d'échelle 2,5
+    private const float DragonPrefabScale = 2.5f;
+    private const float DragonBiteImpactPhase = 0.52f;   // image 12 sur 22 du clip Bite : la gueule claque
+    private const float DragonMouthNear = 2.0f;          // zone touchée = segment cou/tête, de 2 m...
+    private const float DragonMouthFar = 3.85f;          // ... au bout du museau (devant lui, échelle 2,5)
+    private const float DragonMouthHitRadius = 1.3f;     // rayon du héros (0,9) + 0,4 de tolérance
+    private const float DragonBiteKeepMargin = 0.4f;     // la morsure ne s'interrompt qu'au-delà de cette marge
+    private const float DragonShotPauseAfterBite = 1f;   // la gerbe de tirs part 1 s après la dernière morsure (0,5 s avant le 2026-12-06)
+    private float _shotPauseAfterBite;
+    private bool _dragonBiting, _hasBiteParam;
+    private int _dragonBitesDone;
 
     protected float _currentHealth;
     protected Transform _playerTransform;
@@ -204,8 +227,47 @@ public class BossBase : MonoBehaviour
             _playerTransform = player.transform;
 
         _animator = GetComponentInChildren<Animator>();
+        _hasBiteParam = _biteAttack && HasAnimatorParam(_animator, "IsBiting");
 
         StartCoroutine(InitUI());
+        if (BossIntro.Active && !IsSummoned) StartCoroutine(RoarRoutine());
+    }
+
+    // AJOUTÉ (2026-12-05, demande utilisateur : « cris des boss ») - le boss pousse son cri (animation « Roar » faite dans
+    // Blender) pendant le gel de son arrivée (BossIntro) : l'Animator passe en temps réel le temps du cri, l'état Roar joue à
+    // vitesse normale (gel allongé à 3 s le 2026-12-05 pour lui laisser le temps).
+    private IEnumerator RoarRoutine()
+    {
+        yield return null;
+        Animator a = _animator != null ? _animator : GetComponentInChildren<Animator>();
+        if (a == null || !HasAnimatorParam(a, "Roar")) yield break;
+        AnimatorUpdateMode mode = a.updateMode;
+        a.updateMode = AnimatorUpdateMode.UnscaledTime;
+        a.SetTrigger("Roar");
+        float t = 0f;
+        // AJOUTÉ (2026-12-05) - fin du clip de cri = fin du gel de l'arrivée (« quand son cri termine, ça se lance direct »)
+        bool inRoar = false, told = false;
+        BossIntro.RoarStarted();
+        while (t < BossIntro.FreezeDuration + 0.3f)
+        {
+            t += Time.unscaledDeltaTime;
+            if (!told && a != null)
+            {
+                AnimatorStateInfo st = a.GetCurrentAnimatorStateInfo(0);
+                if (st.IsName("Roar")) inRoar = true;
+                if (inRoar && (!st.IsName("Roar") || st.normalizedTime >= 1f)) { told = true; BossIntro.RoarFinished(); }
+            }
+            yield return null;
+        }
+        if (a != null) a.updateMode = mode;
+    }
+
+    protected static bool HasAnimatorParam(Animator a, string name)
+    {
+        if (a == null || a.runtimeAnimatorController == null) return false;
+        foreach (AnimatorControllerParameter p in a.parameters)
+            if (p.name == name) return true;
+        return false;
     }
 
     // AJOUTE (2026-09-26) - mode sans fin : multiplicateur de PV pour les séries de boss suivantes. Posé par WaveManager
@@ -325,11 +387,17 @@ public class BossBase : MonoBehaviour
         _animator.SetBool(_isWindingUpParam, _isWindingUp);
         _animator.SetBool(_isRecoveringParam, _isRecovering);
         _animator.SetBool(_isCruisingParam, !_isCharging && !_isWindingUp && !_isRecovering);
+        if (_biteAttack && _hasBiteParam)
+        {
+            _animator.SetBool("IsBiting", _dragonBiting);
+            HandleDragonBiteImpact();
+        }
     }
 
     protected virtual void HandleMovement()
     {
         if (_isCharging || _isRecovering) return;
+        if (_biteAttack && TickDragonBite(canStart: !_isWindingUp)) return;
         if (_isWindingUp)
         {
             RotateTowards(AimTarget.position - transform.position);
@@ -342,9 +410,71 @@ public class BossBase : MonoBehaviour
         RotateTowards(direction);
     }
 
+    // MODIFIÉ (2026-12-05, retour utilisateur : « il met des dégâts quand on est collé à lui alors qu'il ne fait même pas
+    // l'animation de morsure [...] faire un peu comme le fonctionnement du cerf ») - même logique que la morsure du Cerf
+    // (BossDeer.HandleMovement / HandleBiteImpact) : tant que le joueur est à portée de gueule, le dragon s'arrête, pivote
+    // vers lui et mord en boucle (booléen IsBiting du contrôleur Drake, état Bite bouclé, 1 s par morsure) ; il ne tire
+    // pas, son compte à rebours de charge est en pause ; les dégâts tombent à chaque claquement de gueule
+    // (HandleDragonBiteImpact). Son corps n'inflige plus aucun dégât de contact (BodyContactMuted) : ses dégâts viennent
+    // de la morsure, de la charge et des projectiles. Vrai tant qu'il mord.
+    private bool TickDragonBite(bool canStart)
+    {
+        Vector3 flat = AimTarget.position - transform.position;
+        flat.y = 0f;
+        float scale = transform.localScale.x / DragonPrefabScale;   // écho invoqué plus petit
+        float range = _dragonBiteRange * scale + (_dragonBiting ? DragonBiteKeepMargin * scale : 0f);
+        bool wasBiting = _dragonBiting;
+        _dragonBiting = _animator != null && _hasBiteParam && (_dragonBiting || canStart) && flat.magnitude <= range;
+        if (wasBiting && !_dragonBiting) { _fireTimer = 0f; _shotPauseAfterBite = DragonShotPauseAfterBite; }
+        if (!_dragonBiting) return false;
+        RotateTowards(flat);
+        // joueur sous son poitrail : il recule pour l'avoir devant la gueule (sinon il mordrait dans le vide)
+        float near = (DragonMouthNear + 0.6f) * scale;
+        if (flat.magnitude < near && flat.sqrMagnitude > 0.0001f)
+        {
+            Vector3 back = transform.position - flat.normalized * _moveSpeed * _speedMultiplier * _difficultySpeedMultiplier * Time.deltaTime;
+            transform.position = MapBoundaryUtils.ClampToZone(back);
+        }
+        return true;
+    }
+
+    private void HandleDragonBiteImpact()
+    {
+        AnimatorStateInfo info = _animator.GetCurrentAnimatorStateInfo(0);
+        if (_animator.IsInTransition(0) && _animator.GetNextAnimatorStateInfo(0).IsName("Bite"))
+            info = _animator.GetNextAnimatorStateInfo(0);
+        if (!info.IsName("Bite")) { _dragonBitesDone = 0; return; }
+
+        int reached = Mathf.FloorToInt(info.normalizedTime - DragonBiteImpactPhase) + 1;
+        if (reached <= _dragonBitesDone) return;
+        _dragonBitesDone = reached;
+        if (!_dragonBiting || _playerTransform == null) return;
+
+        Vector3 toPlayer = _playerTransform.position - transform.position;
+        toPlayer.y = 0f;
+        float scale = transform.localScale.x / DragonPrefabScale;
+        // touché seulement si le héros est sur la gueule : distance au segment cou/tête (devant lui)
+        Vector3 fwd = transform.forward; fwd.y = 0f; fwd.Normalize();
+        float along = Mathf.Clamp(Vector3.Dot(toPlayer, fwd), DragonMouthNear * scale, DragonMouthFar * scale);
+        if ((toPlayer - fwd * along).magnitude <= DragonMouthHitRadius * Mathf.Max(scale, 0.6f)
+            && _playerTransform.TryGetComponent(out HealthSystem health))
+            health.TryTakeContactDamage(_contactDamage * GameModes.EnemyDamageScale, _contactDamageCooldown * 0.8f, "boss");
+    }
+
     protected virtual void HandleShooting()
     {
         if (_isCharging || _isRecovering) return;
+        if (_dragonBiting) return;   // 2026-12-05 (retour utilisateur) : pas de tirs pendant une morsure
+        // AJOUTÉ (2026-12-05, « après sa morsure, si le joueur s'éloigne, il déclenche ses projectiles directement, le
+        // joueur s'en prend forcément un ») - répit après une morsure, le temps de s'éloigner de la gerbe de tirs.
+        // 2026-12-06 : la règle « pas de tir à moins de 6,9 m » a été retirée à la demande de l'utilisateur ; seul reste ce
+        // délai de 0,5 s après la dernière morsure, puis la gerbe part aussitôt (le temps de quitter la zone de morsure).
+        if (_shotPauseAfterBite > 0f)
+        {
+            _shotPauseAfterBite -= Time.deltaTime;
+            if (_shotPauseAfterBite <= 0f) _fireTimer = float.MaxValue;   // tir dès la fin du délai
+            return;
+        }
 
         float timeUntilCharge = EffectiveChargeCooldown - _chargeTimer;
         if (timeUntilCharge <= _chargeWindupDuration) return;
@@ -400,9 +530,10 @@ public class BossBase : MonoBehaviour
             return;
         }
 
-        _chargeTimer += Time.deltaTime;
+        // 2026-12-05 (retour utilisateur) : le compte à rebours de la charge est en pause pendant une morsure
+        if (!_dragonBiting) _chargeTimer += Time.deltaTime;
 
-        if (_chargeTimer >= EffectiveChargeCooldown && !_isCharging)
+        if (_chargeTimer >= EffectiveChargeCooldown && !_isCharging && !_dragonBiting)
         {
             // CORRIGE (2026-09-24) - avant, la charge ne partait que si le joueur était à _minChargeDistance ou plus :
             // collé au boss, la charge n'était jamais lancée, _isWindingUp restait vrai (le boss ne bougeait ni ne tirait plus)
@@ -552,7 +683,9 @@ public class BossBase : MonoBehaviour
     // Dragon : l'état « Idle » du contrôleur est tenu tant que IsWindingUp reste vrai (sinon il repart en vol battu).
     protected virtual void EnterIdlePose()
     {
+        _dragonBiting = false;   // AJOUTÉ (2026-12-05) : le dragon arrêtait pas de mordre le héros mort
         if (_animator == null) return;
+        if (_hasBiteParam) _animator.SetBool("IsBiting", false);
         _animator.SetBool(_isChargingParam, false);
         _animator.SetBool(_isRecoveringParam, false);
         _animator.SetBool(_isCruisingParam, false);
@@ -703,6 +836,17 @@ public class BossBase : MonoBehaviour
     protected virtual void Die()
     {
         DestroyTelegraphZone();
+
+        // AJOUTÉ (2026-12-05, demande utilisateur : « animation de mort du boss ») - le dragon n'en avait pas : animation
+        // « Death » faite dans Blender (les ailes se replient, il bascule), jouée pendant la séquence BossFX. Le cerf et le
+        // Lotus déclenchent la leur dans leur propre Die().
+        if (GetType() == typeof(BossBase) && _animator != null && HasAnimatorParam(_animator, "Death"))
+        {
+            _animator.speed = 1f;   // mort en pleine charge : l'Animator tournait à _chargeAnimSpeed
+            _dragonBiting = false;
+            if (_hasBiteParam) _animator.SetBool("IsBiting", false);
+            _animator.SetTrigger("Death");
+        }
 
         // Choc des titans : aucune récompense (build complet, pas de niveaux).
         if (!GameModes.IsTitans)
@@ -884,7 +1028,8 @@ public class BossBase : MonoBehaviour
     protected bool _contactDamageSuppressed = false;
 
     // Un boss dont les dégâts viennent d'une attaque animée (morsure du Cerf) coupe le contact du corps pendant ce temps.
-    protected virtual bool BodyContactMuted => false;
+    // Dragon (_biteAttack) : jamais de dégâts de contact du corps (2026-12-05, retour utilisateur) - morsure, charge, tirs.
+    protected virtual bool BodyContactMuted => _biteAttack;
 
     protected virtual void OnTriggerEnter(Collider other)
     {

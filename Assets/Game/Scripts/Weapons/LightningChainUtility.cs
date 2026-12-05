@@ -14,7 +14,8 @@ public static class LightningChainUtility
     public static void Trigger(MonoBehaviour host, Transform firstTarget, float baseDamage, int maxChains, float chainRange, bool bolts3D = false, float boltScale = 1f)
     {
         if (host == null || !host.isActiveAndEnabled || firstTarget == null) return;
-        host.StartCoroutine(ChainRoutine(host.transform.position, firstTarget, baseDamage, maxChains, chainRange, bolts3D, boltScale));
+        // (2026-12-05) le premier éclair part du cristal du bâton (WeaponBase.StaffOrigin), plus des pieds du joueur
+        host.StartCoroutine(ChainRoutine(WeaponBase.StaffOrigin(host, keepHeight: true), firstTarget, baseDamage, maxChains, chainRange, bolts3D, boltScale));
     }
 
     // AJOUTE (2026-09-27, retour utilisateur) - même teinte que WeaponLightningChain (voir son commentaire) :

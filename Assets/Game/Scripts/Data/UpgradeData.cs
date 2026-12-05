@@ -132,12 +132,12 @@ public class UpgradeData : ScriptableObject
                 return FormatBouncingOrbDescription(nextLevel);
 
             case UpgradeType.Damage:
-                return Loc.F("+{0}% de dégâts sur toutes tes attaques", PercentOf(value));
+                return Loc.F("+{0}% de dégâts sur toutes vos attaques", PercentOf(value));
 
             case UpgradeType.FireRate:
                 // CORRIGÉ (2026-10-25) - "toutes tes armes" était faux : seules les armes qui TIRENT ont une cadence (tir de
                 // base, Boule de feu, Couteaux, Foudre, Lames Ricochet - voir Apply plus bas), pas l'Aura, les Orbitaux, etc.
-                return Loc.F("+{0}% de cadence sur tous tes sorts de tir", PercentOf(value));
+                return Loc.F("+{0}% de cadence sur tous vos sorts de tir", PercentOf(value));
 
             // MODIFIÉ (2026-10-27, retour utilisateur : "la compétence de soin devrait augmenter la santé maximum [...]
             // on pourrait soigner, et augmenter la vie max de quelques pourcentage, genre 25%") - voir Apply.
@@ -145,15 +145,15 @@ public class UpgradeData : ScriptableObject
             // que ça restaure la vie entière, pas 50%") - soin complet (value = 1 dans SO_Upgrade_Heal).
             case UpgradeType.Heal:
                 return value >= 0.999f
-                    ? Loc.F("Augmente tes PV max de {0}% et restaure tous tes PV", PercentOf(HealMaxHealthBonus))
-                    : Loc.F("Augmente tes PV max de {0}% et en restaure {1}%", PercentOf(HealMaxHealthBonus), PercentOf(value));
+                    ? Loc.F("Augmente vos PV max de {0}% et restaure tous vos PV", PercentOf(HealMaxHealthBonus))
+                    : Loc.F("Augmente vos PV max de {0}% et en restaure {1}%", PercentOf(HealMaxHealthBonus), PercentOf(value));
 
             case UpgradeType.DoubleShot:
                 // CORRIGÉ (2026-10-25) - le second tir n'est pas simultané : il part _doubleShotDelay (0,1 s) après le premier.
                 // MODIFIÉ (2026-11-25) - 3 paliers : texte du palier PROPOSÉ.
                 {
                     int next = CurrentShotLevel() + 1;
-                    return next <= 1 ? Loc.T("Débloque le Double Tir : ton tir de base tire deux fois") : ShotLevelText(next);
+                    return next <= 1 ? Loc.T("Débloque le Double Tir : votre tir de base tire deux fois") : ShotLevelText(next);
                 }
 
             default:
@@ -283,7 +283,7 @@ public class UpgradeData : ScriptableObject
     private string FormatBouncingOrbDescription(int level)
     {
         if (level == 1)
-            return Loc.T("Débloque une sphère taillée qui rebondit et traverse les ennemis");
+            return Loc.T("Débloque un orbe de cristal qui rebondit dans l'arène");
 
         int tier = level - 1;
         float v = GetLevelValue(tier);
@@ -292,7 +292,7 @@ public class UpgradeData : ScriptableObject
             // MODIFIÉ (2026-11-11, retour utilisateur) - singulier : à ce palier, une seule orbe est déployée
             case 1: return Loc.F("+{0}% de vitesse", PercentOf(v));
             case 2:
-            case 3: return Loc.T("+1 sphère supplémentaire");
+            case 3: return Loc.T("+1 orbe supplémentaire");
             default: return Description;
         }
     }
@@ -312,9 +312,9 @@ public class UpgradeData : ScriptableObject
         switch (upgradeType)
         {
             case UpgradeType.Damage:
-                return levels != null ? Loc.F("+{0}% de dégâts sur toutes tes attaques", PercentOf(levels.DamageBonusTotal)) : Description;
+                return levels != null ? Loc.F("+{0}% de dégâts sur toutes vos attaques", PercentOf(levels.DamageBonusTotal)) : Description;
             case UpgradeType.FireRate:
-                return levels != null ? Loc.F("+{0}% de cadence sur tous tes sorts de tir", PercentOf(levels.FireRateBonusTotal)) : Description;
+                return levels != null ? Loc.F("+{0}% de cadence sur tous vos sorts de tir", PercentOf(levels.FireRateBonusTotal)) : Description;
             case UpgradeType.DoubleShot:
                 {
                     int lvl = CurrentShotLevel();
@@ -333,7 +333,7 @@ public class UpgradeData : ScriptableObject
                 {
                     WeaponOrbital orbital = player != null ? player.GetComponent<WeaponOrbital>() : null;
                     if (orbital == null) return Description;
-                    const string key = "{0} pierres gravitent autour de toi et frappent les ennemis au contact";
+                    const string key = "{0} pierres gravitent autour de vous et frappent les ennemis au contact";
                     return Loc.Plural(orbital.OrbitalCount, key, key);
                 }
             case UpgradeType.MudPuddle:
@@ -380,9 +380,9 @@ public class UpgradeData : ScriptableObject
     }
 
     private static string ShotLevelText(int level) =>
-        level >= WeaponBase.MaxShotLevel ? Loc.T("Ton tir de base devient un jet continu")
-        : level == 2 ? Loc.T("Ton tir de base tire trois fois de suite")
-        : Loc.T("Ton tir de base tire deux fois de suite");
+        level >= WeaponBase.MaxShotLevel ? Loc.T("Votre tir de base devient un jet continu")
+        : level == 2 ? Loc.T("Votre tir de base tire trois fois de suite")
+        : Loc.T("Votre tir de base tire deux fois de suite");
 
     // AJOUTE - verifie que le personnage actuellement joue correspond bien au
     // personnage proprietaire de cette upgrade exclusive.
@@ -476,8 +476,15 @@ public class UpgradeData : ScriptableObject
     }
 
     // Retrouve, parmi toutes les upgrades connues du run, celle du type donné (un seul asset par UpgradeType de base).
-    private UpgradeData FindUpgradeByType(UpgradeType type)
+    // MODIFIÉ (2026-12-05) - pool facultatif : hors partie (Grimoire du menu) il n'y a pas de LevelUpManager, la fusion
+    // ne retrouvait pas ses deux sorts et le Grimoire affichait « : description ».
+    private UpgradeData FindUpgradeByType(UpgradeType type, UpgradeData[] pool = null)
     {
+        if (pool != null)
+        {
+            foreach (UpgradeData u in pool)
+                if (u != null && u.upgradeType == type) return u;
+        }
         if (LevelUpManager.Instance == null || LevelUpManager.Instance.AllUpgrades == null) return null;
         foreach (UpgradeData u in LevelUpManager.Instance.AllUpgrades)
             if (u != null && u.upgradeType == type) return u;
@@ -486,11 +493,11 @@ public class UpgradeData : ScriptableObject
 
     // AJOUTÉ (2026-10-25) - « Orbitaux + Foudre » : les deux armes d'une fusion, affichées sous son nom sur la carte de
     // montée de niveau (la description ne les répète plus). Vide si ce n'est pas une fusion.
-    public string FusionSourcesLabel()
+    public string FusionSourcesLabel(UpgradeData[] pool = null)
     {
         if (upgradeType != UpgradeType.Fusion) return "";
-        UpgradeData s1 = FindUpgradeByType(_fusionSource1);
-        UpgradeData s2 = FindUpgradeByType(_fusionSource2);
+        UpgradeData s1 = FindUpgradeByType(_fusionSource1, pool);
+        UpgradeData s2 = FindUpgradeByType(_fusionSource2, pool);
         if (s1 == null || s2 == null) return "";
         return s1.Name + " + " + s2.Name;
     }

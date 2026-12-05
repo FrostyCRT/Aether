@@ -80,6 +80,7 @@ public class GameTutorial : MonoBehaviour
     private void OnDestroy()
     {
         if (_pointer != null) Destroy(_pointer.gameObject);
+        EnemyShooter.TutorialHoldRange = 0f;   // entraînement quitté pendant l'étape Dash
         RevealHud(null);
         ReleasePause();
         if (TutorialOverlay.IsShowing) TutorialOverlay.Get().Dismiss();
@@ -248,20 +249,32 @@ public class GameTutorial : MonoBehaviour
 
         DisableWeapons();   // plus de tir ni d'armes jusqu'à la fin : le but n'est plus de tirer
         // 7. le gobelin immobile : le dash ------------------------------------------------------------------------------------------
-        EnemyBase goblin = SpawnGoblin(Side(1f), 7f, true);
-        // AJOUTÉ (2026-11-22, retour utilisateur) - mur invisible : pendant toute cette étape le joueur ne peut marcher que
-        // dans un petit cercle autour de sa place (il peut toujours s'orienter et dasher). Il ne peut donc ni aller se
-        // prendre le projectile figé, ni sortir de l'écran.
-        if (_pc != null) { _pc.WalkAnchor = _player.transform.position; _pc.WalkRadius = 1.2f; }
+        // REFAIT (2026-12-05, retour utilisateur après test : « le joueur ne peut pas bouger, quand le projectile est à portée
+        // il peut juste s'orienter et dash, le dash se déclenche uniquement s'il maintient bien la touche pour aller sur la
+        // droite […] la nova doit être à la limite de toucher le gobelin pour montrer que ça fait des dégâts ») - plus de
+        // repère à rejoindre : héros cloué sur place, gobelin à droite, placé pour que la Nova l'atteigne tout juste.
+        // MODIFIÉ (2026-12-05, retour utilisateur : « l'ennemi est trop proche, mets-le plus loin sur la droite, laisse le
+        // temps au projectile d'avancer vers le joueur ») - gobelin loin à droite, autorisé à tirer de là (TutorialHoldRange).
+        // MODIFIÉ (2026-12-05, retour utilisateur : « un peu trop loin, trouve un entre-deux, un seul projectile, projectile
+        // figé à la portée max du dash pour pouvoir toucher l'ennemi avec la Nova ») - le gobelin tire UNE fois depuis
+        // DashGoblinDistance et reste sur place ; le projectile se fige à portée de dash. (Essai du même jour : gobelin qui
+        // s'avance pour que la Nova le touche - abandonné après test, retour utilisateur : « pas grave si la Nova ne le touche
+        // pas, ne le fais pas avancer ».)
+        EnemyShooter.TutorialHoldRange = DashGoblinDistance + 1f;
+        EnemyBase goblin = SpawnGoblin(Side(1f), DashGoblinDistance, true);
+        EnemyShooter shooter = goblin as EnemyShooter;
+        if (_pc != null) { _pc.WalkAnchor = _player.transform.position; _pc.WalkRadius = 0.01f; _pc.DashLocked = true; }   // sur place, peut s'orienter
         bool absorbed = false;
         int chargesBefore = TotalCharges();
         while (!absorbed)
         {
+            if (shooter != null) shooter.TutorialHoldFire = false;
             EnemyProjectile shot = null;
             while (shot == null)
             {
-                KeepGoblin(goblin, Side(1f), 7f);
-                shot = IncomingProjectile(3.6f);
+                if (shooter != null && !shooter.TutorialHoldFire && AnyEnemyProjectile())
+                    shooter.TutorialHoldFire = true;   // un seul tir
+                shot = IncomingProjectile(DashShotRange);
                 yield return null;
             }
             EnemyProjectile tracked = shot;
@@ -269,21 +282,31 @@ public class GameTutorial : MonoBehaviour
             {
                 _pc.DashLocked = false;
                 _pc.ResetDashCooldown();
-                // le dash ne part que s'il vise le projectile (à ~30°), sinon rien : on ne peut pas le gâcher
-                _pc.DashFilter = dir => tracked != null && tracked.gameObject.activeInHierarchy
-                    && Vector3.Angle(new Vector3(dir.x, 0f, dir.z), Flatten(tracked.transform.position - _player.transform.position)) <= 30f;
+                // le dash ne part que si la direction est TENUE vers le projectile (à ~35°) : pas de dash sur l'orientation seule
+                _pc.DashFilter = dir =>
+                {
+                    if (tracked == null || !tracked.gameObject.activeInHierarchy) return false;
+                    Vector2 m = GameInput.Move();
+                    if (m.sqrMagnitude < 0.25f) return false;
+                    return Vector3.Angle(new Vector3(m.x, 0f, m.y), Flatten(tracked.transform.position - _player.transform.position)) <= 35f;
+                };
             }
             _pointerSource = () => Single(tracked != null && tracked.gameObject.activeInHierarchy ? tracked.transform.position : (Vector3?)null);
             yield return SlowPrompt(new TutorialStep
             {
                 Title = () => Loc.T("DASH"),
-                Body = () => Loc.F("Orientez-vous vers le projectile, puis effectuez un dash à travers lui ({0}). Le dash vous rend invincible : le projectile est absorbé, déclenche une Nova qui blesse les ennemis proches et charge le Cristal d'ultime.", Tutorial.Keys(GameAction.Dash)),
+                Body = () => Loc.F("Maintenez la direction vers le projectile, puis effectuez un dash à travers lui ({0}). Le dash vous rend invincible : le projectile est absorbé, déclenche une Nova qui blesse les ennemis proches et charge le Cristal d'ultime.", Tutorial.Keys(GameAction.Dash)),
             }, SlowScale, () => TotalCharges() > chargesBefore, () => tracked == null || !tracked.gameObject.activeInHierarchy);
             _pointerSource = null;
-            if (_pc != null) _pc.DashFilter = null;
+            if (_pc != null) { _pc.DashFilter = null; _pc.DashLocked = true; }
             absorbed = TotalCharges() > chargesBefore;
         }
+        if (_pc != null) _pc.DashLocked = false;
         if (_pc != null) _pc.WalkAnchor = null;
+        EnemyShooter.TutorialHoldRange = 0f;
+        // CORRIGÉ (2026-12-05, retour utilisateur : « après son premier tir, il en lance un deuxième ») - le gobelin restait
+        // autorisé à tirer après l'absorption : le héros, libéré et rapproché par son dash, le remettait à portée de tir.
+        // Il ne tire plus jusqu'à sa disparition (verrou remis à zéro à sa sortie du pool, EnemyShooter.OnEnable).
         yield return new WaitForSeconds(0.6f);
         yield return Modal(new TutorialStep
         {
@@ -489,6 +512,18 @@ public class GameTutorial : MonoBehaviour
         TutorialOverlay.Get().Dismiss();
     }
 
+    // Étape Dash : le projectile est « à portée » quand le dash (2,25 m) peut l'atteindre.
+    private const float DashShotRange = 2.4f;
+    // Gobelin à droite (2026-12-05) : il tire de là (le projectile met le temps d'arriver, héros cloué sur place).
+    private const float DashGoblinDistance = 10f;
+
+    private static bool AnyEnemyProjectile()
+    {
+        foreach (EnemyProjectile p in FindObjectsByType<EnemyProjectile>(FindObjectsSortMode.None))
+            if (p != null && p.gameObject.activeInHierarchy) return true;
+        return false;
+    }
+
     // ---- pause (visite, fenêtres) -----------------------------------------------------------------------------------------
     private void SetPause(bool pause)
     {
@@ -576,14 +611,6 @@ public class GameTutorial : MonoBehaviour
         EnemyBase e = SpawnEnemy(GoblinTag, dir, distance, still ? 5000f : 1f, still ? 0f : 1f);
         if (e != null && !still) e.SetXpHealthMultiplier(0.3f);
         return e;
-    }
-
-    // Le gobelin immobile reste à bonne portée de tir (il ne tire que dans sa zone d'arrêt).
-    private void KeepGoblin(EnemyBase goblin, Vector3 dir, float distance)
-    {
-        if (goblin == null || !goblin.gameObject.activeInHierarchy) return;
-        if (Flat(goblin.transform.position, _player.transform.position) > distance + 0.8f)
-            goblin.transform.position = Ground(dir, distance);
     }
 
     private int AliveCount(string tag)

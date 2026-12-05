@@ -41,6 +41,8 @@ public class BossDeer : BossBase
     private float _jumpTimer = 0f;
     private float _spiralAngle = 0f;
     private float _spiralTimer = 0f;
+    private const float SpiralPauseAfterBite = 1f;   // 2026-12-06 : la spirale reprend 1 s après la dernière morsure
+    private float _spiralPauseAfterBite;
 
     private enum JumpState { None, WindingUp, Airborne }
     private JumpState _jumpState = JumpState.None;
@@ -122,6 +124,7 @@ public class BossDeer : BossBase
 
     protected override void HandleMovement()
     {
+        _moveSpeedNow = 0f;
         if (_jumpState != JumpState.None) return;
 
         // MODIFIÉ (2026-11-28, retour utilisateur : « augmente la range pour que le boss 2 puisse me mordre ») - distance à
@@ -137,6 +140,7 @@ public class BossDeer : BossBase
             RotateTowards(AimTarget.position - transform.position);
             return;
         }
+        if (_isBiting) _spiralPauseAfterBite = SpiralPauseAfterBite;   // fin de morsure : répit avant la spirale
         _isBiting = false;
 
         Vector3 direction = (AimTarget.position - transform.position).normalized;
@@ -147,7 +151,17 @@ public class BossDeer : BossBase
         Vector3 nextPosition = transform.position + direction * speed * Time.deltaTime;
         transform.position = MapBoundaryUtils.ClampToZone(nextPosition);
         RotateTowards(direction);
+        _moveSpeedNow = speed;
     }
+
+    // AJOUTÉ (2026-12-05, retour utilisateur : « des fois il est en animation de course, alors qu'il est lent ») - la
+    // course dépendait seulement de la phase 2 : ralenti (Boue, Aura, Vortex), il galopait sur place. Le pas est
+    // maintenant choisi d'après la vitesse RÉELLE (avec un écart pour ne pas alterner), et la cadence de la marche et de
+    // la course suit cette vitesse (paramètres WalkRate/RunRate du contrôleur Cerf).
+    private float _moveSpeedNow;
+    private bool _running;
+    private const float RunAbove = 5.0f, WalkBelow = 4.6f;            // m/s
+    private const float WalkClipSpeed = 4.0f, RunClipSpeed = 5.6f;    // vitesses pour lesquelles les clips sont réglés
 
     private bool IsInForbiddenJumpZone()
     {
@@ -269,10 +283,19 @@ public class BossDeer : BossBase
         if (_jumpState != JumpState.None) return;
         if (_isBiting) return;
 
-        _spiralTimer += Time.deltaTime;
         // MODIFIÉ (2026-10-21) - cadence de la spirale accélérée par _difficultyAttackSpeedMultiplier (BossBase),
         // même principe que le cooldown du saut ci-dessus.
         float effectiveSpiralFireRate = _spiralFireRate / _difficultyAttackSpeedMultiplier;
+        // AJOUTÉ (2026-12-06, demande utilisateur, même règle que le dragon) - la spirale reprend 1 s après la dernière
+        // morsure, le temps pour le joueur de quitter la zone de morsure avant les tirs.
+        if (_spiralPauseAfterBite > 0f)
+        {
+            _spiralPauseAfterBite -= Time.deltaTime;
+            if (_spiralPauseAfterBite <= 0f) _spiralTimer = effectiveSpiralFireRate;   // tir dès la fin du délai
+            else return;
+        }
+
+        _spiralTimer += Time.deltaTime;
         if (_spiralTimer >= effectiveSpiralFireRate)
         {
             _spiralTimer = 0f;
@@ -372,6 +395,12 @@ public class BossDeer : BossBase
         _deerAnimator.SetBool("IsBiting", _isBiting);
         _deerAnimator.SetBool("IsMoving", isMoving);
         _deerAnimator.SetBool("IsPhase2", _isPhase2);
+        float scale = transform.localScale.x / 2.5f;   // écho invoqué plus petit : mêmes pas, distances réduites
+        float v = scale > 0.01f ? _moveSpeedNow / scale : _moveSpeedNow;
+        if (v > 0.01f && (_running ? v < WalkBelow : v >= RunAbove)) _running = !_running;   // pas de bascule pendant un saut/une morsure
+        _deerAnimator.SetBool("IsRunning", _running);
+        _deerAnimator.SetFloat("WalkRate", Mathf.Clamp(v / WalkClipSpeed, 0.6f, 1.5f));
+        _deerAnimator.SetFloat("RunRate", Mathf.Clamp(v / RunClipSpeed, 0.75f, 1.4f));
         HandleBiteImpact();
     }
 

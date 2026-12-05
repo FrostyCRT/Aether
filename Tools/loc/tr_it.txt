@@ -66,8 +66,8 @@
 59| Carta 1
 60| Carta 2
 61| Carta 3
-62| Orbita: stringi
-63| Orbita: allarga
+62| Pietre runiche: stringi
+63| Pietre runiche: allarga
 64| Pausa
 65| Scatto: spostamento rapido, invulnerabile per un istante, assorbe i proiettili
 66| Scatena la suprema quando il cristallo è carico
@@ -380,9 +380,9 @@
 359| Scia di fango
 360| Le tue sfere lasciano una scia di fango che rallenta e ferisce i nemici
 361| Aura
-362| Zona aura
+362| Crea un campo permanente intorno a te che ferisce e rallenta i nemici vicini
 363| Sfera di cristallo
-364| Sfere sfaccettate rimbalzano senza sosta nell'arena e feriscono i nemici colpiti
+364| Sfere di cristallo rimbalzano senza sosta nell'arena e feriscono i nemici che attraversano
 365| Danni +
 366| +20% ai danni di tutti i tuoi attacchi
 367| Colpo doppio
@@ -422,7 +422,7 @@
 401| Una lama in più in ogni raffica
 402| Perfora {0} nemici in più
 403| Perfora {0} nemico in più
-404| Sblocca una sfera sfaccettata che rimbalza e trapassa i nemici
+404| Sblocca una sfera di cristallo che rimbalza nell'arena
 405| +{0}% di velocità
 406| +1 sfera aggiuntiva
 
@@ -510,7 +510,7 @@
 481| i 3 boss
 482| Un boss al minuto: {0}, ognuno 3 volte e sempre più forte. In tutto, {1} boss in {1} minuti.
 483| Tutti i potenziamenti al massimo e nessun nemico, ma i 3 boss insieme. Sopravvivi e abbattili tutti.
-484| Affronta ondate di nemici sempre più numerose e sconfiggi i 3 boss entro 15 minuti per vincere la partita
+484| Affronta ondate di nemici sempre più numerose e resisti fino alla fine per vincere la partita
 485| vittoria
 486| vittorie
 487| Record: {0}  ·  {1} boss
@@ -707,7 +707,7 @@
 666| Origine dell'oro
 667| 1ª vittoria
 668| SCHERMAGLIA
-669| Una partita completa in 5 minuti: potenziati a tutta velocità, sopravvivi alla Frenesia e abbatti il boss finale
+669| Una partita breve e intensa: potenziati a tutta velocità e sopravvivi fino alla fine
 670| Boss finale in corso
 671| Boss in corso
 672| Frenesia!
@@ -747,14 +747,14 @@
 705| EROI
 706| PARTITA
 707| GRIMORIO
-708| Le abilità sono bonus permanenti acquistati con le monete d'oro guadagnate nelle partite. Clicca su un nodo per vederne i dettagli.
+708| Le abilità sono bonus permanenti acquistati con le monete d'oro guadagnate nelle partite.
 709| ALLENAMENTO
 710| Una partita di allenamento guidata presenta i comandi. Puoi anche avviare direttamente una partita, senza assistenza.
 711| Allenamento
 712| Salta
 713| PRIMA PARTITA COMPLETATA
-714| Le monete d'oro accumulate bastano per acquistare un primo nodo in Abilità.
-715| Il primo nodo costa {0} monete d'oro; ne hai {1}. Continua a giocare per ottenerlo.
+714| Le monete d'oro accumulate bastano per acquistare una prima abilità.
+715| La prima abilità costa {0} monete d'oro, ne hai {1}. Continua a giocare per ottenerla.
 716| Capito
 717| MOVIMENTO
 718| LIVELLO SUPERIORE
@@ -775,12 +775,12 @@
 733| Ogni eroe ha il proprio stile di combattimento e il proprio albero delle abilità. Gli altri eroi si sbloccano progredendo.
 734| Scegli una modalità di gioco e una difficoltà, poi avvia con Gioca. Le difficoltà superiori si sbloccano progredendo.
 735| Il Grimorio tiene traccia delle tue scoperte. Ogni nuova scoperta ti fa ottenere una ricompensa.
-736| Qui puoi acquistare bonus permanenti con i tuoi frammenti.
+736| La Reputazione offre bonus permanenti acquistabili con i tuoi frammenti.
 737| FUOCO AUTOMATICO
 738| Un nemico si avvicina. Il tuo eroe mira e spara automaticamente: concentrati sugli spostamenti per mantenere le distanze.
 739| I nemici sconfitti lasciano gemme di esperienza. Passaci sopra per raccoglierle.
 740| Sconfiggi i nemici e raccogli le loro gemme fino a riempire la barra dell'esperienza.
-741| Rivolgiti verso il proiettile ed esegui uno scatto attraverso di esso ({0}). Lo scatto ti rende invincibile: il proiettile viene assorbito, scatena una Nova che ferisce i nemici vicini e carica il Cristallo della suprema.
+741| Tieni premuta la direzione verso il proiettile ed esegui uno scatto attraverso di esso ({0}). Lo scatto ti rende invincibile: il proiettile viene assorbito, scatena una Nova che ferisce i nemici vicini e carica il Cristallo della suprema.
 742| SCATTO OFFENSIVO
 743| Lo scatto non serve solo a muoversi: è anche un attacco. Assorbire un proiettile infligge danni con la Nova e carica la suprema, ma uno scatto mal calibrato ti lascia esposto.
 744| ASSORBIMENTO
@@ -827,3 +827,9 @@
 783| Il tuo attacco base spara tre volte di fila
 784| Il tuo attacco base diventa un getto continuo
 785| Sfida + Goblin dorato: {0}
+786| DIFFICOLTÀ
+
+## Grimoire : ce que fait chaque boss en jeu (2026-12-05)
+787| Ti insegue sputando raffiche di veleno in ogni direzione. Prima di caricare, segna la traiettoria a terra e poi si lancia in linea retta. Se resti vicino alle sue fauci, ti morde
+788| Spara senza sosta una doppia spirale di proiettili e ti salta addosso: la zona di atterraggio appare a terra. Da vicino smette di sparare per morderti. A metà vita accelera, poi va su tutte le furie: spirale più rapida e salti più frequenti
+789| Ancorata al suo stagno, fa ruotare cristalli che sparano a raffiche, si abbatte su un cerchio segnato a terra e libera un'onda che ti rallenta. A metà vita evoca l'eco del Drago o del Cervo e ti attira a sé prima di esplodere

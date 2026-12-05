@@ -34,6 +34,14 @@ public class GrimoireUI : MonoBehaviour
     private const float ButtonSize = 56f, Margin = 14f;
     private static readonly Vector2 WindowSize = new Vector2(1600f, 960f);
     private static readonly string[] BossTimes = { "5:00", "10:00", "15:00" };
+    // Ce que fait chaque boss en jeu (clés traduites, voir LocTableEN « Grimoire : ce que fait chaque boss en jeu »).
+    private static readonly string[] BossBehaviour =
+    {
+        "Il vous poursuit en crachant des salves de venin dans toutes les directions. Avant de charger, il marque sa trajectoire au sol puis fonce en ligne droite. Si vous restez près de sa gueule, il vous mord",
+        "Il tire sans relâche une double spirale de projectiles et bondit sur vous : sa zone d'atterrissage s'affiche au sol. De près, il cesse de tirer pour vous mordre. À mi-vie, il accélère, puis il enrage : spirale plus rapide et sauts plus fréquents",
+        "Ancrée dans sa mare, elle fait tourner des cristaux qui tirent en rafales, s'abat sur un cercle marqué au sol et libère une onde qui vous ralentit. À mi-vie, elle invoque l'écho du Dragon ou du Cerf et vous attire vers elle avant d'exploser",
+    };
+    private const float BossDetailExtraH = 130f;
 
     // palette « nuit arcane »
     private static readonly Color Night = new Color(0.068f, 0.062f, 0.118f, 1f);
@@ -61,6 +69,7 @@ public class GrimoireUI : MonoBehaviour
     private TextMeshProUGUI _badgeText;
     private float _badgeCheck;
     private int _badgeCount = -1;
+    private TextMeshProUGUI _accessLabel;   // libellé du bouton d'accès, réécrit au changement de langue
 
     // fiche d'une entrée (ouverte au clic)
     private RectTransform _detail;
@@ -69,11 +78,15 @@ public class GrimoireUI : MonoBehaviour
     private TextMeshProUGUI _detailName, _detailText, _detailReward, _detailStatus;
     private Tile _shown;
     private float _detailAlpha, _detailTarget;
+    private float _detailH = DetailH;
+    private readonly List<KeyValuePair<RectTransform, float>> _detailBottom = new List<KeyValuePair<RectTransform, float>>();
+    private float _detailTextW, _detailTextH;
 
     private class Tile
     {
         public string id, name, description, hint;
         public int eclats;
+        public float extraH;   // hauteur ajoutée à la fiche une fois découverte (boss : description de leurs attaques)
         public Sprite sprite;
         public RectTransform cell;
         public Image icon, frame, ring;
@@ -103,6 +116,7 @@ public class GrimoireUI : MonoBehaviour
     private void OnLanguageChanged()
     {
         _badgeCount = -1;
+        if (_accessLabel != null) _accessLabel.text = Loc.T("Grimoire");   // CORRIGÉ (2026-12-05) : restait dans l'ancienne langue
         if (_window == null) return;
         Destroy(_window);
         _window = null;
@@ -172,6 +186,7 @@ public class GrimoireUI : MonoBehaviour
         TextMeshProUGUI label = NewText("Label", rt, TitleFont, 32f, Gold, TextAlignmentOptions.Center);
         Place(label.rectTransform, -20f, -AccessArt + 4f, AccessW + 40f, 42f);
         label.text = Loc.T("Grimoire");
+        _accessLabel = label;
         label.outlineWidth = 0.26f;   // contour épais : le mot reste lisible sur les nuages clairs
         label.outlineColor = new Color32(24, 14, 40, 255);
         label.enableAutoSizing = true; label.fontSizeMax = 32f; label.fontSizeMin = 20f;
@@ -395,6 +410,19 @@ public class GrimoireUI : MonoBehaviour
         return s + (cjk ? "。" : ".");
     }
 
+    // CORRIGÉ (2026-12-05, retour utilisateur : « bug de trad sur certains textes, notamment le grimoire ») - les deux sorts
+    // de la fusion sont cherchés dans la liste du Grimoire (pas de LevelUpManager au menu : la ligne commençait par « : »),
+    // et le deux-points suit la typographie de la langue (espace insécable avant en français, deux-points pleine chasse en
+    // chinois/japonais, collé ailleurs).
+    private string FusionLine(UpgradeData u)
+    {
+        string sources = u.FusionSourcesLabel(_upgrades);
+        if (string.IsNullOrEmpty(sources)) return u.Description;
+        bool cjk = Loc.Current == GameLanguage.ChineseSimplified || Loc.Current == GameLanguage.Japanese;
+        string colon = Loc.IsFrench ? " : " : cjk ? "：" : ": ";
+        return sources + colon + u.Description;
+    }
+
     private Tile UpgradeTile(UpgradeData u)
     {
         bool fusion = u.upgradeType == UpgradeType.Fusion;
@@ -404,9 +432,9 @@ public class GrimoireUI : MonoBehaviour
             name = u.Name,
             sprite = u.icon,
             eclats = Grimoire.UpgradeEclats(u),
-            description = Sentence(fusion ? u.FusionSourcesLabel() + " : " + u.Description : u.Description),
-            hint = Sentence(fusion ? Loc.T("Obtiens cette fusion une première fois pour la découvrir")
-                                   : Loc.T("Choisis cette carte une première fois pour la découvrir")),
+            description = Sentence(fusion ? FusionLine(u) : u.Description),
+            hint = Sentence(fusion ? Loc.T("Obtenez cette fusion une première fois pour la découvrir")
+                                   : Loc.T("Choisissez cette carte une première fois pour la découvrir")),
         };
     }
 
@@ -419,8 +447,12 @@ public class GrimoireUI : MonoBehaviour
             name = name,
             sprite = _bossPortraits != null && i < _bossPortraits.Length ? _bossPortraits[i] : null,
             eclats = Grimoire.BossEclats,
-            description = Sentence(Loc.F("Boss n°{0}", i + 1)) + "\n" + Sentence(Loc.F("Apparaît à {0} en mode Classique", BossTimes[Mathf.Clamp(i, 0, 2)])),
-            hint = Sentence(Loc.T("Bats ce boss une première fois pour le découvrir")),
+            // MODIFIÉ (2026-12-05, demande utilisateur : « des descriptions plus précises pour les boss, décrire ce qu'ils
+            // font en jeu ») - après le numéro et l'heure d'arrivée, un paragraphe sur ses attaques (fiche plus haute).
+            description = Sentence(Loc.F("Boss n°{0}", i + 1)) + " " + Sentence(Loc.F("Apparaît à {0} en mode Classique", BossTimes[Mathf.Clamp(i, 0, 2)]))
+                          + "\n" + Sentence(Loc.T(BossBehaviour[Mathf.Clamp(i, 0, 2)])),
+            extraH = BossDetailExtraH,
+            hint = Sentence(Loc.T("Battez ce boss une première fois pour le découvrir")),
         };
     }
 
@@ -606,7 +638,8 @@ public class GrimoireUI : MonoBehaviour
         Place(_detailName.rectTransform, tx, -p + 2f, tw, 40f);
         _detailName.enableAutoSizing = true; _detailName.fontSizeMax = 32f; _detailName.fontSizeMin = 20f;
         _detailText = NewText("Description", _detail, GameFonts.Body, 19f, TextColor, TextAlignmentOptions.TopLeft);
-        Place(_detailText.rectTransform, tx, -p - 46f, tw, DetailIcon - 46f + 4f);
+        _detailTextW = tw; _detailTextH = DetailIcon - 46f + 4f;
+        Place(_detailText.rectTransform, tx, -p - 46f, _detailTextW, _detailTextH);
         _detailText.enableWordWrapping = true;
         _detailText.enableAutoSizing = true; _detailText.fontSizeMax = 19f; _detailText.fontSizeMin = 13f;
 
@@ -631,6 +664,13 @@ public class GrimoireUI : MonoBehaviour
         _detailStatus = NewText("Status", _detail, GameFonts.Body, 18f, EclatText, TextAlignmentOptions.MidlineRight);
         Place(_detailStatus.rectTransform, DetailW - p - 300f, by, 300f, 40f);
         _detailStatus.fontStyle = FontStyles.Bold;
+        _detailBottom.Clear();
+        foreach (Transform c in _detail)
+        {
+            var rt = (RectTransform)c;
+            if (rt.anchoredPosition.y <= -p - DetailIcon - 12f + 0.5f)   // sous l'icône : ligne, récompense, statut
+                _detailBottom.Add(new KeyValuePair<RectTransform, float>(rt, rt.anchoredPosition.y));
+        }
 
         HideDetailNow();
     }
@@ -691,12 +731,23 @@ public class GrimoireUI : MonoBehaviour
         _detailName.text = found ? tile.name : "???";
         _detailName.color = found ? Gold : Muted;
         _detailText.text = found ? tile.description : tile.hint;
+        SetDetailExtra(found ? tile.extraH : 0f);
         _detailText.color = found ? TextColor : Muted;
         _detailReward.text = "+" + tile.eclats;
         _detailReward.color = tile.claimed ? Muted : EclatText;
         if (!found) { _detailStatus.text = Loc.T("À découvrir"); _detailStatus.color = Muted; }
         else if (!tile.claimed) { _detailStatus.text = Loc.T("À récupérer"); _detailStatus.color = EclatText; }
         else { _detailStatus.text = Loc.T("Récupérée"); _detailStatus.color = Muted; }
+    }
+
+    // Fiche plus haute (boss) : la description s'allonge, la ligne de récompense descend d'autant.
+    private void SetDetailExtra(float extra)
+    {
+        _detailH = DetailH + extra;
+        _detail.sizeDelta = new Vector2(DetailW, _detailH);
+        _detailText.rectTransform.sizeDelta = new Vector2(_detailTextW, _detailTextH + extra);
+        foreach (var kv in _detailBottom)
+            kv.Key.anchoredPosition = new Vector2(kv.Key.anchoredPosition.x, kv.Value - extra);
     }
 
     // Au-dessus de l'entrée s'il y a la place, sinon en dessous ; toujours à l'intérieur de la fenêtre.
@@ -707,9 +758,9 @@ public class GrimoireUI : MonoBehaviour
         float cellW = tile.cell.sizeDelta.x;
         float cellBottom = cellPos.y - tile.cell.sizeDelta.y - ClaimH - 8f;
         float x = Mathf.Clamp(cellPos.x + cellW * 0.5f - DetailW * 0.5f, edge, WindowSize.x - DetailW - edge);
-        float above = cellPos.y + gap + DetailH;   // haut de la fiche si elle est posée au-dessus
+        float above = cellPos.y + gap + _detailH;   // haut de la fiche si elle est posée au-dessus
         float y = above <= -edge ? above : cellBottom - gap;
-        y = Mathf.Clamp(y, -WindowSize.y + DetailH + edge, -edge);
+        y = Mathf.Clamp(y, -WindowSize.y + _detailH + edge, -edge);
         _detail.anchoredPosition = new Vector2(x, y);
     }
 

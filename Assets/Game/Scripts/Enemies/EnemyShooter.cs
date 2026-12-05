@@ -5,6 +5,18 @@ public class EnemyShooter : EnemyBase
     [Header("Shooter")]
     [SerializeField] private float _fireRate = 1.5f;
     [SerializeField] private float _preferredRange = 8f;
+    // Didacticiel (étape Dash, GameTutorial) : distance de tir imposée aux tireurs (0 = leur réglage normal). Permet au gobelin
+    // de tirer de loin pour laisser au projectile le temps d'arriver.
+    public static float TutorialHoldRange;
+    public bool TutorialHoldFire;   // didacticiel (étape Dash) : un seul tir, puis ce gobelin ne tire plus
+
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        TutorialHoldFire = false;   // sortie du pool : un gobelin réutilisé tire normalement
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetTutorialRange() { TutorialHoldRange = 0f; }
     [SerializeField] private float _fleeRange = 4f;
     [SerializeField] private float _rotationSpeed = 720f;
 
@@ -72,13 +84,14 @@ public class EnemyShooter : EnemyBase
 
         // Transitions avec marge (voir commentaire au-dessus de ShooterState). Pas besoin de réinitialiser _state au
         // retour du pool : un état périmé se corrige de lui-même en 1 ou 2 frames via ces mêmes transitions.
+        float preferredRange = TutorialHoldRange > 0f ? TutorialHoldRange : _preferredRange;
         if (distanceToTarget < _fleeRange)
             _state = ShooterState.Flee;
         else if (_state == ShooterState.Flee && distanceToTarget > _fleeRange + FleeExitMargin)
             _state = ShooterState.Hold;
-        else if (_state == ShooterState.Hold && distanceToTarget > _preferredRange + RangeHysteresis)
+        else if (_state == ShooterState.Hold && distanceToTarget > preferredRange + RangeHysteresis)
             _state = ShooterState.Chase;
-        else if (_state == ShooterState.Chase && distanceToTarget <= _preferredRange - RangeHysteresis)
+        else if (_state == ShooterState.Chase && distanceToTarget <= preferredRange - RangeHysteresis)
             _state = ShooterState.Hold;
 
         Vector3 toTarget = target.position - transform.position;
@@ -93,7 +106,7 @@ public class EnemyShooter : EnemyBase
             desiredDirection = (-toTarget + separationForce).normalized;
         else if (_state == ShooterState.Chase)
             desiredDirection = (toTarget + separationForce).normalized;
-        else if (_fireTimer >= 1f / _fireRate)
+        else if (_fireTimer >= 1f / _fireRate && !TutorialHoldFire)
         {
             Shoot(target);
             _fireTimer = 0f;

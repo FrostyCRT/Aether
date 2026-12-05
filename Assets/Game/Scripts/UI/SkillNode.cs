@@ -356,8 +356,12 @@ public class SkillNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
                 c = IsBuyableNow ? SkillTreeStyle.Gold : _accent;
                 // MODIFIÉ (2026-11-08) - plus de décalage par nœud sur le doré : "celui en bas à gauche parait plus lumineux par rapport
                 // aux autres" alors que tous étaient achetables. Tous les nœuds achetables pulsent ensemble.
+                // MODIFIÉ (2026-12-05, retour utilisateur : « pourquoi le nœud Cadence d'Aether est en surbrillance alors que c'est
+                // Kael qui est sélectionné » -> « atténue le halo pour les autres personnages ») - halo « en cours » d'un
+                // personnage non sélectionné : ~3 fois plus discret, sans pulsation.
                 a = IsBuyableNow ? 0.78f + 0.22f * Mathf.Sin(t * 2.4f)
-                                 : 0.48f + 0.10f * Mathf.Sin(t * 0.9f + _phase);
+                  : _activeBranch ? 0.48f + 0.10f * Mathf.Sin(t * 0.9f + _phase)
+                  : 0.15f;
                 break;
             case State.Available:
                 c = IsBuyableNow ? SkillTreeStyle.Gold : _accent;

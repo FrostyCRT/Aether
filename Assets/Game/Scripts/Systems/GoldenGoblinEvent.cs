@@ -442,9 +442,27 @@ public class GoldenGoblinEvent : MonoBehaviour
             Renderer r = go.GetComponent<Renderer>();
             r.sharedMaterial = CoinMaterial();
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            // AJOUTÉ (2026-12-05, retour utilisateur : « les pièces qu'il fait tomber se fondent dans le décor, il faut plus
+            // insister sur les bords noirs ») - contour sombre épais : copie un peu plus grande dont on ne dessine que
+            // l'intérieur (faces arrière), visible tout autour de la pièce sous tous les angles de rotation.
+            GameObject rim = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            rim.name = "Rim";
+            Destroy(rim.GetComponent<Collider>());
+            rim.transform.SetParent(go.transform, false);
+            rim.transform.localScale = new Vector3(1.28f, 2.2f, 1.28f);
+            Renderer rr = rim.GetComponent<Renderer>();
+            rr.sharedMaterial = CoinRimMaterial();
+            rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
-        go.GetComponent<Renderer>().enabled = true;
+        SetCoinVisible(go, true);
         return go;
+    }
+
+    private static void SetCoinVisible(GameObject go, bool on)
+    {
+        go.GetComponent<Renderer>().enabled = on;
+        if (go.transform.childCount > 0) go.transform.GetChild(0).GetComponent<Renderer>().enabled = on;
     }
 
     private void ReleaseCoin(int i)
@@ -465,6 +483,17 @@ public class GoldenGoblinEvent : MonoBehaviour
         _coinMat.EnableKeyword("_EMISSION");
         _coinMat.SetColor("_EmissionColor", new Color(0.55f, 0.38f, 0.08f));
         return _coinMat;
+    }
+
+    private static Material _coinRimMat;
+    private static Material CoinRimMaterial()
+    {
+        if (_coinRimMat != null) return _coinRimMat;
+        Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
+        _coinRimMat = new Material(unlit != null ? unlit : Shader.Find("Unlit/Color")) { name = "GoldCoinRim" };
+        _coinRimMat.SetColor("_BaseColor", new Color(0.12f, 0.07f, 0.02f));
+        _coinRimMat.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Front);
+        return _coinRimMat;
     }
 
     // AJOUTÉ (2026-11-29, retour utilisateur : « il faut l'afficher son nombre sur l'écran ») - total des pièces ramassées,
@@ -567,7 +596,7 @@ public class GoldenGoblinEvent : MonoBehaviour
             c.go.transform.position = c.pos + Vector3.up * bob;
             c.go.transform.rotation = Quaternion.Euler(0f, c.age * 220f, 0f) * Quaternion.Euler(90f, 0f, 0f);   // debout, tourne sur elle-même
             if (!c.burst && CoinLifetime - c.age < 3f)
-                c.go.GetComponent<Renderer>().enabled = Mathf.Repeat(c.age * 6f, 1f) > 0.35f;   // clignote avant de disparaître
+                SetCoinVisible(c.go, Mathf.Repeat(c.age * 6f, 1f) > 0.35f);   // clignote avant de disparaître
         }
     }
 

@@ -79,7 +79,7 @@ public class WeaponFireball : MonoBehaviour
         {
             if (FindDensestClusterPoint(out Vector3 aimPoint))
             {
-                Vector3 direction = aimPoint - transform.position;
+                Vector3 direction = aimPoint - WeaponBase.StaffOrigin(this);   // part du cristal du bâton
                 direction.y = 0f;
 
                 // AJOUTÉ (2026-10-21, retour utilisateur : "si on est collé dans un angle de 2 murs invisible, et
@@ -167,7 +167,7 @@ public class WeaponFireball : MonoBehaviour
     {
         if (ObjectPool.Instance == null) return;
 
-        GameObject projectileGO = ObjectPool.Instance.Get("ProjectileFireball", transform.position, Quaternion.identity);
+        GameObject projectileGO = ObjectPool.Instance.Get("ProjectileFireball", WeaponBase.StaffOrigin(this), Quaternion.identity);
         if (projectileGO == null) return;
         projectileGO.TryGetComponent(out ProjectileBasic projectile);
         if (projectile != null)

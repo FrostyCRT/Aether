@@ -70,7 +70,7 @@ public class HudKeyLegend : MonoBehaviour
         // Clone : seulement si la branche Fantôme (Lyra) est active ET la compétence achetée
         AddRow("Clone", () => MetaProgressionManager.Instance != null && MetaProgressionManager.Instance.HasPhantomDash(), GameAction.PhantomClone);
         // Orbites : seulement une fois l'arme orbitale obtenue (carte de montée de niveau choisie)
-        AddRow("Orbites", HasOrbital, GameAction.OrbitShrink, GameAction.OrbitGrow);
+        AddRow("Pierres runiques", HasOrbital, GameAction.OrbitShrink, GameAction.OrbitGrow);
         AddRow("Pause", null, GameAction.Pause);
 
         Refresh();

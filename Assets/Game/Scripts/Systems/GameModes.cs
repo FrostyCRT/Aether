@@ -162,7 +162,7 @@ public static class GameModes
     public static string LockedHint(GameMode mode)
     {
         if (mode == GameMode.Titans) return Loc.T("Remporte une partie en mode Classique pour débloquer ce mode");
-        return mode == GameMode.BossRush ? Loc.T("Bats au moins le Boss 1 en mode Classique pour débloquer ce mode") : "";
+        return mode == GameMode.BossRush ? Loc.T("Battez au moins le Boss 1 en mode Classique pour débloquer ce mode") : "";
     }
 
     public static ModeInfo Info(GameMode mode, SaveData data = null)
@@ -173,7 +173,7 @@ public static class GameModes
                 return new ModeInfo
                 {
                     name = ShortName(mode),
-                    description = Loc.T("Les boss reviennent en boucle, de plus en plus forts. Tiens le plus longtemps possible.")
+                    description = Loc.T("Les boss reviennent en boucle, de plus en plus forts. Tenez le plus longtemps possible.")
                 };
             case GameMode.BossRush:
             {
@@ -194,20 +194,20 @@ public static class GameModes
                 {
                     name = ShortName(mode),
                     description = IsUnlocked(mode, data)
-                        ? Loc.T("Toutes les améliorations au maximum et aucun ennemi, mais les 3 boss en même temps. Survis et abats-les tous.")
+                        ? Loc.T("Toutes les améliorations au maximum et aucun ennemi, mais les 3 boss en même temps. Survivez et abattez-les tous.")
                         : LockedHint(mode)
                 };
             case GameMode.Skirmish:
                 return new ModeInfo
                 {
                     name = ShortName(mode),
-                    description = Loc.T("Une partie complète en 5 minutes : monte en puissance à toute vitesse, survis à la Frénésie et abats le boss final")
+                    description = Loc.T("Une partie courte et intense : monte en puissance à toute vitesse et survis jusqu'au bout")
                 };
             default:
                 return new ModeInfo
                 {
                     name = ShortName(mode),
-                    description = Loc.T("Affronte des vagues d'ennemis toujours plus nombreuses et abats les 3 boss en 15 minutes pour l'emporter")
+                    description = Loc.T("Affrontez des vagues d'ennemis toujours plus nombreuses et tenez jusqu'au bout pour l'emporter")
                 };
         }
     }

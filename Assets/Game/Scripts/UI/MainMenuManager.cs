@@ -48,6 +48,9 @@ public class MainMenuManager : MonoBehaviour
     // MenuTabBarFX est ajouté tout seul sur le parent des onglets, aucun objet à poser dans la scène.
     private void Awake()
     {
+        // AJOUTÉ (2026-12-05) - filet de sécurité : le menu ne doit jamais tourner avec le temps figé (un écran de fin ou une pause
+        // qui gèle Time.timeScale pendant le chargement asynchrone figeait les animations de l'Accueil).
+        Time.timeScale = 1f;
         Image[] tabs = { _upgradesTabImage, _menuTabImage, _settingsTabImage, _characterSelectTabImage, _reputationTabImage };
         Transform bar = null;
         foreach (Image t in tabs)

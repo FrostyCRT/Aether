@@ -295,7 +295,7 @@ public class CharacterSelectUI : MonoBehaviour
                 displayName           = "KAEL",
                 tags                 = new[] { "MÊLÉE", "AURA", "RALENTISSEMENT" },
                 weaponName           = "Aura de mana",
-                weaponDescription    = "Champ permanent autour de toi qui blesse et ralentit les ennemis à portée",
+                weaponDescription    = "Champ permanent autour de vous qui blesse et ralentit les ennemis à portée",
                 weaponUpgrades       = "Ralentissement / Rayon / Onde de choc",
                 branch               = SkillTreeData.CharacterBranch.Gardien,
                 branchName           = "GARDIEN",
@@ -627,8 +627,8 @@ public class CharacterSelectUI : MonoBehaviour
     {
         switch (index)
         {
-            case 1: return Loc.T("Atteins le Boss 2 dans une partie pour débloquer Kael");
-            case 2: return Loc.T("Termine une partie (bats le Boss 3) pour débloquer Lyra");
+            case 1: return Loc.T("Atteignez le Boss 2 dans une partie pour débloquer Kael");
+            case 2: return Loc.T("Terminez une partie (battez le Boss 3) pour débloquer Lyra");
             default: return "";
         }
     }

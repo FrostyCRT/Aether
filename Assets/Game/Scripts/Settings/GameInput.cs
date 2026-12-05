@@ -446,8 +446,8 @@ public static class GameInput
             case GameAction.Card1: return Loc.T("Carte n°1");
             case GameAction.Card2: return Loc.T("Carte n°2");
             case GameAction.Card3: return Loc.T("Carte n°3");
-            case GameAction.OrbitShrink: return Loc.T("Orbites : rapprocher");
-            case GameAction.OrbitGrow: return Loc.T("Orbites : éloigner");
+            case GameAction.OrbitShrink: return Loc.T("Pierres runiques : rapprocher");
+            case GameAction.OrbitGrow: return Loc.T("Pierres runiques : éloigner");
             case GameAction.Pause: return Loc.T("Pause");
         }
         return a.ToString();

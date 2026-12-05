@@ -75,7 +75,8 @@ public class OrbitalProjectile : MonoBehaviour
     // elles ») - la pierre est enfant du héros (WeaponOrbital) : une rotation LOCALE héritait de chaque demi-tour du héros.
     // Rotation posée dans le repère du MONDE : elle ne dépend plus que du temps. Inclinée (_tilt) et en lente rotation sur
     // l'axe vertical, avec un léger balancement, pour montrer le relief (retour : « on a l'impression que c'est de la 2D »).
-    private static readonly Color RuneGlow = new Color(1.5f, 0.16f, 0.72f);
+    // MODIFIÉ (2026-12-05, retour utilisateur : « rose trop flashy et proche du violet ») - rose plus doux, moins bleuté.
+    private static readonly Color RuneGlow = new Color(1.3f, 0.56f, 0.66f);
     private static float _glowTime = -1f;
 
     // la lueur respire lentement (une seule mise à jour par image pour toutes les pierres)
@@ -120,8 +121,8 @@ public class OrbitalProjectile : MonoBehaviour
         }
         _trail = gameObject.AddComponent<TrailRenderer>();
         // (2026-11-29, retour utilisateur : « le même type de lueur que l'orbe de cristal, un truc plus doux ») - même sillage
-        // qu'elle : ruban aux bords fondus (M_FX_SoftTrail), plus large que la pierre, dégradé rose -> mauve.
-        MakeSoftTrail(_trail, 1.2f, 0.27f, new Color(1f, 0.7f, 0.88f, 0.55f), new Color(0.8f, 0.55f, 0.96f, 0f));
+        // qu'elle : ruban aux bords fondus (M_FX_SoftTrail), plus large que la pierre, dégradé rose doux (2026-12-05 : plus de mauve, trop proche du violet).
+        MakeSoftTrail(_trail, 1.2f, 0.27f, new Color(1f, 0.72f, 0.78f, 0.55f), new Color(0.94f, 0.6f, 0.7f, 0f));
         _trail.enabled = _showTrail;
         _trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         _trail.receiveShadows = false;

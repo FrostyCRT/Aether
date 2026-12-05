@@ -59,7 +59,7 @@ public class WeaponFusionMudOrb : MonoBehaviour
         float start = Random.Range(0f, 360f);
         while (_orbs.Count < _orbCount)
         {
-            GameObject go = ObjectPool.Instance.Get("BouncingOrbProjectile", transform.position, Quaternion.identity);
+            GameObject go = ObjectPool.Instance.Get("BouncingOrbProjectile", WeaponBase.StaffOrigin(this), Quaternion.identity);   // (2026-12-05) sort du cristal du bâton
             if (go == null || !go.TryGetComponent(out BouncingOrbProjectile orb)) break;
             float a = (start + 360f * _orbs.Count / _orbCount + 45f) * Mathf.Deg2Rad;
             orb.Init(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), _orbDamage, _orbSpeed, transform.position.y);

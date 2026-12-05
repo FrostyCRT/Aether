@@ -102,7 +102,7 @@ public class GameUI : MonoBehaviour
     [SerializeField] private float _challengeIntroFlyOutDuration = 0.6f;
 
     private bool _challengeIntroPlayed = false;
-    private RectTransform _skipPrompt;            // invite "Appuie sur une touche pour passer", sœur de _challengeIntroRoot
+    private RectTransform _skipPrompt;            // invite "Appuyez sur une touche pour passer", sœur de _challengeIntroRoot
     private CanvasGroup _skipPromptGroup;
     private RectTransform _skipPromptKey;
     private RectTransform _skipPromptProgress;
@@ -344,6 +344,8 @@ public class GameUI : MonoBehaviour
         {
             Transform card = panel != null ? panel.transform.Find("CenterCard") : null;
             if (card != null && card.GetComponent<BrassFrameBorder>() == null) card.gameObject.AddComponent<BrassFrameBorder>();
+            // (2026-12-05, retour utilisateur : « enlever la légère transparence ») - carte opaque (0,94 dans la scène)
+            if (card != null && card.TryGetComponent(out Image cardImg)) { Color cc = cardImg.color; cc.a = 1f; cardImg.color = cc; }
         }
     }
 
@@ -482,9 +484,10 @@ public class GameUI : MonoBehaviour
         }
 
         _ultStackText.gameObject.SetActive(true);
+        // (2026-12-05, retour utilisateur) « ULT » retiré : le mot « Ultime » est déjà écrit à côté.
         _ultStackText.text = stacks == 2
-            ? "<color=#" + ColorUtility.ToHtmlStringRGB(_maxTierColor) + ">ULT x2</color>"
-            : "<color=#" + ColorUtility.ToHtmlStringRGB(_filledTierColor) + ">ULT x1</color>";
+            ? "<color=#" + ColorUtility.ToHtmlStringRGB(_maxTierColor) + ">x2</color>"
+            : "<color=#" + ColorUtility.ToHtmlStringRGB(_filledTierColor) + ">x1</color>";
     }
 
     public void UpdateCrystalCharge(int current, int max)
@@ -1051,7 +1054,7 @@ public class GameUI : MonoBehaviour
         keyText.rectTransform.anchorMin = Vector2.zero; keyText.rectTransform.anchorMax = Vector2.one;
         keyText.rectTransform.offsetMin = Vector2.zero; keyText.rectTransform.offsetMax = new Vector2(0f, 3f);   // « » » est dessiné bas dans la police
 
-        TextMeshProUGUI label = NewPromptText("Label", _skipPrompt, Loc.T("Appuie sur une touche pour passer"), 22f, new Color32(0xEE, 0xE6, 0xD6, 0xFF));
+        TextMeshProUGUI label = NewPromptText("Label", _skipPrompt, Loc.T("Appuyez sur une touche pour passer"), 22f, new Color32(0xEE, 0xE6, 0xD6, 0xFF));
         label.alignment = TextAlignmentOptions.MidlineLeft;
         float labelW = Mathf.Ceil(label.GetPreferredValues(label.text).x);
         RectTransform labelRt = label.rectTransform;
@@ -1295,10 +1298,10 @@ public class GameUI : MonoBehaviour
                 // uniquement : un temps qui s'affiche pareil que le record compte comme égalé, pas "presque".
                 RecordCheck[] checks =
                 {
-                    new RecordCheck { current = Mathf.Floor(runTime), best = Mathf.Floor(MetaProgressionManager.Instance.PreviousBestTime), newRecordMessage = Loc.F("Nouveau record de survie : {0} !", FormatTime(runTime)), nearRecordMessage = Loc.T("Ton record de survie était à portée"), hardCap = WaveManager.Instance != null ? WaveManager.Instance.BossSpawnInterval * 3f : 900f },
-                    new RecordCheck { current = killCount, best = MetaProgressionManager.Instance.PreviousBestKills, newRecordMessage = Loc.F("Nouveau record d'éliminations : {0} !", killCount), nearRecordMessage = Loc.T("Ton record d'éliminations était à portée") },
-                    new RecordCheck { current = levelReached, best = MetaProgressionManager.Instance.PreviousBestLevel, newRecordMessage = Loc.F("Nouveau record de niveau : {0} !", levelReached), nearRecordMessage = Loc.T("Ton meilleur niveau était à portée") },
-                    new RecordCheck { current = goldThisRun, best = MetaProgressionManager.Instance.PreviousBestGoldInRun, newRecordMessage = Loc.F("Nouveau record d'Or en une partie : {0} !", goldThisRun), nearRecordMessage = Loc.T("Ton record d'Or était à portée") },
+                    new RecordCheck { current = Mathf.Floor(runTime), best = Mathf.Floor(MetaProgressionManager.Instance.PreviousBestTime), newRecordMessage = Loc.F("Nouveau record de survie : {0} !", FormatTime(runTime)), nearRecordMessage = Loc.T("Votre record de survie était à portée"), hardCap = WaveManager.Instance != null ? WaveManager.Instance.BossSpawnInterval * 3f : 900f },
+                    new RecordCheck { current = killCount, best = MetaProgressionManager.Instance.PreviousBestKills, newRecordMessage = Loc.F("Nouveau record d'éliminations : {0} !", killCount), nearRecordMessage = Loc.T("Votre record d'éliminations était à portée") },
+                    new RecordCheck { current = levelReached, best = MetaProgressionManager.Instance.PreviousBestLevel, newRecordMessage = Loc.F("Nouveau record de niveau : {0} !", levelReached), nearRecordMessage = Loc.T("Votre meilleur niveau était à portée") },
+                    new RecordCheck { current = goldThisRun, best = MetaProgressionManager.Instance.PreviousBestGoldInRun, newRecordMessage = Loc.F("Nouveau record d'Or en une partie : {0} !", goldThisRun), nearRecordMessage = Loc.T("Votre record d'Or était à portée") },
                 };
 
                 foreach (RecordCheck check in checks)
@@ -1857,6 +1860,10 @@ public class GameUI : MonoBehaviour
                 iconRt.anchoredPosition = upgrade.upgradeType == UpgradeType.DoubleShot
                     ? new Vector2(-DoubleShotEndShiftLeft, size.y * 0.5f - DoubleShotEndDrop)  // pivot en haut : un peu plus bas et à gauche
                     : iconRt.anchoredPosition * _endTileScale;
+                // (2026-12-05, retour utilisateur) Double Tir, Cadence, Soin, Dégâts : icône légèrement remontée dans sa case
+                if (upgrade.upgradeType == UpgradeType.DoubleShot || upgrade.upgradeType == UpgradeType.FireRate
+                    || upgrade.upgradeType == UpgradeType.Heal || upgrade.upgradeType == UpgradeType.Damage)
+                    iconRt.anchoredPosition += new Vector2(0f, EndIconRaise * _endTileScale);
             }
         }
 
@@ -2224,7 +2231,8 @@ public class GameUI : MonoBehaviour
     private const float FusionTileSourceGap = 8f;
     private const float FusionTileRuleGap = 16f;        // 1re arme source -> filet
     private const float FusionTileIconGrow = 1.3f;      // icône de fusion par rapport à une icône de case simple
-    private const float FusionTileRuleHeight = 70f;
+    private const float FusionTileRuleHeight = 84f;     // (2026-12-05) 70 -> 84 : séparateur un peu plus long
+    private const float EndIconRaise = 6f;              // remontée des icônes Double Tir / Cadence / Soin / Dégâts (fin de partie)
 
     private void LayoutEndScreenFusionTile(UpgradeSlotRefs refs, UpgradeData upgrade, bool owned)
     {
@@ -2274,6 +2282,9 @@ public class GameUI : MonoBehaviour
         if (refs.fusionDivider != null)
         {
             refs.fusionDivider.gameObject.SetActive(true);
+            // (2026-12-05, retour utilisateur) même séparateur que le menu Pause (filet estompé + losange de laiton) au
+            // lieu de la ligne blanche
+            StyleFusionDivider(refs.fusionDivider, owned);
             RectTransform rule = refs.fusionDivider.rectTransform;
             rule.anchorMin = rule.anchorMax = new Vector2(1f, 0.5f);
             rule.pivot = new Vector2(0.5f, 0.5f);
@@ -2436,10 +2447,10 @@ public class GameUI : MonoBehaviour
     // retiree sur demande utilisateur.
     private static readonly string[] _gameOverMaxedOutLines =
     {
-        "Tu as tout débloqué dans cette branche",
+        "Vous avez tout débloqué dans cette branche",
         "Plus rien à débloquer ici — change de personnage pour la suite",
-        "Cette branche n'a plus de secret pour toi",
-        "Arbre de compétences et Réputation au maximum. Change de personnage pour découvrir autre chose.",
+        "Cette branche n'a plus de secret pour vous",
+        "Arbre de compétences et Réputation au maximum. Changez de personnage pour découvrir autre chose.",
     };
 
     // AJOUTE - enchaine la sequence normale de l'Or (voir PlayGoldSequence) puis,
@@ -2572,7 +2583,7 @@ public class GameUI : MonoBehaviour
     {
         "Une victoire sans la moindre compétence. Remarquable.",
         "Aucune compétence récupérée, et la victoire malgré tout.",
-        "Rien pris en cours de route, et pourtant tu es là.",
+        "Rien pris en cours de route, et pourtant vous êtes là.",
     };
 
     // AJOUTE - pool pour PopulateEmptyBuildState côté Game Over (mort très
@@ -2580,7 +2591,7 @@ public class GameUI : MonoBehaviour
     // pas juste théorique).
     private static readonly string[] _gameOverEmptyBuildLines =
     {
-        "Tu n'as pas eu le temps de récupérer la moindre compétence",
+        "Vous n'avez pas eu le temps de récupérer la moindre compétence",
         "Aucune compétence récupérée cette fois",
     };
 
@@ -2687,8 +2698,8 @@ public class GameUI : MonoBehaviour
 
     private static readonly string[] _endlessEndLines =
     {
-        "{t} de survie, {b} boss abattus. Tu peux tenir plus longtemps.",
-        "Tu as tenu {t} face à des boss de plus en plus féroces",
+        "{t} de survie, {b} boss abattus. Vous pouvez tenir plus longtemps.",
+        "Vous avez tenu {t} face à des boss de plus en plus féroces",
         "{b} boss vaincus avant la chute. Le prochain record est à portée.",
     };
 
@@ -2720,12 +2731,12 @@ public class GameUI : MonoBehaviour
         if (GameModes.IsBossRush)
         {
             int total = GameModes.RushBossCount(MetaProgressionManager.Instance != null ? MetaProgressionManager.Instance.Data : null);
-            _victoryRecapText.text = Loc.F("{0} boss abattus en {1}. La ruée est à toi", total, FormatTime(runTime));
+            _victoryRecapText.text = Loc.F("{0} boss abattus en {1}. La ruée est à vous", total, FormatTime(runTime));
             return;
         }
         if (GameModes.IsTitans)
         {
-            _victoryRecapText.text = Loc.F("Les 3 titans terrassés en {0}. Rien ne t'arrête.", FormatTime(runTime));
+            _victoryRecapText.text = Loc.F("Les 3 titans terrassés en {0}. Rien ne vous arrête.", FormatTime(runTime));
             return;
         }
         if (GameModes.IsSkirmish)
@@ -2835,6 +2846,7 @@ public class GameUI : MonoBehaviour
 
     public void ShowVictory(float runTimer, int killCount, int baseGold, int totalGold, int level, int eclatsEarned, bool challengeCompleted, int challengeRewardGold)
     {
+        SettingsApplier.SetPauseDuck(true);   // (2026-12-05) musique baissée comme dans le menu Pause
         Debug.Log($"[GameUI] ShowVictory sur {gameObject.name} (id {GetInstanceID()}) — GoldText null ? {_victoryGoldText == null} — EclatsText null ? {_victoryEclatsText == null}");
         if (_victoryPanel != null) _victoryPanel.SetActive(true);
 
@@ -3795,14 +3807,16 @@ public class GameUI : MonoBehaviour
         RectTransform arsenal = body != null ? body.Find("RightCol/ArsenalRow/BackgroundBuild") as RectTransform : null;
         if (title == null || keep == null || rightTitle == null || arsenal == null) return;
 
+        // MODIFIÉ (2026-12-05, retour utilisateur : « on peut enlever les phrases titres ici, donc les 2, et donc remonte un
+        // peu la droite et la gauche pour avoir le même écart en haut et en bas, tu peux même agrandir le panel de droite
+        // avec les sorts, en agrandissant tout en même temps ») - plus de titres de colonnes ; l'arsenal (portrait + cadre +
+        // cases) est agrandi d'un bloc et centré entre le séparateur et les boutons, la colonne de gauche se cale dessus.
+        title.gameObject.SetActive(false);
+        rightTitle.gameObject.SetActive(false);
         LayoutRebuilder.ForceRebuildLayoutImmediate(body);   // colonne de droite (pile verticale) en place avant de s'y caler
+        FitEndArsenal(panel, body, leftCol);
 
         Vector3[] corners = new Vector3[4];
-        // Les deux titres alignés sur leur zone de texte (cadre moins marges haut/bas), pas sur leur cadre : celui de
-        // droite a une marge basse sur la Victoire, qui remonte son texte.
-        rightTitle.GetWorldCorners(corners);
-        float titleY = leftCol.InverseTransformPoint((corners[0] + corners[2]) * 0.5f).y
-            + TextAreaOffset(rightTitle.GetComponent<TextMeshProUGUI>()) - TextAreaOffset(title.GetComponent<TextMeshProUGUI>());
         arsenal.GetWorldCorners(corners);
         float top = leftCol.InverseTransformPoint(corners[1]).y;
         float bottom = leftCol.InverseTransformPoint(corners[0]).y;
@@ -3816,7 +3830,6 @@ public class GameUI : MonoBehaviour
         float keepHeight = Mathf.Max(EndInfoKeepFloor, available - boxHeight);
         boxHeight = Mathf.Min(boxHeight, available - keepHeight);
 
-        Place(title, titleY, title.rect.height);
         Place(keep, top - keepHeight * 0.5f, keepHeight);
         Place(box.root, bottom + boxHeight * 0.5f, boxHeight);
 
@@ -3826,6 +3839,61 @@ public class GameUI : MonoBehaviour
             rt.sizeDelta = new Vector2(width, height);
             rt.anchoredPosition = new Vector2(0f, centerY);
         }
+    }
+
+    // Écart identique au-dessus (séparateur sous le titre) et au-dessous (haut des boutons) du bloc arsenal / colonne de gauche.
+    private const float EndBlockGap = 26f;
+    // Le portrait (rectangle large, silhouette au centre) peut mordre un peu sur la colonne de gauche sans toucher ses cartes.
+    private const float EndPortraitOverlap = 40f;
+    private const float EndArsenalMaxScale = 1.25f;
+
+    // Agrandit ArsenalRow (portrait, cadre, cases : tout ensemble, comme une fenêtre qu'on agrandit) autant que la place le
+    // permet - hauteur entre séparateur et boutons, largeur entre la colonne de gauche et le bord du corps - puis le cale à
+    // droite et le centre verticalement. Les cases se recalculent ensuite d'après le cadre (PopulateBuildGrid), à l'échelle.
+    private void FitEndArsenal(GameObject panel, RectTransform body, RectTransform leftCol)
+    {
+        RectTransform card = panel.transform.Find("CenterCard") as RectTransform;
+        RectTransform row = body.Find("RightCol/ArsenalRow") as RectTransform;
+        RectTransform frame = row != null ? row.Find("BackgroundBuild") as RectTransform : null;
+        RectTransform portrait = row != null ? row.Find("PortraitImage") as RectTransform : null;
+        RectTransform sep = card != null ? card.Find("Crown/Separator1") as RectTransform : null;
+        RectTransform buttons = card != null ? card.Find("ButtonsRow") as RectTransform : null;
+        if (card == null || row == null || frame == null || sep == null || buttons == null) return;
+
+        LayoutElement le = row.GetComponent<LayoutElement>();
+        if (le == null) le = row.gameObject.AddComponent<LayoutElement>();
+        le.ignoreLayout = true;   // position posée ici, la pile verticale de la colonne ne doit plus la reprendre
+        row.localScale = Vector3.one;
+
+        Vector3[] c = new Vector3[4];
+        Rect InCard(RectTransform rt)
+        {
+            rt.GetWorldCorners(c);
+            Vector3 a = card.InverseTransformPoint(c[0]), b = card.InverseTransformPoint(c[2]);
+            return Rect.MinMaxRect(a.x, a.y, b.x, b.y);
+        }
+
+        float top = InCard(sep).yMin;
+        float bottom = float.MinValue;
+        foreach (Transform child in buttons)
+            if (child.gameObject.activeSelf && child is RectTransform b) bottom = Mathf.Max(bottom, InCard(b).yMax);
+        if (bottom == float.MinValue) bottom = InCard(buttons).yMax;
+        float right = InCard(body).xMax;
+
+        Rect f = InCard(frame);
+        float scale = (top - bottom - 2f * EndBlockGap) / f.height;
+        if (portrait != null)
+        {
+            Rect p = InCard(portrait);
+            float limitLeft = InCard(leftCol).xMax - EndPortraitOverlap;
+            scale = Mathf.Min(scale, (right - limitLeft) / Mathf.Max(1f, f.xMax - p.xMin));
+        }
+        scale = Mathf.Clamp(scale, 0.8f, EndArsenalMaxScale);
+        row.localScale = new Vector3(scale, scale, 1f);
+
+        f = InCard(frame);
+        Vector3 shift = new Vector3(right - f.xMax, (top + bottom) * 0.5f - f.center.y, 0f);
+        row.position += card.TransformVector(shift);
     }
 
     // AJOUTÉ (2026-11-28, retour utilisateur : « plus d'espacement entre les cases [...] réduire le texte et sa taille pour que ça
@@ -4509,6 +4577,7 @@ public class GameUI : MonoBehaviour
     // declenche QUE quand les 3 boss sont vaincus).
     public void ShowGameOver(float runTimer, int killCount, int baseGold, int totalGold, int level, int eclatsEarned, bool challengeCompleted, int challengeRewardGold, string deathCause, int bossKillCount)
     {
+        SettingsApplier.SetPauseDuck(true);   // (2026-12-05) musique baissée comme dans le menu Pause
         if (_gameOverPanel != null) _gameOverPanel.SetActive(true);
 
         int mins = Mathf.FloorToInt(runTimer / 60f);

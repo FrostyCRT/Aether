@@ -29,6 +29,7 @@ public class HomeCommandPanelFX : MonoBehaviour
     [Header("Bouton Jouer")]
     [SerializeField] private Image _playButtonBackground;
     [SerializeField] private Image _playButtonBorder;
+    [SerializeField] private Sprite _parchment;   // Parchemin-removebg-preview (bordures 9 tranches posées à l'import)
 
     [Header("Couleurs (même famille que MenuTabBarFX)")]
     [SerializeField] private Color _woodTop = new Color(0.310f, 0.205f, 0.115f, 1f);
@@ -36,6 +37,8 @@ public class HomeCommandPanelFX : MonoBehaviour
     [SerializeField] private Color _trimColor = new Color(0.80f, 0.61f, 0.27f, 1f);
     [SerializeField] private Color _playColor = new Color(1f, 0.79f, 0.30f, 1f);
     [SerializeField] private Color _pillBackdropColor = new Color(0.07f, 0.05f, 0.03f, 0.65f);
+
+    private const float PillAlpha = 0.82f;
 
     private void Awake()
     {
@@ -60,7 +63,9 @@ public class HomeCommandPanelFX : MonoBehaviour
         {
             _modePillBackground.sprite = HudSprites.Pill;
             _modePillBackground.type = Image.Type.Sliced;
-            _modePillBackground.color = _pillBackdropColor;
+            // (2026-12-05, retour utilisateur : fond un peu moins transparent) - opacité imposée ici : la scène fixe sa propre
+            // valeur de _pillBackdropColor (0,65), qui écrasait la valeur par défaut du champ.
+            _modePillBackground.color = new Color(_pillBackdropColor.r, _pillBackdropColor.g, _pillBackdropColor.b, PillAlpha);
         }
 
         if (_tierBackgrounds != null)
@@ -74,19 +79,45 @@ public class HomeCommandPanelFX : MonoBehaviour
             }
         }
 
+        // MODIFIÉ (2026-12-05) - plus de pastille jaune unie : plaque de parchemin des onglets + halo (PlayButtonFX).
         if (_playButtonBackground != null)
         {
-            _playButtonBackground.sprite = HudSprites.Pill;
-            _playButtonBackground.type = Image.Type.Sliced;
-            _playButtonBackground.color = _playColor;
+            var fx = _playButtonBackground.GetComponent<PlayButtonFX>();
+            if (fx == null) fx = _playButtonBackground.gameObject.AddComponent<PlayButtonFX>();
+            fx.Init(_parchment, _playButtonBackground.GetComponentInChildren<TMPro.TextMeshProUGUI>(true));
         }
 
-        if (_playButtonBorder != null)
+        if (_playButtonBorder != null) _playButtonBorder.enabled = false;   // le parchemin a son propre cadre doré
+
+        TuneLaunchBlock();
+    }
+
+    // AJOUTÉ (2026-12-05, retour utilisateur) - bloc Difficulté / Mode : « DIFFICULTÉ » + nom du palier abaissés (même écart
+    // haut de la pastille -> titre que nom -> séparateur), flèches rentrées dans la pastille, séparateur plus épais et plus long.
+    private const float TierTextDrop = 8f;
+    private const float ArrowX = 290f;                       // était 320 (pastille de 700 de large)
+    private static readonly Vector2 SeparatorSize = new Vector2(540f, 3f);   // était 460 x 2
+    private void TuneLaunchBlock()
+    {
+        Transform tier = transform.Find("DifficultyCarousel/Content");
+        if (tier != null)
         {
-            _playButtonBorder.sprite = HudSprites.Frame;
-            _playButtonBorder.type = Image.Type.Sliced;
-            _playButtonBorder.color = Color.white;
-            _playButtonBorder.raycastTarget = false;
+            foreach (string n in new[] { "TierLabel", "TierName", "LeftArrow", "RightArrow" })
+                if (tier.Find(n) is RectTransform r) r.anchoredPosition += new Vector2(0f, -TierTextDrop);
+            if (tier.Find("TierSeparator") is RectTransform sep)
+            {
+                sep.sizeDelta = SeparatorSize;
+                var img = sep.GetComponent<Image>();
+                if (img != null) { Color c = img.color; c.a = Mathf.Max(c.a, 0.45f); img.color = c; }
+            }
+        }
+        foreach (string path in new[] { "DifficultyCarousel/Content", "ModeSelector" })
+        {
+            Transform root = transform.Find(path);
+            if (root == null) continue;
+            foreach (string n in new[] { "LeftArrow", "RightArrow" })
+                if (root.Find(n) is RectTransform a)
+                    a.anchoredPosition = new Vector2(Mathf.Sign(a.anchoredPosition.x) * ArrowX, a.anchoredPosition.y);
         }
     }
 }

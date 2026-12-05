@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class EnemySpawner : MonoBehaviour
 {
+    private const float ModerateIntroSeconds = 30f;          // introduction douce en Modéré (voir SpawnWave)
+    private const int ModerateIntroStartMax = 6;
     private const float ModerateEarlyHealthScale = 0.75f;   // PV des ennemis en Modéré au début de partie
     // MODIFIÉ (2026-11-15, retour utilisateur : « le mode est trop simple par rapport à avant ») - la baisse x0,85 du Violent
     // en début de partie est retirée (1 = PV normaux dès le début), Lyra ayant été renforcée depuis.
@@ -188,6 +190,20 @@ public class EnemySpawner : MonoBehaviour
         {
             maxEnemies = Mathf.RoundToInt(maxEnemies * GameModes.NightMaxEnemiesMultiplier);
             enemiesPerWave = Mathf.RoundToInt(enemiesPerWave * GameModes.NightSpawnMultiplier);
+        }
+
+        // AJOUTÉ (2026-12-05, retour utilisateur : « rendre moins violent le début de partie au niveau Modéré [...] c'est comme
+        // l'introduction à la partie, les 15 ou 30 premières secondes ») - Modéré : 1 ennemi par vague les 15 premières
+        // secondes, et un plafond d'ennemis présents qui monte de ModerateIntroStartMax au plafond normal en 30 s.
+        if (_tierScalingActive && DifficultyTiers.Current == DifficultyTier.Moderate)
+        {
+            float runSeconds = GameManager.Instance != null ? GameManager.Instance.RunTimer : _gameTimer;
+            if (runSeconds < ModerateIntroSeconds)
+            {
+                float k = runSeconds / ModerateIntroSeconds;
+                maxEnemies = Mathf.Min(maxEnemies, Mathf.RoundToInt(Mathf.Lerp(ModerateIntroStartMax, maxEnemies, k)));
+                if (runSeconds < ModerateIntroSeconds * 0.5f) enemiesPerWave = 1;
+            }
         }
 
         if (currentEnemies >= maxEnemies) return;

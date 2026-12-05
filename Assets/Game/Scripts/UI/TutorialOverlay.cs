@@ -216,6 +216,7 @@ public class TutorialOverlay : MonoBehaviour
         _body.alignment = TextAlignmentOptions.Center;
         _body.enableWordWrapping = true;
         _body.lineSpacing = 6f;
+        TextBalancer.KeepFullWidth(_body);   // (2026-12-05) le texte occupe toute la largeur de la carte : moins de lignes, carte moins haute
 
         BuildLanguageRow();
         BuildFooter();
@@ -372,7 +373,7 @@ public class TutorialOverlay : MonoBehaviour
     }
 
     // Rectangle arrondi 9-tranches (généré une fois).
-    private static Sprite RoundSprite()
+    internal static Sprite RoundSprite()
     {
         if (_roundSprite != null) return _roundSprite;
         const int n = 64;
@@ -411,10 +412,14 @@ public class TutorialOverlay : MonoBehaviour
         _body.fontSize = (s.Compact ? 22f : 26f) * s.TextScale;
         // carte compacte : marges, espacement et bouton « passer » réduits
         // la barre est posée à BarY du haut ; le titre est à la même distance de la barre que du texte qui le suit
-        float barY = s.Compact ? 14f : 18f;
+        // MODIFIÉ (2026-12-05, retour utilisateur : « il faut qu'il y ait le même écart entre le titre, la barre horizontale,
+        // et le texte », barre baissée de 2 px) - écarts VISIBLES mesurés sur capture (19 / 26 px avant) : 21 / 21 px. Le
+        // cadre du titre a du vide sous les lettres (police Bangers) : marge basse négative pour rapprocher le texte.
+        float barY = s.Compact ? 14f : 20f;
         bool hasTitle = !string.IsNullOrEmpty(_title.text);
         float gap = s.Compact ? 8f : 14f;
-        _vlayout.padding = s.Compact ? new RectOffset(40, 40, hasTitle ? (int)(barY + 12f) : 16, 16) : new RectOffset(64, 64, (int)(barY + 14f), 30);
+        _title.margin = new Vector4(0f, 0f, 0f, s.Compact ? 0f : -5f);
+        _vlayout.padding = s.Compact ? new RectOffset(40, 40, hasTitle ? (int)(barY + 12f) : 16, 16) : new RectOffset(64, 64, (int)(barY + 16f), 30);
         _vlayout.spacing = gap;
         if (_bar != null) { _bar.anchoredPosition = new Vector2(0f, -barY); _bar.gameObject.SetActive(hasTitle); }
         _skipLe.preferredHeight = s.Compact ? 34f : 52f;

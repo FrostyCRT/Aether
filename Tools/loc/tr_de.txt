@@ -65,8 +65,8 @@
 59| Karte 1
 60| Karte 2
 61| Karte 3
-62| Orbit: enger
-63| Orbit: weiter
+62| Runensteine: enger
+63| Runensteine: weiter
 64| Pause
 65| Dash: blitzschnelle Ausweichbewegung, kurz unverwundbar, absorbiert Projektile
 66| Entfesselt deine Ultimate, sobald der Kristall aufgeladen ist
@@ -379,9 +379,9 @@
 359| Schlammspur
 360| Deine Kugeln hinterlassen eine Schlammspur, die bremst und verletzt
 361| Aura
-362| Aura-Zone
+362| Erzeugt ein dauerhaftes Feld um dich, das Gegner in Reichweite verletzt und verlangsamt
 363| Kristallkugel
-364| Geschliffene Kugeln prallen endlos durch die Arena und verletzen getroffene Gegner
+364| Kristallkugeln prallen endlos durch die Arena und verletzen jeden Gegner, den sie durchqueren
 365| Schaden +
 366| +20 % Schaden für alle deine Angriffe
 367| Doppelschuss
@@ -421,7 +421,7 @@
 401| Eine Klinge mehr pro Salve
 402| Durchbohrt {0} weitere Gegner
 403| Durchbohrt {0} weiteren Gegner
-404| Schaltet eine geschliffene Kugel frei, die abprallt und Gegner durchdringt
+404| Schaltet eine Kristallkugel frei, die durch die Arena prallt
 405| +{0}% Geschwindigkeit
 406| +1 zusätzliche Kugel
 
@@ -509,7 +509,7 @@
 481| alle 3 Bosse
 482| Ein Boss pro Minute: {0}, jeder dreimal und jedes Mal stärker. Insgesamt {1} Bosse in {1} Minuten.
 483| Alle Verbesserungen auf Maximum und keine Gegner, aber alle 3 Bosse gleichzeitig. Überlebe und bezwinge sie alle.
-484| Trotze immer größeren Gegnerwellen und besiege alle 3 Bosse innerhalb von 15 Minuten, um den Run zu gewinnen
+484| Trotze immer größeren Gegnerwellen und halte bis zum Ende durch, um den Run zu gewinnen
 485| Sieg
 486| Siege
 487| Rekord: {0}  ·  Bosse: {1}
@@ -706,7 +706,7 @@
 666| Herkunft des Goldes
 667| Erster Sieg
 668| SCHARMÜTZEL
-669| Ein ganzer Run in 5 Minuten: Werde rasend schnell stärker, überstehe die Raserei und besiege den Endboss
+669| Ein kurzer, intensiver Run: Werde rasend schnell stärker und überlebe bis zum Ende
 670| Endboss im Kampf
 671| Boss im Kampf
 672| Raserei!
@@ -746,14 +746,14 @@
 705| HELDEN
 706| PARTIE
 707| GRIMOIRE
-708| Fähigkeiten sind dauerhafte Boni, die mit dem in Partien verdienten Gold gekauft werden. Klicke auf einen Knoten, um seine Details zu sehen.
+708| Fähigkeiten sind dauerhafte Boni, die mit dem in Partien verdienten Gold gekauft werden.
 709| TRAINING
 710| Eine geführte Trainingspartie stellt die Steuerung vor. Du kannst auch direkt eine Partie ohne Hilfe starten.
 711| Training
 712| Überspringen
 713| ERSTE PARTIE ABGESCHLOSSEN
-714| Das angesammelte Gold reicht für einen ersten Knoten bei den Fähigkeiten.
-715| Der erste Knoten kostet {0} Gold; du hast {1}. Spiele weiter, um ihn dir leisten zu können.
+714| Das angesammelte Gold reicht für eine erste Fähigkeit.
+715| Die erste Fähigkeit kostet {0} Gold, du hast {1}. Spiele weiter, um sie dir leisten zu können.
 716| Verstanden
 717| BEWEGUNG
 718| LEVELAUFSTIEG
@@ -774,12 +774,12 @@
 733| Jeder Held hat seinen eigenen Kampfstil und Fähigkeitenbaum. Weitere Helden werden mit dem Fortschritt freigeschaltet.
 734| Wähle einen Spielmodus und eine Schwierigkeit und starte dann mit Spielen. Höhere Schwierigkeiten werden mit dem Fortschritt freigeschaltet.
 735| Das Grimoire hält deine Entdeckungen fest. Jede neue Entdeckung bringt dir eine Belohnung.
-736| Hier kannst du mit deinen Splittern dauerhafte Boni kaufen.
+736| Der Ruf bietet dauerhafte Boni, die mit deinen Splittern gekauft werden.
 737| AUTOFEUER
 738| Ein Gegner nähert sich. Dein Held zielt und schießt automatisch: Konzentriere dich auf deine Bewegung und halte Abstand.
 739| Besiegte Gegner hinterlassen Erfahrungskristalle. Laufe darüber, um sie aufzusammeln.
 740| Besiege Gegner und sammle ihre Kristalle ein, bis die Erfahrungsleiste voll ist.
-741| Richte dich auf das Geschoss aus und dashe dann hindurch ({0}). Der Dash macht dich unverwundbar: Das Geschoss wird absorbiert, löst eine Nova aus, die nahe Gegner verletzt, und lädt den Ultimate-Kristall auf.
+741| Halte die Richtung zum Geschoss gedrückt und dashe dann hindurch ({0}). Der Dash macht dich unverwundbar: Das Geschoss wird absorbiert, löst eine Nova aus, die nahe Gegner verletzt, und lädt den Ultimate-Kristall auf.
 742| OFFENSIVER DASH
 743| Der Dash ist nicht nur eine Fortbewegung, sondern auch ein Angriff. Ein absorbiertes Geschoss verursacht Schaden mit der Nova und lädt das Ultimate auf, doch ein schlecht getimter Dash lässt dich ungeschützt.
 744| ABSORPTION
@@ -826,3 +826,9 @@
 783| Dein Standardangriff feuert dreimal hintereinander
 784| Dein Standardangriff wird zu einem Dauerstrahl
 785| Herausforderung + Goldener Goblin: {0}
+786| SCHWIERIGKEIT
+
+## Grimoire : ce que fait chaque boss en jeu (2026-12-05)
+787| Er verfolgt dich und speit Giftsalven in alle Richtungen. Vor einem Sturmangriff markiert er seine Bahn am Boden und stürmt dann geradeaus los. Bleibst du in der Nähe seines Mauls, beißt er zu
+788| Er feuert unablässig eine doppelte Spirale aus Geschossen und springt auf dich zu: Seine Landezone wird am Boden angezeigt. Aus der Nähe hört er auf zu schießen und beißt. Bei halben LP wird er schneller, dann gerät er in Raserei: schnellere Spirale und häufigere Sprünge
+789| Fest in ihrem Teich verankert, lässt sie Kristalle kreisen, die in Salven feuern, schlägt auf einen am Boden markierten Kreis nieder und entfesselt eine Welle, die dich verlangsamt. Bei halben LP beschwört sie das Echo des Drachen oder des Hirsches und zieht dich zu sich, bevor sie explodiert

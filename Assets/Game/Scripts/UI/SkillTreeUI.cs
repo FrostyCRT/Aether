@@ -344,7 +344,7 @@ public class SkillTreeUI : MonoBehaviour
             string muted = SkillTreeStyle.Hex(SkillTreeStyle.Body);
             _hintText.text = buyable > 0
                 ? Loc.F(buyable > 1 ? "{0} compétences achetables  ·  repère le halo doré" : "{0} compétence achetable  ·  repère le halo doré", $"<color=#{gold}>{buyable}</color>")
-                : $"<color=#{muted}>" + Loc.T("Clique sur un médaillon pour voir ses niveaux et ses prérequis") + "</color>";
+                : $"<color=#{muted}>" + Loc.T("Cliquez sur un médaillon pour voir ses niveaux et ses prérequis") + "</color>";
 
             // la pastille sombre derrière le texte épouse sa longueur
             RectTransform pill = _hintText.transform.parent as RectTransform;

@@ -57,9 +57,94 @@ public class MenuLeavesFX : MonoBehaviour
     {
         _rect = (RectTransform)transform;
         if (_background == null) _background = GetComponentInParent<MenuBackgroundController>();
-        for (int i = 0; i < _leafCount; i++) _leaves.Add(NewItem("Leaf", MenuSprites.Leaf(i)));
+        // (2026-12-05, retour utilisateur : « légèrement moins de feuilles ») - 70 % du nombre réglé dans la scène (26 -> 18)
+        int leaves = Mathf.Max(1, Mathf.RoundToInt(_leafCount * LeafShare));
+        for (int i = 0; i < leaves; i++) _leaves.Add(NewItem("Leaf", MenuSprites.Leaf(i)));
         for (int i = 0; i < _speckCount; i++) _specks.Add(NewItem("Speck", MenuSprites.Speck));
         for (int i = 0; i < FormationSlots.Length; i++) _birds.Add(NewBird());
+        for (int i = 0; i < MaxStreaks; i++) _streaks.Add(new Streak { g = NewStreak("Wind" + i), g2 = NewStreak("Wind" + i + "b") });
+    }
+
+    private const float LeafShare = 0.7f;
+
+    // ---- VENT (2026-12-05, retour utilisateur : « mets le vent qu'on peut retrouver dans le loading panel ») ----------
+    // Mêmes traits blancs façon dessin animé que l'écran de chargement (ForestAmbienceUI / WindStreakGraphic, mêmes 5
+    // formes et même rythme), mais en miroir : ici le vent souffle vers la GAUCHE, dans le sens des feuilles.
+    private class Streak { public WindStreakGraphic g, g2; public bool pair; public float age, life, speed; public Vector2 origin, offset2; }
+    private readonly List<Streak> _streaks = new List<Streak>();
+    private const int MaxStreaks = 2;
+    private const float StreakAlpha = 0.75f;
+    private static readonly Vector2 StreakInterval = new Vector2(2.2f, 4.5f);
+    private float _nextStreak = 1f;
+
+    private WindStreakGraphic NewStreak(string name)
+    {
+        var g = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(WindStreakGraphic)).GetComponent<WindStreakGraphic>();
+        g.transform.SetParent(_rect, false);
+        g.raycastTarget = false;
+        g.color = new Color(1f, 1f, 1f, StreakAlpha);
+        RectTransform rt = g.rectTransform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = Vector2.zero;
+        g.gameObject.SetActive(false);
+        return g;
+    }
+
+    private static Vector2[] Mirror(Vector2[] pts)
+    {
+        for (int i = 0; i < pts.Length; i++) pts[i].x = -pts[i].x;
+        return pts;
+    }
+
+    private void LaunchStreak(Streak st, Rect b)
+    {
+        float scale = b.height / 1080f;
+        float length = Random.Range(240f, 560f) * scale;
+        float amp = Random.Range(6f, 20f) * scale;
+        float waves = Random.Range(0.5f, 1.3f);
+        float curl = Random.Range(18f, 36f) * scale;
+        float tilt = Random.Range(-10f, 12f);
+        st.g.SetPath(Mirror(ForestAmbienceUI.StreakPath(Random.Range(0, 5), length, amp, waves, curl, tilt)), Random.Range(6f, 10f) * scale);
+        st.pair = Random.value < 0.5f;
+        if (st.pair) st.g2.SetPath(Mirror(ForestAmbienceUI.StreakPath(0, length * Random.Range(0.45f, 0.7f), amp * 0.8f, waves, curl, tilt)), Random.Range(4.5f, 6.5f) * scale);
+        st.g.SetWindow(0f, 0f);
+        st.g2.SetWindow(0f, 0f);
+        st.life = Random.Range(1.9f, 2.8f) * Mathf.Lerp(0.85f, 1.2f, (length / scale - 240f) / 320f);
+        st.age = 0f;
+        st.speed = -Random.Range(70f, 120f) * scale;
+        // part de la droite (côté de l'arbre), dans le ciel et au-dessus de la cour
+        st.origin = new Vector2(b.xMin + Random.Range(0.5f, 1.12f) * b.width, b.yMin + Random.Range(0.40f, 0.80f) * b.height);
+        st.offset2 = new Vector2(-Random.Range(30f, 70f), -Random.Range(18f, 28f)) * scale;
+        st.g.rectTransform.anchoredPosition = st.origin;
+        st.g2.rectTransform.anchoredPosition = st.origin + st.offset2;
+        st.g.gameObject.SetActive(true);
+        st.g2.gameObject.SetActive(st.pair);
+    }
+
+    private void UpdateStreaks(bool on, float dt, Rect b, float factor)
+    {
+        _nextStreak -= dt;
+        foreach (Streak st in _streaks)
+        {
+            if (!st.g.gameObject.activeSelf)
+            {
+                if (!on || _nextStreak > 0f) continue;
+                LaunchStreak(st, b);
+                _nextStreak = Random.Range(StreakInterval.x, StreakInterval.y);
+                continue;
+            }
+            st.age += dt;
+            float k = st.age / st.life;
+            st.g.SetWindow(Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((k - 0.35f) / 0.65f)), Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(k / 0.6f)));
+            float k2 = Mathf.Clamp01((k - 0.08f) / 0.92f);
+            if (st.pair) st.g2.SetWindow(Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((k2 - 0.35f) / 0.65f)), Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(k2 / 0.6f)));
+            Vector2 drift = new Vector2(st.speed * st.age, 0f);
+            st.g.rectTransform.anchoredPosition = st.origin + drift;
+            st.g2.rectTransform.anchoredPosition = st.origin + st.offset2 + drift;
+            Color c = new Color(1f, 1f, 1f, StreakAlpha * Mathf.Clamp01(factor));
+            st.g.color = c; st.g2.color = c;
+            if (k >= 1f || !on) { st.g.gameObject.SetActive(false); st.g2.gameObject.SetActive(false); }
+        }
     }
 
     private void OnEnable()
@@ -212,6 +297,7 @@ public class MenuLeavesFX : MonoBehaviour
         }
 
         UpdateBirds(on, dt, t, b, factor);
+        UpdateStreaks(on, dt, b, factor);
     }
 
     // ---- oiseaux ------------------------------------------------------------------------------------------------

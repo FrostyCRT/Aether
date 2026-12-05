@@ -120,13 +120,17 @@ public class WeaponBase : MonoBehaviour
     private bool TryGetFireDirection(out Vector3 fireDirection)
     {
         fireDirection = Vector3.zero;
-        Vector3 firingOrigin = _projectileSpawnPoint != null ? _projectileSpawnPoint.position : transform.position;
+        // CORRIGÉ (2026-12-05, retour utilisateur : « ça ne tire plus exactement sur la cible, le tir est décalé ») - visée
+        // calculée depuis le point de départ RÉEL du projectile (UnderCrystal), à plat : depuis le cristal, la trajectoire
+        // était parallèle à la bonne mais décalée d'un mètre environ.
+        Vector3 firingOrigin = UnderCrystal(StaffTip, transform.position.y);
 
         if (GameSettings.AutoAimEnabled)
         {
             Transform nearest = FindNearestEnemy();
             if (nearest == null) return false;
             Vector3 toNearest = nearest.position - firingOrigin;
+            toNearest.y = 0f;
             if (toNearest.sqrMagnitude < 0.01f) return false;
             fireDirection = toNearest.normalized;
         }
@@ -140,6 +144,7 @@ public class WeaponBase : MonoBehaviour
         else
         {
             Vector3 toMouse = GetMouseWorldPosition() - firingOrigin;
+            toMouse.y = 0f;
             if (toMouse.sqrMagnitude < 0.01f) return false;
             fireDirection = toMouse.normalized;
         }
@@ -209,13 +214,37 @@ public class WeaponBase : MonoBehaviour
     private const float FragmentRadius = 4f;
     private int _shotsSinceFragment;
 
+    // AJOUTÉ (2026-12-05, retour utilisateur : « tous les projectiles qui proviennent du joueur sortent du cristal du bâton,
+    // comme le projectile de base, la boule de feu, la foudre, sauf les couteaux ») - point de tir du personnage (cristal du
+    // bâton d'Aether), partagé par les autres armes. keepHeight = false : hauteur de jeu du joueur (projectiles au sol).
+    public Vector3 StaffTip => _projectileSpawnPoint != null ? _projectileSpawnPoint.position : transform.position;
+
+    public static Vector3 StaffOrigin(Component from, bool keepHeight = false)
+    {
+        Vector3 p = from.TryGetComponent(out WeaponBase wb) ? wb.StaffTip : from.transform.position;
+        if (!keepHeight) p = UnderCrystal(p, from.transform.position.y);
+        return p;
+    }
+
+    // AJOUTÉ (2026-12-05, retour utilisateur : « le projectile de base je ne le vois pas sortir du cristal, mais du milieu
+    // du bâton ») - le projectile vit à la hauteur de jeu (sous le cristal, ~1,9 m plus bas) : avec la caméra inclinée, le
+    // poser juste à la verticale du cristal le faisait apparaître plus bas à l'écran, au milieu du bâton. On le pose là où
+    // le rayon de la caméra qui passe par le cristal croise la hauteur de jeu : à l'écran, il naît pile sur le cristal.
+    public static Vector3 UnderCrystal(Vector3 tip, float gameplayY)
+    {
+        Camera cam = Camera.main;
+        Vector3 d = cam != null ? cam.transform.forward : Vector3.down;
+        if (d.y > -0.05f) { tip.y = gameplayY; return tip; }
+        return tip + d * ((gameplayY - tip.y) / d.y);
+    }
+
     private void FireProjectile(Vector3 direction, bool deluge)
     {
         if (ObjectPool.Instance == null) return;
 
         Vector3 rawSpawnPosition = _projectileSpawnPoint != null ? _projectileSpawnPoint.position : transform.position;
         // On garde X/Z du bâton (origine visuelle), mais on verrouille Y au niveau de jeu du joueur
-        Vector3 spawnPosition = new Vector3(rawSpawnPosition.x, transform.position.y, rawSpawnPosition.z);
+        Vector3 spawnPosition = UnderCrystal(rawSpawnPosition, transform.position.y);   // (2026-12-05) né sur le cristal à l'écran
 
         GameObject projectileGO = ObjectPool.Instance.Get("Projectile", spawnPosition, Quaternion.identity);
         if (projectileGO == null) return;
