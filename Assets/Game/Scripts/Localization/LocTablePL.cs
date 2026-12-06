@@ -391,6 +391,12 @@ public static class LocTablePL
         { "Il tire sans relâche une double spirale de projectiles et bondit sur vous : sa zone d'atterrissage s'affiche au sol. De près, il cesse de tirer pour vous mordre. À mi-vie, il accélère, puis il enrage : spirale plus rapide et sauts plus fréquents", "Bez przerwy wystrzeliwuje podwójną spiralę pocisków i skacze na ciebie: miejsce lądowania widać na ziemi. Z bliska przestaje strzelać i gryzie. Przy połowie zdrowia przyspiesza, a potem wpada w szał: szybsza spirala i częstsze skoki" },
         { "Ancrée dans sa mare, elle fait tourner des cristaux qui tirent en rafales, s'abat sur un cercle marqué au sol et libère une onde qui vous ralentit. À mi-vie, elle invoque l'écho du Dragon ou du Cerf et vous attire vers elle avant d'exploser", "Zakotwiczone w swoim stawie, obraca kryształy strzelające seriami, uderza w okrąg zaznaczony na ziemi i wypuszcza falę, która cię spowalnia. Przy połowie zdrowia przyzywa echo Smoka lub Jelenia i przyciąga cię do siebie, zanim wybuchnie" },
 
+        // ======================================================== Légende des touches : consigne des pierres runiques (2026-12-06) ----
+        { "Maintenir pour changer la portée", "Przytrzymaj, aby zmienić zasięg" },
+
+        // ======================================================== Alerte avant l'arrivée d'un boss (2026-12-06) ----
+        { "BOSS EN APPROCHE !", "NADCHODZI BOSS!" }, { "Le boss arrive dans {0} s", "Boss nadejdzie za {0} s" },
+
         // ======================================================== Formes propres à cette langue
         { "victoires#few", "wygrane" },
         { "Lance {0} orbes qui rebondissent sans arrêt dans l'arène et blessent les ennemis touchés#few", "Wystrzeliwuje {0} kule, które bez przerwy odbijają się po arenie i ranią każdego trafionego wroga" },

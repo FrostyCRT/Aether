@@ -332,5 +332,11 @@ public static class LocTableZH
         { "Il vous poursuit en crachant des salves de venin dans toutes les directions. Avant de charger, il marque sa trajectoire au sol puis fonce en ligne droite. Si vous restez près de sa gueule, il vous mord", "它一路追击你，向四面八方喷吐毒液弹幕。冲锋前，它会在地面标出路线，随后直线猛冲。若你停留在它嘴边，它会咬你" },
         { "Il tire sans relâche une double spirale de projectiles et bondit sur vous : sa zone d'atterrissage s'affiche au sol. De près, il cesse de tirer pour vous mordre. À mi-vie, il accélère, puis il enrage : spirale plus rapide et sauts plus fréquents", "它不停射出双螺旋弹幕，并扑向你：落点会显示在地面上。近身时，它停止射击，改为撕咬。生命降到一半时它会加速，随后陷入狂暴：螺旋更快，扑击更频繁" },
         { "Ancrée dans sa mare, elle fait tourner des cristaux qui tirent en rafales, s'abat sur un cercle marqué au sol et libère une onde qui vous ralentit. À mi-vie, elle invoque l'écho du Dragon ou du Cerf et vous attire vers elle avant d'exploser", "它扎根于池水之中，操纵环绕的水晶连发射击，猛击地面标出的圆圈，并释放让你减速的波动。生命降到一半时，它会召唤法力巨龙或远古神鹿的回响，并在爆炸前将你吸向自己" },
+
+        // ======================================================== Légende des touches : consigne des pierres runiques (2026-12-06) ----
+        { "Maintenir pour changer la portée", "按住以调整范围" },
+
+        // ======================================================== Alerte avant l'arrivée d'un boss (2026-12-06) ----
+        { "BOSS EN APPROCHE !", "首领即将来袭！" }, { "Le boss arrive dans {0} s", "首领将在 {0} 秒后到达" },
     };
 }

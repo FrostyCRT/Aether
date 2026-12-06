@@ -54,6 +54,7 @@ public class WeaponFireball : MonoBehaviour
     // contrairement a WeaponBase qui le fait deja dans son propre Start().
     private void Start()
     {
+        if (_fireRate > 0f) _cooldownTimer = WeaponBase.FirstActivationTimer(1f / (_fireRate * MetaProgressionManager.CadenceMultiplier));   // (2026-12-06, retour utilisateur : sort trop long à se déployer) - 1er effet ~0,4 s après le choix de la carte, pas après une recharge complète
         if (MetaProgressionManager.Instance != null)
         {
             float bonusDamage = MetaProgressionManager.Instance.GetReputationBonusDamage();

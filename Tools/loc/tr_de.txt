@@ -832,3 +832,6 @@
 787| Er verfolgt dich und speit Giftsalven in alle Richtungen. Vor einem Sturmangriff markiert er seine Bahn am Boden und stürmt dann geradeaus los. Bleibst du in der Nähe seines Mauls, beißt er zu
 788| Er feuert unablässig eine doppelte Spirale aus Geschossen und springt auf dich zu: Seine Landezone wird am Boden angezeigt. Aus der Nähe hört er auf zu schießen und beißt. Bei halben LP wird er schneller, dann gerät er in Raserei: schnellere Spirale und häufigere Sprünge
 789| Fest in ihrem Teich verankert, lässt sie Kristalle kreisen, die in Salven feuern, schlägt auf einen am Boden markierten Kreis nieder und entfesselt eine Welle, die dich verlangsamt. Bei halben LP beschwört sie das Echo des Drachen oder des Hirsches und zieht dich zu sich, bevor sie explodiert
+790| Gedrückt halten, um die Reichweite zu ändern
+791| BOSS IM ANMARSCH!
+792| Der Boss kommt in {0} s

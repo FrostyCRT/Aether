@@ -393,6 +393,12 @@ public static class LocTableRU
         { "Il tire sans relâche une double spirale de projectiles et bondit sur vous : sa zone d'atterrissage s'affiche au sol. De près, il cesse de tirer pour vous mordre. À mi-vie, il accélère, puis il enrage : spirale plus rapide et sauts plus fréquents", "Без остановки выпускает двойную спираль снарядов и прыгает на тебя: место приземления видно на земле. Вблизи перестаёт стрелять и кусает. На половине здоровья ускоряется, а затем впадает в ярость: спираль быстрее, прыжки чаще" },
         { "Ancrée dans sa mare, elle fait tourner des cristaux qui tirent en rafales, s'abat sur un cercle marqué au sol et libère une onde qui vous ralentit. À mi-vie, elle invoque l'écho du Dragon ou du Cerf et vous attire vers elle avant d'exploser", "Укоренившись в своём пруду, вращает кристаллы, которые стреляют очередями, обрушивается на отмеченный на земле круг и выпускает волну, которая тебя замедляет. На половине здоровья призывает эхо Дракона или Оленя и притягивает тебя к себе перед взрывом" },
 
+        // ======================================================== Légende des touches : consigne des pierres runiques (2026-12-06) ----
+        { "Maintenir pour changer la portée", "Удерживай, чтобы изменить радиус" },
+
+        // ======================================================== Alerte avant l'arrivée d'un boss (2026-12-06) ----
+        { "BOSS EN APPROCHE !", "БОСС ПРИБЛИЖАЕТСЯ!" }, { "Le boss arrive dans {0} s", "Босс появится через {0} с" },
+
         // ======================================================== Formes propres à cette langue
         { "victoires#few", "победы" },
         { "Lance {0} orbes qui rebondissent sans arrêt dans l'arène et blessent les ennemis touchés#few", "Выпускает {0} сферы, которые без остановки отскакивают по арене и ранят каждого задетого врага" },

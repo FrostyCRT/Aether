@@ -25,10 +25,9 @@ public class WeaponShurikenBarrage : MonoBehaviour
     private const float DetectionMargin = 1f;
     private float DetectionRange => _boomerangOutDistance + DetectionMargin;
 
-    // MODIFIE - reduit de 3 a 2 par couteau : la salve tire maintenant PLUSIEURS
-    // couteaux simultanement (voir _knifeCount ci-dessous), donc chacun perce un
-    // peu moins pour ne pas cumuler une perforation totale demesuree des le depart.
-    [SerializeField] private int _maxPierceCount = 3;
+    // MODIFIÉ (2026-12-06, retour utilisateur : « je veux que les lames transpercent tout tout le temps ») - plus de
+    // limite de perforation : une lame traverse tous les ennemis jusqu'au bout de sa portée, puis revient (boomerang).
+    private const int UnlimitedPierce = int.MaxValue;
 
     // AJOUTE - c'est le coeur de la nouvelle identite "salve" : plusieurs couteaux
     // partent en meme temps en eventail, plutot qu'un seul tir precis comme le tir
@@ -59,6 +58,7 @@ public class WeaponShurikenBarrage : MonoBehaviour
     // manque que Fireball et Aura.
     private void Start()
     {
+        if (_fireRate > 0f) _cooldownTimer = WeaponBase.FirstActivationTimer(1f / (_fireRate * MetaProgressionManager.CadenceMultiplier));   // (2026-12-06, retour utilisateur : sort trop long à se déployer) - 1er effet ~0,4 s après le choix de la carte, pas après une recharge complète
         if (MetaProgressionManager.Instance != null)
         {
             float bonusDamage = MetaProgressionManager.Instance.GetReputationBonusDamage();
@@ -159,7 +159,7 @@ public class WeaponShurikenBarrage : MonoBehaviour
         if (projectile != null)
         {
             projectile.Init(direction, _damage * PlayerBuffs.OutgoingDamageMultiplier, DamageNumberSpawner.ColorKnives); // + Concentration / Surpuissance (2026-10-16, audit)
-            projectile.SetPiercing(true, _maxPierceCount);
+            projectile.SetPiercing(true, UnlimitedPierce);
             projectile.SetBoomerang(transform, _boomerangOutDistance);
             if (_knifeSizeScale != 1f) projectile.SetSizeScale(_knifeSizeScale);
         }
@@ -176,9 +176,6 @@ public class WeaponShurikenBarrage : MonoBehaviour
     // AJOUTE - palier 1 : +1 couteau a la salve.
     public void AddKnife() => _knifeCount += 1;
     public int KnifeCount => _knifeCount;   // info-bulle du menu Pause (UpgradeData.GetCurrentStateDescription)
-
-    // Appele par le palier 3 de la carte Couteaux
-    public void AddPierce(int amount) => _maxPierceCount += Mathf.Max(1, amount);
 
     // Palier 2 de la carte : les couteaux vont plus loin avant de revenir (+value mètres) ; la détection suit (DetectionRange).
     public void AddRange(float meters) => _boomerangOutDistance += meters;

@@ -347,5 +347,11 @@ public static class LocTableKO
         { "Il vous poursuit en crachant des salves de venin dans toutes les directions. Avant de charger, il marque sa trajectoire au sol puis fonce en ligne droite. Si vous restez près de sa gueule, il vous mord", "사방으로 독 탄환을 뿜으며 쫓아옵니다． 돌진하기 전에 바닥에 경로를 표시한 뒤 일직선으로 달려듭니다． 입 근처에 머물면 물어뜯습니다" },
         { "Il tire sans relâche une double spirale de projectiles et bondit sur vous : sa zone d'atterrissage s'affiche au sol. De près, il cesse de tirer pour vous mordre. À mi-vie, il accélère, puis il enrage : spirale plus rapide et sauts plus fréquents", "이중 나선 탄막을 쉬지 않고 쏘며 덮쳐 옵니다． 착지 지점은 바닥에 표시됩니다． 가까이 있으면 사격을 멈추고 물어뜯습니다． 체력이 절반이 되면 빨라지고， 이어서 격노합니다． 나선은 더 빨라지고 도약은 더 잦아집니다" },
         { "Ancrée dans sa mare, elle fait tourner des cristaux qui tirent en rafales, s'abat sur un cercle marqué au sol et libère une onde qui vous ralentit. À mi-vie, elle invoque l'écho du Dragon ou du Cerf et vous attire vers elle avant d'exploser", "연못에 뿌리를 내린 채 주위를 도는 수정으로 연사하고， 바닥에 표시된 원으로 내리찍으며， 이동을 늦추는 파동을 퍼뜨립니다． 체력이 절반이 되면 마나 드래곤이나 고대의 수사슴의 잔영을 불러내고， 폭발하기 전에 끌어당깁니다" },
+
+        // ======================================================== Légende des touches : consigne des pierres runiques (2026-12-06) ----
+        { "Maintenir pour changer la portée", "길게 눌러 범위 변경" },
+
+        // ======================================================== Alerte avant l'arrivée d'un boss (2026-12-06) ----
+        { "BOSS EN APPROCHE !", "보스 접근 중！" }, { "Le boss arrive dans {0} s", "{0}초 후 보스 등장" },
     };
 }

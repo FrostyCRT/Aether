@@ -12,9 +12,8 @@ Mode coop ? deux joueurs dans la partie.
 Idée de temps mort dans le jeu.
 
 
-les projectiles ne vont pas en plein milieu de leur cible, c'est sans doute à cause du fait qu'on a remonté son point de déploiement.
+revoir les lueurs qui sortent des nœuds dans l'arbre de compétences.
+Revoir la descriptions de l'arbre de compétences qui dit 'halo', alors que c'est pas très employé dans le langage jeu vidéo, Enlève simplement cette partie, et laisse X compétences achetables.
 
 
-mettre les textes en Banger-regular en gras pour tous, et dire tout les changements qui vont être fait avant de commencer pour que je valide.
-
-les pièces lachées par le gobelin ont un contour trop noir, trouve un entre deux.
+à faire plus tard, dans le fond d'écran de nuit pour l'accueil, il faut que l'arbre au fond soit illuminé sur son feuillage.

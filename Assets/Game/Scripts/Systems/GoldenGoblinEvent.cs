@@ -21,7 +21,19 @@ public class GoldenGoblinEvent : MonoBehaviour
     public static GoldenGoblinEvent Instance { get; private set; }
 
     // ---- Réglages (validés par l'utilisateur le 2026-11-22) ---------------------------------------------------------------
-    public const float RunSpeed = 3.5f;                 // gobelin normal 2, joueur 5
+    private const float BaseRunSpeed = 3.5f;            // gobelin normal 2, joueur 5
+    // MODIFIÉ (2026-12-06, retour utilisateur : plus rapide selon la difficulté, « surtout en apo car la map est petite ») -
+    // x1 Modéré, x1,2 Violent, x1,45 Apocalyptique. L'animation de course suit le même facteur (pieds qui ne glissent pas).
+    private static readonly float[] TierSpeedFactor = { 1f, 1.2f, 1.45f };
+    public static float SpeedFactor
+    {
+        get
+        {
+            int i = GameModes.UsesDifficultyTier ? (int)DifficultyTiers.Current : 0;
+            return i >= 0 && i < TierSpeedFactor.Length ? TierSpeedFactor[i] : 1f;
+        }
+    }
+    public static float RunSpeed => BaseRunSpeed * SpeedFactor;
     public const float NearDistance = 12f, FarDistance = 22f, FarSpeedFactor = 0.35f;   // ralentit quand le joueur est loin
     private const float Duration = 30f;
     private const float HealthFactor = 15f;
@@ -279,7 +291,7 @@ public class GoldenGoblinEvent : MonoBehaviour
             _goblinOriginalMat = _goblinRenderer.sharedMaterial;
             _goblinRenderer.sharedMaterial = GoldMaterial(_goblinOriginalMat);
         }
-        if (_goblinVat != null) _goblinVat.PlaybackSpeed = AnimSpeed;
+        if (_goblinVat != null) _goblinVat.PlaybackSpeed = AnimSpeed * SpeedFactor;
 
         _fx = new GameObject("GoldenGoblinFX");
         _fx.transform.SetParent(e.transform, false);
@@ -450,7 +462,9 @@ public class GoldenGoblinEvent : MonoBehaviour
             rim.name = "Rim";
             Destroy(rim.GetComponent<Collider>());
             rim.transform.SetParent(go.transform, false);
-            rim.transform.localScale = new Vector3(1.28f, 2.2f, 1.28f);
+            // MODIFIÉ (2026-12-06, « contour trop noir, trouve un entre-deux ») : brun ambré au lieu du presque noir, un peu plus fin
+            // (1,28 -> 1,2), choisi en jeu parmi 4 teintes côte à côte : reste lisible sur l'herbe.
+            rim.transform.localScale = new Vector3(1.2f, 2.2f, 1.2f);
             Renderer rr = rim.GetComponent<Renderer>();
             rr.sharedMaterial = CoinRimMaterial();
             rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -491,7 +505,7 @@ public class GoldenGoblinEvent : MonoBehaviour
         if (_coinRimMat != null) return _coinRimMat;
         Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
         _coinRimMat = new Material(unlit != null ? unlit : Shader.Find("Unlit/Color")) { name = "GoldCoinRim" };
-        _coinRimMat.SetColor("_BaseColor", new Color(0.12f, 0.07f, 0.02f));
+        _coinRimMat.SetColor("_BaseColor", new Color(0.32f, 0.19f, 0.05f));
         _coinRimMat.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Front);
         return _coinRimMat;
     }

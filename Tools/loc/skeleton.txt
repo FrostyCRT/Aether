@@ -830,3 +830,10 @@
 787	Il vous poursuit en crachant des salves de venin dans toutes les directions. Avant de charger, il marque sa trajectoire au sol puis fonce en ligne droite. Si vous restez près de sa gueule, il vous mord	It chases you, spitting volleys of venom in every direction. Before charging, it marks its path on the ground, then rushes in a straight line. Stay near its jaws and it bites you
 788	Il tire sans relâche une double spirale de projectiles et bondit sur vous : sa zone d'atterrissage s'affiche au sol. De près, il cesse de tirer pour vous mordre. À mi-vie, il accélère, puis il enrage : spirale plus rapide et sauts plus fréquents	It fires a relentless double spiral of projectiles and leaps at you: its landing zone is shown on the ground. Up close, it stops shooting to bite you. At half health it speeds up, then flies into a rage: faster spiral and more frequent leaps
 789	Ancrée dans sa mare, elle fait tourner des cristaux qui tirent en rafales, s'abat sur un cercle marqué au sol et libère une onde qui vous ralentit. À mi-vie, elle invoque l'écho du Dragon ou du Cerf et vous attire vers elle avant d'exploser	Anchored in its pond, it spins crystals that fire in bursts, slams down on a circle marked on the ground and releases a wave that slows you. At half health, it summons the echo of the Dragon or the Stag and pulls you in before exploding
+
+## Légende des touches : consigne des pierres runiques (2026-12-06) ----
+790	Maintenir pour changer la portée	Hold to change the range
+
+## Alerte avant l'arrivée d'un boss (2026-12-06) ----
+791	BOSS EN APPROCHE !	BOSS INCOMING!
+792	Le boss arrive dans {0} s	The boss arrives in {0} s

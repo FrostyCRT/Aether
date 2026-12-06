@@ -257,8 +257,8 @@ public class WaveManager : MonoBehaviour
     private void Update()
     {
         if (GameManager.Instance == null) return;
-        if (GameManager.Instance.IsGameOver) { UpdateFrenzy(); return; }   // mort pendant la Frénésie : musique remise à vitesse normale
-        if (GameManager.Instance.IsPaused) return;
+        if (GameManager.Instance.IsGameOver) { UpdateFrenzy(); SuspendBossCountdown(); return; }   // mort pendant la Frénésie : musique remise à vitesse normale
+        if (GameManager.Instance.IsPaused) { SuspendBossCountdown(); return; }   // compte à rebours du boss caché sous les cartes / la pause
 
         // Choc des titans : pas de planning de boss ; on ne fait qu'afficher le chrono et l'état du mode.
         if (GameModes.IsTitans)
@@ -304,6 +304,7 @@ public class WaveManager : MonoBehaviour
             if (runTimer >= BossSpawnInterval * (_bossCount + 1))
                 SpawnBoss((_bossCount % 3) + 1);
         }
+        if (!_bossAlive) UpdateBossWarning(runTimer);
 
         GameModes.UpdateScaling(runTimer / 60f);
         UpdateModeHud(runTimer);
@@ -335,10 +336,40 @@ public class WaveManager : MonoBehaviour
         _enemySpawner.SetMaxEnemies(Mathf.Min(EndlessMaxEnemiesCap, EndlessBaseMaxEnemies + Mathf.RoundToInt(extra * 1.5f)));
     }
 
+    // AJOUTÉ (2026-12-06, retour utilisateur : « mettre une alerte, boss en approche, 10 sec avant son arrivée ») - bandeau
+    // « BOSS EN APPROCHE ! » une fois par boss, puis compte à rebours sous le chrono jusqu'à son arrivée. Orange, jamais
+    // rouge (réservé aux zones au sol à esquiver).
+    private const float BossWarningSeconds = 10f;
+    private static readonly Color BossWarningColor = new Color(1f, 0.55f, 0.2f, 1f);
+    private int _warnedBossIndex = -1;
+
+    private bool BossStillPlanned => GameModes.IsBossRush ? _bossCount < _rushBossTotal
+        : GameModes.IsSkirmish ? _bossCount < GameModes.SkirmishBossCount
+        : _bossCount < 3 || GameModes.IsEndless;
+
+    private void UpdateBossWarning(float runTimer)
+    {
+        if (GameUI.Instance == null) return;
+        float left = NextBossTime - runTimer;
+        bool show = BossStillPlanned && left > 0f && left <= BossWarningSeconds;
+        if (show && _warnedBossIndex != _bossCount)
+        {
+            _warnedBossIndex = _bossCount;
+            GameUI.Instance.ShowEventBanner(Loc.T("BOSS EN APPROCHE !"), BossWarningColor, null, 2f);
+        }
+        GameUI.Instance.UpdateBossCountdown(show ? left : -1f, BossWarningColor);
+    }
+
+    private static void SuspendBossCountdown()
+    {
+        if (GameUI.Instance != null) GameUI.Instance.SuspendBossCountdown();
+    }
+
     private void SpawnBoss(int bossNumber)
     {
         _bossCount++;
         _bossAlive = true;
+        if (GameUI.Instance != null) GameUI.Instance.UpdateBossCountdown(-1f, BossWarningColor);
 
         // Déblocage de Kael : atteindre le Boss 2 en une partie (le fait de le
         // faire apparaître suffit — mourir dessus juste après compte quand même).

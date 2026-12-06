@@ -87,6 +87,7 @@ public class WeaponFusionRicochetBlades : MonoBehaviour
     // "Dégâts+" déjà inclus : pas de second bonus de Réputation ici).
     public void Init(float inheritedKnivesDamage, float inheritedOrbDamage, int inheritedKnifeCount, int inheritedOrbCount, float inheritedKnifeSize = 1f)
     {
+        if (_fireRate > 0f) _cooldownTimer = WeaponBase.FirstActivationTimer(1f / (_fireRate * MetaProgressionManager.CadenceMultiplier));   // (2026-12-06, retour utilisateur : sort trop long à se déployer) - 1er effet ~0,4 s après le choix de la carte, pas après une recharge complète
         // MODIFIÉ (2026-11-25, retour utilisateur : « c'est vraiment le bordel sur l'écran ») - lames remises à leur taille de
         // base : la taille des Dagues n'est plus héritée.
         _knifeSize = 1f;

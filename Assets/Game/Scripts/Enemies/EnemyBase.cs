@@ -306,8 +306,34 @@ public class EnemyBase : MonoBehaviour
     protected virtual bool IsRangedAttacker => false;
     public static int ActiveRangedCount { get; private set; }
 
+    // AJOUTÉ (2026-12-06, retour utilisateur : « les projectiles ne vont pas en plein milieu de leur cible ») - vitesse réelle
+    // de l'ennemi (à plat, lissée sur ~0,1 s), mesurée d'une image à l'autre quel que soit ce qui le déplace (marche,
+    // séparation, recul) : la visée auto du tir de base s'en sert pour viser là où l'ennemi SERA à l'arrivée du projectile
+    // (WeaponBase.TryGetFireDirection). Sans ça, la cible avait bougé de 0,3 m en moyenne (jusqu'à 0,8 m) pendant le vol.
+    public Vector3 CurrentVelocity { get; private set; }
+    private Vector3 _velocityLastPos;
+    private bool _velocityHasLastPos;
+
+    private void LateUpdate()
+    {
+        Vector3 p = transform.position;
+        float dt = Time.deltaTime;
+        if (_velocityHasLastPos && dt > 0f)
+        {
+            Vector3 v = (p - _velocityLastPos) / dt;
+            v.y = 0f;
+            CurrentVelocity = Vector3.Lerp(CurrentVelocity, v, 1f - Mathf.Exp(-dt / 0.1f));
+        }
+        _velocityLastPos = p;
+        _velocityHasLastPos = dt > 0f || _velocityHasLastPos;
+    }
+
     protected virtual void OnEnable()
     {
+        // vitesse remise à zéro : un ennemi qui sort du pool ne doit pas hériter du déplacement de sa vie précédente
+        CurrentVelocity = Vector3.zero;
+        _velocityHasLastPos = false;
+
         // AJOUTÉ (2026-10-04) - voir EnemySpatialGrid : s'enregistre pour la grille de séparation (remplace
         // Physics.OverlapSphereNonAlloc appelé individuellement par chaque ennemi chaque frame).
         EnemySpatialGrid.Register(this);

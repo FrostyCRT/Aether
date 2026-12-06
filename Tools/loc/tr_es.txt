@@ -833,3 +833,6 @@
 787| Te persigue escupiendo ráfagas de veneno en todas direcciones. Antes de embestir, marca su trayectoria en el suelo y luego carga en línea recta. Si te quedas cerca de sus fauces, te muerde
 788| Dispara sin descanso una doble espiral de proyectiles y salta sobre ti: su zona de aterrizaje se muestra en el suelo. De cerca, deja de disparar para morderte. Con la mitad de su vida acelera y luego se enfurece: espiral más rápida y saltos más frecuentes
 789| Anclada en su estanque, hace girar cristales que disparan en ráfagas, cae sobre un círculo marcado en el suelo y libera una onda que te ralentiza. Con la mitad de su vida, invoca el eco del Dragón o del Ciervo y te atrae hacia ella antes de estallar
+790| Mantén pulsado para cambiar el alcance
+791| ¡SE ACERCA UN JEFE!
+792| El jefe llega en {0} s

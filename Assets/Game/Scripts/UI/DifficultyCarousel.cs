@@ -81,7 +81,10 @@ public class DifficultyCarousel : MonoBehaviour
         if (Time.unscaledTime < _nextStepTime) return;
         _nextStepTime = Time.unscaledTime + StepCooldown;
         int count = System.Enum.GetValues(typeof(DifficultyTier)).Length;
-        int next = ((int)DifficultyTiers.Current + direction + count) % count;
+        // MODIFIÉ (2026-12-06, retour utilisateur : ‹ sur Modéré menait à Apocalyptique, pas intuitif) - plus de tour
+        // complet : les flèches s'arrêtent aux bouts et la flèche du bout atteint est grisée (RefreshArrows).
+        int next = Mathf.Clamp((int)DifficultyTiers.Current + direction, 0, count - 1);
+        if (next == (int)DifficultyTiers.Current) return;
         DifficultyTiers.Current = (DifficultyTier)next;
         Refresh();
     }
@@ -90,6 +93,9 @@ public class DifficultyCarousel : MonoBehaviour
     {
         DifficultyTier tier = DifficultyTiers.Current;
         bool locked = !GameModes.IsTierUnlocked(tier);
+        int last = System.Enum.GetValues(typeof(DifficultyTier)).Length - 1;
+        SetArrow(_leftButton, (int)tier > 0);
+        SetArrow(_rightButton, (int)tier < last);
 
         if (_labelText != null) _labelText.text = Loc.T("DIFFICULTÉ");
         if (_tierNameText == null) return;
@@ -111,6 +117,16 @@ public class DifficultyCarousel : MonoBehaviour
         Bounds b = _tierNameText.textBounds;
         if (b.size.x <= 0f) return;
         _lock.rectTransform.anchoredPosition = new Vector2(b.min.x - 20f, b.center.y + 1f);
+    }
+
+    // Flèche du bout atteint : grisée et inactive (teinte « désactivé » du bouton, en gris franc).
+    private static void SetArrow(Button b, bool enabled)
+    {
+        if (b == null) return;
+        ColorBlock cb = b.colors;
+        cb.disabledColor = new Color(0.42f, 0.42f, 0.42f, 0.55f);
+        b.colors = cb;
+        b.interactable = enabled;
     }
 
     private void EnsureLock()

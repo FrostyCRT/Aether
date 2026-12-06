@@ -833,3 +833,6 @@
 787| Ti insegue sputando raffiche di veleno in ogni direzione. Prima di caricare, segna la traiettoria a terra e poi si lancia in linea retta. Se resti vicino alle sue fauci, ti morde
 788| Spara senza sosta una doppia spirale di proiettili e ti salta addosso: la zona di atterraggio appare a terra. Da vicino smette di sparare per morderti. A metà vita accelera, poi va su tutte le furie: spirale più rapida e salti più frequenti
 789| Ancorata al suo stagno, fa ruotare cristalli che sparano a raffiche, si abbatte su un cerchio segnato a terra e libera un'onda che ti rallenta. A metà vita evoca l'eco del Drago o del Cervo e ti attira a sé prima di esplodere
+790| Tieni premuto per cambiare la portata
+791| ARRIVA UN BOSS!
+792| Il boss arriva tra {0} s

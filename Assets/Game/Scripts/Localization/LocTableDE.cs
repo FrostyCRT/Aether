@@ -394,5 +394,11 @@ public static class LocTableDE
         { "Il vous poursuit en crachant des salves de venin dans toutes les directions. Avant de charger, il marque sa trajectoire au sol puis fonce en ligne droite. Si vous restez près de sa gueule, il vous mord", "Er verfolgt dich und speit Giftsalven in alle Richtungen. Vor einem Sturmangriff markiert er seine Bahn am Boden und stürmt dann geradeaus los. Bleibst du in der Nähe seines Mauls, beißt er zu" },
         { "Il tire sans relâche une double spirale de projectiles et bondit sur vous : sa zone d'atterrissage s'affiche au sol. De près, il cesse de tirer pour vous mordre. À mi-vie, il accélère, puis il enrage : spirale plus rapide et sauts plus fréquents", "Er feuert unablässig eine doppelte Spirale aus Geschossen und springt auf dich zu: Seine Landezone wird am Boden angezeigt. Aus der Nähe hört er auf zu schießen und beißt. Bei halben LP wird er schneller, dann gerät er in Raserei: schnellere Spirale und häufigere Sprünge" },
         { "Ancrée dans sa mare, elle fait tourner des cristaux qui tirent en rafales, s'abat sur un cercle marqué au sol et libère une onde qui vous ralentit. À mi-vie, elle invoque l'écho du Dragon ou du Cerf et vous attire vers elle avant d'exploser", "Fest in ihrem Teich verankert, lässt sie Kristalle kreisen, die in Salven feuern, schlägt auf einen am Boden markierten Kreis nieder und entfesselt eine Welle, die dich verlangsamt. Bei halben LP beschwört sie das Echo des Drachen oder des Hirsches und zieht dich zu sich, bevor sie explodiert" },
+
+        // ======================================================== Légende des touches : consigne des pierres runiques (2026-12-06) ----
+        { "Maintenir pour changer la portée", "Gedrückt halten, um die Reichweite zu ändern" },
+
+        // ======================================================== Alerte avant l'arrivée d'un boss (2026-12-06) ----
+        { "BOSS EN APPROCHE !", "BOSS IM ANMARSCH!" }, { "Le boss arrive dans {0} s", "Der Boss kommt in {0} s" },
     };
 }

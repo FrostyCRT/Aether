@@ -54,7 +54,16 @@ public class ReputationHallFX : MonoBehaviour
     {
         _rect = (RectTransform)transform;
         Build();
+        // MODIFIÉ (2026-12-06, retour utilisateur : titres dorés « Skins classiques » mal lisibles sur le fond) - voile
+        // sombre de la page (frère « Dim », 0,46 dans la scène) renforcé ici plutôt que dans la scène.
+        Transform dim = transform.parent != null ? transform.parent.Find("Dim") : null;
+        if (dim != null && dim.TryGetComponent(out Image dimImage))
+        {
+            Color c = dimImage.color; c.a = DimAlpha; dimImage.color = c;
+        }
     }
+
+    private const float DimAlpha = 0.64f;
 
     private void OnEnable() => _enable = Time.unscaledTime;
 

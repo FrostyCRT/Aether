@@ -96,7 +96,7 @@ public class WeaponBase : MonoBehaviour
             {
                 if (!TryGetFireDirection(out Vector3 dir)) { _delugeTimer = _delugeInterval; break; }   // rien à viser : prêt dès qu'une cible arrive
                 _delugeTimer -= _delugeInterval;
-                FireProjectile(dir, true);
+                FireProjectile(dir, true, _flightY);
             }
             return;
         }
@@ -120,6 +120,7 @@ public class WeaponBase : MonoBehaviour
     private bool TryGetFireDirection(out Vector3 fireDirection)
     {
         fireDirection = Vector3.zero;
+        _flightY = transform.position.y;
         // CORRIGÉ (2026-12-05, retour utilisateur : « ça ne tire plus exactement sur la cible, le tir est décalé ») - visée
         // calculée depuis le point de départ RÉEL du projectile (UnderCrystal), à plat : depuis le cristal, la trajectoire
         // était parallèle à la bonne mais décalée d'un mètre environ.
@@ -129,7 +130,14 @@ public class WeaponBase : MonoBehaviour
         {
             Transform nearest = FindNearestEnemy();
             if (nearest == null) return false;
-            Vector3 toNearest = nearest.position - firingOrigin;
+            // AJOUTÉ (2026-12-06, retour utilisateur : « vu que le point de déclenchement du projectile est haut, sur le loup
+            // ça l'envoie pas exactement au milieu de son corps ») - le tir vole à la hauteur du milieu du corps de sa cible
+            // (centre de son collider : loup ~0,5 m, corbeau ~0,3 m, golem ~1,9 m) au lieu de 1,5 m : avec la caméra inclinée,
+            // un tir plus haut que la cible passait au-dessus de son dos à l'écran (~20 px). Le départ reste calé sur le
+            // cristal à l'écran (UnderCrystal à cette hauteur).
+            _flightY = nearest.TryGetComponent(out Collider targetCol) ? targetCol.bounds.center.y : transform.position.y;
+            firingOrigin = UnderCrystal(StaffTip, _flightY);
+            Vector3 toNearest = LeadTarget(nearest, firingOrigin) - firingOrigin;
             toNearest.y = 0f;
             if (toNearest.sqrMagnitude < 0.01f) return false;
             fireDirection = toNearest.normalized;
@@ -150,6 +158,36 @@ public class WeaponBase : MonoBehaviour
         }
         fireDirection.y = 0f;
         return true;
+    }
+
+    // AJOUTÉ (2026-12-06, retour utilisateur : « les projectiles ne vont pas en plein milieu de leur cible ») - visée
+    // anticipée : point où sera l'ennemi quand le projectile l'atteindra (position + vitesse x temps de vol, affiné en
+    // 3 passes). Mesuré en jeu : écart au centre de la cible 0,10 -> 0,02 m héros immobile, 0,41 -> 0,24 m héros qui court.
+    // Les ennemis marchent vers le héros et non vers le point de départ du tir (~0,9 m devant lui depuis UnderCrystal) :
+    // ils coupaient la ligne de tir en biais. Cible sans EnemyBase (boss, gobelin doré...) : visée directe, comme avant.
+    private float _flightY;
+
+    // AJOUTÉ (2026-12-06, retour utilisateur : sort trop long à se déployer) - 1er effet ~0,4 s après le choix de la carte, pas après une recharge complète :
+    // les sorts obtenus par carte démarrent leur minuterie presque pleine (voir FirstActivationTimer).
+    public const float FirstActivationDelay = 0.4f;
+    public static float FirstActivationTimer(float interval) => Mathf.Max(0f, interval - FirstActivationDelay);                 // hauteur de vol du prochain tir (voir TryGetFireDirection)
+    private float _projectileSpeed = 10f;   // relu sur le projectile au premier tir (ProjectileBasic.Speed)
+    private const float MaxLeadTime = 1.5f;
+
+    private Vector3 LeadTarget(Transform target, Vector3 origin)
+    {
+        Vector3 p = target.position;
+        if (!target.TryGetComponent(out EnemyBase enemy) || _projectileSpeed <= 0f) return p;
+        Vector3 v = enemy.CurrentVelocity;
+        if (v.sqrMagnitude < 0.0001f) return p;
+        float t = 0f;
+        for (int i = 0; i < 3; i++)
+        {
+            Vector3 d = p + v * t - origin;
+            d.y = 0f;
+            t = Mathf.Min(d.magnitude / _projectileSpeed, MaxLeadTime);
+        }
+        return p + v * t;
     }
 
     private Vector3 GetMouseWorldPosition()
@@ -196,16 +234,16 @@ public class WeaponBase : MonoBehaviour
     // Salve des paliers 0-2 : 1 + _shotLevel gouttes à la suite, sur la même ligne.
     private void Shoot(Vector3 direction)
     {
-        FireProjectile(direction, false);
-        if (_shotLevel > 0) StartCoroutine(FireBurst(direction, _shotLevel));
+        FireProjectile(direction, false, _flightY);
+        if (_shotLevel > 0) StartCoroutine(FireBurst(direction, _shotLevel, _flightY));
     }
 
-    private System.Collections.IEnumerator FireBurst(Vector3 direction, int extraShots)
+    private System.Collections.IEnumerator FireBurst(Vector3 direction, int extraShots, float flightY)
     {
         for (int i = 0; i < extraShots; i++)
         {
             yield return _burstWait;   // en cache : aucune allocation par salve
-            FireProjectile(direction, false);
+            FireProjectile(direction, false, flightY);
         }
     }
 
@@ -238,13 +276,13 @@ public class WeaponBase : MonoBehaviour
         return tip + d * ((gameplayY - tip.y) / d.y);
     }
 
-    private void FireProjectile(Vector3 direction, bool deluge)
+    private void FireProjectile(Vector3 direction, bool deluge, float flightY)
     {
         if (ObjectPool.Instance == null) return;
 
         Vector3 rawSpawnPosition = _projectileSpawnPoint != null ? _projectileSpawnPoint.position : transform.position;
         // On garde X/Z du bâton (origine visuelle), mais on verrouille Y au niveau de jeu du joueur
-        Vector3 spawnPosition = UnderCrystal(rawSpawnPosition, transform.position.y);   // (2026-12-05) né sur le cristal à l'écran
+        Vector3 spawnPosition = UnderCrystal(rawSpawnPosition, flightY);   // (2026-12-05) né sur le cristal à l'écran
 
         GameObject projectileGO = ObjectPool.Instance.Get("Projectile", spawnPosition, Quaternion.identity);
         if (projectileGO == null) return;
@@ -252,6 +290,7 @@ public class WeaponBase : MonoBehaviour
         projectileGO.TryGetComponent(out ProjectileBasic projectile);
         if (projectile != null)
         {
+            _projectileSpeed = projectile.Speed;
             // PlayerBuffs.OutgoingDamageMultiplier = buffs dynamiques du joueur
             // (Concentration). Vaut 1f si aucun buff actif → sans effet pour les
             // autres personnages.

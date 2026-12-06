@@ -5,7 +5,7 @@ public class WeaponOrbital : MonoBehaviour
 {
     [Header("Stats")]
     [SerializeField] private float _baseDamage = 150f; // MODIFIE - x10, cf. rescale global des degats/PV
-    [SerializeField] private float _orbitRadius = 3f;
+    [SerializeField] private float _orbitRadius = 4.5f;   // MODIFIÉ (2026-12-06, retour utilisateur : distance par défaut plus loin) - était 3
     [SerializeField] private float _orbitSpeed = 180f;
     [SerializeField] private int _orbitalCount = 2;
 

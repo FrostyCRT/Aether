@@ -3120,6 +3120,56 @@ public class GameUI : MonoBehaviour
         if (_nightCounterRoutine == null) _nightCounterRoutine = StartCoroutine(NightCounterRoutine());
     }
 
+    // AJOUTÉ (2026-12-06) - compte à rebours avant l'arrivée d'un boss (WaveManager.UpdateBossWarning) : « Le boss arrive
+    // dans N s », sous le chrono, avec un petit rebond à chaque seconde. secondsLeft < 0 = masqué. Suit la visibilité du HUD.
+    private TextMeshProUGUI _bossCountdownText;
+    private int _bossCountdownShown = -1;
+    private float _bossCountdownPunch;
+
+    public void UpdateBossCountdown(float secondsLeft, Color color)
+    {
+        if (secondsLeft < 0f)
+        {
+            if (_bossCountdownText != null) _bossCountdownText.gameObject.SetActive(false);
+            _bossCountdownShown = -1;
+            return;
+        }
+        if (_timerText == null || _timerText.canvas == null) return;
+        if (_bossCountdownText == null)
+        {
+            GameObject go = new GameObject("BossCountdown", typeof(RectTransform));
+            go.transform.SetParent(_timerText.canvas.transform, false);
+            RectTransform rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.80f);
+            rt.sizeDelta = new Vector2(1100f, 90f);
+            _bossCountdownText = go.AddComponent<TextMeshProUGUI>();
+            _bossCountdownText.font = _timerText.font;
+            _bossCountdownText.fontSize = 58f;
+            _bossCountdownText.alignment = TextAlignmentOptions.Center;
+            _bossCountdownText.enableWordWrapping = false;
+            _bossCountdownText.raycastTarget = false;
+            ApplyDarkOutline(_bossCountdownText, 0.13f);
+        }
+        int s = Mathf.CeilToInt(secondsLeft);
+        if (s != _bossCountdownShown)
+        {
+            _bossCountdownShown = s;
+            _bossCountdownText.text = Loc.F("Le boss arrive dans {0} s", Loc.Int(s));
+            _bossCountdownPunch = 1f;
+        }
+        _bossCountdownText.color = Color.Lerp(color, Color.white, 0.25f);
+        _bossCountdownText.enabled = _hudPanel == null || (_hudPanel.activeSelf && !_hudHealthOnlyMode);
+        _bossCountdownPunch = Mathf.MoveTowards(_bossCountdownPunch, 0f, Time.unscaledDeltaTime * 4f);
+        float k = 1f + 0.25f * _bossCountdownPunch;
+        _bossCountdownText.transform.localScale = new Vector3(k, k, 1f);
+        _bossCountdownText.gameObject.SetActive(true);
+    }
+
+    public void SuspendBossCountdown()
+    {
+        if (_bossCountdownText != null) _bossCountdownText.enabled = false;
+    }
+
     public void HideNightCounter()
     {
         if (_nightCounterRoutine != null) { StopCoroutine(_nightCounterRoutine); _nightCounterRoutine = null; }

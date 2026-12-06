@@ -38,6 +38,7 @@ public class WeaponMudPuddle : MonoBehaviour
     // corriges). Tourne avant Init(), meme raisonnement d'ordre synchrone.
     private void Awake()
     {
+        _waveTimer = WeaponBase.FirstActivationTimer(_spawnInterval);   // (2026-12-06, retour utilisateur : sort trop long à se déployer) - 1er effet ~0,4 s après le choix de la carte, pas après une recharge complète
         if (MetaProgressionManager.Instance != null)
         {
             float bonusDamage = MetaProgressionManager.Instance.GetReputationBonusDamage();

@@ -840,3 +840,6 @@
 787| Ściga cię, plując salwami jadu we wszystkie strony. Przed szarżą zaznacza swój tor na ziemi, a potem pędzi prosto przed siebie. Jeśli zostaniesz blisko jego paszczy, ugryzie cię
 788| Bez przerwy wystrzeliwuje podwójną spiralę pocisków i skacze na ciebie: miejsce lądowania widać na ziemi. Z bliska przestaje strzelać i gryzie. Przy połowie zdrowia przyspiesza, a potem wpada w szał: szybsza spirala i częstsze skoki
 789| Zakotwiczone w swoim stawie, obraca kryształy strzelające seriami, uderza w okrąg zaznaczony na ziemi i wypuszcza falę, która cię spowalnia. Przy połowie zdrowia przyzywa echo Smoka lub Jelenia i przyciąga cię do siebie, zanim wybuchnie
+790| Przytrzymaj, aby zmienić zasięg
+791| NADCHODZI BOSS!
+792| Boss nadejdzie za {0} s

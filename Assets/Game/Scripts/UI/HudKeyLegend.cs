@@ -21,6 +21,11 @@ public class HudKeyLegend : MonoBehaviour
         public Func<bool> available;   // null = toujours affichée
         public Image fill, frame;
         public readonly List<PadGlyph> glyphs = new List<PadGlyph>();   // icônes de manette (créées à la demande)
+        public string hint;                 // consigne montrée à côté du nom quand la ligne apparaît (null = aucune)
+        public TextMeshProUGUI labelText, hintText;
+        public CanvasGroup group;
+        public bool highlightPending;       // ligne apparue pendant une pause : l'animation attend la reprise
+        public float highlightStart = -1f;  // temps réel du début de l'animation (-1 = aucune)
     }
 
     private readonly List<Row> _rows = new List<Row>();
@@ -71,6 +76,7 @@ public class HudKeyLegend : MonoBehaviour
         AddRow("Clone", () => MetaProgressionManager.Instance != null && MetaProgressionManager.Instance.HasPhantomDash(), GameAction.PhantomClone);
         // Orbites : seulement une fois l'arme orbitale obtenue (carte de montée de niveau choisie)
         AddRow("Pierres runiques", HasOrbital, GameAction.OrbitShrink, GameAction.OrbitGrow);
+        _rows[_rows.Count - 1].hint = "Maintenir pour changer la portée";
         AddRow("Pause", null, GameAction.Pause);
 
         Refresh();
@@ -132,7 +138,7 @@ public class HudKeyLegend : MonoBehaviour
         lrt.pivot = new Vector2(0f, 0.5f);
         lrt.sizeDelta = new Vector2(200f, RowHeight);
 
-        _rows.Add(new Row { actions = actions, label = label, keyText = keyText, cap = capRt, root = rowRt, available = available, fill = fill, frame = frame });
+        _rows.Add(new Row { actions = actions, label = label, labelText = labelText, keyText = keyText, cap = capRt, root = rowRt, available = available, fill = fill, frame = frame });
     }
 
     private TextMeshProUGUI NewText(string name, Transform parent, float size, Color color, TextAlignmentOptions align, float outline)
@@ -174,9 +180,78 @@ public class HudKeyLegend : MonoBehaviour
     private void Update()
     {
         _pollTimer -= Time.unscaledDeltaTime;
-        if (_pollTimer > 0f) return;
-        _pollTimer = 0.25f;
-        Relayout();
+        if (_pollTimer <= 0f)
+        {
+            _pollTimer = 0.25f;
+            Relayout();
+        }
+        for (int i = 0; i < _rows.Count; i++) AnimateHighlight(_rows[i]);
+    }
+
+    // AJOUTÉ (2026-12-06, retour utilisateur : « mettre une petite animation quand il y a quelque chose de nouveau à gauche »,
+    // et pour les pierres runiques « insister sur le fait qu'il faut maintenir ») - une ligne qui apparaît en cours de partie
+    // glisse depuis la gauche, sa pastille et son nom pulsent en or quelques secondes et sa consigne (Row.hint) s'affiche à
+    // côté puis s'efface. Temps réel (la pastille anime même au ralenti), mais démarre seulement hors pause : une ligne
+    // débloquée par une carte apparaît pendant que le panneau de niveau est encore ouvert.
+    private const float HighlightDuration = 6f, SlideDuration = 0.35f, SlideFrom = -120f, FadeOut = 1f, PulseHz = 1.2f;
+    private static readonly Color PulseColor = new Color32(0xFF, 0xD7, 0x5E, 255);
+
+    private void StartHighlight(Row r)
+    {
+        r.highlightPending = true;
+        if (r.group == null) r.group = r.root.gameObject.AddComponent<CanvasGroup>();
+        r.group.alpha = 0f;   // invisible jusqu'au début de l'animation
+        if (r.hint != null && r.hintText == null)
+        {
+            r.hintText = NewText("Hint", r.root, 24f, PulseColor, TextAlignmentOptions.MidlineLeft, 0.32f);
+            r.hintText.text = r.hint;
+            LocalizedText.Attach(r.hintText);
+            RectTransform hrt = r.hintText.rectTransform;
+            hrt.anchorMin = hrt.anchorMax = hrt.pivot = new Vector2(0f, 0.5f);
+            hrt.sizeDelta = new Vector2(520f, RowHeight);
+        }
+        if (r.hintText != null) r.hintText.gameObject.SetActive(false);
+    }
+
+    private void AnimateHighlight(Row r)
+    {
+        if (r.highlightPending)
+        {
+            if (Time.timeScale <= 0f || !r.root.gameObject.activeInHierarchy) return;
+            r.highlightPending = false;
+            r.highlightStart = Time.unscaledTime;
+            if (r.hintText != null)
+            {
+                r.hintText.gameObject.SetActive(true);
+                var lrt = r.labelText.rectTransform;
+                r.hintText.rectTransform.anchoredPosition = new Vector2(lrt.anchoredPosition.x + r.labelText.preferredWidth + 18f, 0f);
+            }
+        }
+        if (r.highlightStart < 0f) return;
+
+        float t = Time.unscaledTime - r.highlightStart;
+        Vector2 pos = r.root.anchoredPosition;
+        if (t >= HighlightDuration)
+        {
+            r.highlightStart = -1f;
+            r.root.anchoredPosition = new Vector2(0f, pos.y);
+            r.group.alpha = 1f;
+            r.cap.localScale = Vector3.one;
+            if (r.frame != null) r.frame.color = CapFrame;
+            r.labelText.color = LabelColor;
+            if (r.hintText != null) r.hintText.gameObject.SetActive(false);
+            return;
+        }
+
+        float slide = 1f - Mathf.Pow(1f - Mathf.Clamp01(t / SlideDuration), 3f);
+        float fade = Mathf.Clamp01((HighlightDuration - t) / FadeOut);
+        float pulse = (0.5f - 0.5f * Mathf.Cos(t * PulseHz * 2f * Mathf.PI)) * fade;
+        r.root.anchoredPosition = new Vector2(Mathf.LerpUnclamped(SlideFrom, 0f, slide), pos.y);
+        r.group.alpha = slide;
+        r.cap.localScale = Vector3.one * (1f + 0.1f * pulse);
+        if (r.frame != null) r.frame.color = Color.Lerp(CapFrame, PulseColor, pulse);
+        r.labelText.color = Color.Lerp(LabelColor, PulseColor, pulse);
+        if (r.hintText != null) r.hintText.alpha = Mathf.Clamp01((t - SlideDuration) / 0.4f) * fade;
     }
 
     // Affiche seulement les lignes disponibles et les empile sans trou.
@@ -186,6 +261,7 @@ public class HudKeyLegend : MonoBehaviour
         for (int i = 0; i < _rows.Count; i++)
             if (_rows[i].available == null || _rows[i].available()) mask |= 1 << i;
         if (mask == _lastMask) return;
+        int previous = _lastMask;
         _lastMask = mask;
 
         for (int i = 0; i < _rows.Count; i++)
@@ -193,8 +269,10 @@ public class HudKeyLegend : MonoBehaviour
             bool on = (mask & (1 << i)) != 0;
             _rows[i].root.gameObject.SetActive(on);
             if (!on) continue;
-            _rows[i].root.anchoredPosition = new Vector2(0f, -shown * (RowHeight + RowGap));
+            _rows[i].root.anchoredPosition = new Vector2(_rows[i].root.anchoredPosition.x, -shown * (RowHeight + RowGap));
             shown++;
+            // ligne nouvellement disponible en cours de partie (pas au premier affichage) : animation d'apparition
+            if (previous >= 0 && (previous & (1 << i)) == 0 && _rows[i].available != null) StartHighlight(_rows[i]);
         }
         _rt.sizeDelta = new Vector2(300f, Mathf.Max(0f, shown * (RowHeight + RowGap) - RowGap));
     }

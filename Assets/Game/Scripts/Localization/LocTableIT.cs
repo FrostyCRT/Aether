@@ -399,5 +399,11 @@ public static class LocTableIT
         { "Il vous poursuit en crachant des salves de venin dans toutes les directions. Avant de charger, il marque sa trajectoire au sol puis fonce en ligne droite. Si vous restez près de sa gueule, il vous mord", "Ti insegue sputando raffiche di veleno in ogni direzione. Prima di caricare, segna la traiettoria a terra e poi si lancia in linea retta. Se resti vicino alle sue fauci, ti morde" },
         { "Il tire sans relâche une double spirale de projectiles et bondit sur vous : sa zone d'atterrissage s'affiche au sol. De près, il cesse de tirer pour vous mordre. À mi-vie, il accélère, puis il enrage : spirale plus rapide et sauts plus fréquents", "Spara senza sosta una doppia spirale di proiettili e ti salta addosso: la zona di atterraggio appare a terra. Da vicino smette di sparare per morderti. A metà vita accelera, poi va su tutte le furie: spirale più rapida e salti più frequenti" },
         { "Ancrée dans sa mare, elle fait tourner des cristaux qui tirent en rafales, s'abat sur un cercle marqué au sol et libère une onde qui vous ralentit. À mi-vie, elle invoque l'écho du Dragon ou du Cerf et vous attire vers elle avant d'exploser", "Ancorata al suo stagno, fa ruotare cristalli che sparano a raffiche, si abbatte su un cerchio segnato a terra e libera un'onda che ti rallenta. A metà vita evoca l'eco del Drago o del Cervo e ti attira a sé prima di esplodere" },
+
+        // ======================================================== Légende des touches : consigne des pierres runiques (2026-12-06) ----
+        { "Maintenir pour changer la portée", "Tieni premuto per cambiare la portata" },
+
+        // ======================================================== Alerte avant l'arrivée d'un boss (2026-12-06) ----
+        { "BOSS EN APPROCHE !", "ARRIVA UN BOSS!" }, { "Le boss arrive dans {0} s", "Il boss arriva tra {0} s" },
     };
 }

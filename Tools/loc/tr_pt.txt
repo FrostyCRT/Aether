@@ -832,3 +832,6 @@
 787| Ele persegue você cuspindo rajadas de veneno em todas as direções. Antes de investir, marca a trajetória no chão e depois avança em linha reta. Se você ficar perto da boca dele, ele morde
 788| Dispara sem parar uma espiral dupla de projéteis e salta em você: a zona de pouso aparece no chão. De perto, para de atirar para morder você. Com metade da vida, fica mais rápido e depois se enfurece: espiral mais rápida e saltos mais frequentes
 789| Ancorada em seu lago, faz girar cristais que disparam em rajadas, desaba sobre um círculo marcado no chão e libera uma onda que deixa você mais lento. Com metade da vida, invoca o eco do Dragão ou do Cervo e puxa você para perto antes de explodir
+790| Segure para mudar o alcance
+791| CHEFE A CAMINHO!
+792| O chefe chega em {0} s

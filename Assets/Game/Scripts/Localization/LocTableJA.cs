@@ -342,5 +342,11 @@ public static class LocTableJA
         { "Il vous poursuit en crachant des salves de venin dans toutes les directions. Avant de charger, il marque sa trajectoire au sol puis fonce en ligne droite. Si vous restez près de sa gueule, il vous mord", "全方位に毒の弾を吐きながら追ってきます。突進の前に地面へ進路を示し、まっすぐ突っ込んできます。口元の近くにいると噛みつかれます" },
         { "Il tire sans relâche une double spirale de projectiles et bondit sur vous : sa zone d'atterrissage s'affiche au sol. De près, il cesse de tirer pour vous mordre. À mi-vie, il accélère, puis il enrage : spirale plus rapide et sauts plus fréquents", "二重のらせん弾幕を絶え間なく放ち、こちらへ跳びかかってきます。着地地点は地面に表示されます。近づくと射撃をやめて噛みついてきます。体力が半分になると速くなり、さらに激昂します。らせんは速く、跳躍は頻繁になります" },
         { "Ancrée dans sa mare, elle fait tourner des cristaux qui tirent en rafales, s'abat sur un cercle marqué au sol et libère une onde qui vous ralentit. À mi-vie, elle invoque l'écho du Dragon ou du Cerf et vous attire vers elle avant d'exploser", "池に根を張り、周囲を回る水晶から連射し、地面に示した円へ叩きつけ、動きを遅くする波を放ちます。体力が半分になるとマナドラゴンか古の大鹿の残響を呼び出し、爆発の前にこちらを引き寄せます" },
+
+        // ======================================================== Légende des touches : consigne des pierres runiques (2026-12-06) ----
+        { "Maintenir pour changer la portée", "長押しで範囲を変更" },
+
+        // ======================================================== Alerte avant l'arrivée d'un boss (2026-12-06) ----
+        { "BOSS EN APPROCHE !", "ボス接近中！" }, { "Le boss arrive dans {0} s", "ボス到着まであと{0}秒" },
     };
 }

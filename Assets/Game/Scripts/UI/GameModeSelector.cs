@@ -114,6 +114,8 @@ public class GameModeSelector : MonoBehaviour
         {
             _nameText.text = info.name;
             _nameText.color = blocked.Length == 0 ? _nameColor : _lockedColor;
+            _nameText.fontStyle |= FontStyles.Bold;   // (2026-12-06, demande utilisateur) nom du mode en gras, comme la difficulté
+            _nameText.fontSize = 46f;                  // (2026-12-06) 53 -> 46 : textes trop collés au-dessus/au-dessous
         }
         if (_descriptionText != null) _descriptionText.text = blocked.Length > 0 ? blocked : info.description;
         RefreshRecord(mode, data, unlocked);

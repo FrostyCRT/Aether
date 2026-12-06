@@ -186,6 +186,7 @@ public class GrimoireUI : MonoBehaviour
         TextMeshProUGUI label = NewText("Label", rt, TitleFont, 32f, Gold, TextAlignmentOptions.Center);
         Place(label.rectTransform, -20f, -AccessArt + 4f, AccessW + 40f, 42f);
         label.text = Loc.T("Grimoire");
+        label.fontStyle |= FontStyles.Bold;   // (2026-12-06, demande utilisateur) libellé sous le bouton en gras
         _accessLabel = label;
         label.outlineWidth = 0.26f;   // contour épais : le mot reste lisible sur les nuages clairs
         label.outlineColor = new Color32(24, 14, 40, 255);

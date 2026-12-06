@@ -396,5 +396,11 @@ public static class LocTablePT
         { "Il vous poursuit en crachant des salves de venin dans toutes les directions. Avant de charger, il marque sa trajectoire au sol puis fonce en ligne droite. Si vous restez près de sa gueule, il vous mord", "Ele persegue você cuspindo rajadas de veneno em todas as direções. Antes de investir, marca a trajetória no chão e depois avança em linha reta. Se você ficar perto da boca dele, ele morde" },
         { "Il tire sans relâche une double spirale de projectiles et bondit sur vous : sa zone d'atterrissage s'affiche au sol. De près, il cesse de tirer pour vous mordre. À mi-vie, il accélère, puis il enrage : spirale plus rapide et sauts plus fréquents", "Dispara sem parar uma espiral dupla de projéteis e salta em você: a zona de pouso aparece no chão. De perto, para de atirar para morder você. Com metade da vida, fica mais rápido e depois se enfurece: espiral mais rápida e saltos mais frequentes" },
         { "Ancrée dans sa mare, elle fait tourner des cristaux qui tirent en rafales, s'abat sur un cercle marqué au sol et libère une onde qui vous ralentit. À mi-vie, elle invoque l'écho du Dragon ou du Cerf et vous attire vers elle avant d'exploser", "Ancorada em seu lago, faz girar cristais que disparam em rajadas, desaba sobre um círculo marcado no chão e libera uma onda que deixa você mais lento. Com metade da vida, invoca o eco do Dragão ou do Cervo e puxa você para perto antes de explodir" },
+
+        // ======================================================== Légende des touches : consigne des pierres runiques (2026-12-06) ----
+        { "Maintenir pour changer la portée", "Segure para mudar o alcance" },
+
+        // ======================================================== Alerte avant l'arrivée d'un boss (2026-12-06) ----
+        { "BOSS EN APPROCHE !", "CHEFE A CAMINHO!" }, { "Le boss arrive dans {0} s", "O chefe chega em {0} s" },
     };
 }
