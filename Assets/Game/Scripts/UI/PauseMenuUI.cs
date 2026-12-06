@@ -29,16 +29,6 @@ public class PauseMenuUI : MonoBehaviour
     [SerializeField] private Color _dotColorFilled = new Color(0.176f, 0.831f, 0.812f, 1f); // #2DD4CF
     [SerializeField] private Color _dotColorMax = new Color(1f, 0.788f, 0.302f, 1f);        // #FFC94D
 
-    [Header("Position de TierDotsRow selon presence du losange")]
-    // Meme principe que _progressionRowOffsetWithUnlockDot/WithoutUnlockDot
-    // sur UpgradeUI : la rangee (losange + 3 dots, ou juste 3 dots) doit se recentrer
-    // differemment selon que le losange de deblocage est visible ou non, sinon les 3
-    // dots seuls paraissent decales par rapport au centre du slot.
-    [Tooltip("Anchored Position X quand le losange de deblocage EST visible (Orbital, Lightning, MudPuddle).")]
-    [SerializeField] private float _slotDotsRowOffsetWithUnlockDot = 0f;
-    [Tooltip("Anchored Position X quand il n'y a PAS de losange (la plupart des upgrades).")]
-    [SerializeField] private float _slotDotsRowOffsetWithoutUnlockDot = -17.6f;
-
     [Header("Barre de stats (Header)")]
     [SerializeField] private TextMeshProUGUI _timeText;
     [SerializeField] private TextMeshProUGUI _killsText;

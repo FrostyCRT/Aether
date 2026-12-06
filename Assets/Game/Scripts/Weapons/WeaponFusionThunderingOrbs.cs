@@ -112,7 +112,7 @@ public class WeaponFusionThunderingOrbs : MonoBehaviour
     private readonly Dictionary<int, float> _nextContact = new Dictionary<int, float>();
     private Vector3[] _orbPos, _orbPrev;
 
-    private static readonly Collider[] _overlapBuffer = new Collider[256];
+    private static readonly Collider[] _overlapBuffer = new Collider[EnemyLayers.OverlapBufferSize];
     private readonly HashSet<int> _seenThisScan = new HashSet<int>();
     private readonly List<int> _removeBuffer = new List<int>();
     private readonly HashSet<int> _chainHit = new HashSet<int>();

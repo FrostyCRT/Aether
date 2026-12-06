@@ -142,11 +142,23 @@ public class PlayerController : MonoBehaviour
         _isInvisible = true;
         _invisibilityTimer = duration;
         _blinkTimer = 0f;
+        SetEnemyCollisionIgnored(true);
+    }
 
+    // AJOUTÉ (2026-12-06, audit) - Physics.IgnoreLayerCollision est un réglage GLOBAL qui survit au changement de scène : un
+    // abandon (ou une fin de partie) pendant les 3 s d'invisibilité du Second Souffle laissait la partie suivante sans contact
+    // joueur/ennemis - les dégâts de contact du corps des boss (déclencheurs) ne passaient plus. Mesuré en jeu le 2026-12-06.
+    private static void SetEnemyCollisionIgnored(bool ignored)
+    {
         int playerLayer = LayerMask.NameToLayer("Player");
         int enemyLayer = LayerMask.NameToLayer("Enemy");
         if (playerLayer != -1 && enemyLayer != -1)
-            Physics.IgnoreLayerCollision(playerLayer, enemyLayer, true);
+            Physics.IgnoreLayerCollision(playerLayer, enemyLayer, ignored);
+    }
+
+    private void OnDestroy()
+    {
+        if (_isInvisible) SetEnemyCollisionIgnored(false);
     }
 
     private void HandleInvisibilityTimer()
@@ -167,11 +179,7 @@ public class PlayerController : MonoBehaviour
         {
             _isInvisible = false;
             SetRenderersEnabled(true);
-
-            int playerLayer = LayerMask.NameToLayer("Player");
-            int enemyLayer = LayerMask.NameToLayer("Enemy");
-            if (playerLayer != -1 && enemyLayer != -1)
-                Physics.IgnoreLayerCollision(playerLayer, enemyLayer, false);
+            SetEnemyCollisionIgnored(false);
         }
     }
 
@@ -206,6 +214,7 @@ public class PlayerController : MonoBehaviour
 
     private void Awake()
     {
+        SetEnemyCollisionIgnored(false);   // filet de sécurité : chaque partie démarre avec le contact normal (voir SetEnemyCollisionIgnored)
         _rb = GetComponent<Rigidbody>();
         _healthSystem = GetComponent<HealthSystem>();
         _crystalSystem = GetComponent<CrystalSystem>();
@@ -387,7 +396,7 @@ public class PlayerController : MonoBehaviour
     // AJOUTÉ (2026-11-15) - Lame fantôme (Lyra, branche Fantôme, voir MetaProgressionManager.GetDashBladeDamage) : chaque
     // ennemi traversé pendant le dash est touché une fois par dash.
     private readonly HashSet<int> _dashBladeHits = new HashSet<int>();
-    private static readonly Collider[] _phantomHitBuffer = new Collider[64];
+    private static readonly Collider[] _phantomHitBuffer = new Collider[EnemyLayers.OverlapBufferSize];
     private const float DashBladeRadius = 1.7f;
     private static readonly Color PhantomStrikeColor = new Color(0.74f, 0.48f, 1f);
 

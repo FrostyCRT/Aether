@@ -2,7 +2,7 @@ using UnityEngine;
 
 // MODIFIÉ (2026-10-05) - "LA solution" perf (texture d'animation GPU, voir NOTES.md) remplace Animator par
 // VATAnimatedRenderer sur les ennemis courants. Plutôt que de modifier chaque appelant (EnemyBase, EnemyShooter,
-// EnemyTank, EnemyCorruptedWeaver, EnemyKaiju...), ce pont route SetAttacking/SetAnimatorPaused vers l'un OU
+// EnemyTank, EnemyCorruptedWeaver...), ce pont route SetAttacking/SetAnimatorPaused vers l'un OU
 // l'autre selon ce qui est présent sur le prefab - zéro ligne changée ailleurs. Les boss gardent un Animator
 // classique (un seul à la fois, aucun enjeu de perf), donc _animator reste le chemin normal pour eux.
 public class EnemyAnimatorController : MonoBehaviour

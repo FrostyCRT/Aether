@@ -73,7 +73,7 @@ public class WeaponFusionManaVortex : MonoBehaviour
 
     private PrismaticCrownVisual _visual;
 
-    private static readonly Collider[] _overlapBuffer = new Collider[256];
+    private static readonly Collider[] _overlapBuffer = new Collider[EnemyLayers.OverlapBufferSize];
     private readonly HashSet<int> _seenThisScan = new HashSet<int>();
     private readonly HashSet<int> _inFieldThisTick = new HashSet<int>();
     private readonly Dictionary<int, EnemyBase> _currentlySlowed = new Dictionary<int, EnemyBase>();

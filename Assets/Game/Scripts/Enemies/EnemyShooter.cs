@@ -31,6 +31,7 @@ public class EnemyShooter : EnemyBase
     protected override bool IsRangedAttacker => true;
 
     private static readonly EnemyBase[] _shooterNeighbourBuffer = new EnemyBase[8];
+    private static readonly Vector3[] _shooterNeighbourPositions = new Vector3[8];   // (2026-12-06, audit) positions lues dans la grille
 
     // AJOUTÉ (2026-10-25) - retour utilisateur : "des fois ils avancent mais sur le côté". 3 causes corrigées
     // ensemble dans UpdateBehaviour / GetSeparationForce :
@@ -183,13 +184,13 @@ public class EnemyShooter : EnemyBase
     {
         Vector3 force = Vector3.zero;
 
-        int count = EnemySpatialGrid.QueryNeighbors(transform.position, SeparationRadius, this, _shooterNeighbourBuffer);
+        Vector3 position = transform.position;
+        int count = EnemySpatialGrid.QueryNeighbors(position, SeparationRadius, this, _shooterNeighbourBuffer,
+                                                    _shooterNeighbourPositions);
 
         for (int i = 0; i < count; i++)
         {
-            EnemyBase neighbour = _shooterNeighbourBuffer[i];
-
-            Vector3 pushDirection = transform.position - neighbour.transform.position;
+            Vector3 pushDirection = position - _shooterNeighbourPositions[i];
             pushDirection.y = 0f;
             float distance = pushDirection.magnitude;
             if (distance < 0.0001f || distance >= SeparationRadius) continue;

@@ -38,7 +38,7 @@ public class WeaponAura : MonoBehaviour
     public bool ShockwaveEnabled => _shockwaveEnabled;
     public float ShockwaveInterval => _shockwaveInterval;
     public void EnableShockwave() { _shockwaveEnabled = true; _shockwaveTimer = _shockwaveInterval * 0.5f; }
-    private static readonly Collider[] _auraOverlapBuffer = new Collider[64];
+    private static readonly Collider[] _auraOverlapBuffer = new Collider[EnemyLayers.OverlapBufferSize];
     private readonly Dictionary<int, EnemyBase> _currentlySlowed = new Dictionary<int, EnemyBase>();
     private readonly HashSet<int> _inRangeThisTick = new HashSet<int>();
 

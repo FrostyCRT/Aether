@@ -7,7 +7,7 @@ using System.Collections.Generic;
 // hôte (pour StartCoroutine) et ses propres réglages.
 public static class LightningChainUtility
 {
-    private static readonly Collider[] _buffer = new Collider[64];
+    private static readonly Collider[] _buffer = new Collider[EnemyLayers.OverlapBufferSize];
 
     // Déclenche une chaîne à partir de "firstTarget" déjà touché (il encaisse aussi les dégâts du 1er palier, comme
     // WeaponLightningChain). baseDamage = dégâts du 1er impact ; chaque saut suivant fait x0,7 le précédent.

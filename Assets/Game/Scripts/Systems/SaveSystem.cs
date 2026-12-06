@@ -68,15 +68,12 @@ public static class SaveSystem
         WipeSaveOnNewBuild();
         if (!File.Exists(_savePath))
         {
-            if (File.Exists(_backupPath))
-            {
-                Debug.LogWarning("Fichier de sauvegarde principal manquant. Restauration du backup...");
-                File.Copy(_backupPath, _savePath, true);
-            }
-            else
-            {
-                return new SaveData();
-            }
+            if (!File.Exists(_backupPath)) return new SaveData();
+            // CORRIGÉ (2026-12-06, audit) - la copie du backup se faisait ici HORS de toute protection : un échec (fichier
+            // verrouillé, disque plein...) faisait planter le chargement. AttemptBackupRecovery lit le backup et le recopie
+            // dans un try/catch.
+            Debug.LogWarning("Fichier de sauvegarde principal manquant. Restauration du backup...");
+            return AttemptBackupRecovery();
         }
         try
         {
@@ -101,7 +98,11 @@ public static class SaveSystem
                 SaveData backupData = JsonUtility.FromJson<SaveData>(backupJson);
                 if (backupData != null)
                 {
-                    File.Copy(_backupPath, _savePath, true);
+                    // CORRIGÉ (2026-12-06, audit) - un échec de cette copie tombait dans le catch « Backup corrompu » et
+                    // jetait des données pourtant lues sans erreur (retour à une sauvegarde vierge). La copie est
+                    // maintenant facultative : la prochaine sauvegarde réécrira save.json de toute façon.
+                    try { File.Copy(_backupPath, _savePath, true); }
+                    catch (Exception copyError) { Debug.LogWarning($"Backup lu mais non recopié : {copyError.Message}"); }
                     Debug.Log("Récupération via backup réussie !");
                     return backupData;
                 }

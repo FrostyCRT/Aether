@@ -93,12 +93,11 @@ public class BouncingOrbProjectile : MonoBehaviour
         // la partie bien visible garde la largeur de la boule.
         _trail.widthMultiplier = _orbRadius * 2.4f;
         _trail.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.45f, 0.88f), new Keyframe(1f, 0f));
-        _trail.material = new Material(Shader.Find("Sprites/Default"));
         // (2026-11-23, orbe de cristal) traînée bleu glacier de l'illustration au lieu de la couleur des dégâts (jaune)
         _trail.startColor = new Color(0.74f, 0.88f, 1f, 0.85f);
         _trail.endColor = new Color(0.62f, 0.6f, 0.98f, 0f);
         Material soft = Resources.Load<Material>("FX/M_FX_SoftTrail");
-        if (soft != null) _trail.material = soft;
+        _trail.sharedMaterial = soft != null ? soft : new Material(Shader.Find("Sprites/Default"));   // (2026-12-06, audit) plus de matériau créé pour rien
         _trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         _trail.receiveShadows = false;
         _trail.sortingOrder = 3;

@@ -84,7 +84,7 @@ public class WeaponFusionCursedSwamp : MonoBehaviour
     private readonly List<Vector3> _candidates = new List<Vector3>();
     private readonly List<EnemyBase> _arcTargets = new List<EnemyBase>();
     private readonly HashSet<int> _hitBosses = new HashSet<int>();
-    private static readonly Collider[] _buffer = new Collider[96];
+    private static readonly Collider[] _buffer = new Collider[EnemyLayers.OverlapBufferSize];
 
     private float _bogDps;
     private float _arcDamage;

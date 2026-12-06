@@ -47,7 +47,7 @@ public class WeaponShurikenBarrage : MonoBehaviour
     [SerializeField] private float _knifeSizeScale = 1f;
 
     private float _cooldownTimer = 0f;
-    private static readonly Collider[] _detectionBuffer = new Collider[50];
+    private static readonly Collider[] _detectionBuffer = new Collider[EnemyLayers.OverlapBufferSize];
 
     // AJOUTE - alterne le cote du couteau "surnumeraire" (celui qui ne forme pas
     // une paire symetrique complete, ex: le 2e couteau sur une salve de base a 2
@@ -95,7 +95,7 @@ public class WeaponShurikenBarrage : MonoBehaviour
 
                 direction.Normalize();
                 FireSalvo(direction);
-                _cooldownTimer = 0f;
+                _cooldownTimer = WeaponBase.AfterShot(_cooldownTimer, cooldownDuration, Time.deltaTime);
             }
         }
     }

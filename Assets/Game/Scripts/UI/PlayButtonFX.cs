@@ -8,13 +8,13 @@ using UnityEngine.UI;
 // gardent leurs proportions), en plus grand, texte brun foncé comme les onglets. Ce qui le distingue des onglets : un halo
 // doré doux qui respire derrière lui, et un léger grossissement au survol / à la sélection manette. Halo éteint quand le
 // bouton est bloqué (palier verrouillé). Ajouté par HomeCommandPanelFX, rien à poser dans la scène.
-public class PlayButtonFX : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
+public class PlayButtonFX : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     private static readonly Color GlowColor = new Color(1f, 0.78f, 0.32f, 1f);
 
     private Button _button;
     private Image _glow;
-    private bool _hover, _down;
+    private bool _hover;
     private float _scale = 1f, _glowK = 1f;
 
     public void Init(Sprite parchment, TextMeshProUGUI label)
@@ -71,9 +71,7 @@ public class PlayButtonFX : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     }
 
     public void OnPointerEnter(PointerEventData e) => _hover = true;
-    public void OnPointerExit(PointerEventData e) { _hover = false; _down = false; }
-    public void OnPointerDown(PointerEventData e) => _down = true;
-    public void OnPointerUp(PointerEventData e) => _down = false;
+    public void OnPointerExit(PointerEventData e) => _hover = false;
 
     private void Update()
     {

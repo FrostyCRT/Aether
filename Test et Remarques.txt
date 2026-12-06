@@ -12,8 +12,18 @@ Mode coop ? deux joueurs dans la partie.
 Idée de temps mort dans le jeu.
 
 
+
+
+
 revoir les lueurs qui sortent des nœuds dans l'arbre de compétences.
 Revoir la descriptions de l'arbre de compétences qui dit 'halo', alors que c'est pas très employé dans le langage jeu vidéo, Enlève simplement cette partie, et laisse X compétences achetables.
 
 
-à faire plus tard, dans le fond d'écran de nuit pour l'accueil, il faut que l'arbre au fond soit illuminé sur son feuillage.
+à faire plus tard, dans le fond d'écran de nuit pour l'accueil, il faut que l'arbre au fond soit illuminé sur son feuillage, c'est juste pour le fond de Kael, les autres c'est déjà bon, je ne sais pas pourquoi d'ailleurs.
+Revoir les backgrounds de l'accueil, pour voir si les personnages ont exactement la même forme/visage selon le choix de difficulté, pareil pour des éléments du background qui ne changent pas comme le décors, parce que entre les difficultés, ce qui change ça doit juste être si c'est jour, crépuscule, ou nuit, et donc l'éclairage qui va avec.
+
+Pour la première arrivée dans le jeu, mettre l'écran de paramètre en prenant tout l'écran pour que le joueur configure son jeu, sans mettre les onglets au dessus. En bas on mettra un bouton pour accéder au jeu, donc on va à l'accueil, avec le vrai menu et le didacticiel qui se lance. 
+
+s'occuper des modèles 3D restants.
+
+quand on lance le didacticiel et qu'on a choisi avant de le lancer, un autre personnage que Aether, et qu'on fait la partie d'entrainement, et qu'on est à la phase de sélection de sorts, il n'y a que 2 cartes, parce que j'imagine que dans le code c'est écrit qu'il doit y avoir boule de feu, mais comme on a pas pris Aether, ça en met que 2, donc à la place tu peux mettre celle exclusive du personnage, donc aura pour Kael et Dagues pour Lyra.

@@ -82,16 +82,12 @@ public class EnemyBase : MonoBehaviour
     // fois : reapplique = redemarre la duree plutot que d'additionner plusieurs
     // brulures en parallele, pour eviter un scaling degats hors de controle si le
     // joueur touche le meme ennemi plusieurs fois pendant qu'il brule deja.
-    [Header("Brulure (visuel + degats sur la duree)")]
+    // NETTOYÉ (2026-12-06, audit) - la teinte orange de l'ancien SpriteRenderer est retirée : les ennemis sont des modèles
+    // 3D (VAT) sans sprite : elle ne touchait, par accident, que le halo du Gobelin doré (et la couleur de son éclat de mort).
+    [Header("Brulure (degats sur la duree)")]
     [SerializeField] private float _burnTickInterval = 0.5f;
-    [Tooltip("Intensite du pulse de teinte orange sur le sprite pendant la brulure (0 = invisible, 1 = teinte plein orange).")]
-    [SerializeField] private float _burnTintIntensity = 0.55f;
-    private static readonly Color BurnTintColor = new Color(1f, 0.45f, 0.12f);
     private static readonly Color BurnDamageNumberColor = new Color(1f, 0.55f, 0.15f);
     private Coroutine _burnCoroutine;
-    private SpriteRenderer _spriteRenderer;
-    private Color _spriteBaseColor = Color.white;
-    private bool _spriteBaseColorCaptured = false;
 
     // AJOUTÉ (2026-10-03) - flash de dégâts : jusqu'ici, un coup reçu n'avait AUCUN retour sur le modèle lui-même (seul
     // le chiffre de DamageNumberSpawner signalait quoi que ce soit). Un bref pulse donne du poids à CHAQUE tir, pas
@@ -112,9 +108,7 @@ public class EnemyBase : MonoBehaviour
     //     forcément actif sur le matériau. → on pulse maintenant la COULEUR DE BASE (toujours active, sur
     //     n'importe quel shader, jamais de mot-clé optionnel à activer), en écrivant les DEUX noms de propriété
     //     à chaque frame (celui qui n'existe pas sur le shader du matériau est silencieusement ignoré, sans
-    //     erreur - sans risque à laisser les deux). NOTE : ce même bug touche très probablement la lueur de rage
-    //     d'EnemyKaiju (_emissionColorProperty = "_EmissionColor" sur un Renderer Tripo) - pas corrigé ici, à
-    //     vérifier séparément si besoin.
+    //     erreur - sans risque à laisser les deux).
     private const float HitFlashDuration = 0.12f;
     private static readonly int BaseColorID = Shader.PropertyToID("_BaseColor");
     private static readonly int GltfBaseColorID = Shader.PropertyToID("baseColorFactor");
@@ -219,81 +213,20 @@ public class EnemyBase : MonoBehaviour
     protected float _speedMultiplier = 1f;
     private float _speedMultiplierTarget = 1f;
 
-    // AJOUTÉ (2026-10-05) - retour utilisateur : "~30 FPS quand il y a beaucoup d'ennemis", flaggé comme
-    // EXTRÊMEMENT important. Benchmark en Play (EditorApplication.Step + Time.realtimeSinceStartup, sans AUCUNE
-    // arme équipée) : 0 ennemis = 7,1 ms/frame, 50 = 8,1 ms, 150 = 12,5 ms, 300 = 19,0 ms - une pente quasi
-    // linéaire d'environ 0,04 ms/ennemi QUI EXISTE MÊME SANS COMBAT. Équiper 4 armes à 300 ennemis n'a quasiment
-    // rien changé (17,3 ms) : le coût dominant est donc le PAR-ENNEMI lui-même, pas les armes/VFX. Inspection
-    // directe d'un clone en Play (Wolf) a trouvé 2 causes précises, toutes deux des réglages par défaut coûteux
-    // à l'échelle d'une horde de centaines d'unités, aucune des deux visible à l'œil :
-    //  1) Animator.cullingMode = AlwaysAnimate sur chaque ennemi -> évalue le squelette complet (51 Transform
-    //     ici) MÊME HORS CHAMP DE CAMÉRA. -> CullUpdateTransforms : ne calcule plus l'animation pour un ennemi
-    //     invisible (aucun artefact possible, il n'est par définition pas affiché), reprend normalement dès qu'il
-    //     revient dans le champ.
-    //  2) shadowCastingMode = On sur CHAQUE Renderer de CHAQUE ennemi -> avec 150-300 ennemis simultanés, ça fait
-    //     autant d'ombres dynamiques à culler/trier (CPU) et rendre dans l'atlas d'ombres (GPU) pour un confort
-    //     visuel quasi nul sur de si petites unités vues de haut - aucun jeu du genre (Vampire Survivors, Brotato,
-    //     HoloCure...) ne projette d'ombre dynamique sur ses sbires. -> Off pour les ennemis courants.
-    // Fait UNE SEULE FOIS par instance poolée (Awake, pas OnEnable) car ces réglages ne changent jamais d'une vie
-    // à l'autre - inutile de refaire le GetComponentsInChildren à chaque réapparition du pool.
-    private Animator[] _cachedAnimators;
-    private int _animLodGroup;
-    private static int _animLodCounter;
-
+    // NETTOYÉ (2026-12-06, audit) - le système d'animation allégée des ennemis lointains (Animator 1 image sur 3, culling)
+    // est retiré : depuis le passage aux textures d'animation (VAT, 2026-10-05) aucun ennemi n'a plus d'Animator.
     private void Awake()
     {
         RenderPriority.ApplyEnemy(gameObject);   // AJOUTÉ (2026-11-27) - ennemis au-dessus des sorts et des chiffres de dégâts
-        _cachedAnimators = GetComponentsInChildren<Animator>(true);
-        foreach (Animator a in _cachedAnimators)
-            a.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
 
         // MODIFIÉ (2026-10-25, retour utilisateur : "les ennemis doivent avoir une ombre, la seule exception c'est les
-        // projectiles") - le point 2) ci-dessus est annulé : le modèle de l'ennemi (mesh VAT ou arme tenue, ex. la
-        // sarbacane du gobelin) projette son ombre, animée grâce à la passe ShadowCaster de VATLit.shader. Effets
-        // (particules, traînées, lignes, sprites) toujours sans ombre. Les projectiles ennemis sont des objets à part.
+        // projectiles") - le modèle de l'ennemi (mesh VAT ou arme tenue, ex. la sarbacane du gobelin) projette son ombre,
+        // animée grâce à la passe ShadowCaster de VATLit.shader. Effets (particules, traînées, lignes, sprites) sans ombre.
         Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
         foreach (Renderer r in renderers)
             r.shadowCastingMode = r is MeshRenderer || r is SkinnedMeshRenderer
                 ? UnityEngine.Rendering.ShadowCastingMode.On
                 : UnityEngine.Rendering.ShadowCastingMode.Off;
-
-        // AJOUTÉ (2026-10-05) - suite du correctif perf ci-dessus : le culling hors-champ + le GPU Resident Drawer
-        // (activé sur les 3 profils URP) n'ont donné que +10 FPS en vrai jeu - pas assez, le vrai poste de coût
-        // reste l'évaluation du squelette elle-même, confirmée par A/B direct (désactiver tous les Animators sur
-        // 300 ennemis = -22% du temps de frame, 4,26 ms sur 19,7 ms). Ni le culling (ne joue que sur "visible ou
-        // pas") ni le GPU Resident Drawer (optimise la SOUMISSION du rendu, pas le calcul du squelette, et le
-        // rendu piloté par GPU des meshs skinnés reste de toute façon limité sur cette version d'Unity) ne
-        // touchaient à ce coût precis. _animLodGroup réparti par compteur statique (round-robin, jamais 2 ennemis
-        // nés au même moment dans le même groupe) pour qu'un ennemi loin sur 3 saute l'évaluation de son
-        // Animator CETTE frame plutôt que CELLE-LÀ - la réduction de coût est la même, mais répartie dans le
-        // temps au lieu que tous les ennemis lointains gèlent/reprennent sur la MÊME frame (qui ferait un à-coup
-        // visible groupé plutôt qu'une réduction discrète).
-        _animLodGroup = _animLodCounter++ % AnimLodSkipGroups;
-    }
-
-    // CORRIGÉ (2026-10-05) - retour utilisateur critique : "dans ce champ de vision on voit les ennemis, donc on
-    // les voit lag". Le seuil de 12 était choisi à l'aveugle, sans vérifier le vrai champ visible de la caméra -
-    // mesuré après coup (caméra orthographique, taille 10) : les 4 coins de l'écran touchent le sol à ~20-21
-    // unités du joueur. Un ennemi à 12-20 unités est donc ENCORE À L'ÉCRAN mais se faisait throttle à 1 frame sur
-    // 3 - exactement le "on les voit lag" signalé. Remonté à 24 (marge au-delà du coin le plus éloigné, ~21) :
-    // ne throttle plus que les ennemis réellement hors champ (rare avec un rayon de spawn de 15 < 21 de visible -
-    // cette LOD ne concerne donc qu'une minorité d'ennemis en bordure, PAS le levier principal du problème de
-    // perf, voir plutôt la limite d'ennemis simultanés par phase dans EnemySpawner).
-    private const float AnimLodNearDistanceSqr = 24f * 24f;
-    private const int AnimLodSkipGroups = 3; // au-delà : anime 1 frame sur 3 (-66% de coût d'Animator pour ces ennemis-là)
-
-    private void UpdateAnimatorLod()
-    {
-        if (_cachedAnimators == null || _cachedAnimators.Length == 0 || _currentTarget == null) return;
-
-        float sqrDistance = (transform.position - _currentTarget.position).sqrMagnitude;
-        bool animateThisFrame = sqrDistance <= AnimLodNearDistanceSqr
-            || (Time.frameCount + _animLodGroup) % AnimLodSkipGroups == 0;
-
-        for (int i = 0; i < _cachedAnimators.Length; i++)
-        {
-            if (_cachedAnimators[i] != null) _cachedAnimators[i].enabled = animateThisFrame;
-        }
     }
 
     // AJOUTÉ (2026-10-20, retour utilisateur : "quand il y a plein de tireur [...] c'est impossible d'esquiver et
@@ -389,7 +322,7 @@ public class EnemyBase : MonoBehaviour
         // AJOUTE - un ennemi qui revient du pool avec une brulure encore active de sa
         // vie precedente serait un bug (coroutine orpheline, teinte qui reste collee).
         // On repart toujours propre a chaque reutilisation.
-        StopBurnAndResetTint();
+        StopBurn();
     }
 
     private void FaceCurrentTargetInstantly()
@@ -421,7 +354,7 @@ public class EnemyBase : MonoBehaviour
         // AJOUTE - coupe la coroutine de brulure si l'ennemi est desactive/retourne
         // au pool en pleine brulure (ex: tue par une autre source de degats pendant
         // qu'il brule), pour eviter une coroutine qui tourne dans le vide.
-        StopBurnAndResetTint();
+        StopBurn();
     }
 
     // AJOUTE - appele UNE SEULE FOIS, exactement quand la partie se termine
@@ -568,12 +501,11 @@ public class EnemyBase : MonoBehaviour
         UpdateBehaviour(_currentTarget);
         KeepApart(beforeWalk);   // avant le recul et les poussées, qui ne doivent pas être freinés par les voisins
         UpdateKnockback();
-        UpdateAnimatorLod();
 
         OnEnemyUpdate();
 
-        // Après OnEnemyUpdate() : si un ennemi (ex. EnemyKaiju) gère sa propre émission dans son hook, elle garde la
-        // main sur le Renderer. Ne s'exécute de toute façon jamais pour lui (SuppressHitFlash => true).
+        // Après OnEnemyUpdate() : un ennemi qui gère lui-même la couleur de son Renderer dans ce hook désactive le flash
+        // (SuppressHitFlash => true).
         UpdateHitFlash();
     }
 
@@ -747,6 +679,7 @@ public class EnemyBase : MonoBehaviour
     }
 
     private static readonly EnemyBase[] _neighbourBuffer = new EnemyBase[16];
+    private static readonly Vector3[] _neighbourPositions = new Vector3[16];
 
     // AJOUTÉ (2026-11-29, retour utilisateur : « un petit espacement entre les ennemis [...] des fois ils se passent à
     // travers ») - pas de collision physique (une foule qui converge se bloquait ou s'éjectait). Deux règles :
@@ -858,18 +791,19 @@ public class EnemyBase : MonoBehaviour
     // MODIFIÉ (2026-10-04) - retour utilisateur : "toujours ~20 FPS avec beaucoup d'ennemis". Remplace
     // Physics.OverlapSphereNonAlloc (un vrai appel moteur physique PAR ENNEMI PAR FRAME) par EnemySpatialGrid
     // (grille reconstruite une fois par frame, interrogée ensuite en C# pur) - voir ce fichier pour le détail.
+    // OPTIMISÉ (2026-12-06, audit) - positions des voisins lues dans la grille (relevées une fois par image) au lieu de
+    // relire le Transform de chacun, comme KeepApart.
     private Vector3 GetBaseSeparation()
     {
         Vector3 force = Vector3.zero;
         float separationRadius = 1.5f;
+        Vector3 position = transform.position;
 
-        int count = EnemySpatialGrid.QueryNeighbors(transform.position, separationRadius, this, _neighbourBuffer);
+        int count = EnemySpatialGrid.QueryNeighbors(position, separationRadius, this, _neighbourBuffer, _neighbourPositions);
 
         for (int i = 0; i < count; i++)
         {
-            EnemyBase neighbour = _neighbourBuffer[i];
-
-            Vector3 pushDirection = transform.position - neighbour.transform.position;
+            Vector3 pushDirection = position - _neighbourPositions[i];
             pushDirection.y = 0f;
             force += pushDirection.normalized;
         }
@@ -931,23 +865,10 @@ public class EnemyBase : MonoBehaviour
         // Brûlure - gardé explicitement au lieu de laisser Unity émettre son avertissement.
         if (!gameObject.activeInHierarchy) return;
 
-        CacheSpriteRenderer();
-
         if (_burnCoroutine != null)
             StopCoroutine(_burnCoroutine);
 
         _burnCoroutine = StartCoroutine(BurnRoutine(damagePerSecond, duration));
-    }
-
-    private void CacheSpriteRenderer()
-    {
-        if (_spriteRenderer != null) return;
-        _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-        if (_spriteRenderer != null && !_spriteBaseColorCaptured)
-        {
-            _spriteBaseColor = _spriteRenderer.color;
-            _spriteBaseColorCaptured = true;
-        }
     }
 
     private IEnumerator BurnRoutine(float damagePerSecond, float duration)
@@ -975,15 +896,6 @@ public class EnemyBase : MonoBehaviour
             elapsed += dt;
             tickTimer += dt;
 
-            if (_spriteRenderer != null)
-            {
-                // Pulsation rapide plutot qu'une teinte fixe : plus lisible comme
-                // "effet actif en ce moment" qu'une simple couleur statique.
-                float pulse = (Mathf.Sin(elapsed * 10f) + 1f) * 0.5f;
-                float blend = _burnTintIntensity * (0.6f + 0.4f * pulse);
-                _spriteRenderer.color = Color.Lerp(_spriteBaseColor, BurnTintColor, blend);
-            }
-
             if (tickTimer >= _burnTickInterval)
             {
                 tickTimer -= _burnTickInterval;
@@ -993,27 +905,20 @@ public class EnemyBase : MonoBehaviour
             yield return null;
         }
 
-        if (_spriteRenderer != null)
-            _spriteRenderer.color = _spriteBaseColor;
-
         _burnCoroutine = null;
     }
 
-    private void StopBurnAndResetTint()
+    private void StopBurn()
     {
         if (_burnCoroutine != null)
         {
             StopCoroutine(_burnCoroutine);
             _burnCoroutine = null;
         }
-
-        if (_spriteRenderer != null && _spriteBaseColorCaptured)
-            _spriteRenderer.color = _spriteBaseColor;
     }
 
-    // AJOUTÉ (2026-10-03) - couleur par défaut du pop de mort (EnemyDeathFX) quand l'ennemi n'a pas de SpriteRenderer
-    // coloré à reprendre (la plupart des ennemis sont des modèles 3D, pas des sprites) : blanc chaud neutre, cohérent
-    // avec la teinte "_hot" (Color.Lerp vers le blanc) déjà utilisée par BossFX/GroundTelegraphFX pour les éclats.
+    // AJOUTÉ (2026-10-03) - couleur du pop de mort (EnemyDeathFX) : blanc chaud neutre, cohérent avec la teinte "_hot"
+    // (Color.Lerp vers le blanc) déjà utilisée par BossFX/GroundTelegraphFX pour les éclats.
     private static readonly Color DefaultDeathFxColor = new Color(1f, 0.92f, 0.78f);
 
     private void Die(bool fromNova = false)
@@ -1022,11 +927,8 @@ public class EnemyBase : MonoBehaviour
         _isDead = true;
 
         // AJOUTÉ (2026-10-03) - retour visuel à la mort : jusqu'ici instantané et muet (ReturnToPool direct), alors
-        // que c'est l'événement le plus fréquent de toute la partie. Couleur reprise du sprite si l'ennemi en a un
-        // (CacheSpriteRenderer, déjà utilisé par la Brûlure), sinon un blanc chaud neutre.
-        CacheSpriteRenderer();
-        Color fxColor = _spriteBaseColorCaptured ? _spriteBaseColor : DefaultDeathFxColor;
-        EnemyDeathFX.Play(transform.position + Vector3.up * 0.5f, fxColor);
+        // que c'est l'événement le plus fréquent de toute la partie.
+        EnemyDeathFX.Play(transform.position + Vector3.up * 0.5f, DefaultDeathFxColor);
         // AJOUTÉ (2026-11-14) - copie visuelle qui se dissout à sa place (voir EnemyDeathDissolve) : l'ennemi lui-même
         // repart au pool tout de suite, plus bas, comme avant.
         if (_deathRenderer == null)

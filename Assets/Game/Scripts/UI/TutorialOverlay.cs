@@ -92,7 +92,6 @@ public class TutorialOverlay : MonoBehaviour
     private float _shownAt;
     private float _skipArmedUntil;
     private Vector2 _cardTarget;
-    private bool _cardPlaced;
 
     private static Sprite _roundSprite;
 
@@ -106,7 +105,6 @@ public class TutorialOverlay : MonoBehaviour
         _onSkip = onSkip;
         _shownAt = Time.unscaledTime;
         _skipArmedUntil = 0f;
-        _cardPlaced = false;
         gameObject.SetActive(true);
         _root.gameObject.SetActive(true);
         step.OnEnter?.Invoke();
@@ -210,11 +208,11 @@ public class TutorialOverlay : MonoBehaviour
 
         _title = NewText("Title", _card, 50f, TitleColor, false);
         _title.alignment = TextAlignmentOptions.Center;
-        _title.enableWordWrapping = true;
+        _title.textWrappingMode = TextWrappingModes.Normal;
 
         _body = NewText("Body", _card, 30f, BodyColor, true);
         _body.alignment = TextAlignmentOptions.Center;
-        _body.enableWordWrapping = true;
+        _body.textWrappingMode = TextWrappingModes.Normal;
         _body.lineSpacing = 6f;
         TextBalancer.KeepFullWidth(_body);   // (2026-12-05) le texte occupe toute la largeur de la carte : moins de lignes, carte moins haute
 
@@ -338,7 +336,7 @@ public class TutorialOverlay : MonoBehaviour
         label = NewText("Label", rt, size, Color.white, false);
         Stretch(label.rectTransform);
         label.alignment = TextAlignmentOptions.Center;
-        label.enableWordWrapping = false;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
         label.enableAutoSizing = true;
         label.fontSizeMin = size * 0.55f;
         label.fontSizeMax = size;

@@ -22,7 +22,10 @@ public class QuitConfirm : MonoBehaviour
     private const string ResourcePath = "UI/QuitConfirmDialog";
 
     private static QuitConfirm _instance;
+    // Lu seulement dans un jeu compilé (#if !UNITY_EDITOR de OnWantsToQuit) : l'avertissement CS0414 de l'éditeur est faux.
+#pragma warning disable CS0414
     private static bool _quitConfirmed;
+#pragma warning restore CS0414
 
     public static bool IsOpen => _instance != null && _instance._dialogRoot != null && _instance._dialogRoot.activeSelf;
     public static int ClosedFrame { get; private set; } = -1;   // le B qui ferme la fenêtre ne doit pas aussi reprendre la partie

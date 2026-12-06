@@ -28,7 +28,7 @@ public class WeaponLightningChain : MonoBehaviour
 
     private float _cooldownTimer = 0f;
 
-    private static readonly Collider[] _detectionBuffer = new Collider[64];
+    private static readonly Collider[] _detectionBuffer = new Collider[EnemyLayers.OverlapBufferSize];
 
     // AJOUTE - meme trou que Fireball/Aura/Knives/Orbital : le bonus de
     // Reputation Degats n'etait jamais applique ici.
@@ -48,13 +48,14 @@ public class WeaponLightningChain : MonoBehaviour
         if (GameManager.Instance.IsPaused) return;
         if (WeaponBase.AutoFireDisabled) return;   // didacticiel : tir coupé pendant les étapes de déplacement
         _cooldownTimer += Time.deltaTime;
-        if (_cooldownTimer >= 1f / (_fireRate * MetaProgressionManager.CadenceMultiplier)) // Cadence (arbre)
+        float interval = 1f / (_fireRate * MetaProgressionManager.CadenceMultiplier);   // Cadence (arbre)
+        if (_cooldownTimer >= interval)
         {
             Transform nearest = FindNearestEnemy();
             if (nearest != null)
             {
                 LightningChainUtility.Trigger(this, nearest, _damage, _maxChains, _chainRange, bolts3D: true);   // cibles vérifiées entre deux sauts (voir l'utilitaire)
-                _cooldownTimer = 0f;
+                _cooldownTimer = WeaponBase.AfterShot(_cooldownTimer, interval, Time.deltaTime);
             }
         }
     }

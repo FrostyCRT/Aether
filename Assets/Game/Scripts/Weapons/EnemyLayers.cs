@@ -9,6 +9,12 @@ public static class EnemyLayers
 {
     private static int _mask = -1;
 
+    // AJOUTÉ (2026-12-06, audit) - taille de TOUS les tampons de recherche d'ennemis. Avant : 32 à 128 selon l'arme ; au-delà,
+    // Unity renvoie les ennemis dans un ordre quelconque et oublie les autres. Mesuré dans une horde de 213 ennemis : la visée
+    // auto (tampon de 50) prenait le mauvais ennemi 33 fois sur 49, jusqu'à 3,3 m plus loin que le plus proche. 512 couvre
+    // largement le plafond d'ennemis du jeu (160 x multiplicateurs).
+    public const int OverlapBufferSize = 512;
+
     public static int Mask
     {
         get

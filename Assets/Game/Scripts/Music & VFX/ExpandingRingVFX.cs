@@ -32,6 +32,25 @@ public static class ExpandingRingVFX
     private static readonly Stack<ExpandingRingRunner> _pool = new Stack<ExpandingRingRunner>();
     private static int _activeCount = 0;
 
+    // CORRIGÉ (2026-12-06, audit) - un anneau encore affiché au changement de scène est détruit sans repasser par
+    // ReturnToPool : le compteur ne redescendait jamais et, après quelques parties, plus aucun anneau ne s'affichait.
+    // Même remise à zéro que ImpactSparkVFX.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void HookSceneReset()
+    {
+        ResetState();
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode) => ResetState();
+
+    private static void ResetState()
+    {
+        _activeCount = 0;
+        _pool.Clear();
+    }
+
     private static Material GetMaterial()
     {
         if (_material == null)

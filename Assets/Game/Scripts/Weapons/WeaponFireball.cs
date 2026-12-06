@@ -47,8 +47,8 @@ public class WeaponFireball : MonoBehaviour
     private float _cooldownTimer = 0f;
     // MODIFIÉ (2026-10-24) - 50 -> 128 : le ciblage par groupe doit voir toute la foule à portée (jusqu'à ~180
     // ennemis sur la carte en fin de partie), pas seulement les 50 premiers colliders renvoyés.
-    private static readonly Collider[] _detectionBuffer = new Collider[128];
-    private static readonly Vector3[] _candidatePositions = new Vector3[128];
+    private static readonly Collider[] _detectionBuffer = new Collider[EnemyLayers.OverlapBufferSize];
+    private static readonly Vector3[] _candidatePositions = new Vector3[EnemyLayers.OverlapBufferSize];   // même taille que _detectionBuffer
 
     // AJOUTE - Fireball n'appliquait jamais le bonus de Reputation Degats,
     // contrairement a WeaponBase qui le fait deja dans son propre Start().
@@ -98,7 +98,7 @@ public class WeaponFireball : MonoBehaviour
 
                 direction.Normalize();
                 FireProjectile(direction);
-                _cooldownTimer = 0f;
+                _cooldownTimer = WeaponBase.AfterShot(_cooldownTimer, cooldownDuration, Time.deltaTime);
             }
         }
     }

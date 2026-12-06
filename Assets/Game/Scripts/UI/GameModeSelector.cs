@@ -1,4 +1,3 @@
-using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,16 +15,11 @@ public class GameModeSelector : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _nameText;
     [SerializeField] private TextMeshProUGUI _descriptionText;
     [SerializeField] private TextMeshProUGUI _recordText;
-    [SerializeField] private RectTransform _punchTarget;      // élément qui « rebondit » au changement de mode
     [Tooltip("Bouton JOUER du menu : désactivé tant qu'un mode verrouillé est sélectionné.")]
     [SerializeField] private Button _playButton;
 
     [SerializeField] private Color _nameColor = new Color(1f, 0.79f, 0.30f, 1f);
     [SerializeField] private Color _lockedColor = new Color(0.6f, 0.58f, 0.55f, 1f);
-    [SerializeField] private float _punchDuration = 0.25f;
-    [SerializeField] private float _punchScale = 1.08f;
-
-    private Coroutine _punchRoutine;
 
     // AJOUTÉ (2026-10-20, carrousel de difficulté) - le "meilleur temps" du Classique dépend maintenant du palier
     // (voir RefreshRecord) : sans repoller, changer de palier via le carrousel (un script séparé, sans référence
@@ -186,22 +180,5 @@ public class GameModeSelector : MonoBehaviour
                 break;
             }
         }
-    }
-
-    private IEnumerator Punch()
-    {
-        RectTransform target = _punchTarget != null ? _punchTarget : (RectTransform)transform;
-        float t = 0f;
-        while (t < _punchDuration)
-        {
-            t += Time.unscaledDeltaTime;
-            float k = Mathf.Clamp01(t / _punchDuration);
-            float bump = Mathf.Sin(k * Mathf.PI);                       // 0 -> 1 -> 0
-            float s = 1f + (_punchScale - 1f) * bump;
-            target.localScale = new Vector3(s, s, 1f);
-            yield return null;
-        }
-        target.localScale = Vector3.one;
-        _punchRoutine = null;
     }
 }

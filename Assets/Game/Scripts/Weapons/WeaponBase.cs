@@ -55,7 +55,7 @@ public class WeaponBase : MonoBehaviour
     private WaitForSeconds _burstWait;
 
     // Pour optimiser la recherche d'ennemis sans allouer de mémoire inutilement
-    private readonly Collider[] _detectionBuffer = new Collider[50];
+    private readonly Collider[] _detectionBuffer = new Collider[EnemyLayers.OverlapBufferSize];
 
     public float baseDamage => _baseDamage;
     // AJOUTÉ (2026-10-27, équilibrage des PV ennemis : "une attaque de plus pour en tuer un") - dégâts d'un tir de base
@@ -108,7 +108,7 @@ public class WeaponBase : MonoBehaviour
         if (_cooldownTimer >= currentCooldownDuration && TryGetFireDirection(out Vector3 fireDirection))
         {
             Shoot(fireDirection);
-            _cooldownTimer = 0f;
+            _cooldownTimer = AfterShot(_cooldownTimer, currentCooldownDuration, Time.deltaTime);
         }
     }
 
@@ -165,12 +165,19 @@ public class WeaponBase : MonoBehaviour
     // 3 passes). Mesuré en jeu : écart au centre de la cible 0,10 -> 0,02 m héros immobile, 0,41 -> 0,24 m héros qui court.
     // Les ennemis marchent vers le héros et non vers le point de départ du tir (~0,9 m devant lui depuis UnderCrystal) :
     // ils coupaient la ligne de tir en biais. Cible sans EnemyBase (boss, gobelin doré...) : visée directe, comme avant.
-    private float _flightY;
+    private float _flightY;   // hauteur de vol du prochain tir (voir TryGetFireDirection)
 
     // AJOUTÉ (2026-12-06, retour utilisateur : sort trop long à se déployer) - 1er effet ~0,4 s après le choix de la carte, pas après une recharge complète :
     // les sorts obtenus par carte démarrent leur minuterie presque pleine (voir FirstActivationTimer).
     public const float FirstActivationDelay = 0.4f;
-    public static float FirstActivationTimer(float interval) => Mathf.Max(0f, interval - FirstActivationDelay);                 // hauteur de vol du prochain tir (voir TryGetFireDirection)
+    public static float FirstActivationTimer(float interval) => Mathf.Max(0f, interval - FirstActivationDelay);
+
+    // AJOUTÉ (2026-12-06, audit) - minuterie après un tir. Avant : remise à 0, ce qui jetait le temps dépassé pendant la
+    // dernière image (jusqu'à une image entière par tir) : la cadence réelle baissait avec les FPS (ex. 2 tirs/s visés :
+    // jusqu'à -3 % à 60 FPS, -6 % à 30 FPS). On garde ce dépassement, borné à une image pour ne jamais tirer en rafale
+    // après une attente sans cible.
+    public static float AfterShot(float timer, float interval, float dt) => Mathf.Min(timer - interval, dt);
+
     private float _projectileSpeed = 10f;   // relu sur le projectile au premier tir (ProjectileBasic.Speed)
     private const float MaxLeadTime = 1.5f;
 

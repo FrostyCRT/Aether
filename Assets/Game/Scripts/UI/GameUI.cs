@@ -2629,7 +2629,7 @@ public class GameUI : MonoBehaviour
         label.text = BuildAttemptLabel();
         if (!GameModes.IsClassic)
         {
-            label.enableWordWrapping = false;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
             label.rectTransform.sizeDelta = new Vector2(460f, 60f);
         }
     }
@@ -3046,7 +3046,7 @@ public class GameUI : MonoBehaviour
             _frenzyBannerText.font = _timerText.font;
             _frenzyBannerText.fontSize = 120f;
             _frenzyBannerText.alignment = TextAlignmentOptions.Center;
-            _frenzyBannerText.enableWordWrapping = false;
+            _frenzyBannerText.textWrappingMode = TextWrappingModes.NoWrap;
             _frenzyBannerText.raycastTarget = false;
             _frenzyBannerText.color = FrenzyBannerColor;
             ApplyDarkOutline(_frenzyBannerText, 0.14f);
@@ -3062,7 +3062,7 @@ public class GameUI : MonoBehaviour
             _bannerSubText.font = _timerText.font;
             _bannerSubText.fontSize = 46f;
             _bannerSubText.alignment = TextAlignmentOptions.Top;
-            _bannerSubText.enableWordWrapping = false;
+            _bannerSubText.textWrappingMode = TextWrappingModes.NoWrap;
             _bannerSubText.raycastTarget = false;
             ApplyDarkOutline(_bannerSubText, 0.12f);
         }
@@ -3109,7 +3109,7 @@ public class GameUI : MonoBehaviour
             _nightCounterText.font = _timerText.font;
             _nightCounterText.fontSize = 64f;
             _nightCounterText.alignment = TextAlignmentOptions.Center;
-            _nightCounterText.enableWordWrapping = false;
+            _nightCounterText.textWrappingMode = TextWrappingModes.NoWrap;
             _nightCounterText.raycastTarget = false;
             _nightCounterText.color = new Color(0.78f, 0.92f, 1f, 1f);
             ApplyDarkOutline(_nightCounterText, 0.13f);
@@ -3146,7 +3146,7 @@ public class GameUI : MonoBehaviour
             _bossCountdownText.font = _timerText.font;
             _bossCountdownText.fontSize = 58f;
             _bossCountdownText.alignment = TextAlignmentOptions.Center;
-            _bossCountdownText.enableWordWrapping = false;
+            _bossCountdownText.textWrappingMode = TextWrappingModes.NoWrap;
             _bossCountdownText.raycastTarget = false;
             ApplyDarkOutline(_bossCountdownText, 0.13f);
         }

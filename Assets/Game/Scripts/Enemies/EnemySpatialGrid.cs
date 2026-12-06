@@ -35,6 +35,11 @@ public static class EnemySpatialGrid
     }
 
     private static readonly Dictionary<int, List<Entry>> _cells = new Dictionary<int, List<Entry>>(256);
+    // CORRIGÉ (2026-12-06, audit) - seules les cases OCCUPÉES restent dans _cells : avant, chaque case traversée une fois
+    // y restait pour toute la partie (carte ouverte : des milliers en fin de partie), et toutes étaient vidées à chaque
+    // image. Les listes des cases libérées sont gardées de côté pour être réutilisées, sans allocation.
+    private static readonly List<int> _usedKeys = new List<int>(256);
+    private static readonly Stack<List<Entry>> _spareLists = new Stack<List<Entry>>(256);
     private static readonly List<EnemyBase> _registered = new List<EnemyBase>(512);
     private static int _builtFrame = -1;
 
@@ -60,9 +65,14 @@ public static class EnemySpatialGrid
         if (_builtFrame == Time.frameCount) return;
         _builtFrame = Time.frameCount;
 
-        // Vide les listes existantes sans les réallouer (pas de pression GC frame après frame) - seules de
-        // NOUVELLES cellules (rare une fois la horde stabilisée) coûtent une allocation.
-        foreach (List<Entry> list in _cells.Values) list.Clear();
+        for (int i = 0; i < _usedKeys.Count; i++)
+        {
+            List<Entry> used = _cells[_usedKeys[i]];
+            used.Clear();
+            _spareLists.Push(used);
+        }
+        _cells.Clear();
+        _usedKeys.Clear();
 
         for (int i = 0; i < _registered.Count; i++)
         {
@@ -73,8 +83,9 @@ public static class EnemySpatialGrid
             int key = Key(Cell(position.x), Cell(position.z));
             if (!_cells.TryGetValue(key, out List<Entry> list))
             {
-                list = new List<Entry>(8);
+                list = _spareLists.Count > 0 ? _spareLists.Pop() : new List<Entry>(8);
                 _cells[key] = list;
+                _usedKeys.Add(key);
             }
             list.Add(new Entry { enemy = e, x = position.x, z = position.z });
         }

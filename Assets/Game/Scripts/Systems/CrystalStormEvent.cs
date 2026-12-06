@@ -168,7 +168,7 @@ public class CrystalStormEvent : MonoBehaviour
         NextOrDone();
     }
 
-    private static readonly Collider[] _buffer = new Collider[128];
+    private static readonly Collider[] _buffer = new Collider[EnemyLayers.OverlapBufferSize];
     private readonly List<Vector3> _waveTargets = new List<Vector3>(4);
 
     private void SpawnWave(int count, bool aimAtPlayer)

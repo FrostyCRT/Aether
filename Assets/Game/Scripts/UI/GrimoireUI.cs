@@ -641,7 +641,7 @@ public class GrimoireUI : MonoBehaviour
         _detailText = NewText("Description", _detail, GameFonts.Body, 19f, TextColor, TextAlignmentOptions.TopLeft);
         _detailTextW = tw; _detailTextH = DetailIcon - 46f + 4f;
         Place(_detailText.rectTransform, tx, -p - 46f, _detailTextW, _detailTextH);
-        _detailText.enableWordWrapping = true;
+        _detailText.textWrappingMode = TextWrappingModes.Normal;
         _detailText.enableAutoSizing = true; _detailText.fontSizeMax = 19f; _detailText.fontSizeMin = 13f;
 
         // bas : récompense
@@ -811,7 +811,7 @@ public class GrimoireUI : MonoBehaviour
         t.fontSize = size;
         t.color = color;
         t.alignment = align;
-        t.enableWordWrapping = false;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
         // CORRIGÉ (2026-11-18) - « Ellipsis » supprimait TOUT le texte en japonais / chinois / coréen : la ligne de ces polices est
         // plus haute que le cadre (titre 58 px dans 66, rubrique 28 dans 34), TMP jugeait qu'aucune ligne ne tenait et n'écrivait
         // rien (titre, compteur et rubriques du Grimoire absents). Les cadres sont assez larges : le texte déborde seulement en hauteur.

@@ -101,7 +101,7 @@ public class ProjectileBasic : MonoBehaviour
     // d'un tir précédent tiré par une autre arme.
     private bool _useFireExplosionVisual = false;
     public void SetFireExplosionVisual(bool enabled) => _useFireExplosionVisual = enabled;
-    private static readonly Collider[] _overlapBuffer = new Collider[32];
+    private static readonly Collider[] _overlapBuffer = new Collider[EnemyLayers.OverlapBufferSize];
     // Piercing (Shuriken)
     private bool _hasPiercing = false;
     private int _maxPierceCount = 1;
@@ -118,7 +118,7 @@ public class ProjectileBasic : MonoBehaviour
     private int _ricochetsLeft = 0;
     private float _ricochetRange = 10f;
     private readonly System.Collections.Generic.List<int> _hitInstanceIds = new System.Collections.Generic.List<int>(4);
-    private static readonly Collider[] _ricochetBuffer = new Collider[32];
+    private static readonly Collider[] _ricochetBuffer = new Collider[EnemyLayers.OverlapBufferSize];
 
     // AJOUTÉ (2026-10-05) - retour utilisateur : "il faut travailler sur les animations des compétences [...]
     // pour les autres il y a rien" - ProjectileBasic sert au tir de base ET Boule de Feu ET Couteaux ET Lames
@@ -137,6 +137,12 @@ public class ProjectileBasic : MonoBehaviour
         _trail.widthMultiplier = TrailWidth * _trailWidthFactor * _sizeScale;
     }
 
+    // OPTIMISÉ (2026-12-06, audit) - un seul matériau de traînée pour tous les projectiles (avant : un par projectile
+    // du pool, jamais modifié ensuite : la couleur passe par le TrailRenderer).
+    private static Material _sharedTrailMaterial;
+    private static Material SharedTrailMaterial =>
+        _sharedTrailMaterial != null ? _sharedTrailMaterial : (_sharedTrailMaterial = new Material(Shader.Find("Sprites/Default")));
+
     private void Awake()
     {
         _baseScale = transform.localScale;
@@ -152,7 +158,7 @@ public class ProjectileBasic : MonoBehaviour
         _trail.minVertexDistance = 0.05f;
         _trail.widthMultiplier = TrailWidth;
         _trail.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
-        _trail.material = new Material(Shader.Find("Sprites/Default"));
+        _trail.sharedMaterial = SharedTrailMaterial;
         _trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         _trail.receiveShadows = false;
         _trail.sortingOrder = _trailSortingOrder;

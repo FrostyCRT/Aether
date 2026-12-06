@@ -77,8 +77,8 @@ public class WeaponFusionRicochetBlades : MonoBehaviour
     private readonly Blade[] _blades = new Blade[MaxBlades];
     private BladeWaltzVisual _visual;
 
-    private static readonly Collider[] _detectionBuffer = new Collider[64];
-    private static readonly Collider[] _hitBuffer = new Collider[64];
+    private static readonly Collider[] _detectionBuffer = new Collider[EnemyLayers.OverlapBufferSize];
+    private static readonly Collider[] _hitBuffer = new Collider[EnemyLayers.OverlapBufferSize];
     private readonly HashSet<int> _seenThisSweep = new HashSet<int>();
 
     private Vector3 Center => new Vector3(transform.position.x, 0f, transform.position.z);
@@ -146,7 +146,7 @@ public class WeaponFusionRicochetBlades : MonoBehaviour
                     FireKaleidoscope(direction);
                 }
                 else FireSalvo(direction);
-                _cooldownTimer = 0f;
+                _cooldownTimer = WeaponBase.AfterShot(_cooldownTimer, cooldownDuration, dt);
             }
         }
 

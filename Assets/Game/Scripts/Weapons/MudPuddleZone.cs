@@ -23,7 +23,7 @@ public class MudPuddleZone : MonoBehaviour
     private float _tickTimer;
     private const float TickRate = 0.25f;
 
-    private static readonly Collider[] _overlapBuffer = new Collider[32];
+    private static readonly Collider[] _overlapBuffer = new Collider[EnemyLayers.OverlapBufferSize];
     private readonly Dictionary<int, EnemyBase> _currentlySlowed = new Dictionary<int, EnemyBase>();
     private readonly HashSet<int> _inRangeThisTick = new HashSet<int>();
 

@@ -8,11 +8,10 @@ using UnityEngine.UI;
 // fondu (temps non mis à l'échelle, le menu peut tourner avec timeScale = 0) ; léger écrasement au clic. Remplace la
 // transition ColorTint du Button (mise à None dans la scène), qui aurait sinon re-teinté la couleur par-dessus.
 [RequireComponent(typeof(Image))]
-public class CloseButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
+public class CloseButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private Color _hoverColor = new Color32(0xD6, 0x3A, 0x3A, 0xFF);
     [SerializeField] private float _hoverScale = 1.18f;
-    [SerializeField] private float _pressScale = 1.05f;
     [SerializeField] private float _speed = 14f;
 
     [SerializeField] private Color _hoverGlyphColor = Color.white;   // la croix passe au blanc sur le rouge (lisibilité)
@@ -22,7 +21,6 @@ public class CloseButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExi
     private TMPro.TMP_Text _glyph;
     private Color _baseGlyphColor;
     private bool _hovered;
-    private bool _pressed;
     private float _t; // 0 = repos, 1 = survol complet
 
     private void Awake()
@@ -36,15 +34,13 @@ public class CloseButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExi
     private void OnDisable()
     {
         // Le panneau se ferme justement par ce bouton : repartir de l'état de repos à sa prochaine ouverture.
-        _hovered = _pressed = false;
+        _hovered = false;
         _t = 0f;
         Apply();
     }
 
     public void OnPointerEnter(PointerEventData eventData) => _hovered = true;
-    public void OnPointerExit(PointerEventData eventData) { _hovered = false; _pressed = false; }
-    public void OnPointerDown(PointerEventData eventData) => _pressed = true;
-    public void OnPointerUp(PointerEventData eventData) => _pressed = false;
+    public void OnPointerExit(PointerEventData eventData) => _hovered = false;
 
     private void Update()
     {

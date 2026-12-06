@@ -196,7 +196,7 @@ public static class SkillTreePageBuilder
         t.fontSize = size;
         t.color = color;
         t.alignment = align;
-        t.enableWordWrapping = wrap;
+        t.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
         t.overflowMode = TextOverflowModes.Overflow;
         t.richText = true;
         t.raycastTarget = false;
@@ -527,7 +527,7 @@ public static class SkillTreePageBuilder
         gt.fontSize = 40;
         gt.color = Color.white;
         gt.alignment = TextAlignmentOptions.MidlineRight;
-        gt.enableWordWrapping = false;
+        gt.textWrappingMode = TextWrappingModes.NoWrap;
         gt.raycastTarget = false;
         h.goldText = gt;
         h.goldPill = pill;
@@ -741,7 +741,7 @@ public static class SkillTreePageBuilder
             Image cnImg = AddImage(cn, _coin, Color.white); cnImg.preserveAspect = true;
             RectTransform rt = NewRt("Right", lr); Corner(rt, new Vector2(1, 0.5f), 0, 0, 68, 40);
             TextMeshProUGUI rtT = AddText(rt, "100", 26, SkillTreeStyle.Gold, TextAlignmentOptions.MidlineRight);
-            rtT.enableWordWrapping = false;
+            rtT.textWrappingMode = TextWrappingModes.NoWrap;
 
             levelRows[i] = new SkillDetailPanel.LevelRow { root = lr.gameObject, highlight = hlImg, pipRing = prImg, pipFill = pfImg, tag = tagT, effect = efT, right = rtT, coin = cnImg };
         }
@@ -766,7 +766,7 @@ public static class SkillTreePageBuilder
             Image pfImg = AddImage(pfill, _circle, Color.white);
             RectTransform tx = NewRt("Text", pr); Corner(tx, new Vector2(0, 0.5f), 40, 0, 440, 34);
             TextMeshProUGUI txT = AddText(tx, "Prérequis", 26, Body, TextAlignmentOptions.MidlineLeft);
-            txT.enableWordWrapping = false;
+            txT.textWrappingMode = TextWrappingModes.NoWrap;
             preRows[i] = new SkillDetailPanel.PrereqRow { root = pr.gameObject, pipRing = prImg, pipFill = pfImg, text = txT };
         }
 
@@ -792,7 +792,7 @@ public static class SkillTreePageBuilder
         RectTransform cv = NewRt("CostValue", grp);
         cv.gameObject.AddComponent<LayoutElement>().minHeight = 50;
         TextMeshProUGUI costValue = AddText(cv, "300", 46, SkillTreeStyle.Gold, TextAlignmentOptions.MidlineRight);
-        costValue.enableWordWrapping = false;
+        costValue.textWrappingMode = TextWrappingModes.NoWrap;
 
         RectTransform goldRow = NewRt("GoldRow", root);
         Le(goldRow.gameObject, 34, 34);

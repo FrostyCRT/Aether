@@ -322,8 +322,11 @@ public class GameManager : MonoBehaviour
             && !TutorialOverlay.IsShowing
             && !QuitConfirm.IsOpen && QuitConfirm.ClosedFrame != Time.frameCount)
         {
-            if (LevelUpManager.Instance != null && LevelUpManager.Instance.IsWaitingForChoice) return;
-            TogglePause();
+            // CORRIGÉ (2026-12-06, audit) - IsChoosing au lieu de IsWaitingForChoice : Échap pendant la courte pause entre deux
+            // choix de cartes relançait le jeu (timeScale 1) alors qu'un choix restait en attente (mesuré en jeu). Plus de
+            // `return` ici : il sautait aussi la mise à jour du chrono pendant l'animation dorée, qui n'est pas en pause.
+            if (LevelUpManager.Instance == null || !LevelUpManager.Instance.IsChoosing)
+                TogglePause();
         }
         // AJOUTÉ (2026-10-28, session manette) - B (Rond) = retour dans le menu pause : referme la confirmation
         // d'abandon si elle est ouverte (le menu pause revient, voir AbandonConfirmReturnToPause), sinon reprend la
@@ -331,7 +334,7 @@ public class GameManager : MonoBehaviour
         else if (IsPaused && GameInput.PadBackDown() && !SettingsPage.InGameOpen && SettingsPage.ClosedFrame != Time.frameCount
                  && !TutorialOverlay.IsShowing
                  && !QuitConfirm.IsOpen && QuitConfirm.ClosedFrame != Time.frameCount
-                 && !(LevelUpManager.Instance != null && LevelUpManager.Instance.IsWaitingForChoice))
+                 && !(LevelUpManager.Instance != null && LevelUpManager.Instance.IsChoosing))
         {
             if (GameUI.Instance != null && GameUI.Instance.IsAbandonConfirmOpen) GameUI.Instance.ShowAbandonConfirm(false);
             else TogglePause();

@@ -25,6 +25,25 @@ public static class AuraShockwaveVFX
     private static readonly Stack<AuraShockwaveRunner> _pool = new Stack<AuraShockwaveRunner>();
     private static int _active;
 
+    // CORRIGÉ (2026-12-06, audit) - une onde encore affichée au changement de scène est détruite sans repasser par Done() :
+    // le compteur ne redescendait jamais et, après quelques parties, plus aucune onde ne s'affichait. Même remise à zéro
+    // que ImpactSparkVFX.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void HookSceneReset()
+    {
+        ResetState();
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode) => ResetState();
+
+    private static void ResetState()
+    {
+        _active = 0;
+        _pool.Clear();
+    }
+
     // Rayon du front à l'instant t (0..ExpandDuration), en fraction du rayon final : décélération douce.
     public static float FrontFraction(float t) => FXSprites.EaseOutCubic(t / ExpandDuration);
 

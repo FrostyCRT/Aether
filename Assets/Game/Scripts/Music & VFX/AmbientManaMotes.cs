@@ -26,7 +26,6 @@ public class AmbientManaMotes : MonoBehaviour
     [SerializeField] private float _areaHalfX = 16f;
     [SerializeField] private float _areaHalfZ = 12f;
     [SerializeField] private float _heightMin = 0.3f;
-    [SerializeField] private float _heightMax = 3.2f;
 
     [Header("Cycle de vie")]
     [SerializeField] private float _minLifetime = 5f;

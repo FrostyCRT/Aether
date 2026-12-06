@@ -57,7 +57,7 @@ public class WeaponFusionScorchedEarth : MonoBehaviour
     private float _burstDamage;
     private float _craterDps;
     private float _strikeTimer = 0f;
-    private static readonly Collider[] _overlapBuffer = new Collider[32];
+    private static readonly Collider[] _overlapBuffer = new Collider[EnemyLayers.OverlapBufferSize];
 
     // Appelé une fois par UpgradeData.ApplyFusionResult, juste après AddComponent : startingDamagePerSecond vient
     // de la somme des dégâts hérités des deux armes fusionnées (déjà boostés par la Réputation/les picks précédents,

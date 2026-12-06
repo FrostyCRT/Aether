@@ -66,6 +66,43 @@ Ancien état : dernier commit `9aba757` du 2026-11-18 (« Polish »). Le journal
 - 2026-12-05 (suite) : bouton Jouer = plaque de parchemin des onglets (Parchemin-removebg-preview, bordures 9 tranches 72/46 posées à l'import, sans effet sur les onglets en Simple) + `PlayButtonFX` (halo doré qui respire, grossissement au survol / sélection manette, halo éteint si bloqué), branché par HomeCommandPanelFX (`_parchment`). HomeCommandPanel à y +30, Jouer 470×104 centré entre le bas de la pastille et le bas de l'écran (41 px de chaque côté).
 - 2026-12-05 (lot de retours) : didacticiel = texte pleine largeur (`TextBalancer.KeepFullWidth` dans TutorialOverlay, hauteur adaptée par le ContentSizeFitter) ; plus aucun « ; » dans les textes ; rose des pierres runiques adouci (RuneGlow 1.3/0.56/0.66, traînée 1/0.72/0.78 -> 0.94/0.6/0.7, brume et paillettes du prefab OrbitalProjectile sans mauve) ; zone de l'Ultime qui suit le héros (CrystalSystem.UltCenter/Follow) ; légende « Pierres runiques » (HudKeyLegend + touches 62/63) ; orbe de cristal décrit comme « orbe de cristal qui rebondit sans arrêt… » (364/404/406 + SO_Upgrade_BouncingOrb) ; musique baissée (SetPauseDuck) sur Victoire / Game Over ; textes à la 2e personne : réécriture complète ANNULÉE à la demande de l'utilisateur (« ça ne va pas », on adaptera phrase par phrase) — seuls restent « Pierres runiques », la description de l'orbe de cristal et le « ; » de la clé 715 remplacé par une virgule (+ ES/PT 317) ; plus aucun rebond au clic (ButtonHoverFX.PressDip false, CloseButtonHover, PlayButtonFX, GameModeSelector, ReputationUI.PunchPill).
 - 2026-12-05 (lot 11) : (1) arbre : halo « en cours » d'un personnage non sélectionné atténué (0,15 fixe au lieu de 0,48 pulsé), SkillNode.UpdateGlow. (2) Grimoire : fiche d'une fusion = « : description » dans toutes les langues (pas de LevelUpManager au menu, les 2 sorts d'origine introuvables) -> FusionSourcesLabel(pool) avec la liste du Grimoire + deux-points selon la langue (FR insécable, ZH/JA pleine chasse). Vérifié en FR/EN/DE/JA/KO. Audit des 5 onglets du menu dans les 11 langues : aucun texte resté en français (hors noms propres).
+- 2026-12-06 — AUDIT DU CODE, lot B (équité / perf) : (1) cadence de tir indépendante des FPS : WeaponBase.AfterShot garde
+  le temps dépassé à chaque tir (borné à 1 image, pas de rafale après une attente) dans WeaponBase, Fireball, Chaîne de
+  foudre, Dagues, Lames ricochets. Mesuré à 20 images/s (Time.captureDeltaTime) : tir de base 87 tirs en 74,3 s = 1,17/s
+  pour 1,16 visé (l'ancien code donnait ~1,11). Effet : jusqu'à +3 % de tirs à 60 FPS, +6 % à 30 FPS, selon l'arme.
+  (2) Séparation des ennemis (EnemyBase.GetBaseSeparation, EnemyShooter.GetSeparationForce) : positions des voisins
+  lues dans la grille, plus de Transform relu par voisin. (3) EnemySpatialGrid : seules les cases occupées sont gardées
+  (avant : toute case traversée restait pour la partie et était vidée à chaque image). (4) Un seul matériau de traînée
+  pour tous les ProjectileBasic (avant : un par projectile du pool), aucun matériau inutile pour l'orbe de cristal.
+  Testé : 384 ennemis, 0 superposé, ~67 FPS éditeur ; horde déplacée de 60 m : toujours 0 superposé ; console vide.
+  NON fait (gain trop faible) : fusion des 2 requêtes de voisins (change le mouvement), liste _registered en O(1).
+- 2026-12-06 — AUDIT DU CODE, lot C (propreté) : 27 avertissements du compilateur -> 0 (enableWordWrapping obsolète ->
+  textWrappingMode, même rendu ; variables inutilisées retirées : AmbientManaMotes._heightMax, CloseButtonHover
+  _pressScale/_pressed, GameModeSelector coroutine Punch jamais lancée, PauseMenuUI _slotDotsRowOffset x2, PlayButtonFX
+  _down, TutorialOverlay._cardPlaced ; QuitConfirm._quitConfirmed gardé, il sert dans le jeu compilé). Code mort
+  d'EnemyBase retiré : animation allégée des Animator lointains (les ennemis n'ont plus d'Animator depuis les VAT) et
+  teinte de brûlure sur SpriteRenderer (aucun ennemi n'en a ; touchait par accident le halo du Gobelin doré, dont l'éclat
+  de mort prend maintenant le blanc chaud normal). Commentaires « EnemyKaiju » (ennemi supprimé) retirés. Restes du
+  modèle Unity supprimés : Assets/TutorialInfo + Readme.asset (aucune référence). Testé : menu, 43 ennemis tués par
+  brûlure, console vide.
+- 2026-12-06 — AUDIT DU CODE, lot D (gros chantiers) : NON fait, volontairement. Fusion des utilitaires en double (les
+  copies ont des réglages différents, risque de changer des animations validées), découpage de GameUI (4 735 lignes,
+  trop risqué avant la sortie), allègement des commentaires datés (ils servent de journal des choix, voir en-tête).
+- 2026-12-06 — AUDIT DU CODE, lot A (bugs), chaque bug reproduit en jeu AVANT correction puis revérifié après :
+  (1) AuraShockwaveVFX / ExpandingRingVFX : compteur + pile remis à zéro à chaque chargement de scène (comme ImpactSparkVFX).
+  Avant : « Rejouer » pendant qu'une onde / un anneau était affiché -> plus aucune onde ni anneau ensuite (mesuré 0 affiché ;
+  après : 1). (2) Tous les tampons de recherche d'ennemis = EnemyLayers.OverlapBufferSize (512, au lieu de 32 à 128) :
+  dans une horde de 213 ennemis, la visée auto (50) prenait le mauvais ennemi 33 fois sur 49 (jusqu'à 3,3 m trop loin).
+  WeaponFireball._candidatePositions agrandi aussi (128 -> 512, sinon dépassement). Conséquence voulue : les zones
+  (explosions, Aura...) touchent TOUS les ennemis de la zone en horde très dense. Testé Lyra (220 loups) et Kael (300 loups,
+  build complète) : aucune erreur. (3) PlayerController.SetEnemyCollisionIgnored : collisions joueur/ennemis rétablies à la
+  destruction du joueur et au début de chaque partie. Avant : abandon pendant l'invisibilité du Second Souffle -> partie
+  suivante sans contact (les dégâts de contact du corps des boss, par déclencheurs, ne passaient plus) ; mesuré avant/après.
+  (4) SaveSystem.Load : save.json absent -> AttemptBackupRecovery (copie protégée) ; et une copie ratée du backup ne jette
+  plus des données lues sans erreur. Non testé en jeu (panne disque), relu. (5) GameManager : touche Pause ignorée pendant
+  tout le choix de niveau (LevelUpManager.IsChoosing) ; avant, Pause pendant les 0,4 s entre deux choix relançait le jeu
+  (timeScale 1) ; testé avec une manette virtuelle : plus de relance. Reste de l'audit : lots C (propreté), B (perf/équité),
+  D (optionnel), voir le rapport du 2026-12-06.
 - 2026-12-06 (lot 31) : Gobelin doré plus rapide selon la difficulté (GoldenGoblinEvent.SpeedFactor x1 / x1,2 / x1,45, animation
   de course au même facteur). Mesuré en fuite : 3,50 / 4,20 / 5,07 m/s (joueur de base 5). Reste : audit du code (séance à part).
 - 2026-12-06 (lot 30) : dagues de Lyra sans limite de perforation (WeaponShurikenBarrage.UnlimitedPierce ; AddPierce inutilisé
