@@ -30,8 +30,48 @@ public class MenuTutorial : MonoBehaviour
         t._menu = menu;
         t._canvas = menu.CanvasRoot;
         t.BuildHelpButton();
-        if (Tutorial.ShouldRunMenuTour) { t._running = true; Running = true; t.StartCoroutine(t.BeginAfterFrame()); }
+        if (Tutorial.ShouldRunMenuTour)
+        {
+            t._running = true;
+            Running = true;
+            if (!Tutorial.HeroChosen) t.StartCoroutine(t.FirstLaunchSettings());   // tout 1er lancement : réglages d'abord
+            else t.StartCoroutine(t.BeginAfterFrame());
+        }
         else t.StartCoroutine(t.AfterFirstRunTip());
+    }
+
+    // AJOUTÉ (2026-12-06, retour utilisateur) - au TOUT PREMIER lancement, la page Paramètres s'ouvre seule, en plein écran, sans
+    // la barre d'onglets ni le bouton œil : le joueur règle son jeu, puis « Commencer » mène à l'Accueil et la visite démarre.
+    // (« Revoir le didacticiel » ne repasse pas par ici : le héros est déjà choisi.)
+    private IEnumerator FirstLaunchSettings()
+    {
+        yield return null;   // laisse l'interface finir de s'installer
+        SettingsPage page = _menu.SettingsPanelObject != null ? _menu.SettingsPanelObject.GetComponent<SettingsPage>() : null;
+        if (page == null) { StartCoroutine(BeginAfterFrame()); yield break; }
+
+        SetMenuChrome(false);
+        _menu.ShowSettings();
+        page.EnterFirstLaunch(() =>
+        {
+            _afterSettings = true;
+            Tutorial.BeginMenuTour();   // avant l'Accueil : son décor arrive déjà sans personnage (aucun héros choisi)
+            SetMenuChrome(true);
+            _menu.ShowMenu();
+            StartCoroutine(BeginAfterFrame());
+        });
+    }
+
+    private bool _afterSettings;   // la langue vient d'être réglée dans les Paramètres : la bienvenue ne la redemande pas
+
+    // Barre d'onglets et bouton œil (contemplation) du menu.
+    private void SetMenuChrome(bool visible)
+    {
+        if (_canvas == null) return;
+        foreach (string name in new[] { "TabBar", "ViewModeButton" })
+        {
+            Transform t = _canvas.Find(name);
+            if (t != null) t.gameObject.SetActive(visible);
+        }
     }
 
     /// <summary>Bouton « ? » de l'Accueil : revoir le didacticiel.</summary>
@@ -164,8 +204,11 @@ public class MenuTutorial : MonoBehaviour
             new TutorialStep
             {
                 Title = () => Loc.T("BIENVENUE"),
-                Body = () => Loc.T("Aether Storm Survivor est un jeu de survie : affrontez des hordes de monstres, renforcez votre héros et survivez. Choisissez votre langue pour commencer."),
-                LanguagePicker = true,
+                Body = _afterSettings
+                    ? (Func<string>)(() => Loc.T("Aether Storm Survivor est un jeu de survie : affrontez des hordes de monstres, renforcez votre héros et survivez."))
+                    : (() => Loc.T("Aether Storm Survivor est un jeu de survie : affrontez des hordes de monstres, renforcez votre héros et survivez. Choisissez votre langue pour commencer.")),
+                LanguagePicker = !_afterSettings,
+                Position = TutorialStep.Place.Center,   // au milieu, comme avec le choix de langue (en haut, elle cachait le logo)
                 NextLabel = () => Loc.T("Commencer"),
             }
         };

@@ -19,6 +19,10 @@ using System.Collections.Generic;
 //     venir le coup), puis chacun projette un faisceau vers l'extérieur pendant que la couronne accélère : des
 //     faisceaux en rotation balaient tout l'écran autour du joueur. Seule attaque du jeu qui balaie en tournant.
 //
+// MODIFIÉ (2026-12-08) - visuel refait d'après l'illustration de la carte : le contour n'est plus un polygone de rayons
+// mais un épais anneau de mana torsadé (cercle de rayon _crownRadius, épaisseur = zone de contact). Le champ couvre tout
+// le disque intérieur. Mécanique, A/E, densité et Réfraction inchangés.
+//
 // Aucun objet poolé "OrbitalProjectile" : tous les contacts sont calculés géométriquement (segments, polygone, secteurs
 // balayés par les faisceaux), les visuels vivent dans PrismaticCrownVisual (Music & VFX/PrismaticCrownVFX.cs), posés
 // au SOL en hauteur absolue et jamais enfants du joueur (ni décalage de hauteur, ni rotation héritée : même centre
@@ -36,7 +40,7 @@ public class WeaponFusionManaVortex : MonoBehaviour
 
     [Header("Rayons du contour")]
     [Tooltip("Distance au rayon (corps de l'ennemi compris) en dessous de laquelle il est touché.")]
-    [SerializeField] private float _rimHitRadius = 0.85f;
+    [SerializeField] private float _rimHitRadius = PrismaticCrownVisual.BandHalfWidth;   // = demi-épaisseur de l'anneau visible
     [SerializeField] private float _rimHitCooldown = 0.3f;
     [SerializeField] private float _rimKnockback = 3f;
 
@@ -190,8 +194,6 @@ public class WeaponFusionManaVortex : MonoBehaviour
         float now = Time.time;
         float mult = PlayerBuffs.OutgoingDamageMultiplier;
         float fieldTick = _fieldDps * Density * _fieldTickRate * mult;
-        float halfStep = Mathf.PI / _crystalCount;
-        float apothem = _crownRadius * Mathf.Cos(halfStep);
 
         _seenThisScan.Clear();
         if (fieldDue) _inFieldThisTick.Clear();
@@ -213,9 +215,8 @@ public class WeaponFusionManaVortex : MonoBehaviour
             float r = rel.magnitude;
             float phi = Mathf.Atan2(rel.z, rel.x);
 
-            // Champ : point dans le polygone régulier (distance au centre comparée à l'apothème dans son secteur).
-            float local = Mathf.Repeat(phi - _angle * Mathf.Deg2Rad, 2f * halfStep) - halfStep;
-            bool inside = r * Mathf.Cos(local) <= apothem;
+            // Champ : tout l'intérieur de l'anneau (MODIFIÉ 2026-12-08 : cercle au lieu du polygone, comme le visuel).
+            bool inside = r <= _crownRadius;
             if (!inside && boss != null) inside = boss.IsOnBody(c, 0.5f);
 
             if (fieldDue && inside)
@@ -277,29 +278,15 @@ public class WeaponFusionManaVortex : MonoBehaviour
         if (_nextLaserHit.Count > 512) PruneCooldowns(_nextLaserHit, now);
     }
 
-    private Vector3 CrystalPosition(Vector3 c, int i)
-    {
-        float a = (_angle + 360f / _crystalCount * i) * Mathf.Deg2Rad;
-        return c + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * _crownRadius;
-    }
-
+    // MODIFIÉ (2026-12-08, visuel refait d'après l'illustration) - le contour est l'anneau de mana au sol, un CERCLE
+    // de rayon _crownRadius (et non plus le polygone des rayons entre cristaux) : distance à ce cercle.
     private float DistanceToRim(Vector3 c, Vector3 p, out Vector3 contact)
     {
-        Vector3 flatP = new Vector3(p.x, 0f, p.z);
-        float best = float.MaxValue;
-        contact = flatP;
-        Vector3 a = CrystalPosition(c, 0);
-        for (int i = 0; i < _crystalCount; i++)
-        {
-            Vector3 b = CrystalPosition(c, (i + 1) % _crystalCount);
-            Vector3 ab = b - a;
-            float t = Mathf.Clamp01(Vector3.Dot(flatP - a, ab) / Mathf.Max(0.0001f, ab.sqrMagnitude));
-            Vector3 q = a + ab * t;
-            float d = (flatP - q).magnitude;
-            if (d < best) { best = d; contact = q; }
-            a = b;
-        }
-        return best;
+        Vector3 rel = new Vector3(p.x - c.x, 0f, p.z - c.z);
+        float r = rel.magnitude;
+        Vector3 dir = r > 0.0001f ? rel / r : Vector3.right;
+        contact = new Vector3(c.x, 0f, c.z) + dir * _crownRadius;
+        return Mathf.Abs(r - _crownRadius);
     }
 
     private bool LaserTouches(EnemyBase enemy, BossBase boss, Vector3 c, Vector3 p, float r, float phi, float laserLength, out Vector3 point)

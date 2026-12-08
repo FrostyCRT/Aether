@@ -66,12 +66,15 @@ public class GameTutorial : MonoBehaviour
     {
         HideHud();
         // Menu pause ouvert par le joueur (pas par nous, ni par le choix de carte) : flèches et fenêtre du didacticiel s'effacent.
-        bool pauseMenu = _gm != null && _gm.IsPaused && !_pausedByUs && !LevelUpPending();
+        // MODIFIÉ (2026-12-07) - le menu s'ouvre aussi par-dessus une fenêtre du didacticiel : état tenu par GameManager.
+        bool pauseMenu = _gm != null && _gm.PracticeMenuOpen;
         if (pauseMenu != _suppressed)
         {
             _suppressed = pauseMenu;
             if (TutorialOverlay.IsShowing) TutorialOverlay.Get().SetSuppressed(pauseMenu);
         }
+        // une fenêtre présentée pendant que le menu est ouvert reste cachée elle aussi
+        else if (pauseMenu && TutorialOverlay.IsShowing) TutorialOverlay.Get().SetSuppressed(true);
         if (_pointer == null) return;
         if (_pointerSource != null && !pauseMenu) _pointer.Show(_pointerSource());
         else _pointer.Hide();
@@ -89,6 +92,7 @@ public class GameTutorial : MonoBehaviour
         EnemyBase.TutorialFreeze = false;
         WeaponBase.AutoFireDisabled = false;
         LevelUpManager.TutorialPool = null;
+        LevelUpManager.TutorialNoApply = null;
         if (_pc != null) { _pc.DashFilter = null; _pc.MovementLocked = false; _pc.DashLocked = false; }
         RestoreSave();
     }
@@ -389,6 +393,17 @@ public class GameTutorial : MonoBehaviour
     }
 
     // ---- mise en place ------------------------------------------------------------------------------------------------------
+    // CORRIGÉ (2026-12-06, retour utilisateur) - la carte de sort du tirage était toujours la Boule de feu, réservée à Aether :
+    // avec Kael ou Lyra, le choix n'avait que 2 cartes. On propose le sort exclusif du héros joué (même règle que
+    // LevelUpManager.FindCharacterExclusiveUnlock).
+    private UpgradeType ExclusiveSpell()
+    {
+        CharacterIdentity identity = _player != null ? _player.GetComponent<CharacterIdentity>() : null;
+        if (identity != null && identity.Type == CharacterType.Kael) return UpgradeType.AuraUpgrade;
+        if (identity != null && identity.Type == CharacterType.Lyra) return UpgradeType.Knives;
+        return UpgradeType.Fireball;
+    }
+
     private void Setup()
     {
         FreezeSave();
@@ -397,7 +412,8 @@ public class GameTutorial : MonoBehaviour
         if (_crystal != null) _crystal.UltimateLocked = true;
         if (_pc != null) _pc.DashLocked = true;   // le dash n'est débloqué qu'à son étape
         WeaponBase.AutoFireDisabled = true;       // pas de tir pendant les étapes de déplacement
-        LevelUpManager.TutorialPool = new[] { UpgradeType.Fireball, UpgradeType.Damage, UpgradeType.Heal };
+        LevelUpManager.TutorialPool = new[] { ExclusiveSpell(), UpgradeType.Damage, UpgradeType.Heal };
+        LevelUpManager.TutorialNoApply = new[] { ExclusiveSpell() };   // (2026-12-06, retour utilisateur) le sort choisi ne s'active pas
         EnemySpawner spawner = FindFirstObjectByType<EnemySpawner>();
         if (spawner != null) spawner.gameObject.SetActive(false);   // aucune vague : tout est placé par le scénario
         if (WaveManager.Instance != null) WaveManager.Instance.enabled = false;
@@ -532,7 +548,7 @@ public class GameTutorial : MonoBehaviour
             _pausedByUs = true;
             _prevTimeScale = Time.timeScale;
             _gm.SetPausedFlag(true);
-            Time.timeScale = 0f;
+            _gm.SetRunTimeScale(0f);
         }
         else if (!pause) ReleasePause();
     }
@@ -542,7 +558,7 @@ public class GameTutorial : MonoBehaviour
         if (!_pausedByUs) return;
         _pausedByUs = false;
         if (_gm != null) _gm.SetPausedFlag(false);
-        if (_gm != null && !_gm.IsGameOver) Time.timeScale = _prevTimeScale > 0f ? _prevTimeScale : 1f;
+        if (_gm != null && !_gm.IsGameOver) _gm.SetRunTimeScale(_prevTimeScale > 0f ? _prevTimeScale : 1f);
     }
 
     // ---- ennemis, gemmes, projectiles --------------------------------------------------------------------------------------------

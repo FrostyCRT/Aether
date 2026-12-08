@@ -33,7 +33,20 @@ public class ChallengeManager : MonoBehaviour
     // l'objectif suit le même multiplicateur. 10 000 / 15 000 / 20 000 (Modéré / Violent / Apocalyptique), atteint vers 13 min d'une
     // très bonne partie dans chaque palier (sur la partie de référence de l'utilisateur, 10 000 tombait dès 7 min en Apocalyptique).
     public const int FortuneBaseGold = 10000;
-    public static int FortuneGoldGoal => Mathf.RoundToInt(FortuneBaseGold * DifficultyTiers.RewardMultiplier(DifficultyTiers.Current));
+    // MODIFIÉ (2026-12-07, demande utilisateur : « adapter selon le personnage et sa condition en terme de gains d'or ») -
+    // l'objectif suit aussi le bonus de rattrapage d'or du héros joué (MetaProgressionManager.GetCatchUpBonus) : un héros à
+    // +26 % d'or doit en gagner 26 % de plus. Arrondi à la centaine.
+    public static int FortuneGoldGoal
+    {
+        get
+        {
+            float goal = FortuneBaseGold * DifficultyTiers.RewardMultiplier(DifficultyTiers.Current);
+            MetaProgressionManager meta = MetaProgressionManager.Instance;
+            if (meta != null && !Tutorial.PracticeActive)
+                goal *= 1f + meta.GetCatchUpBonus(meta.GetSelectedCharacterIndex());
+            return Mathf.RoundToInt(goal / 100f) * 100;
+        }
+    }
     // AJOUTÉ (2026-11-07, mesuré sur 9 parties en Modéré, voir NOTES.md) - les ids restent ceux d'origine (kill150, dash20,
     // bossUnder30s, level30) car ils sont enregistrés dans les sauvegardes. 150 kills et 20 dashs tombaient vers 1 min 40
     // sans y penser ; le niveau 30 n'était jamais atteint (26 au mieux, toutes les gemmes ramassées).

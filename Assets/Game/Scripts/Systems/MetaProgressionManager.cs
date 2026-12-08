@@ -302,6 +302,13 @@ public class MetaProgressionManager : MonoBehaviour
             amount = Mathf.RoundToInt(amount * DifficultyTiers.RewardMultiplier(DifficultyTiers.Current));
         // les kills sont déjà divisés en amont (AddKillGold), sur la fraction reportée : sinon 1 or arrondi resterait 1
         if (source != GoldSource.Kills) amount = Mathf.RoundToInt(amount * SkirmishRewardScale);
+        // AJOUTÉ (2026-12-07) - rattrapage d'or du héros joué (voir GetCatchUpBonus), comme le multiplicateur de palier : pas sur
+        // la prime du défi (déjà calculée sur l'or majoré), pas en partie d'entraînement.
+        if (applyDifficulty && !Tutorial.PracticeActive)
+        {
+            float catchUp = GetCatchUpBonus(GetSelectedCharacterIndex());
+            if (catchUp > 0f) amount = Mathf.RoundToInt(amount * (1f + catchUp));
+        }
 
         RunGold += amount;
         switch (source)
@@ -633,6 +640,12 @@ public class MetaProgressionManager : MonoBehaviour
     {
         SkillTreeData.NodeData node = SkillTreeData.Get(nodeId);
         if (node == null || node.requiredWinTier < 0) return true;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (Data != null && Data.debugTreeAllOpen) return true;   // DEBUG : arbre réinitialisé avec tous les nœuds ouverts
+#endif
+        // MODIFIÉ (2026-12-07, progression entre héros) - nœuds du milieu (victoire en Modéré) : n'importe quel héros ; le nœud
+        // du haut (Violent) garde la victoire AVEC le héros de la branche.
+        if (node.requiredWinTier == (int)DifficultyTier.Moderate) return HasWonTierAnyCharacter(DifficultyTier.Moderate);
         return HasWonTier(CharacterIndexOf(node.branch), (DifficultyTier)node.requiredWinTier);
     }
 
@@ -1199,15 +1212,118 @@ public class MetaProgressionManager : MonoBehaviour
 
         SkillTreeData.NodeData node = SkillTreeData.Get(nodeId);
         if (node == null) return -1;
-        if (node.isUnique) return IsNodePurchased(nodeId) ? -1 : node.costLevel1;
+        if (node.isUnique) return IsNodePurchased(nodeId) ? -1 : GetNodeCostAtLevel(nodeId, 1);
+        int level = GetNodeLevel(nodeId);
+        return level >= 3 ? -1 : GetNodeCostAtLevel(nodeId, level + 1);
+    }
 
-        switch (GetNodeLevel(nodeId))
+    // =====================
+    // PROGRESSION ENTRE HÉROS (2026-12-07)
+    // =====================
+    // Retour utilisateur : « avoir un nouveau perso c'est comme si tous les efforts servaient à rien vu qu'on recommence un arbre
+    // de 0 ». Les branches RESTENT propres à leur personnage (la Réputation est le tronc commun) ; trois aides, choisies par
+    // l'utilisateur :
+    //  - Réduction de maître : un palier déjà atteint par un autre héros au MÊME endroit de sa branche coûte 25 % de moins
+    //    (50 % si les deux autres héros l'ont) ;
+    //  - victoires du milieu : la victoire en Modéré des nœuds du milieu peut venir de n'importe quel héros (le nœud du haut
+    //    garde « victoire en Violent avec ce héros ») - voir IsNodeWinRequirementMet ;
+    //  - rattrapage d'or : tant que la branche du héros joué a moins d'or investi que la plus avancée, ses parties rapportent
+    //    jusqu'à +50 % d'or (AddRunGold).
+
+    // Même endroit dans chaque branche (index = personnage) : 2 racines, nœud unique du milieu, nœud à paliers du milieu, sommet.
+    private static readonly string[][] BranchSlots =
+    {
+        new[] { "concentration", "cadence", "fragmentation", "crystalDamage", "overpower" },
+        new[] { "vitality", "recuperation", "secondWind", "armor", "manaShield" },
+        new[] { "impulsionNova", "dash", "crystalMastery", "novaRadius", "phantomDash" },
+    };
+    public const float MasteryDiscountPerHero = 0.25f;
+    public const float MasteryDiscountMax = 0.5f;
+    public const float CatchUpMaxBonus = 0.5f;      // +50 % d'or au plus
+    public const int CatchUpFullGap = 100000;       // écart d'or investi qui donne le bonus complet (~1/3 d'une branche)
+
+    private static bool FindSlot(string nodeId, out int branch, out int slot)
+    {
+        for (branch = 0; branch < BranchSlots.Length; branch++)
         {
-            case 0: return node.costLevel1;
-            case 1: return node.costLevel2;
-            case 2: return node.costLevel3;
-            default: return -1;
+            slot = System.Array.IndexOf(BranchSlots[branch], nodeId);
+            if (slot >= 0) return true;
         }
+        branch = slot = -1;
+        return false;
+    }
+
+    // Niveau atteint, nœud unique compris (0 ou 1).
+    public int GetNodeLevelAny(string nodeId)
+    {
+        SkillTreeData.NodeData node = SkillTreeData.Get(nodeId);
+        if (node == null) return 0;
+        return node.isUnique ? (IsNodePurchased(nodeId) ? 1 : 0) : GetNodeLevel(nodeId);
+    }
+
+    // Personnages (index) dont le nœud au même endroit de LEUR branche a déjà atteint ce niveau. Un nœud UNIQUE (cher, un seul
+    // achat) n'est réduit que si le nœud à paliers de l'autre héros est complet (sinon le niveau 1 de Vitalité à 1 500 or ferait
+    // économiser 6 250 or sur Impulsion Nova).
+    public System.Collections.Generic.List<int> GetMasteryHeroes(string nodeId, int level)
+    {
+        var heroes = new System.Collections.Generic.List<int>();
+        if (Data == null || !FindSlot(nodeId, out int branch, out int slot)) return heroes;
+        SkillTreeData.NodeData target = SkillTreeData.Get(nodeId);
+        for (int c = 0; c < BranchSlots.Length; c++)
+        {
+            if (c == branch) continue;
+            string other = BranchSlots[c][slot];
+            SkillTreeData.NodeData source = SkillTreeData.Get(other);
+            int needed = target != null && target.isUnique && source != null && !source.isUnique ? 3 : level;
+            if (GetNodeLevelAny(other) >= needed) heroes.Add(c);
+        }
+        return heroes;
+    }
+
+    public float GetMasteryDiscount(string nodeId, int level)
+    {
+        return Mathf.Min(MasteryDiscountMax, GetMasteryHeroes(nodeId, level).Count * MasteryDiscountPerHero);
+    }
+
+    // Prix d'un palier (1 à 3), réduction de maître comprise, arrondi à la dizaine.
+    public int GetNodeCostAtLevel(string nodeId, int level)
+    {
+        SkillTreeData.NodeData node = SkillTreeData.Get(nodeId);
+        if (node == null) return -1;
+        int baseCost = level <= 1 ? node.costLevel1 : level == 2 ? node.costLevel2 : node.costLevel3;
+        float discount = GetMasteryDiscount(nodeId, level);
+        if (discount <= 0f) return baseCost;
+        return Mathf.RoundToInt(baseCost * (1f - discount) / 10f) * 10;
+    }
+
+    // Or investi dans la branche d'un personnage, au prix de base (mesure de son avancement, réductions ignorées).
+    public int GetBranchInvestedGold(int characterIndex)
+    {
+        if (Data == null || characterIndex < 0 || characterIndex >= BranchSlots.Length) return 0;
+        int total = 0;
+        foreach (string id in BranchSlots[characterIndex])
+        {
+            SkillTreeData.NodeData node = SkillTreeData.Get(id);
+            if (node == null) continue;
+            int lvl = GetNodeLevelAny(id);
+            if (lvl >= 1) total += node.costLevel1;
+            if (lvl >= 2) total += node.costLevel2;
+            if (lvl >= 3) total += node.costLevel3;
+        }
+        return total;
+    }
+
+    // Bonus d'or de rattrapage du personnage (0 à CatchUpMaxBonus) : proportionnel à son retard sur la branche la plus avancée.
+    public float GetCatchUpBonus(int characterIndex)
+    {
+        if (Data == null || !IsCharacterUnlocked(characterIndex)) return 0f;
+        int best = 0;
+        for (int c = 0; c < BranchSlots.Length; c++)
+            if (c != characterIndex) best = Mathf.Max(best, GetBranchInvestedGold(c));
+        int gap = best - GetBranchInvestedGold(characterIndex);
+        if (gap <= 0) return 0f;
+        float bonus = CatchUpMaxBonus * Mathf.Min(1f, (float)gap / CatchUpFullGap);
+        return Mathf.Round(bonus * 100f) / 100f;   // pourcentage entier, comme affiché
     }
 
     // MODIFIÉ (2026-10-27, refonte de l'économie) - 100/300/700/1 500/3 000 -> 200/500/1 000/2 000/3 500 (7 200 éclats par
@@ -1340,6 +1456,15 @@ public class MetaProgressionManager : MonoBehaviour
         Data.phantomDashUnlocked = false;
 
         Data.totalGold = 1000000; // DEBUG : de quoi tout acheter (~917 500 pour les 3 branches, échelle x10 du 2026-11-07) ; remettre à 0 pour la release
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // AJOUTÉ (2026-12-07, demande utilisateur : « que ça mette accès à tous les nœuds, pas besoin de [...] gagner en Violent
+        // pour avoir le dernier nœud ») - conditions de victoire ignorées (indicateur de test, pas de fausses victoires : les
+        // primes de 1re victoire et les paliers débloqués restent intacts) et les 3 héros débloqués (sinon leur branche reste
+        // fermée).
+        Data.debugTreeAllOpen = true;
+        Data.kaelUnlocked = true;
+        Data.lyraUnlocked = true;
+#endif
 
         SaveSystem.Save(Data);
     }

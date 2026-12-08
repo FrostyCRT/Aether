@@ -36,7 +36,6 @@ public static class GameSettings
     public const string Shadows = "settings_shadows";             // clé historique
     public const string MenuEffects = "settings_menufx";          // 0 aucun, 1 réduits, 2 complets
     // Jeu
-    public const string AutoAim = "settings_autofire";            // clé historique ("visée automatique")
     public const string PauseOnFocusLoss = "settings_pause_focus";
     public const string DamageDealt = "settings_dmg_dealt";
     public const string DamageTaken = "settings_dmg_taken";
@@ -85,7 +84,7 @@ public static class GameSettings
 
     private static readonly Dictionary<string, Def> Defs = new Dictionary<string, Def>
     {
-        { Master,           F(1.00f, 0f, 1f) },
+        { Master,           F(0.50f, 0f, 1f) },   // MODIFIÉ (2026-12-06, demande utilisateur) - 50 % par défaut
         { Music,            F(0.75f, 0f, 1f) },
         { Sfx,              F(0.75f, 0f, 1f) },
         { MuteInBackground, B(true) },
@@ -103,7 +102,6 @@ public static class GameSettings
         { Shadows,          B(false) },
         { MenuEffects,      I(2, 0, 2) },
 
-        { AutoAim,          B(true) },
         { PauseOnFocusLoss, B(true) },
         { DamageDealt,      B(true) },
         { DamageTaken,      B(true) },
@@ -266,7 +264,6 @@ public static class GameSettings
     }
 
     // ---- raccourcis lus par le code du jeu (garde les anciens noms utiles de SettingsManager) ----------
-    public static bool AutoAimEnabled => GetBool(AutoAim);
     public static bool ShadowsEnabled => GetBool(Shadows);
 
     // Intensité des effets d'ambiance des menus : 0 = aucun, 0,5 = réduits, 1 = complets (Graphismes > Effets d'ambiance).

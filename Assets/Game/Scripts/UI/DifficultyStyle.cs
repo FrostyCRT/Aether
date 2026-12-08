@@ -54,6 +54,46 @@ public static class DifficultyStyle
         }
     }
 
+    // AJOUTÉ (2026-12-06, retour utilisateur sur le menu Pause : « la couleur de la difficulté et sa police, c'est un peu
+    // bizarrement fait, je veux revenir à quelque chose de plus simple et plus lisible ») - le mot reste dans la police et la
+    // taille du texte qui l'entoure, sans contour ni lueur : seule sa couleur change. Teintes claires (comparées en jeu) : le
+    // fond du menu Pause est gris moyen, un rouge ou un ambre plus foncé s'y perdait.
+    // MODIFIÉ (2026-12-06, retours utilisateur : « trop doux, insiste » puis « trop flash et vert fluo, un entre-deux ») -
+    // teintes intermédiaires, comparées en jeu (gras retiré à sa demande).
+    private static readonly Color EasyPlain = new Color32(0x86, 0xE0, 0x70, 0xFF);
+    private static readonly Color MediumPlain = new Color32(0xFF, 0xC9, 0x40, 0xFF);
+    private static readonly Color HardPlain = new Color32(0xFF, 0x84, 0x66, 0xFF);
+
+    // AJOUTÉ (2026-12-07, retour utilisateur : « la lisibilité n'est pas encore entièrement là ») - petite ombre portée sombre
+    // sous le mot (comparée en jeu à un contour fin, invisible, et à un contour normal, qui salissait les lettres à cette
+    // taille). font = police du texte qui affiche le mot (le matériau en dépend) ; sans police, couleur seule.
+    public static string Plain(TMP_FontAsset font, ChallengeDifficulty difficulty, string label)
+    {
+        Color c = difficulty == ChallengeDifficulty.Easy ? EasyPlain : difficulty == ChallengeDifficulty.Hard ? HardPlain : MediumPlain;
+        string word = $"<color=#{ColorUtility.ToHtmlStringRGB(c)}>{label}</color>";
+        string name = ShadowMaterialName(font);
+        return name != null ? $"<material=\"{name}\">{word}</material>" : word;
+    }
+
+    private static string ShadowMaterialName(TMP_FontAsset font)
+    {
+        if (font == null || font.material == null) return null;
+        string name = "Difficulty_Shadow_" + font.GetInstanceID();
+        if (Materials.TryGetValue(name, out Material existing) && existing != null) return name;
+        Material m = new Material(font.material) { name = name, hideFlags = HideFlags.HideAndDontSave };
+        if (!m.HasProperty(ShaderUtilities.ID_UnderlayColor)) return null;
+        m.EnableKeyword("UNDERLAY_ON");
+        m.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0.08f, 0.06f, 0.04f, 0.85f));
+        m.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0.6f);
+        m.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.6f);
+        m.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.2f);
+        m.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.35f);
+        ShaderUtilities.UpdateShaderRatios(m);
+        Materials[name] = m;
+        MaterialReferenceManager.AddFontMaterial(TMP_TextUtilities.GetHashCode(name), m);
+        return name;
+    }
+
     // Même teinte, très assombrie : le contour fait ressortir le mot sur un fond clair comme sur un fond chargé.
     private static Color Dark(Color c)
     {
@@ -63,24 +103,12 @@ public static class DifficultyStyle
 
     // Le mot, coloré et habillé, prêt à insérer dans un texte riche écrit avec la police font (le matériau en dépend). Le
     // texte qui l'affiche doit avoir extraPadding à vrai : contour et lueur du mot dépassent ceux du reste du texte.
-    public static string Wrap(TMP_FontAsset font, ChallengeDifficulty difficulty, string label)
+    public static string Wrap(TMP_FontAsset font, ChallengeDifficulty difficulty, string label, bool sober = false)
     {
-        string hex = ColorUtility.ToHtmlStringRGB(Tint(difficulty));
-        string name = MaterialName(font, difficulty);
+        string hex = ColorUtility.ToHtmlStringRGB(Tint(difficulty, sober));
+        string name = MaterialName(font, difficulty, sober);
         if (name == null) return $"<color=#{hex}>{label}</color>";
         return $"<material=\"{name}\"><color=#{hex}>{label}</color></material>";
-    }
-
-    // AJOUTÉ (2026-11-11, retour utilisateur : dans le menu Pause « c'est trop flash, mets-le comme celui de l'animation de
-    // défi du début ») - le mot est écrit dans la police titre (wordFont, Bangers) au lieu de celle du texte courant, avec le
-    // même habillage que dans l'annonce : à petite taille dans la police de lecture, la couleur vive dominait le contour.
-    public static string WrapInFont(TMP_FontAsset wordFont, ChallengeDifficulty difficulty, string label, int sizePercent, bool sober = false)
-    {
-        string name = MaterialName(wordFont, difficulty, sober);
-        string hex = ColorUtility.ToHtmlStringRGB(Tint(difficulty, sober));
-        if (name == null) return $"<color=#{hex}>{label}</color>";
-        MaterialReferenceManager.AddFontAsset(wordFont);   // retrouvée par son nom dans la balise <font>
-        return $"<font=\"{wordFont.name}\" material=\"{name}\"><size={sizePercent}%><color=#{hex}>{label}</color></size></font>";
     }
 
     private static string MaterialName(TMP_FontAsset font, ChallengeDifficulty difficulty, bool sober = false)

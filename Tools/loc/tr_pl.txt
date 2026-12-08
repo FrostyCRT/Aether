@@ -350,8 +350,8 @@
 332| Brakuje ci {0} złota
 333| KUP
 334| zostanie {0}
-335| Do kupienia: {0}  ·  szukaj złotej poświaty
-336| Do kupienia: {0}  ·  szukaj złotej poświaty
+335| Do kupienia: {0}
+336| Do kupienia: {0}
 337| Kliknij medalion, aby zobaczyć jego poziomy i wymagania
 338| AKTYWNA POSTAĆ
 339| UMIEJĘTNOŚCI
@@ -843,3 +843,49 @@
 790| Przytrzymaj, aby zmienić zasięg
 791| NADCHODZI BOSS!
 792| Boss nadejdzie za {0} s
+793| Aether Storm Survivor to gra o przetrwaniu: walcz z hordami potworów, wzmacniaj bohatera i przeżyj.
+794| Pauza i reakcje w walce
+795| Rozmiar liczb obrażeń, zadanych i otrzymanych.
+796| Ściągawka klawiszy po lewej stronie ekranu.
+797| Dopasowuje klawisze do rodzaju klawiatury
+798| Ignoruje drobne, mimowolne ruchy gałki.
+799| Pad wibruje w najważniejszych momentach.
+800| Boss nr {0} · pojawia się w {1} w trybie klasycznym
+801| Szybki i agresywny, ściga cię bez wytchnienia
+802| Niestrudzony strzelec, który rzuca się na swoją ofiarę
+803| Zakorzenione w swoim stawie, kontroluje cały teren wokół siebie
+804| Jad
+805| Wypluwa serie pocisków we wszystkich kierunkach
+806| Szarża
+807| Zaznacza swój tor na ziemi, a potem pędzi prosto przed siebie
+808| Ugryzienie
+809| Gryzie cię, jeśli zostaniesz blisko jego paszczy
+810| Spirala
+811| Bez przerwy wystrzeliwuje podwójną spiralę pocisków
+812| Skok
+813| Skacze na ciebie: miejsce lądowania widać na ziemi
+814| Z bliska przestaje strzelać, żeby cię ugryźć
+815| Furia
+816| Przy połowie zdrowia przyspiesza, a potem spirala i skoki następują coraz szybciej
+817| Kryształy
+818| Jego kryształy krążą wokół niego i strzelają seriami
+819| Uderzenie
+820| Uderza w strefę zaznaczoną na ziemi
+821| Fala
+822| Fala zepsucia rozchodzi się i cię spowalnia
+823| Pościg
+824| Jeśli uciekniesz za daleko, dogoni cię: miejsce przybycia widać na ziemi
+825| Echo
+826| Przy połowie zdrowia przyzywa echo Smoka lub Jelenia
+827| Implozja
+828| Przy połowie zdrowia może przyciągnąć cię do siebie, zanim wybuchnie
+829| Zejdź z toru szarży, gdy tylko pojawi się na ziemi
+830| Wyjdź z kręgu lądowania, zanim spadnie: jego skok mocno uderza
+831| Podczas Implozji Zryw chroni przed przyciągnięciem
+832| {0}: {1}
+833| Wskazówka: {0}
+834| Cena niższa o {0}%: ten poziom odblokowano już w gałęzi postaci {1}
+835| {0} i {1}
+836| postać: dowolna
+837| Premia za nadrabianie: +{0}% złota
+838| Cena niższa o {0}%: ten poziom odblokowano już w gałęziach postaci {1}

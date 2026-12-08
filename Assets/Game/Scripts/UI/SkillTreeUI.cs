@@ -221,6 +221,9 @@ public class SkillTreeUI : MonoBehaviour
         bool wasOpen = _isPanelOpen;
         _selectedNodeId = nodeId;
         SkillNode node = FindNode(nodeId);
+        // AJOUTÉ (2026-12-07, retour utilisateur : « le panel passe derrière le message d'en haut ») - la fiche passe devant
+        // le bandeau « Cliquez sur un médaillon... », la pastille d'or et le bouton de réinitialisation (frères suivants).
+        _detailPanel.SetAsLastSibling();
 
         // La fiche doit être ACTIVE avant d'être remplie : TextMeshPro ne mesure pas un texte
         // sur un objet inactif (les puces prendraient une largeur de 5 px).
@@ -343,7 +346,8 @@ public class SkillTreeUI : MonoBehaviour
             string gold = SkillTreeStyle.Hex(SkillTreeStyle.Gold);
             string muted = SkillTreeStyle.Hex(SkillTreeStyle.Body);
             _hintText.text = buyable > 0
-                ? Loc.F(buyable > 1 ? "{0} compétences achetables  ·  repère le halo doré" : "{0} compétence achetable  ·  repère le halo doré", $"<color=#{gold}>{buyable}</color>")
+                // MODIFIÉ (2026-12-07, retour utilisateur) - plus de « repère le halo doré » : terme peu employé, le compte suffit
+                ? Loc.F(buyable > 1 ? "{0} compétences achetables" : "{0} compétence achetable", $"<color=#{gold}>{buyable}</color>")
                 : $"<color=#{muted}>" + Loc.T("Cliquez sur un médaillon pour voir ses niveaux et ses prérequis") + "</color>";
 
             // la pastille sombre derrière le texte épouse sa longueur

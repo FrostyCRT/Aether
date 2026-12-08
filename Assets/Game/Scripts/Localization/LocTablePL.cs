@@ -158,8 +158,8 @@ public static class LocTablePL
         { "INDISPONIBLE", "NIEDOSTĘPNE" }, { "Sélectionnez {0} dans l'onglet Personnages pour acheter", "Wybierz postać {0} w zakładce Postacie, aby kupić" },
         { "VERROUILLÉ", "ZABLOKOWANA" }, { "Débloquez d'abord les prérequis ci-dessus", "Najpierw odblokuj wymagania powyżej" },
         { "OR INSUFFISANT", "ZA MAŁO ZŁOTA" }, { "Il vous manque {0} or", "Brakuje ci {0} złota" }, { "ACHETER", "KUP" },
-        { "reste {0}", "zostanie {0}" }, { "{0} compétences achetables  ·  repère le halo doré", "Do kupienia: {0}  ·  szukaj złotej poświaty" },
-        { "{0} compétence achetable  ·  repère le halo doré", "Do kupienia: {0}  ·  szukaj złotej poświaty" }, { "Cliquez sur un médaillon pour voir ses niveaux et ses prérequis", "Kliknij medalion, aby zobaczyć jego poziomy i wymagania" },
+        { "reste {0}", "zostanie {0}" }, { "{0} compétences achetables", "Do kupienia: {0}" }, { "{0} compétence achetable", "Do kupienia: {0}" },
+        { "Cliquez sur un médaillon pour voir ses niveaux et ses prérequis", "Kliknij medalion, aby zobaczyć jego poziomy i wymagania" },
         { "PERSONNAGE ACTIF", "AKTYWNA POSTAĆ" }, { "COMPÉTENCES", "UMIEJĘTNOŚCI" },
 
         // ======================================================== Méta-progression (MetaProgressionManager)
@@ -396,6 +396,41 @@ public static class LocTablePL
 
         // ======================================================== Alerte avant l'arrivée d'un boss (2026-12-06) ----
         { "BOSS EN APPROCHE !", "NADCHODZI BOSS!" }, { "Le boss arrive dans {0} s", "Boss nadejdzie za {0} s" },
+
+        // ======================================================== Premier lancement : bienvenue sans choix de langue (2026-12-06) ----
+        { "Aether Storm Survivor est un jeu de survie : affrontez des hordes de monstres, renforcez votre héros et survivez.", "Aether Storm Survivor to gra o przetrwaniu: walcz z hordami potworów, wzmacniaj bohatera i przeżyj." },
+
+        // ======================================================== Paramètres : visée manuelle retirée, descriptions raccourcies (2026-12-06) ----
+        { "Pause et retours de combat", "Pauza i reakcje w walce" }, { "Taille des nombres de dégâts, infligés comme subis.", "Rozmiar liczb obrażeń, zadanych i otrzymanych." },
+        { "Rappel des touches de jeu, à gauche de l'écran.", "Ściągawka klawiszy po lewej stronie ekranu." }, { "Adapte les touches au type de votre clavier", "Dopasowuje klawisze do rodzaju klawiatury" },
+        { "Ignore les petits mouvements involontaires du stick.", "Ignoruje drobne, mimowolne ruchy gałki." }, { "Fait vibrer la manette lors des moments forts.", "Pad wibruje w najważniejszych momentach." },
+
+        // ======================================================== Grimoire : fiches des boss (2026-12-07) ----
+        { "Boss n°{0} · arrive à {1} en mode Classique", "Boss nr {0} · pojawia się w {1} w trybie klasycznym" }, { "Rapide et agressif, il vous poursuit sans relâche", "Szybki i agresywny, ściga cię bez wytchnienia" },
+        { "Un tireur infatigable qui bondit sur ses proies", "Niestrudzony strzelec, który rzuca się na swoją ofiarę" },
+        { "Ancrée dans sa mare, elle contrôle tout le terrain autour d'elle", "Zakorzenione w swoim stawie, kontroluje cały teren wokół siebie" },
+        { "Venin", "Jad" }, { "Il crache des salves de projectiles dans toutes les directions", "Wypluwa serie pocisków we wszystkich kierunkach" },
+        { "Charge", "Szarża" }, { "Il marque sa trajectoire au sol, puis fonce en ligne droite", "Zaznacza swój tor na ziemi, a potem pędzi prosto przed siebie" },
+        { "Morsure", "Ugryzienie" }, { "Il vous mord si vous restez près de sa gueule", "Gryzie cię, jeśli zostaniesz blisko jego paszczy" },
+        { "Spirale", "Spirala" }, { "Il tire sans relâche une double spirale de projectiles", "Bez przerwy wystrzeliwuje podwójną spiralę pocisków" },
+        { "Bond", "Skok" }, { "Il saute sur vous : sa zone d'atterrissage s'affiche au sol", "Skacze na ciebie: miejsce lądowania widać na ziemi" },
+        { "De près, il cesse de tirer pour vous mordre", "Z bliska przestaje strzelać, żeby cię ugryźć" }, { "Furie", "Furia" },
+        { "À mi-vie il accélère, puis sa spirale et ses bonds s'enchaînent plus vite", "Przy połowie zdrowia przyspiesza, a potem spirala i skoki następują coraz szybciej" },
+        { "Cristaux", "Kryształy" }, { "Ses cristaux tournent autour d'elle et tirent en rafales", "Jego kryształy krążą wokół niego i strzelają seriami" },
+        { "Frappe", "Uderzenie" }, { "Elle s'abat sur une zone marquée au sol", "Uderza w strefę zaznaczoną na ziemi" },
+        { "Onde", "Fala" }, { "Une vague de corruption s'étend et vous ralentit", "Fala zepsucia rozchodzi się i cię spowalnia" },
+        { "Poursuite", "Pościg" }, { "Si vous fuyez trop loin, elle vous rejoint : son point d'arrivée s'affiche au sol", "Jeśli uciekniesz za daleko, dogoni cię: miejsce przybycia widać na ziemi" },
+        { "Écho", "Echo" }, { "À mi-vie, elle invoque l'écho du Dragon ou du Cerf", "Przy połowie zdrowia przyzywa echo Smoka lub Jelenia" },
+        { "Implosion", "Implozja" }, { "À mi-vie, elle peut vous attirer vers elle avant d'exploser", "Przy połowie zdrowia może przyciągnąć cię do siebie, zanim wybuchnie" },
+        { "Écartez-vous du couloir de charge dès qu'il s'affiche au sol", "Zejdź z toru szarży, gdy tylko pojawi się na ziemi" },
+        { "Sortez du cercle d'atterrissage avant qu'il ne retombe : son bond frappe fort", "Wyjdź z kręgu lądowania, zanim spadnie: jego skok mocno uderza" },
+        { "Pendant l'Implosion, le Dash vous empêche d'être attiré", "Podczas Implozji Zryw chroni przed przyciągnięciem" },
+        { "{0} : {1}", "{0}: {1}" }, { "Conseil : {0}", "Wskazówka: {0}" },
+
+        // ======================================================== Progression entre héros : réduction de maître, victoires du milieu, rattrapage d'or (2026-12-07) ----
+        { "Prix réduit de {0} % : {1} a déjà débloqué ce palier dans sa branche", "Cena niższa o {0}%: ten poziom odblokowano już w gałęzi postaci {1}" },
+        { "{0} et {1}", "{0} i {1}" }, { "avec n'importe quel héros", "postać: dowolna" }, { "Bonus de rattrapage : +{0} % d'or", "Premia za nadrabianie: +{0}% złota" },
+        { "Prix réduit de {0} % : {1} ont déjà débloqué ce palier dans leur branche", "Cena niższa o {0}%: ten poziom odblokowano już w gałęziach postaci {1}" },
 
         // ======================================================== Formes propres à cette langue
         { "victoires#few", "wygrane" },

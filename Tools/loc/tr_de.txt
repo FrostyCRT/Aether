@@ -348,8 +348,8 @@
 332| Dir fehlen {0} Gold
 333| KAUFEN
 334| danach {0}
-335| {0} Fähigkeiten kaufbar  ·  achte auf den goldenen Schimmer
-336| {0} Fähigkeit kaufbar  ·  achte auf den goldenen Schimmer
+335| {0} Fähigkeiten kaufbar
+336| {0} Fähigkeit kaufbar
 337| Klicke auf ein Medaillon, um seine Stufen und Voraussetzungen zu sehen
 338| AKTIVER CHARAKTER
 339| FÄHIGKEITEN
@@ -835,3 +835,49 @@
 790| Gedrückt halten, um die Reichweite zu ändern
 791| BOSS IM ANMARSCH!
 792| Der Boss kommt in {0} s
+793| Aether Storm Survivor ist ein Überlebensspiel: Bekämpfe Monsterhorden, stärke deinen Helden und überlebe.
+794| Pause und Kampf-Feedback
+795| Größe der Schadenszahlen, ausgeteilt wie erlitten.
+796| Tastenübersicht am linken Bildschirmrand.
+797| Passt die Tasten an deine Tastatur an
+798| Ignoriert kleine, ungewollte Stickbewegungen.
+799| Lässt den Controller in intensiven Momenten vibrieren.
+800| Boss Nr. {0} · erscheint bei {1} im Modus Klassisch
+801| Schnell und aggressiv, verfolgt er dich unerbittlich
+802| Ein unermüdlicher Schütze, der sich auf seine Beute stürzt
+803| Fest in ihrem Teich verwurzelt, beherrscht sie das ganze Gelände um sich herum
+804| Gift
+805| Er speit Salven von Geschossen in alle Richtungen
+806| Sturmangriff
+807| Er markiert seine Bahn am Boden und stürmt dann geradeaus los
+808| Biss
+809| Er beißt dich, wenn du in der Nähe seines Mauls bleibst
+810| Spirale
+811| Er feuert unablässig eine doppelte Spirale aus Geschossen
+812| Sprung
+813| Er springt auf dich zu: Seine Landezone wird am Boden angezeigt
+814| Aus der Nähe hört er auf zu schießen, um dich zu beißen
+815| Raserei
+816| Bei halben LP wird er schneller, dann folgen Spirale und Sprünge immer dichter
+817| Kristalle
+818| Ihre Kristalle kreisen um sie und feuern in Salven
+819| Schlag
+820| Sie schlägt auf eine am Boden markierte Zone nieder
+821| Welle
+822| Eine Welle der Verderbnis breitet sich aus und verlangsamt dich
+823| Verfolgung
+824| Fliehst du zu weit, holt sie dich ein: Ihr Ankunftspunkt wird am Boden angezeigt
+825| Echo
+826| Bei halben LP beschwört sie das Echo des Drachen oder des Hirsches
+827| Implosion
+828| Bei halben LP kann sie dich zu sich ziehen, bevor sie explodiert
+829| Verlass die Sturmbahn, sobald sie am Boden erscheint
+830| Verlass den Landekreis, bevor er herunterkommt: Sein Sprung trifft hart
+831| Während der Implosion verhindert der Dash, dass du angezogen wirst
+832| {0}: {1}
+833| Tipp: {0}
+834| {0} % günstiger: {1} hat diese Stufe im eigenen Zweig bereits freigeschaltet
+835| {0} und {1}
+836| mit einem beliebigen Helden
+837| Aufholbonus: +{0} % Gold
+838| {0} % günstiger: {1} haben diese Stufe im eigenen Zweig bereits freigeschaltet

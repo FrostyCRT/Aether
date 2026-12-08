@@ -251,6 +251,29 @@ public class CharacterInfoPanel : MonoBehaviour
             _weaponUpgrades.text = $"<color=#{ColorUtility.ToHtmlStringRGB(Muted)}>{Loc.T("PALIERS")}</color>   {info.weaponUpgrades}";
     }
 
+    private TMP_Text _catchUpText;
+
+    private TMP_Text CatchUpText()
+    {
+        if (_catchUpText != null) return _catchUpText;
+        TMP_Text title = null;
+        foreach (TMP_Text t in GetComponentsInChildren<TMP_Text>(true))
+            if (t.name == "RecordTitle") { title = t; break; }
+        if (title == null) return null;
+        _catchUpText = Instantiate(title, title.transform.parent);
+        _catchUpText.name = "CatchUpText";
+        RectTransform rt = _catchUpText.rectTransform;
+        RectTransform src = title.rectTransform;
+        rt.anchoredPosition = new Vector2(src.anchoredPosition.x + 282f, src.anchoredPosition.y);
+        rt.sizeDelta = new Vector2(300f, src.sizeDelta.y);
+        _catchUpText.alignment = TextAlignmentOptions.MidlineRight;
+        _catchUpText.color = new Color32(0xFF, 0xC9, 0x40, 0xFF);
+        _catchUpText.enableAutoSizing = true;
+        _catchUpText.fontSizeMax = title.fontSize;
+        _catchUpText.fontSizeMin = title.fontSize * 0.6f;
+        return _catchUpText;
+    }
+
     private void ApplyTree(Info info)
     {
         if (_treeBranchName != null)
@@ -259,6 +282,17 @@ public class CharacterInfoPanel : MonoBehaviour
             _treeBranchName.color = info.accent;
         }
         if (_treeFocus != null) _treeFocus.text = info.branchFocus;
+
+        // AJOUTÉ (2026-12-07, progression entre héros) - bonus d'or de rattrapage du personnage (branche en retard), à droite du
+        // titre « PARCOURS » (texte créé une fois, copie de ce titre).
+        MetaProgressionManager mp = MetaProgressionManager.Instance;
+        float catchUp = mp != null ? mp.GetCatchUpBonus(MetaProgressionManager.CharacterIndexOf(info.branch)) : 0f;
+        TMP_Text catchUpText = CatchUpText();
+        if (catchUpText != null)
+        {
+            catchUpText.gameObject.SetActive(catchUp > 0f);
+            if (catchUp > 0f) catchUpText.text = Loc.F("Bonus de rattrapage : +{0} % d'or", Mathf.RoundToInt(catchUp * 100f));
+        }
 
         int branchIndex = Mathf.Clamp((int)info.branch, 0, BranchNodeIds.Length - 1);
         string[] ids = BranchNodeIds[branchIndex];

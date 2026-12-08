@@ -221,6 +221,7 @@ public class CharacterSelectUI : MonoBehaviour
 
         ApplyCharacter(instant: true);
         ApplySelectButtonState();
+        RefreshArrows();
         if (_infoPanel != null) _infoPanel.FadeTo(1f, 0f); // repart toujours pleinement visible (transition interrompue)
     }
 
@@ -231,8 +232,7 @@ public class CharacterSelectUI : MonoBehaviour
     {
         StopAllCoroutines();
         _isTransitioning = false;
-        if (_leftArrow != null) _leftArrow.interactable = true;
-        if (_rightArrow != null) _rightArrow.interactable = true;
+        RefreshArrows();
         if (_characterRect != null) _characterRect.anchoredPosition = _characterOriginalPos;
         if (_nameRect != null) _nameRect.anchoredPosition = _nameOriginalPos;
     }
@@ -325,18 +325,37 @@ public class CharacterSelectUI : MonoBehaviour
         };
     }
 
+    // MODIFIÉ (2026-12-06, retour utilisateur : « quand on est sur Aether la flèche de gauche est grisée, sur Lyra celle de
+    // droite, pour bien montrer l'ordre des personnages ») - plus de bouclage : comme le carrousel de difficulté, les flèches
+    // s'arrêtent aux bouts et la flèche du bout atteint est grisée et inactive (RefreshArrows).
     private void Navigate(int direction)
     {
         if (_isTransitioning) return;
-        int newIndex = (_currentIndex + direction + _characters.Length) % _characters.Length;
+        int newIndex = _currentIndex + direction;
+        if (newIndex < 0 || newIndex >= _characters.Length) return;
         StartCoroutine(SlideTransition(direction, newIndex));
+    }
+
+    private void RefreshArrows()
+    {
+        int count = _characters != null ? _characters.Length : 0;
+        SetArrow(_leftArrow, _currentIndex > 0);
+        SetArrow(_rightArrow, _currentIndex < count - 1);
+    }
+
+    // même rendu que DifficultyCarousel.SetArrow : teinte « désactivé » du bouton, en gris franc
+    private static void SetArrow(Button b, bool enabled)
+    {
+        if (b == null) return;
+        ColorBlock cb = b.colors;
+        cb.disabledColor = new Color(0.42f, 0.42f, 0.42f, 0.55f);
+        b.colors = cb;
+        b.interactable = enabled;
     }
 
     private IEnumerator SlideTransition(int direction, int newIndex)
     {
-        _isTransitioning = true;
-        _leftArrow.interactable  = false;
-        _rightArrow.interactable = false;
+        _isTransitioning = true;   // les clics sont ignorés pendant le glissement (Navigate) : flèches laissées telles quelles, sans clignoter en gris
 
         // La fiche s'efface pendant que le portrait sort, puis réapparaît avec le nouveau contenu.
         if (_infoPanel != null) _infoPanel.FadeTo(0f, _slideDuration * 0.8f);
@@ -389,9 +408,8 @@ public class CharacterSelectUI : MonoBehaviour
 
         // SUPPRIMÉ — plus de SetSelectedCharacter ici, uniquement dans OnSelectClicked
 
-        _leftArrow.interactable  = true;
-        _rightArrow.interactable = true;
         _isTransitioning = false;
+        RefreshArrows();
     }
 
     private void ApplyCharacter(bool instant)
@@ -618,6 +636,7 @@ public class CharacterSelectUI : MonoBehaviour
         MetaProgressionManager.Instance.DebugResetCharacterUnlocks();
         _currentIndex = 0;
         ApplyCharacter(instant: true);
+        RefreshArrows();
 
         if (SkillTreeUI.Instance != null)
             SkillTreeUI.Instance.RefreshAllNodes();

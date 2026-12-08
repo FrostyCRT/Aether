@@ -349,8 +349,8 @@
 332| Te faltan {0} de oro
 333| COMPRAR
 334| te quedarán {0}
-335| {0} habilidades disponibles  ·  busca el brillo dorado
-336| {0} habilidad disponible  ·  busca el brillo dorado
+335| {0} habilidades disponibles
+336| {0} habilidad disponible
 337| Haz clic en un medallón para ver sus niveles y requisitos
 338| PERSONAJE ACTIVO
 339| HABILIDADES
@@ -836,3 +836,49 @@
 790| Mantén pulsado para cambiar el alcance
 791| ¡SE ACERCA UN JEFE!
 792| El jefe llega en {0} s
+793| Aether Storm Survivor es un juego de supervivencia: enfréntate a hordas de monstruos, refuerza a tu héroe y sobrevive.
+794| Pausa y respuesta en combate
+795| Tamaño de los números de daño, infligido y recibido.
+796| Recordatorio de teclas a la izquierda de la pantalla.
+797| Adapta las teclas a tu tipo de teclado
+798| Ignora los pequeños movimientos involuntarios del stick.
+799| Hace vibrar el mando en los momentos intensos.
+800| Jefe n.º {0} · llega a los {1} en el modo Clásico
+801| Rápido y agresivo, te persigue sin descanso
+802| Un tirador incansable que salta sobre sus presas
+803| Arraigada en su estanque, controla todo el terreno a su alrededor
+804| Veneno
+805| Escupe ráfagas de proyectiles en todas direcciones
+806| Embestida
+807| Marca su trayectoria en el suelo y luego carga en línea recta
+808| Mordisco
+809| Te muerde si te quedas cerca de sus fauces
+810| Espiral
+811| Dispara sin descanso una doble espiral de proyectiles
+812| Salto
+813| Salta sobre ti: su zona de aterrizaje se muestra en el suelo
+814| De cerca, deja de disparar para morderte
+815| Furia
+816| Con la mitad de su vida acelera, y luego su espiral y sus saltos se suceden más rápido
+817| Cristales
+818| Sus cristales giran a su alrededor y disparan en ráfagas
+819| Golpe
+820| Cae sobre una zona marcada en el suelo
+821| Onda
+822| Una ola de corrupción se expande y te ralentiza
+823| Persecución
+824| Si huyes demasiado lejos, va a por ti: su punto de llegada se muestra en el suelo
+825| Eco
+826| Con la mitad de su vida, invoca el eco del Dragón o del Ciervo
+827| Implosión
+828| Con la mitad de su vida, puede atraerte hacia ella antes de estallar
+829| Apártate del pasillo de embestida en cuanto aparezca en el suelo
+830| Sal del círculo de aterrizaje antes de que caiga: su salto golpea fuerte
+831| Durante la Implosión, el Dash evita que te atraiga
+832| {0}: {1}
+833| Consejo: {0}
+834| Precio rebajado un {0} %: {1} ya desbloqueó este nivel en su rama
+835| {0} y {1}
+836| con cualquier héroe
+837| Bonificación de recuperación: +{0} % de oro
+838| Precio rebajado un {0} %: {1} ya desbloquearon este nivel en su rama

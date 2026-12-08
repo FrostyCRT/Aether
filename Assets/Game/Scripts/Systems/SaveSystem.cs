@@ -260,7 +260,10 @@ public class SaveData
     public bool tutorialMenuDone = false;
     public bool tutorialHeroChosen = false;
     public int tutorialHints = 0;
-    public int tutorialPages = 0;   // bit par page du menu dont la visite guidée a été vue (voir Tutorial.Page)
+    public int tutorialPages = 0;
+    // AJOUTÉ (2026-12-07) - DEBUG : posé par le bouton de réinitialisation de l'arbre (MetaProgressionManager.ResetSkillTree) :
+    // les conditions de victoire des nœuds sont ignorées. Sans effet hors éditeur / build de développement.
+    public bool debugTreeAllOpen = false;   // bit par page du menu dont la visite guidée a été vue (voir Tutorial.Page)
 }
 
 [System.Serializable]

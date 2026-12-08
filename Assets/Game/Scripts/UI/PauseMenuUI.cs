@@ -538,19 +538,10 @@ public class PauseMenuUI : MonoBehaviour
     // a part dans _challengeStatusText (voir PullChallengeStatus) - 3 lignes
     // ici au lieu de 4, plus de place par ligne dans l'espace dedie du
     // HeaderRow. Appele a chaque ouverture du menu pause, comme PullLiveStats().
-    // Mot de la difficulté dans la police titre du menu (celle du titre « PAUSE »), habillé comme dans l'annonce de début de
-    // partie (DifficultyStyle). Repli sur la police du texte si aucune police titre n'est trouvée.
-    private TMP_FontAsset _titleFont;
-    private const int TitleWordSizePercent = 112;   // Bangers est plus resserrée que Fira : capitales de même hauteur à 112 %
-
     private string DifficultyWord(ChallengeDifficulty difficulty, string label)
     {
-        if (_titleFont == null)
-            foreach (TMP_Text t in GetComponentsInChildren<TMP_Text>(true))
-                if (t.font != null && t.font.name.StartsWith("Bangers")) { _titleFont = t.font; break; }
-        return _titleFont != null
-            ? DifficultyStyle.WrapInFont(_titleFont, difficulty, label, TitleWordSizePercent, sober: true)
-            : DifficultyStyle.Wrap(_challengeInfoText.font, difficulty, label);
+        // MODIFIÉ (2026-12-06, retour utilisateur : « plus simple et plus lisible ») - même police que le texte, couleur seule.
+        return DifficultyStyle.Plain(_challengeInfoText.font, difficulty, label);
     }
 
     private void PullChallengeInfo()

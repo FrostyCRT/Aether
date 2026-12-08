@@ -403,6 +403,10 @@ public class TutorialOverlay : MonoBehaviour
         ApplyTitleFont(_nextLabel);
         _title.text = s.Title != null ? s.Title() : "";
         _title.gameObject.SetActive(!string.IsNullOrEmpty(_title.text));
+        // CORRIGÉ (2026-12-06, retour utilisateur : « les phrases sont écrites sur trop de hauteur alors qu'il y a de la place en
+        // largeur ») - cette fenêtre survit aux changements de scène, mais TextBalancer oublie ses réglages à chaque chargement :
+        // la pleine largeur posée une seule fois (Build) était perdue et le texte se resserrait. Reposée à chaque affichage.
+        TextBalancer.KeepFullWidth(_body);
         _body.text = s.Body != null ? s.Body() : "";
         _body.gameObject.SetActive(!string.IsNullOrEmpty(_body.text));
         _card.sizeDelta = new Vector2(Mathf.Max(s.Width > 0f ? s.Width : CardWidth, s.LanguagePicker ? 1100f : 0f), _card.sizeDelta.y);   // les 4 colonnes de langues doivent tenir
@@ -427,9 +431,12 @@ public class TutorialOverlay : MonoBehaviour
 
         _nextLabel.text = s.NextLabel != null ? s.NextLabel() : Loc.T("Suivant");
         _next.gameObject.SetActive(!s.RequireAction);
-        _skip.gameObject.SetActive(s.ShowSkip && _onSkip != null);
+        // MODIFIÉ (2026-12-06, retour utilisateur : « passer le didacticiel alors qu'il n'y a qu'une étape est inutile ») - pas de
+        // bouton « Passer » sur une visite d'une seule carte (sauf libellé propre, ex. « Passer » l'entraînement : vrai choix).
+        bool canSkip = s.ShowSkip && _onSkip != null && (_total > 1 || s.SkipLabel != null);
+        _skip.gameObject.SetActive(canSkip);
         _skipLabel.text = s.SkipLabel != null ? s.SkipLabel() : (Time.unscaledTime < _skipArmedUntil ? Loc.T("Confirmer ?") : Loc.T("Passer le didacticiel"));
-        _footer.gameObject.SetActive(!s.RequireAction || (s.ShowSkip && _onSkip != null));   // conseil de partie : pas de pied de carte
+        _footer.gameObject.SetActive(!s.RequireAction || canSkip);   // conseil de partie : pas de pied de carte
         _languageRow.gameObject.SetActive(s.LanguagePicker);
         if (s.LanguagePicker)
         {
@@ -479,6 +486,8 @@ public class TutorialOverlay : MonoBehaviour
     private void Update()
     {
         if (_step == null) return;
+        // AJOUTÉ (2026-12-07) - fenêtre masquée par le menu pause (SetSuppressed) : ni Entrée ni fin d'étape en dessous.
+        if (_root != null && !_root.gameObject.activeSelf) return;
         if (_skipArmedUntil > 0f && Time.unscaledTime >= _skipArmedUntil) { _skipArmedUntil = 0f; Refresh(); }
 
         // étape à action : elle se termine toute seule

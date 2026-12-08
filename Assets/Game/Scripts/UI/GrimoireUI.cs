@@ -34,14 +34,49 @@ public class GrimoireUI : MonoBehaviour
     private const float ButtonSize = 56f, Margin = 14f;
     private static readonly Vector2 WindowSize = new Vector2(1600f, 960f);
     private static readonly string[] BossTimes = { "5:00", "10:00", "15:00" };
-    // Ce que fait chaque boss en jeu (clés traduites, voir LocTableEN « Grimoire : ce que fait chaque boss en jeu »).
-    private static readonly string[] BossBehaviour =
+    // MODIFIÉ (2026-12-07, demande utilisateur : « revoir les descriptions de boss dans le grimoire ») - le paragraphe unique
+    // (2026-12-05) devient une fiche structurée : à côté du portrait, son arrivée et une phrase qui le résume ; sous le portrait,
+    // sur toute la largeur, une ligne par attaque (nom en or) puis un conseil. Contenu vérifié dans BossBase / BossDeer /
+    // BossCorruptedSource (et leurs prefabs) : ajouts de la poursuite de la Source et de l'Implosion, esquivable au Dash.
+    // Clés traduites : LocTableEN « Grimoire : fiches des boss ».
+    private static readonly string[] BossSummary =
     {
-        "Il vous poursuit en crachant des salves de venin dans toutes les directions. Avant de charger, il marque sa trajectoire au sol puis fonce en ligne droite. Si vous restez près de sa gueule, il vous mord",
-        "Il tire sans relâche une double spirale de projectiles et bondit sur vous : sa zone d'atterrissage s'affiche au sol. De près, il cesse de tirer pour vous mordre. À mi-vie, il accélère, puis il enrage : spirale plus rapide et sauts plus fréquents",
-        "Ancrée dans sa mare, elle fait tourner des cristaux qui tirent en rafales, s'abat sur un cercle marqué au sol et libère une onde qui vous ralentit. À mi-vie, elle invoque l'écho du Dragon ou du Cerf et vous attire vers elle avant d'exploser",
+        "Rapide et agressif, il vous poursuit sans relâche",
+        "Un tireur infatigable qui bondit sur ses proies",
+        "Ancrée dans sa mare, elle contrôle tout le terrain autour d'elle",
     };
-    private const float BossDetailExtraH = 130f;
+    private static readonly string[][] BossAttacks =
+    {
+        new[]
+        {
+            "Venin", "Il crache des salves de projectiles dans toutes les directions",
+            "Charge", "Il marque sa trajectoire au sol, puis fonce en ligne droite",
+            "Morsure", "Il vous mord si vous restez près de sa gueule",
+        },
+        new[]
+        {
+            "Spirale", "Il tire sans relâche une double spirale de projectiles",
+            "Bond", "Il saute sur vous : sa zone d'atterrissage s'affiche au sol",
+            "Morsure", "De près, il cesse de tirer pour vous mordre",
+            "Furie", "À mi-vie il accélère, puis sa spirale et ses bonds s'enchaînent plus vite",
+        },
+        new[]
+        {
+            "Cristaux", "Ses cristaux tournent autour d'elle et tirent en rafales",
+            "Frappe", "Elle s'abat sur une zone marquée au sol",
+            "Onde", "Une vague de corruption s'étend et vous ralentit",
+            "Poursuite", "Si vous fuyez trop loin, elle vous rejoint : son point d'arrivée s'affiche au sol",
+            "Écho", "À mi-vie, elle invoque l'écho du Dragon ou du Cerf",
+            "Implosion", "À mi-vie, elle peut vous attirer vers elle avant d'exploser",
+        },
+    };
+    private static readonly string[] BossTip =
+    {
+        "Écartez-vous du couloir de charge dès qu'il s'affiche au sol",
+        "Sortez du cercle d'atterrissage avant qu'il ne retombe : son bond frappe fort",
+        "Pendant l'Implosion, le Dash vous empêche d'être attiré",
+    };
+    private const float BossAttacksGap = 12f;   // entre le portrait et la liste des attaques
 
     // palette « nuit arcane »
     private static readonly Color Night = new Color(0.068f, 0.062f, 0.118f, 1f);
@@ -75,7 +110,7 @@ public class GrimoireUI : MonoBehaviour
     private RectTransform _detail;
     private CanvasGroup _detailGroup;
     private Image _detailIcon, _detailFrame;
-    private TextMeshProUGUI _detailName, _detailText, _detailReward, _detailStatus;
+    private TextMeshProUGUI _detailName, _detailText, _detailReward, _detailStatus, _detailAttacks;
     private Tile _shown;
     private float _detailAlpha, _detailTarget;
     private float _detailH = DetailH;
@@ -86,7 +121,7 @@ public class GrimoireUI : MonoBehaviour
     {
         public string id, name, description, hint;
         public int eclats;
-        public float extraH;   // hauteur ajoutée à la fiche une fois découverte (boss : description de leurs attaques)
+        public string details;   // boss : liste des attaques et conseil, affichés sous le portrait (vide pour les autres)
         public Sprite sprite;
         public RectTransform cell;
         public Image icon, frame, ring;
@@ -448,13 +483,39 @@ public class GrimoireUI : MonoBehaviour
             name = name,
             sprite = _bossPortraits != null && i < _bossPortraits.Length ? _bossPortraits[i] : null,
             eclats = Grimoire.BossEclats,
-            // MODIFIÉ (2026-12-05, demande utilisateur : « des descriptions plus précises pour les boss, décrire ce qu'ils
-            // font en jeu ») - après le numéro et l'heure d'arrivée, un paragraphe sur ses attaques (fiche plus haute).
-            description = Sentence(Loc.F("Boss n°{0}", i + 1)) + " " + Sentence(Loc.F("Apparaît à {0} en mode Classique", BossTimes[Mathf.Clamp(i, 0, 2)]))
-                          + "\n" + Sentence(Loc.T(BossBehaviour[Mathf.Clamp(i, 0, 2)])),
-            extraH = BossDetailExtraH,
+            description = BossHeader(i),
+            details = BossDetails(i),
             hint = Sentence(Loc.T("Battez ce boss une première fois pour le découvrir")),
         };
+    }
+
+    // À côté du portrait : arrivée (discrète) puis la phrase qui résume le boss.
+    private static string BossHeader(int i)
+    {
+        i = Mathf.Clamp(i, 0, 2);
+        string arrival = Loc.F("Boss n°{0} · arrive à {1} en mode Classique", i + 1, BossTimes[i]);
+        return $"<size=85%><color=#{ColorUtility.ToHtmlStringRGBA(Muted)}>{arrival}</color></size>\n" + Sentence(Loc.T(BossSummary[i]));
+    }
+
+    // Sous le portrait : une ligne par attaque (« • Nom : ce qu'elle fait. », retrait sous le nom si la ligne se replie), puis
+    // le conseil en lavande. Après les deux-points, minuscule (sauf en allemand : la phrase garde sa majuscule).
+    private static string BossDetails(int i)
+    {
+        i = Mathf.Clamp(i, 0, 2);
+        string gold = ColorUtility.ToHtmlStringRGB(Gold);
+        var sb = new System.Text.StringBuilder();
+        string[] attacks = BossAttacks[i];
+        for (int a = 0; a + 1 < attacks.Length; a += 2)
+        {
+            string name = $"<color=#{gold}>{Loc.T(attacks[a])}</color>";
+            string what = Sentence(Loc.T(attacks[a + 1]));
+            if (Loc.Current != GameLanguage.German && what.Length > 0 && char.IsUpper(what[0]))
+                what = char.ToLowerInvariant(what[0]) + what.Substring(1);
+            sb.Append("•<indent=0.9em>").Append(Loc.F("{0} : {1}", name, what)).Append("</indent>\n");
+        }
+        sb.Append($"<line-height=40%>\n</line-height><color=#{ColorUtility.ToHtmlStringRGB(Lavender)}><i>")
+          .Append(Loc.F("Conseil : {0}", Sentence(Loc.T(BossTip[i])))).Append("</i></color>");
+        return sb.ToString();
     }
 
     private float Section(string label, float y, float pad)
@@ -673,6 +734,13 @@ public class GrimoireUI : MonoBehaviour
                 _detailBottom.Add(new KeyValuePair<RectTransform, float>(rt, rt.anchoredPosition.y));
         }
 
+        // Boss : attaques et conseil, sous le portrait et sur toute la largeur de la fiche (hors _detailBottom : ne bouge pas).
+        _detailAttacks = NewText("Attacks", _detail, GameFonts.Body, 18f, TextColor, TextAlignmentOptions.TopLeft);
+        Place(_detailAttacks.rectTransform, p, -p - DetailIcon - BossAttacksGap, DetailW - p * 2f, 10f);
+        _detailAttacks.textWrappingMode = TextWrappingModes.Normal;
+        _detailAttacks.lineSpacing = 4f;
+        _detailAttacks.gameObject.SetActive(false);
+
         HideDetailNow();
     }
 
@@ -732,7 +800,18 @@ public class GrimoireUI : MonoBehaviour
         _detailName.text = found ? tile.name : "???";
         _detailName.color = found ? Gold : Muted;
         _detailText.text = found ? tile.description : tile.hint;
-        SetDetailExtra(found ? tile.extraH : 0f);
+        bool hasDetails = found && !string.IsNullOrEmpty(tile.details);
+        _detailAttacks.gameObject.SetActive(hasDetails);
+        float extra = 0f;
+        if (hasDetails)
+        {
+            _detailAttacks.text = tile.details;
+            float w = _detailAttacks.rectTransform.sizeDelta.x;
+            float h = Mathf.Ceil(_detailAttacks.GetPreferredValues(tile.details, w, 0f).y);
+            _detailAttacks.rectTransform.sizeDelta = new Vector2(w, h);
+            extra = BossAttacksGap + h + 6f;
+        }
+        SetDetailExtra(extra);
         _detailText.color = found ? TextColor : Muted;
         _detailReward.text = "+" + tile.eclats;
         _detailReward.color = tile.claimed ? Muted : EclatText;
@@ -741,12 +820,11 @@ public class GrimoireUI : MonoBehaviour
         else { _detailStatus.text = Loc.T("Récupérée"); _detailStatus.color = Muted; }
     }
 
-    // Fiche plus haute (boss) : la description s'allonge, la ligne de récompense descend d'autant.
+    // Fiche plus haute (boss) : la liste des attaques s'insère sous le portrait, la ligne de récompense descend d'autant.
     private void SetDetailExtra(float extra)
     {
         _detailH = DetailH + extra;
         _detail.sizeDelta = new Vector2(DetailW, _detailH);
-        _detailText.rectTransform.sizeDelta = new Vector2(_detailTextW, _detailTextH + extra);
         foreach (var kv in _detailBottom)
             kv.Key.anchoredPosition = new Vector2(kv.Key.anchoredPosition.x, kv.Value - extra);
     }

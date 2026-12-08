@@ -50,8 +50,7 @@ public class WeaponBase : MonoBehaviour
     // Multiplicateur temporaire (pour l'Ulti du CrystalSystem)
     private float _damageMultiplier = 1f;
 
-    // Optimisation : Cache de la caméra principale et du WaitForSeconds des salves
-    private Camera _mainCamera;
+    // Optimisation : cache du WaitForSeconds des salves
     private WaitForSeconds _burstWait;
 
     // Pour optimiser la recherche d'ennemis sans allouer de mémoire inutilement
@@ -64,7 +63,6 @@ public class WeaponBase : MonoBehaviour
 
     private void Awake()
     {
-        _mainCamera = Camera.main;
         _burstWait = new WaitForSeconds(_burstDelay);
     }
 
@@ -126,7 +124,8 @@ public class WeaponBase : MonoBehaviour
         // était parallèle à la bonne mais décalée d'un mètre environ.
         Vector3 firingOrigin = UnderCrystal(StaffTip, transform.position.y);
 
-        if (GameSettings.AutoAimEnabled)
+        // MODIFIÉ (2026-12-06, demande utilisateur : « retirer la fonctionnalité de tir manuel ») - visée toujours automatique :
+        // plus de visée à la souris ni au stick droit (réglage Jeu > Visée et viseur AimReticle supprimés).
         {
             Transform nearest = FindNearestEnemy();
             if (nearest == null) return false;
@@ -141,20 +140,6 @@ public class WeaponBase : MonoBehaviour
             toNearest.y = 0f;
             if (toNearest.sqrMagnitude < 0.01f) return false;
             fireDirection = toNearest.normalized;
-        }
-        else if (GameInput.UsingGamepad)
-        {
-            // AJOUTÉ (2026-10-28, session manette) - visée manuelle au stick droit ; stick relâché = on continue
-            // de tirer dans la dernière direction visée (au départ : devant le joueur).
-            Vector2 aim = GameInput.PadAimDirection;
-            fireDirection = aim.sqrMagnitude > 0f ? new Vector3(aim.x, 0f, aim.y) : transform.forward;
-        }
-        else
-        {
-            Vector3 toMouse = GetMouseWorldPosition() - firingOrigin;
-            toMouse.y = 0f;
-            if (toMouse.sqrMagnitude < 0.01f) return false;
-            fireDirection = toMouse.normalized;
         }
         fireDirection.y = 0f;
         return true;
@@ -195,20 +180,6 @@ public class WeaponBase : MonoBehaviour
             t = Mathf.Min(d.magnitude / _projectileSpeed, MaxLeadTime);
         }
         return p + v * t;
-    }
-
-    private Vector3 GetMouseWorldPosition()
-    {
-        if (_mainCamera == null) _mainCamera = Camera.main;
-
-        Ray ray = _mainCamera.ScreenPointToRay(Input.mousePosition);
-        Plane groundPlane = new Plane(Vector3.up, new Vector3(0, transform.position.y, 0));
-
-        if (groundPlane.Raycast(ray, out float enter))
-        {
-            return ray.GetPoint(enter);
-        }
-        return transform.position;
     }
 
     private Transform FindNearestEnemy()

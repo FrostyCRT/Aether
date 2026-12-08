@@ -318,8 +318,12 @@ public class LevelUpManager : MonoBehaviour
         _waitingForChoice = false;
         UpgradeData chosen = _currentChoices[index];
 
-        chosen.Apply();
-        Grimoire.DiscoverUpgrade(chosen);   // 1re fois qu'on prend cette carte / fusion : entrée du Grimoire + prime
+        // MODIFIÉ (2026-12-06, retour utilisateur) - entraînement : le sort choisi (Boule de feu, Aura, Dagues) ne s'active pas.
+        if (TutorialNoApply == null || System.Array.IndexOf(TutorialNoApply, chosen.upgradeType) < 0)
+        {
+            chosen.Apply();
+            Grimoire.DiscoverUpgrade(chosen);   // 1re fois qu'on prend cette carte / fusion : entrée du Grimoire + prime
+        }
 
         _chosenUpgrades.Add(chosen.upgradeName);
 
@@ -361,6 +365,8 @@ public class LevelUpManager : MonoBehaviour
 
     // Didacticiel (partie d'entraînement) : si non null, seules ces cartes peuvent être proposées. Remis à null en fin de tuto.
     public static UpgradeType[] TutorialPool;
+    // Didacticiel : cartes qu'on peut choisir pour apprendre le geste, mais qui ne font rien (voir GameTutorial.Setup).
+    public static UpgradeType[] TutorialNoApply;
 
     private List<UpgradeData> GetRandomUpgrades(int count)
     {

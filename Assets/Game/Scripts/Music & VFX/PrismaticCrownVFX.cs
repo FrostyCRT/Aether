@@ -1,44 +1,51 @@
 using UnityEngine;
 
 // AJOUTÉ (2026-10-27, refonte de la fusion Aura + Orbitaux en Couronne Prismatique, voir WeaponFusionManaVortex) -
-// visuel permanent de la couronne, piloté chaque image par l'arme (Render) :
-//  1. Cristaux : vrais cristaux 3D taillés (bipyramide à 6 faces, normales plates : chaque facette prend la lumière
-//     différemment), qui tournent sur eux-mêmes et flottent juste au-dessus du sol, avec un halo au sol.
-//  2. Rayons : chaque paire de cristaux voisins est reliée par un faisceau (cœur blanc + halo turquoise) qui ondule
-//     légèrement : la couronne se lit comme un polygone de lumière, jamais comme un cercle.
-//  3. Champ : l'intérieur du polygone est un éventail de facettes (deux teintes alternées, plus claires au centre) dont
-//     l'intensité suit la DENSITÉ du champ - resserrer la couronne la fait visiblement briller plus fort.
-//  4. Charge puis Réfraction : les cristaux grossissent et blanchissent, puis chacun projette un faisceau vers
-//     l'extérieur avec un éclat de cristal à sa pointe.
-// Grammaire visuelle du projet : aucun anneau lisse ni gradué (réservés aux télégraphes ennemis) - uniquement des
-// formes de cristal et des segments droits. Turquoise prismatique (la couleur des dégâts de cette fusion) et blanc :
-// distinct du vert de l'Aura, du rubis de Fragmentation, de l'or de la Tourbière et de l'orange de la Boule de feu.
+// visuel permanent de la couronne, piloté chaque image par l'arme (Render).
+// REFAIT (2026-12-08, d'après l'illustration de la carte Mana+Orbites.png, demande de l'utilisateur) :
+//  1. Anneau : un épais anneau de mana jade torsadé au sol (shader Aether/ManaCrown : trois brins qui s'enroulent,
+//     traînées claires, poussière gris-violet mouchetée, étincelles). Il remplace le polygone de rayons : sa largeur est
+//     EXACTEMENT la zone de contact du contour (BandHalfWidth), le contact est donc calculé sur ce cercle.
+//  2. Cristaux : émeraudes taillées 3D (prisme hexagonal à pointes, normales plates) posées dans l'anneau, qui
+//     tournent sur elles-mêmes et flottent, avec un halo au sol.
+//  3. Champ : voile intérieur léger dont l'intensité suit la DENSITÉ (resserrer la couronne la fait briller plus).
+//  4. Charge puis Réfraction : les cristaux grossissent et blanchissent, l'anneau s'éclaircit, puis chaque cristal
+//     projette un faisceau jade vers l'extérieur, avec un éclat de cristal à sa pointe.
 // Racine jamais enfant du joueur : posée chaque image au SOL (hauteur absolue), rotation monde nulle.
 public class PrismaticCrownVisual : MonoBehaviour
 {
-    public static readonly Color Prism = new Color(0.46f, 0.74f, 0.68f);   // adouci (2026-11-28 : « lumière trop néon »)
-    public static readonly Color WhiteHot = new Color(0.86f, 0.92f, 0.88f);
-    private static readonly Color DeepTeal = new Color(0.05f, 0.42f, 0.42f);
+    public static readonly Color Prism = new Color(0.42f, 0.82f, 0.60f);      // jade de l'illustration
+    public static readonly Color WhiteHot = new Color(0.88f, 0.98f, 0.90f);
+    private static readonly Color EmeraldA = new Color(0.16f, 0.74f, 0.46f);
+    private static readonly Color EmeraldB = new Color(0.40f, 0.90f, 0.62f);
+    private static readonly int ColorAId = Shader.PropertyToID("_ColorA");
+    private static readonly int ColorBId = Shader.PropertyToID("_ColorB");
+    private static readonly int GlowId = Shader.PropertyToID("_Glow");
 
-    private const float BeamY = 0.15f;
-    private const float FillY = 0.03f;
-    private const float CrystalY = 0.6f;
+    // Demi-épaisseur de l'anneau au sol, en mètres : c'est aussi la distance de contact du contour (WeaponFusionManaVortex).
+    public const float BandHalfWidth = 0.85f;
+    private const float GroundMargin = 2.2f;      // poussière au-delà de l'anneau
+    private const float CrystalY = 0.75f;
     private const float LaserY = 0.3f;
 
     private int _max;
     private Transform[] _crystals;
     private Material _crystalMat;
     private SpriteRenderer[] _crystalGlows;
-    private LineRenderer[] _rimGlow, _rimCore;
     private LineRenderer[] _laserGlow, _laserCore;
     private SpriteRenderer[] _laserTips, _laserTipGlows;
-    private Mesh _fillMesh;
-    private Vector3[] _fillVerts;
-    private Color[] _fillColors;
+    private Transform _ground;
+    private Material _groundMat;
     private float _flash;
 
     private static Material _beamMat;
     private static Mesh _crystalMesh;
+    private static readonly int ScaleId = Shader.PropertyToID("_Scale");
+    private static readonly int RadiusId = Shader.PropertyToID("_Radius");
+    private static readonly int BandId = Shader.PropertyToID("_Band");
+    private static readonly int AngleId = Shader.PropertyToID("_Angle");
+    private static readonly int DensityId = Shader.PropertyToID("_Density");
+    private static readonly int ChargeId = Shader.PropertyToID("_Charge");
 
     public void Build(int maxCrystals)
     {
@@ -46,15 +53,13 @@ public class PrismaticCrownVisual : MonoBehaviour
 
         _crystals = new Transform[_max];
         _crystalGlows = new SpriteRenderer[_max];
-        _rimGlow = new LineRenderer[_max];
-        _rimCore = new LineRenderer[_max];
         _laserGlow = new LineRenderer[_max];
         _laserCore = new LineRenderer[_max];
         _laserTips = new SpriteRenderer[_max];
         _laserTipGlows = new SpriteRenderer[_max];
 
         _crystalMat = MakeCrystalMaterial();
-        BuildFill();
+        BuildGround();
 
         for (int i = 0; i < _max; i++)
         {
@@ -69,8 +74,6 @@ public class PrismaticCrownVisual : MonoBehaviour
             mr.receiveShadows = false;
             _crystals[i] = crystal.transform;
 
-            _rimGlow[i] = MakeBeam("RimGlow" + i, 11);
-            _rimCore[i] = MakeBeam("RimCore" + i, 12);
             _laserGlow[i] = MakeBeam("LaserGlow" + i, 13);
             _laserCore[i] = MakeBeam("LaserCore" + i, 14);
             _laserTipGlows[i] = FXSprites.MakeRenderer(transform, "LaserTipGlow" + i, FXSprites.Glow(), 15, LaserY);
@@ -93,19 +96,18 @@ public class PrismaticCrownVisual : MonoBehaviour
         float step = 360f / count;
         float chargeEase = charge01 * charge01;
 
-        // Teinte des cristaux : turquoise -> blanc pendant la charge, avec un scintillement qui accélère.
+        // Teinte des cristaux : émeraude -> blanc pendant la charge, avec un scintillement qui accélère.
         float flicker = charge01 > 0f ? 0.5f + 0.5f * Mathf.Sin(time * Mathf.Lerp(8f, 40f, charge01)) : 0.5f;
-        Color crystalTint = Color.Lerp(new Color(0.5f, 1f, 0.92f), WhiteHot, Mathf.Clamp01(chargeEase * (0.6f + 0.4f * flicker) + _flash));
-        _crystalMat.SetColor("_BaseColor", crystalTint);
-        _crystalMat.color = crystalTint;
+        float white = Mathf.Clamp01(chargeEase * (0.6f + 0.4f * flicker) + _flash);
+        _crystalMat.SetColor(ColorAId, Color.Lerp(EmeraldA, WhiteHot, white));
+        _crystalMat.SetColor(ColorBId, Color.Lerp(EmeraldB, WhiteHot, white));
+        _crystalMat.SetFloat(GlowId, 1.05f + 0.6f * white);
 
         for (int i = 0; i < _max; i++)
         {
             bool on = i < count;
             _crystals[i].gameObject.SetActive(on);
             _crystalGlows[i].enabled = on;
-            _rimGlow[i].enabled = on;
-            _rimCore[i].enabled = on;
             bool laserOn = on && laserAlpha > 0f && laserLength > 0.05f;
             _laserGlow[i].enabled = laserOn;
             _laserCore[i].enabled = laserOn;
@@ -116,28 +118,23 @@ public class PrismaticCrownVisual : MonoBehaviour
             float a = (angleDeg + step * i) * Mathf.Deg2Rad;
             Vector3 dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
             Vector3 local = dir * radius;
-            float nextA = (angleDeg + step * ((i + 1) % count)) * Mathf.Deg2Rad;
-            Vector3 nextLocal = new Vector3(Mathf.Cos(nextA), 0f, Mathf.Sin(nextA)) * radius;
 
-            // Cristal : flotte, tourne sur lui-même, grossit pendant la charge.
+            // Cristal : flotte, tourne sur lui-même, penché comme une gemme posée dans le courant, grossit à la charge.
             float bob = 0.08f * Mathf.Sin(time * 2.4f + i * 1.3f);
-            float scale = 1f + 0.45f * chargeEase + 0.25f * _flash;
+            float scale = 1.25f * (1f + 0.45f * chargeEase + 0.25f * _flash);
             Transform cr = _crystals[i];
             cr.localPosition = local + Vector3.up * (CrystalY + bob);
-            cr.localRotation = Quaternion.Euler(0f, time * 90f + i * 37f, 0f);
+            // couché dans le sens du courant (tangente, sens de rotation), pointe relevée de 30° : vu du dessus on lit une
+            // gemme allongée comme sur l'illustration, et non sa seule pointe ; il tourne sur son propre axe.
+            Vector3 tangent = new Vector3(-dir.z, 0f, dir.x);
+            Vector3 axis = (tangent * 0.866f + Vector3.up * 0.5f).normalized;
+            cr.localRotation = Quaternion.FromToRotation(Vector3.up, axis) * Quaternion.Euler(0f, time * 70f + i * 37f, 0f);
             cr.localScale = Vector3.one * scale;
 
             SpriteRenderer glow = _crystalGlows[i];
             glow.transform.localPosition = local + Vector3.up * 0.06f;
-            FXSprites.SetFlat(glow, 2.6f * (1f + 0.8f * chargeEase + 0.6f * _flash), 0f);
-            glow.color = FXSprites.A(Color.Lerp(Prism, WhiteHot, chargeEase), 0.24f + 0.26f * chargeEase + 0.2f * _flash);
-
-            // Rayon vers le cristal suivant : ondulation de largeur décalée par arête, blanchit pendant la charge.
-            float shimmer = 1f + 0.12f * Mathf.Sin(time * 7f + i * 2.1f);
-            Vector3 p0 = local + Vector3.up * BeamY;
-            Vector3 p1 = nextLocal + Vector3.up * BeamY;
-            SetBeam(_rimGlow[i], p0, p1, 0.75f * shimmer * (1f + 0.3f * chargeEase), FXSprites.A(Prism, 0.42f + 0.25f * density01));
-            SetBeam(_rimCore[i], p0, p1, 0.11f * shimmer, FXSprites.A(Color.Lerp(new Color(0.70f, 0.88f, 0.82f), WhiteHot, chargeEase), 0.82f));
+            FXSprites.SetFlat(glow, 2.4f * (1f + 0.8f * chargeEase + 0.6f * _flash), 0f);
+            glow.color = FXSprites.A(Color.Lerp(Prism, WhiteHot, chargeEase), 0.30f + 0.30f * chargeEase + 0.2f * _flash);
 
             if (!laserOn) continue;
 
@@ -157,67 +154,38 @@ public class PrismaticCrownVisual : MonoBehaviour
             _laserTipGlows[i].color = FXSprites.A(Prism, 0.5f * laserAlpha);
         }
 
-        UpdateFill(radius, angleDeg, count, density01, chargeEase);
+        UpdateGround(radius, angleDeg, density01, Mathf.Clamp01(chargeEase + _flash * 0.6f));
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Champ : éventail de facettes (un triangle par arête, sommets séparés pour des couleurs franches par facette)
+    // Anneau au sol (shader Aether/ManaCrown)
     // ------------------------------------------------------------------------------------------------------------
 
-    private void BuildFill()
+    private void BuildGround()
     {
-        GameObject fill = new GameObject("CrownField");
-        fill.transform.SetParent(transform, false);
-        _fillMesh = new Mesh { name = "CrownField" };
-        _fillMesh.MarkDynamic();
-        _fillVerts = new Vector3[_max * 3];
-        _fillColors = new Color[_max * 3];
-        int[] tris = new int[_max * 3];
-        for (int i = 0; i < tris.Length; i++) tris[i] = i;
-        _fillMesh.vertices = _fillVerts;
-        _fillMesh.colors = _fillColors;
-        _fillMesh.triangles = tris;
-        fill.AddComponent<MeshFilter>().sharedMesh = _fillMesh;
-        MeshRenderer mr = fill.AddComponent<MeshRenderer>();
-        mr.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
-        mr.sortingOrder = 9;
+        var go = new GameObject("CrownRing", typeof(MeshFilter), typeof(MeshRenderer));
+        _ground = go.transform;
+        _ground.SetParent(transform, false);
+        _ground.localPosition = new Vector3(0f, 0.04f, 0f);
+        go.GetComponent<MeshFilter>().sharedMesh = ManaWaveVFX.FlatQuad();
+        var mr = go.GetComponent<MeshRenderer>();
+        _groundMat = new Material(Shader.Find("Aether/ManaCrown"));
+        _groundMat.SetFloat(BandId, BandHalfWidth);
+        mr.sharedMaterial = _groundMat;
+        mr.sortingOrder = -24;   // sous les gemmes d'XP, comme l'Aura
         mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         mr.receiveShadows = false;
     }
 
-    private void UpdateFill(float radius, float angleDeg, int count, float density01, float chargeEase)
+    private void UpdateGround(float radius, float angleDeg, float density01, float charge)
     {
-        float step = 360f / count;
-        float strength = (0.7f + 0.6f * density01) * (1f + 0.5f * chargeEase + 0.6f * _flash);
-        float centerAlpha = 0.26f * strength;
-        float edgeAlpha = 0.1f * strength;
-        Vector3 c = Vector3.up * FillY;
-
-        for (int i = 0; i < _max; i++)
-        {
-            int v = i * 3;
-            if (i >= count)
-            {
-                _fillVerts[v] = _fillVerts[v + 1] = _fillVerts[v + 2] = c;
-                _fillColors[v] = _fillColors[v + 1] = _fillColors[v + 2] = Color.clear;
-                continue;
-            }
-            float a0 = (angleDeg + step * i) * Mathf.Deg2Rad;
-            float a1 = (angleDeg + step * (i + 1)) * Mathf.Deg2Rad;
-            // Ordre (centre, a1, a0) : face tournée vers le haut (le shader ne coupe aucune face, mais autant être juste).
-            _fillVerts[v] = c;
-            _fillVerts[v + 1] = c + new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1)) * radius;
-            _fillVerts[v + 2] = c + new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0)) * radius;
-
-            // Facettes alternées : une claire (prisme), une sombre (sarcelle) - lecture "pierre taillée vue de dessus".
-            Color facet = (i % 2 == 0) ? Prism : Color.Lerp(Prism, DeepTeal, 0.7f);
-            _fillColors[v] = FXSprites.A(Color.Lerp(facet, WhiteHot, 0.35f), centerAlpha);
-            _fillColors[v + 1] = FXSprites.A(facet, edgeAlpha);
-            _fillColors[v + 2] = FXSprites.A(facet, edgeAlpha);
-        }
-        _fillMesh.vertices = _fillVerts;
-        _fillMesh.colors = _fillColors;
-        _fillMesh.RecalculateBounds();
+        float diameter = (radius + BandHalfWidth + GroundMargin) * 2f;
+        _ground.localScale = new Vector3(diameter, 1f, diameter);
+        _groundMat.SetFloat(ScaleId, diameter);
+        _groundMat.SetFloat(RadiusId, radius);
+        _groundMat.SetFloat(AngleId, angleDeg * Mathf.Deg2Rad);
+        _groundMat.SetFloat(DensityId, density01);
+        _groundMat.SetFloat(ChargeId, charge);
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -269,32 +237,42 @@ public class PrismaticCrownVisual : MonoBehaviour
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // Cristal 3D : bipyramide hexagonale allongée (pointe haute plus longue), normales plates par facette.
+    // Cristal 3D : émeraude taillée comme celles de l'illustration - prisme hexagonal court (une face sur deux plus
+    // étroite : taille irrégulière qui accroche la lumière), pointe haute longue, pointe basse courte, normales plates.
     // ------------------------------------------------------------------------------------------------------------
 
     private static Mesh CrystalMesh()
     {
         if (_crystalMesh != null) return _crystalMesh;
         const int sides = 6;
-        const float radius = 0.4f, top = 0.9f, bottom = -0.5f;
-        Vector3 up = new Vector3(0f, top, 0f), down = new Vector3(0f, bottom, 0f);
-        Vector3[] ring = new Vector3[sides];
+        const float top = 1.25f, shoulderTop = 0.35f, shoulderBottom = -0.20f, bottom = -0.70f;
+        Vector3 up = new Vector3(0.03f, top, 0f), down = new Vector3(0f, bottom, 0.02f);
+        Vector3[] hi = new Vector3[sides], lo = new Vector3[sides];
         for (int i = 0; i < sides; i++)
         {
-            float a = i * Mathf.PI * 2f / sides;
-            ring[i] = new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius);
+            float a = i * Mathf.PI * 2f / sides + (i % 2 == 0 ? 0.08f : -0.08f);
+            float r = i % 2 == 0 ? 0.46f : 0.38f;
+            hi[i] = new Vector3(Mathf.Cos(a) * r, shoulderTop, Mathf.Sin(a) * r);
+            lo[i] = new Vector3(Mathf.Cos(a) * r * 0.92f, shoulderBottom, Mathf.Sin(a) * r * 0.92f);
         }
 
+        // Shader Aether/PaintedCrystal : RVB des sommets = barycentriques (arêtes blanches), alpha = identité de facette.
+        // Les flancs sont des quadrilatères en 2 triangles : leur diagonale est masquée (canal +1, voir AddTri).
         var verts = new System.Collections.Generic.List<Vector3>();
+        var colors = new System.Collections.Generic.List<Color>();
         var tris = new System.Collections.Generic.List<int>();
         for (int i = 0; i < sides; i++)
         {
-            Vector3 r0 = ring[i], r1 = ring[(i + 1) % sides];
-            AddTri(verts, tris, up, r1, r0);
-            AddTri(verts, tris, down, r0, r1);
+            int j = (i + 1) % sides;
+            float f = (i * 0.37f) % 1f;
+            AddTri(verts, colors, tris, up, hi[j], hi[i], f, -1);                    // pointe haute
+            AddTri(verts, colors, tris, hi[i], hi[j], lo[j], (f + 0.5f) % 1f, 1);    // flanc (diagonale hi[i]-lo[j])
+            AddTri(verts, colors, tris, hi[i], lo[j], lo[i], (f + 0.5f) % 1f, 2);
+            AddTri(verts, colors, tris, down, lo[i], lo[j], (f + 0.25f) % 1f, -1);   // pointe basse
         }
         Mesh m = new Mesh { name = "PrismCrystal" };
         m.SetVertices(verts);
+        m.SetColors(colors);
         m.SetTriangles(tris, 0);
         m.RecalculateNormals();   // sommets non partagés : une normale par facette
         m.RecalculateBounds();
@@ -302,28 +280,47 @@ public class PrismaticCrownVisual : MonoBehaviour
         return m;
     }
 
-    private static void AddTri(System.Collections.Generic.List<Vector3> verts, System.Collections.Generic.List<int> tris, Vector3 a, Vector3 b, Vector3 c)
+    // hiddenEdge = indice (0..2) du sommet OPPOSÉ à l'arête à ne pas tracer (diagonale d'un quadrilatère), -1 = aucune.
+    // Le triangle est retourné si besoin pour que sa normale pointe vers l'extérieur (le shader coupe les faces arrière).
+    private static void AddTri(System.Collections.Generic.List<Vector3> verts, System.Collections.Generic.List<Color> colors,
+                               System.Collections.Generic.List<int> tris, Vector3 a, Vector3 b, Vector3 c, float facet, int hiddenEdge)
     {
+        Vector3 n = Vector3.Cross(b - a, c - a);
+        Vector3 centroid = (a + b + c) / 3f;
+        bool flip = Vector3.Dot(n, centroid) < 0f;   // forme convexe autour de l'origine : la normale doit s'en éloigner
+        Color[] bary = { new Color(1f, 0f, 0f, facet), new Color(0f, 1f, 0f, facet), new Color(0f, 0f, 1f, facet) };
+        if (hiddenEdge >= 0)
+            for (int k = 0; k < 3; k++) bary[k][hiddenEdge] += 1f;
         int s = verts.Count;
         verts.Add(a); verts.Add(b); verts.Add(c);
-        tris.Add(s); tris.Add(s + 1); tris.Add(s + 2);
+        colors.Add(bary[0]); colors.Add(bary[1]); colors.Add(bary[2]);
+        if (flip) { tris.Add(s); tris.Add(s + 2); tris.Add(s + 1); }
+        else { tris.Add(s); tris.Add(s + 1); tris.Add(s + 2); }
     }
 
-    // Même shader (URP Lit) que les orbes des Orbitaux : les facettes prennent la lumière de la scène. Copie de leur
-    // matériau (jamais modifié lui-même), repli sur Sprites/Default si le prefab est introuvable.
+    // MODIFIÉ (2026-12-08) - cristal « peint » (shader de l'Orbe rebondissant) en émeraude : facettes nettes à 2 nuances,
+    // arêtes blanches fines, reflet du ciel, liseré clair : les émeraudes taillées de l'illustration.
     private static Material MakeCrystalMaterial()
     {
-        GameObject orb = Resources.Load<GameObject>("OrbitalProjectile");
-        MeshRenderer src = orb != null ? orb.GetComponent<MeshRenderer>() : null;
-        Material m = src != null && src.sharedMaterial != null ? new Material(src.sharedMaterial) : new Material(Shader.Find("Sprites/Default"));
-        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.85f);
-        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.1f);
+        var m = new Material(Shader.Find("Aether/PaintedCrystal"));
+        m.SetColor(ColorAId, EmeraldA);
+        m.SetColor(ColorBId, EmeraldB);
+        m.SetColor("_DeepColor", new Color(0.02f, 0.26f, 0.18f));
+        m.SetColor("_SkyColor", new Color(0.86f, 1f, 0.92f));
+        m.SetColor("_RimColor", new Color(0.80f, 1f, 0.88f));
+        m.SetFloat("_EdgePixels", 0.9f);
+        m.SetFloat("_EdgeOpacity", 0.6f);
+        m.SetFloat("_Iridescence", 0.12f);
+        m.SetFloat("_Alpha", 0.92f);
+        m.SetFloat("_Natural", 0.35f);
+        m.SetFloat("_ZWrite", 1f);
+        m.SetFloat(GlowId, 1.05f);
         return m;
     }
 
     private void OnDestroy()
     {
         if (_crystalMat != null) Destroy(_crystalMat);
-        if (_fillMesh != null) Destroy(_fillMesh);
+        if (_groundMat != null) Destroy(_groundMat);
     }
 }

@@ -81,6 +81,11 @@ public class WeaponAura : MonoBehaviour
     // chaque coup. Matériau propre à cette arme, détruit avec elle.
     private Transform _sigil;
     private Material _sigilMaterial;
+    // AJOUTÉ (2026-12-08, refonte d'après l'illustration) - le quad déborde du rayon des dégâts pour la brume extérieure :
+    // diamètre du quad = rayon x 2 x FogExtent, le liseré lumineux reste exactement au rayon des dégâts (_Rim).
+    private const float FogExtent = 1.3f;
+    private static readonly int RimId = Shader.PropertyToID("_Rim");
+    private AuraMistFX _mist;
     private static readonly int PulseId = Shader.PropertyToID("_Pulse");
     private static readonly int ScaleId = Shader.PropertyToID("_Scale");
 
@@ -95,6 +100,8 @@ public class WeaponAura : MonoBehaviour
         meshRenderer.sharedMaterial = _sigilMaterial;
         meshRenderer.sortingOrder = -25;   // sous les gemmes d'XP
         meshRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        _sigilMaterial.SetFloat(RimId, 1f / FogExtent);
+        _mist = AuraMistFX.Create("AuraMist");
         RedrawAuraRing();
     }
 
@@ -104,14 +111,17 @@ public class WeaponAura : MonoBehaviour
         _sigil.SetPositionAndRotation(new Vector3(transform.position.x + _centerOffset.x, _ringGroundY, transform.position.z + _centerOffset.z), Quaternion.identity);
         // taille imposée en monde : le héros n'a pas forcément une échelle de 1
         Vector3 parent = transform.lossyScale;
-        _sigil.localScale = new Vector3(_radius * 2f / Mathf.Max(0.001f, parent.x), 1f, _radius * 2f / Mathf.Max(0.001f, parent.z));
+        _sigil.localScale = new Vector3(_radius * 2f * FogExtent / Mathf.Max(0.001f, parent.x), 1f, _radius * 2f * FogExtent / Mathf.Max(0.001f, parent.z));
+        if (_mist != null) _mist.Place(_sigil.position);
         // l'onde part du centre à chaque coup et atteint le bord un peu avant le suivant
-        _sigilMaterial.SetFloat(PulseId, _tickRate > 0f ? Mathf.Clamp01(_tickTimer / _tickRate * 1.25f) : 0f);
+        // MODIFIÉ (2026-12-08) - une onde lente toutes les 1,6 s (une par coup, 4 par seconde, faisait clignoter le vortex)
+        _sigilMaterial.SetFloat(PulseId, Mathf.Repeat(Time.time / 1.6f, 1f));
     }
 
     private void RedrawAuraRing()
     {
-        if (_sigilMaterial != null) _sigilMaterial.SetFloat(ScaleId, _radius * 2f);
+        if (_sigilMaterial != null) _sigilMaterial.SetFloat(ScaleId, _radius * 2f * FogExtent);
+        if (_mist != null) _mist.SetRadius(_radius);
     }
 
     private void Update()
@@ -220,6 +230,7 @@ public class WeaponAura : MonoBehaviour
     private void OnDestroy()
     {
         if (_sigil != null) Destroy(_sigil.gameObject);
+        if (_mist != null) Destroy(_mist.gameObject);
         if (_sigilMaterial != null) Destroy(_sigilMaterial);
     }
 

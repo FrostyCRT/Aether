@@ -134,8 +134,8 @@ public static class LocTableJA
         { "NIV {0}", "Lv.{0}" }, { "ACQUIS", "習得済み" }, { "NIVEAU MAX", "最大レベル" }, { "Ce talent est actif", "この能力は有効" },
         { "Cette compétence est au maximum", "このスキルは最大レベル" }, { "INDISPONIBLE", "使用不可" }, { "Sélectionnez {0} dans l'onglet Personnages pour acheter", "購入するには「キャラクター」タブで{0}を選択しよう" },
         { "VERROUILLÉ", "ロック中" }, { "Débloquez d'abord les prérequis ci-dessus", "先に上の前提スキルを解放しよう" }, { "OR INSUFFISANT", "ゴールド不足" },
-        { "Il vous manque {0} or", "ゴールドがあと{0}足りない" }, { "ACHETER", "購入" }, { "reste {0}", "残り{0}" }, { "{0} compétences achetables  ·  repère le halo doré", "購入できるスキル：{0}  ·  金色の光が目印" },
-        { "{0} compétence achetable  ·  repère le halo doré", "購入できるスキル：{0}  ·  金色の光が目印" }, { "Cliquez sur un médaillon pour voir ses niveaux et ses prérequis", "メダルをクリックすると、レベルと前提条件を確認できる" },
+        { "Il vous manque {0} or", "ゴールドがあと{0}足りない" }, { "ACHETER", "購入" }, { "reste {0}", "残り{0}" }, { "{0} compétences achetables", "購入できるスキル：{0}" },
+        { "{0} compétence achetable", "購入できるスキル：{0}" }, { "Cliquez sur un médaillon pour voir ses niveaux et ses prérequis", "メダルをクリックすると、レベルと前提条件を確認できる" },
         { "PERSONNAGE ACTIF", "使用中のキャラクター" }, { "COMPÉTENCES", "スキル" },
 
         // ======================================================== Méta-progression (MetaProgressionManager)
@@ -348,5 +348,34 @@ public static class LocTableJA
 
         // ======================================================== Alerte avant l'arrivée d'un boss (2026-12-06) ----
         { "BOSS EN APPROCHE !", "ボス接近中！" }, { "Le boss arrive dans {0} s", "ボス到着まであと{0}秒" },
+
+        // ======================================================== Premier lancement : bienvenue sans choix de langue (2026-12-06) ----
+        { "Aether Storm Survivor est un jeu de survie : affrontez des hordes de monstres, renforcez votre héros et survivez.", "『Aether Storm Survivor』はサバイバルゲームです。モンスターの群れと戦い、ヒーローを強化して生き延びましょう。" },
+
+        // ======================================================== Paramètres : visée manuelle retirée, descriptions raccourcies (2026-12-06) ----
+        { "Pause et retours de combat", "ポーズと戦闘フィードバック" }, { "Taille des nombres de dégâts, infligés comme subis.", "与ダメージと被ダメージの数字の大きさ。" },
+        { "Rappel des touches de jeu, à gauche de l'écran.", "画面左にキーの一覧を表示する。" }, { "Adapte les touches au type de votre clavier", "キー配置をキーボードの種類に合わせる" },
+        { "Ignore les petits mouvements involontaires du stick.", "スティックの意図しないわずかな動きを無視する。" }, { "Fait vibrer la manette lors des moments forts.", "盛り上がる場面でパッドを振動させる。" },
+
+        // ======================================================== Grimoire : fiches des boss (2026-12-07) ----
+        { "Boss n°{0} · arrive à {1} en mode Classique", "ボス{0} · クラシックモードの{1}に到来" }, { "Rapide et agressif, il vous poursuit sans relâche", "素早く攻撃的で、どこまでも追ってきます" },
+        { "Un tireur infatigable qui bondit sur ses proies", "獲物に飛びかかる、疲れ知らずの射手です" }, { "Ancrée dans sa mare, elle contrôle tout le terrain autour d'elle", "池に根を張り、周囲の地面すべてを支配します" },
+        { "Venin", "毒液" }, { "Il crache des salves de projectiles dans toutes les directions", "全方向に弾を連続で吐き出します" }, { "Charge", "突進" },
+        { "Il marque sa trajectoire au sol, puis fonce en ligne droite", "地面に進路を示してから、一直線に突っ込みます" }, { "Morsure", "噛みつき" },
+        { "Il vous mord si vous restez près de sa gueule", "口の近くにいると噛みついてきます" }, { "Spirale", "螺旋" }, { "Il tire sans relâche une double spirale de projectiles", "二重の螺旋弾を絶え間なく撃ちます" },
+        { "Bond", "跳躍" }, { "Il saute sur vous : sa zone d'atterrissage s'affiche au sol", "こちらに飛びかかります。着地地点は地面に表示されます" },
+        { "De près, il cesse de tirer pour vous mordre", "近づくと射撃をやめて噛みついてきます" }, { "Furie", "激昂" }, { "À mi-vie il accélère, puis sa spirale et ses bonds s'enchaînent plus vite", "体力が半分になると速くなり、その後は螺旋と跳躍の間隔が短くなります" },
+        { "Cristaux", "水晶" }, { "Ses cristaux tournent autour d'elle et tirent en rafales", "周囲を回る水晶から連射します" }, { "Frappe", "叩きつけ" },
+        { "Elle s'abat sur une zone marquée au sol", "地面に示した範囲へ叩きつけます" }, { "Onde", "波動" }, { "Une vague de corruption s'étend et vous ralentit", "腐敗の波が広がり、動きを遅くします" },
+        { "Poursuite", "追跡" }, { "Si vous fuyez trop loin, elle vous rejoint : son point d'arrivée s'affiche au sol", "遠くへ逃げすぎると追ってきます。到着地点は地面に表示されます" },
+        { "Écho", "残響" }, { "À mi-vie, elle invoque l'écho du Dragon ou du Cerf", "体力が半分になると、マナドラゴンか古の大鹿の残響を呼び出します" }, { "Implosion", "内爆" },
+        { "À mi-vie, elle peut vous attirer vers elle avant d'exploser", "体力が半分になると、爆発の前にこちらを引き寄せることがあります" }, { "Écartez-vous du couloir de charge dès qu'il s'affiche au sol", "突進の進路が地面に表示されたら、すぐに離れましょう" },
+        { "Sortez du cercle d'atterrissage avant qu'il ne retombe : son bond frappe fort", "落ちてくる前に着地の円から出ましょう。跳躍の威力は高めです" },
+        { "Pendant l'Implosion, le Dash vous empêche d'être attiré", "内爆の間はダッシュ中なら引き寄せられません" }, { "{0} : {1}", "{0}：{1}" },
+        { "Conseil : {0}", "ヒント：{0}" },
+
+        // ======================================================== Progression entre héros : réduction de maître, victoires du milieu, rattrapage d'or (2026-12-07) ----
+        { "Prix réduit de {0} % : {1} a déjà débloqué ce palier dans sa branche", "価格{0}%オフ：{1}が自分の系統でこの段階を解放済み" }, { "{0} et {1}", "{0}と{1}" },
+        { "avec n'importe quel héros", "どのヒーローでも可" }, { "Bonus de rattrapage : +{0} % d'or", "追い上げボーナス：ゴールド +{0}%" }, { "Prix réduit de {0} % : {1} ont déjà débloqué ce palier dans leur branche", "価格{0}%オフ：{1}がそれぞれの系統でこの段階を解放済み" },
     };
 }

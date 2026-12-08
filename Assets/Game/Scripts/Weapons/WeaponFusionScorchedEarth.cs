@@ -49,10 +49,7 @@ public class WeaponFusionScorchedEarth : MonoBehaviour
     [SerializeField] private float _craterDuration = 2.5f;
     [SerializeField] private float _craterSlowMultiplier = 0.55f;
 
-    // MODIFIÉ (2026-10-23, retour utilisateur : "ça ressemble trop à une attaque de boss, rend le plus marron
-    // boueux") - la teinte braise (0.85/0.35/0.08, quasi identique aux télégraphes de boss type BossDeer) remplacée
-    // par un marron boueux repris du matériau "Maron" des flaques de Boue (Assets/Game/Materials/Maron.mat).
-    [SerializeField] private Color _scorchedTint = new Color(0.52f, 0.31f, 0.17f);
+    // SUPPRIMÉ (2026-12-08) - _scorchedTint (teinte marron de la flaque) : le cratère a son propre visuel (ScorchedCraterVFX).
 
     private float _burstDamage;
     private float _craterDps;
@@ -184,10 +181,9 @@ public class WeaponFusionScorchedEarth : MonoBehaviour
 
         // MODIFIÉ (2026-11-28) - plus de cercle de visée (il se lisait comme une zone de danger ennemie) : l'ombre du météore
         // grandit et s'assombrit à mesure qu'il tombe.
-        SpriteRenderer shadow = FXSprites.MakeRenderer(null, "MeteorShadow", FXSprites.Glow(), -29, 0f);
-        shadow.transform.position = new Vector3(targetPos.x, 0.12f, targetPos.z);
-        Destroy(shadow.gameObject, _windupDuration + 3f);   // filet si l'arme disparaît en plein vol
-        MeteorFallRunner meteor = MeteorFallVFX.Spawn(targetPos, _windupDuration, _meteorStartHeight);
+        // MODIFIÉ (2026-12-08, retour utilisateur : « il faut mettre une zone de warning qui montre où ça tombe ») - l'ombre est
+        // remplacée par la marque au sol dessinée par MeteorFallRunner (sceau de feu or-ambré, grammaire joueur).
+        MeteorFallRunner meteor = MeteorFallVFX.Spawn(targetPos, _windupDuration, _meteorStartHeight, _impactRadius);
 
         float t = 0f;
         while (t < _windupDuration)
@@ -207,23 +203,15 @@ public class WeaponFusionScorchedEarth : MonoBehaviour
             {
                 targetPos = targetEnemy.position;
                 targetPos.y = 0f;
-                if (shadow != null) shadow.transform.position = new Vector3(targetPos.x, 0.12f, targetPos.z);
                 if (meteor != null) meteor.UpdateLandPosition(targetPos);
             }
 
             t += Time.deltaTime;
-            if (shadow != null)
-            {
-                float k = Mathf.Clamp01(t / _windupDuration);
-                FXSprites.SetFlat(shadow, _impactRadius * Mathf.Lerp(0.8f, 2.3f, k), 0f);
-                shadow.color = new Color(0.12f, 0.06f, 0.03f, Mathf.Lerp(0.25f, 0.85f, k));
-            }
             yield return null;
         }
 
         if (this == null || !gameObject.activeInHierarchy) yield break; // arme détruite (fusion suivante) pendant le windup
 
-        if (shadow != null) Destroy(shadow.gameObject);
         FireExplosionVFX.Spawn(targetPos, _impactRadius);
         CameraShakeFX.Shake(0.25f); // Trauma "au max", pas additif (CameraShakeFX.Shake) - sans danger même si 3 météores impactent la même frame.
 
@@ -270,10 +258,10 @@ public class WeaponFusionScorchedEarth : MonoBehaviour
         if (zone != null)
         {
             zone.Init(_craterDuration, _impactRadius * 0.85f, _craterSlowMultiplier, craterDps);
-            // Retour utilisateur d'origine (2026-10-05) : sans teinte, cette fusion affichait des flaques en tout
-            // point identiques à la Boue normale - teinte distincte conservée (voir _scorchedTint, marron boueux
-            // depuis le 2026-10-23).
-            zone.SetColorTint(_scorchedTint);
+            // MODIFIÉ (2026-12-08, d'après l'illustration de la carte) - la flaque marron teintée est remplacée par une
+            // terre craquelée à fissures de lave (ScorchedCraterVFX) ; la zone garde ses effets, son disque est caché.
+            zone.HideVisual();
         }
+        ScorchedCraterVFX.Spawn(position, _impactRadius * 0.85f, _craterDuration);
     }
 }

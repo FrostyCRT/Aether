@@ -154,6 +154,22 @@ public class SkillDetailPanel : MonoBehaviour
         SetChip(_chipKind, unique ? Loc.T("TALENT UNIQUE") : Loc.F("NIVEAU {0} / {1}", level, max), maxed ? SkillTreeStyle.Gold : accent);
 
         _description.text = Loc.T(data.description);
+        // AJOUTÉ (2026-12-07, progression entre héros) - réduction de maître du prochain palier : pourquoi il coûte moins cher.
+        if (!maxed && cost > 0)
+        {
+            System.Collections.Generic.List<int> masters = meta.GetMasteryHeroes(nodeId, level + 1);
+            if (masters.Count > 0)
+            {
+                string who = MetaProgressionManager.GetCharacterDisplayName(masters[0]);
+                if (masters.Count > 1) who = Loc.F("{0} et {1}", who, MetaProgressionManager.GetCharacterDisplayName(masters[1]));
+                int pct = Mathf.RoundToInt(meta.GetMasteryDiscount(nodeId, level + 1) * 100f);
+                _description.text += $"\n<size=88%><color=#{SkillTreeStyle.Hex(SkillTreeStyle.Gold)}>"
+                    + (masters.Count > 1
+                        ? Loc.F("Prix réduit de {0} % : {1} ont déjà débloqué ce palier dans leur branche", pct, who)
+                        : Loc.F("Prix réduit de {0} % : {1} a déjà débloqué ce palier dans sa branche", pct, who))
+                    + "</color></size>";
+            }
+        }
 
         // --- paliers ---
         _levelsGroup.SetActive(!unique);
@@ -166,7 +182,8 @@ public class SkillDetailPanel : MonoBehaviour
                 int lvl = i + 1;
                 bool owned = lvl <= level;
                 bool next = lvl == level + 1;
-                int price = next && cost > 0 ? cost : costs[i];
+                // MODIFIÉ (2026-12-07) - prix de chaque palier réduction de maître comprise
+                int price = next && cost > 0 ? cost : meta.GetNodeCostAtLevel(nodeId, lvl);
                 FillLevelRow(_levels[i], lvl, Loc.T(effects[i]), price, owned, next, accent);
             }
         }
@@ -200,7 +217,10 @@ public class SkillDetailPanel : MonoBehaviour
             {
                 met = meta.IsNodeWinRequirementMet(nodeId);
                 what = data.requiredWinTier >= (int)DifficultyTier.Violent ? Loc.T("Victoire en Violent") : Loc.T("Victoire en Modéré");
-                detail = Loc.F("avec {0}", owner.Substring(0, 1) + owner.Substring(1).ToLowerInvariant());
+                // MODIFIÉ (2026-12-07) - victoire en Modéré : n'importe quel héros ; en Violent : le héros de la branche
+                detail = data.requiredWinTier == (int)DifficultyTier.Moderate
+                    ? Loc.T("avec n'importe quel héros")
+                    : Loc.F("avec {0}", owner.Substring(0, 1) + owner.Substring(1).ToLowerInvariant());
             }
             row.text.text = $"{what}  <size=80%><color=#{SkillTreeStyle.Hex(SkillTreeStyle.Muted)}>{detail}</color></size>";
             // AJOUTÉ (2026-11-18) - « Победа на сложности «Умеренный» персонаж: Aether » touchait le bord de la fiche : la ligne rétrécit au besoin

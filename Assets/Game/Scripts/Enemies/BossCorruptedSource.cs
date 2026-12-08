@@ -31,7 +31,9 @@ public class BossCorruptedSource : BossBase
     [Header("Cristaux orbitaux — Pulse")]
     [SerializeField] private GameObject _crystalPrefab;
     [SerializeField] private int _crystalCount = 6;
-    [SerializeField] private float _crystalOrbitRadius = 4f;
+    // MODIFIÉ (2026-12-08) - rayon en MÈTRES DU MONDE : le boss est agrandi x5, l'ancien rayon local (3) les envoyait à 15 m,
+    // loin du lotus et souvent hors écran. Converti en rayon local via l'échelle du boss (CrystalLocalRadius).
+    [SerializeField] private float _crystalOrbitRadius = 7f;
     [SerializeField] private float _crystalOrbitSpeedIdle = 20f;
     [SerializeField] private float _crystalOrbitSpeedCharging = 180f;
     [SerializeField] private float _pulseWindupDuration = 1.2f;
@@ -804,13 +806,14 @@ public class BossCorruptedSource : BossBase
         float speed = _isAttacking ? _crystalOrbitSpeedCharging : _crystalOrbitSpeedIdle;
         _crystalAngle += speed * Time.deltaTime;
         float angleStep = 360f / _crystalCount;
+        float localRadius = _crystalOrbitRadius / Mathf.Max(0.01f, transform.lossyScale.x);
         for (int i = 0; i < _crystals.Length; i++)
         {
             if (_crystals[i] == null) continue;
             float angle = (_crystalAngle + angleStep * i) * Mathf.Deg2Rad;
             _crystals[i].transform.localPosition = new Vector3(
-                Mathf.Cos(angle) * _crystalOrbitRadius, 0f,
-                Mathf.Sin(angle) * _crystalOrbitRadius);
+                Mathf.Cos(angle) * localRadius, 0f,
+                Mathf.Sin(angle) * localRadius);
         }
     }
 

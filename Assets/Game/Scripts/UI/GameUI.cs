@@ -505,11 +505,27 @@ public class GameUI : MonoBehaviour
         }
     }
 
+    // AJOUTÉ (2026-12-06, retour utilisateur : « Éliminations a un outline plus fort que celui d'en bas ») - même contour 0,2
+    // pour les deux, mais un contour TMP est une fraction de la taille du texte : à 31 pt contre 38 pt, le défi avait un
+    // contour ~20 % plus fin à l'écran. Sa largeur est mise à l'échelle pour égaler, en pixels, celui d'Éliminations.
+    // fontMaterial = copie propre à ce texte (jamais le matériau partagé de la police) ; on règle le matériau, pas outlineWidth
+    // (plante si le texte est inactif).
+    private bool _challengeOutlineMatched;
+    private void MatchChallengeOutline()
+    {
+        if (_challengeOutlineMatched || _killCountText == null || _challengeText.fontSize <= 0f) return;
+        Material kill = _killCountText.fontSharedMaterial, mine = _challengeText.fontMaterial;
+        if (kill == null || mine == null) return;
+        _challengeOutlineMatched = true;
+        mine.SetFloat(ShaderUtilities.ID_OutlineWidth, kill.GetFloat(ShaderUtilities.ID_OutlineWidth) * _killCountText.fontSize / _challengeText.fontSize);
+    }
+
     public void UpdateChallengeDisplay(string challengeName, string progressText, bool failed)
     {
         _challengeShownByGame = true;
         if (_challengeGroup != null) _challengeGroup.SetActive(GameSettings.GetBool(GameSettings.ShowChallenge));
         if (_challengeText == null) return;
+        MatchChallengeOutline();
 
         if (failed)
         {
@@ -555,8 +571,10 @@ public class GameUI : MonoBehaviour
                     ? ChallengeManager.FormatRewardGold(ChallengeManager.Instance.GetCurrentRewardGold())
                     : "";
                 // MODIFIÉ (2026-11-11) - mot de la difficulté mis en valeur (DifficultyStyle : couleur vive, contour de sa teinte)
+                // MODIFIÉ (2026-12-06, retour utilisateur : couleurs « trop flashy et pas assez visibles ») - variante SOBRE, comme
+                // le menu Pause : teinte plus profonde, contour sombre, sans lueur colorée qui bavait sur le parchemin.
                 introTitle = Loc.F("{0} : Niv. {1}", challengeName,
-                    DifficultyStyle.Wrap(_challengeText != null ? _challengeText.font : null, def.difficulty, GetDifficultyLabel(def.difficulty)));
+                    DifficultyStyle.Wrap(_challengeText != null ? _challengeText.font : null, def.difficulty, GetDifficultyLabel(def.difficulty), sober: true));
                 // MODIFIÉ (2026-10-16, retour utilisateur : "il y a de la place, [...] pour comprendre exactement
                 // ce qu'il faut faire") - LongDescription (phrase complète) au lieu de Description (version
                 // courte à 35 car. pensée pour l'espace réduit du menu Pause, voir PauseMenuUI.PullChallengeInfo).

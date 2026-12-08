@@ -318,8 +318,10 @@ public class GameManager : MonoBehaviour
         }
 
         // la page Paramètres (ouverte depuis le menu pause) garde la touche Pause pour se refermer
+        // MODIFIÉ (2026-12-07, retour utilisateur : « pouvoir appuyer sur Échap lors de la partie d'entraînement même si on est dans
+        // une phase du tuto ») - en partie d'entraînement, une fenêtre du didacticiel n'empêche plus d'ouvrir le menu pause.
         if (GameInput.Down(GameAction.Pause) && !SettingsPage.InGameOpen && SettingsPage.ClosedFrame != Time.frameCount
-            && !TutorialOverlay.IsShowing
+            && (!TutorialOverlay.IsShowing || Tutorial.PracticeActive)
             && !QuitConfirm.IsOpen && QuitConfirm.ClosedFrame != Time.frameCount)
         {
             // CORRIGÉ (2026-12-06, audit) - IsChoosing au lieu de IsWaitingForChoice : Échap pendant la courte pause entre deux
@@ -331,8 +333,9 @@ public class GameManager : MonoBehaviour
         // AJOUTÉ (2026-10-28, session manette) - B (Rond) = retour dans le menu pause : referme la confirmation
         // d'abandon si elle est ouverte (le menu pause revient, voir AbandonConfirmReturnToPause), sinon reprend la
         // partie. Pas pendant les Paramètres ni la fenêtre Quitter, qui gèrent leur propre B.
-        else if (IsPaused && GameInput.PadBackDown() && !SettingsPage.InGameOpen && SettingsPage.ClosedFrame != Time.frameCount
-                 && !TutorialOverlay.IsShowing
+        else if ((Tutorial.PracticeActive ? _practiceMenuOpen : IsPaused) && GameInput.PadBackDown()
+                 && !SettingsPage.InGameOpen && SettingsPage.ClosedFrame != Time.frameCount
+                 && (!TutorialOverlay.IsShowing || Tutorial.PracticeActive)
                  && !QuitConfirm.IsOpen && QuitConfirm.ClosedFrame != Time.frameCount
                  && !(LevelUpManager.Instance != null && LevelUpManager.Instance.IsChoosing))
         {
@@ -355,8 +358,48 @@ public class GameManager : MonoBehaviour
 
     private int _survivalGoldMinutesPaid;
 
+    // AJOUTÉ (2026-12-07) - menu pause de la partie d'entraînement. Le didacticiel met lui-même le jeu en pause (fenêtres à lire) :
+    // ouvrir le menu par-dessus mémorise cet état (pause, vitesse du temps) et le referme à l'identique, sans relancer le jeu
+    // sous une fenêtre du didacticiel. Pendant que le menu est ouvert, les demandes du didacticiel (SetPausedFlag, SetRunTimeScale)
+    // sont mises de côté et appliquées à la fermeture.
+    private bool _practiceMenuOpen, _practicePausedBefore;
+    private float _practiceScaleBefore = 1f;
+    public bool PracticeMenuOpen => _practiceMenuOpen;
+
+    private void OpenPracticeMenu()
+    {
+        _practiceMenuOpen = true;
+        _practicePausedBefore = IsPaused;
+        _practiceScaleBefore = Time.timeScale;
+        IsPaused = true;
+        Time.timeScale = 0f;
+        GameUI.Instance.SetHUDVisible(false);
+        GameUI.Instance.ShowPausePanel(true);
+    }
+
+    private void ClosePracticeMenu()
+    {
+        _practiceMenuOpen = false;
+        IsPaused = _practicePausedBefore;
+        Time.timeScale = _practicePausedBefore ? 0f : (_practiceScaleBefore > 0f ? _practiceScaleBefore : 1f);
+        GameUI.Instance.SetHUDVisible(true);
+        GameUI.Instance.ShowPausePanel(false);
+    }
+
+    // Vitesse du temps voulue par le didacticiel : appliquée tout de suite, ou à la fermeture du menu pause s'il est ouvert.
+    public void SetRunTimeScale(float scale)
+    {
+        if (_practiceMenuOpen) _practiceScaleBefore = scale;
+        else Time.timeScale = scale;
+    }
+
     public void TogglePause()
     {
+        if (Tutorial.PracticeActive)
+        {
+            if (_practiceMenuOpen) ClosePracticeMenu(); else OpenPracticeMenu();
+            return;
+        }
         IsPaused = !IsPaused;
         Time.timeScale = IsPaused ? 0f : 1f;
         GameUI.Instance.SetHUDVisible(!IsPaused);
@@ -365,6 +408,7 @@ public class GameManager : MonoBehaviour
 
     public void ResumePause()
     {
+        if (_practiceMenuOpen) { ClosePracticeMenu(); return; }
         IsPaused = false;
         Time.timeScale = 1f;
         GameUI.Instance.SetHUDVisible(true);
@@ -373,6 +417,7 @@ public class GameManager : MonoBehaviour
 
     public void SetPausedFlag(bool paused)
     {
+        if (_practiceMenuOpen) { _practicePausedBefore = paused; return; }
         IsPaused = paused;
     }
 

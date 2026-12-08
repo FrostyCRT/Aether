@@ -31,6 +31,10 @@ public class MenuBackgroundController : MonoBehaviour
     // AJOUTÉ (2026-11-16, didacticiel) - décor SANS personnage (MenuBackground.png, jour) : montré au tout premier lancement tant
     // que le héros n'est pas choisi, et à chaque entrée dans la scène du menu avant que le héros n'arrive en fondu.
     [SerializeField] private Sprite _empty;
+    // AJOUTÉ (2026-12-06, retour utilisateur : en revenant au menu, le fond passait du crépuscule à la nuit / au jour) - un
+    // décor vide PAR HEURE (jour, crépuscule, nuit), commun aux 3 héros : les 9 fonds sont ce décor + le héros détouré, donc
+    // l'entrée dans le menu ne montre plus que l'arrivée du héros. _empty ne sert plus que de secours.
+    [SerializeField] private Sprite[] _emptyByTier = new Sprite[3];
     [SerializeField] private Shader _windShader;
     [SerializeField] private float _fadeSeconds = 0.9f;
     [Tooltip("Part du rognage vertical retirée EN BAS (0 = on garde tout le bas de l'image, 1 = tout le haut).")]
@@ -163,7 +167,7 @@ public class MenuBackgroundController : MonoBehaviour
             // MODIFIÉ (2026-11-16, retour utilisateur : « lancer cette animation à chaque fois qu'on revient dans la scène menu,
             // la fondue du personnage qui arrive ») - on entre sur le décor vide, puis le héros apparaît en fondu par-dessus.
             int key = WantedKey();
-            int firstKey = _empty != null ? EmptyKey : key;
+            int firstKey = HasEmpty ? EmptyKeyFor(Tier) : key;
             if (firstKey != key) _entryUntil = Time.unscaledTime + 0.45f;
             int slot = Assign(firstKey);
             for (int i = 0; i < SlotCount; i++) { _alpha[i] = i == slot ? 1f : 0f; SetLayerAlpha(i, _alpha[i]); }
@@ -178,15 +182,25 @@ public class MenuBackgroundController : MonoBehaviour
         return meta != null ? Mathf.Clamp(meta.GetSelectedCharacterIndex(), 0, 2) : 0;
     }
 
-    private const int EmptyKey = 9;   // « pas de personnage » : après les 9 fonds (3 personnages x 3 difficultés)
+    // « pas de personnage » : après les 9 fonds (3 personnages x 3 difficultés), 9 + difficulté
+    private const int EmptyKey = 9;
+    private static int EmptyKeyFor(int tier) => EmptyKey + tier;
+    private static bool IsEmpty(int key) => key >= EmptyKey;
+    private static int Tier => Mathf.Clamp((int)DifficultyTiers.Current, 0, 2);
+    private bool HasEmpty => _empty != null || (_emptyByTier != null && _emptyByTier.Length > 0 && _emptyByTier[0] != null);
     private float _entryUntil;
 
     // Didacticiel : tant que le héros n'est pas choisi, le décor est vide.
-    private int WantedKey() => (Tutorial.NoHeroYet && _empty != null) ? EmptyKey : SelectedIndex() * 3 + Mathf.Clamp((int)DifficultyTiers.Current, 0, 2);
+    private int WantedKey() => (Tutorial.NoHeroYet && HasEmpty) ? EmptyKeyFor(Tier) : SelectedIndex() * 3 + Tier;
 
     private Sprite SpriteFor(int key)
     {
-        if (key == EmptyKey) return _empty;
+        if (IsEmpty(key))
+        {
+            int t = key - EmptyKey;
+            Sprite e = _emptyByTier != null && t < _emptyByTier.Length ? _emptyByTier[t] : null;
+            return e != null ? e : _empty;
+        }
         int c = key / 3, tier = key % 3;
         Sprite[] set = tier == 0 ? _day : tier == 1 ? _dusk : _night;
         Sprite s = set != null && c < set.Length ? set[c] : null;
@@ -232,7 +246,7 @@ public class MenuBackgroundController : MonoBehaviour
 
         // ---- fond du personnage et de la difficulté : le nouveau apparaît en fondu PAR-DESSUS l'ancien ----
         int wanted = WantedKey();
-        if (Time.unscaledTime < _entryUntil && _currentKey == EmptyKey && wanted != EmptyKey) wanted = EmptyKey;   // court temps sur le décor vide
+        if (Time.unscaledTime < _entryUntil && IsEmpty(_currentKey) && !IsEmpty(wanted)) wanted = EmptyKeyFor(Tier);   // court temps sur le décor vide
         int top = -1;
         for (int i = 0; i < SlotCount; i++) if (_slotKey[i] == wanted && _slots[i] != null) top = i;
         if (wanted != _currentKey || top < 0)

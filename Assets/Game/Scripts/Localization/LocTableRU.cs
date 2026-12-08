@@ -155,8 +155,8 @@ public static class LocTableRU
         { "INDISPONIBLE", "НЕДОСТУПНО" }, { "Sélectionnez {0} dans l'onglet Personnages pour acheter", "Выбери {0} во вкладке «Персонажи», чтобы купить" },
         { "VERROUILLÉ", "ЗАБЛОКИРОВАНО" }, { "Débloquez d'abord les prérequis ci-dessus", "Сначала открой навыки, указанные выше" },
         { "OR INSUFFISANT", "НЕ ХВАТАЕТ ЗОЛОТА" }, { "Il vous manque {0} or", "Не хватает {0} золота" }, { "ACHETER", "КУПИТЬ" },
-        { "reste {0}", "останется {0}" }, { "{0} compétences achetables  ·  repère le halo doré", "Можно купить: {0}  ·  ищи золотое сияние" },
-        { "{0} compétence achetable  ·  repère le halo doré", "Можно купить: {0}  ·  ищи золотое сияние" }, { "Cliquez sur un médaillon pour voir ses niveaux et ses prérequis", "Нажми на медальон, чтобы увидеть его уровни и требования" },
+        { "reste {0}", "останется {0}" }, { "{0} compétences achetables", "Можно купить: {0}" }, { "{0} compétence achetable", "Можно купить: {0}" },
+        { "Cliquez sur un médaillon pour voir ses niveaux et ses prérequis", "Нажми на медальон, чтобы увидеть его уровни и требования" },
         { "PERSONNAGE ACTIF", "АКТИВНЫЙ ПЕРСОНАЖ" }, { "COMPÉTENCES", "НАВЫКИ" },
 
         // ======================================================== Méta-progression (MetaProgressionManager)
@@ -398,6 +398,40 @@ public static class LocTableRU
 
         // ======================================================== Alerte avant l'arrivée d'un boss (2026-12-06) ----
         { "BOSS EN APPROCHE !", "БОСС ПРИБЛИЖАЕТСЯ!" }, { "Le boss arrive dans {0} s", "Босс появится через {0} с" },
+
+        // ======================================================== Premier lancement : bienvenue sans choix de langue (2026-12-06) ----
+        { "Aether Storm Survivor est un jeu de survie : affrontez des hordes de monstres, renforcez votre héros et survivez.", "Aether Storm Survivor — игра на выживание: сражайтесь с ордами монстров, усиливайте героя и выживайте." },
+
+        // ======================================================== Paramètres : visée manuelle retirée, descriptions raccourcies (2026-12-06) ----
+        { "Pause et retours de combat", "Пауза и отклик в бою" }, { "Taille des nombres de dégâts, infligés comme subis.", "Размер чисел урона — нанесённого и полученного." },
+        { "Rappel des touches de jeu, à gauche de l'écran.", "Подсказка по клавишам в левой части экрана." }, { "Adapte les touches au type de votre clavier", "Подстраивает клавиши под тип клавиатуры" },
+        { "Ignore les petits mouvements involontaires du stick.", "Игнорирует мелкие случайные движения стика." }, { "Fait vibrer la manette lors des moments forts.", "Геймпад вибрирует в напряжённые моменты." },
+
+        // ======================================================== Grimoire : fiches des boss (2026-12-07) ----
+        { "Boss n°{0} · arrive à {1} en mode Classique", "Босс №{0} · появляется на {1} в классическом режиме" }, { "Rapide et agressif, il vous poursuit sans relâche", "Быстрый и агрессивный, он неустанно преследует тебя" },
+        { "Un tireur infatigable qui bondit sur ses proies", "Неутомимый стрелок, который бросается на добычу" }, { "Ancrée dans sa mare, elle contrôle tout le terrain autour d'elle", "Укоренившись в своём пруду, он держит под контролем всю землю вокруг" },
+        { "Venin", "Яд" }, { "Il crache des salves de projectiles dans toutes les directions", "Выпускает очереди снарядов во все стороны" },
+        { "Charge", "Таран" }, { "Il marque sa trajectoire au sol, puis fonce en ligne droite", "Отмечает свой путь на земле, затем несётся по прямой" },
+        { "Morsure", "Укус" }, { "Il vous mord si vous restez près de sa gueule", "Кусает тебя, если ты держишься рядом с его пастью" },
+        { "Spirale", "Спираль" }, { "Il tire sans relâche une double spirale de projectiles", "Без устали выпускает двойную спираль снарядов" },
+        { "Bond", "Прыжок" }, { "Il saute sur vous : sa zone d'atterrissage s'affiche au sol", "Прыгает на тебя: место приземления видно на земле" },
+        { "De près, il cesse de tirer pour vous mordre", "Вблизи перестаёт стрелять, чтобы укусить тебя" }, { "Furie", "Ярость" },
+        { "À mi-vie il accélère, puis sa spirale et ses bonds s'enchaînent plus vite", "На половине здоровья ускоряется, затем спираль и прыжки следуют всё чаще" },
+        { "Cristaux", "Кристаллы" }, { "Ses cristaux tournent autour d'elle et tirent en rafales", "Его кристаллы вращаются вокруг него и стреляют очередями" },
+        { "Frappe", "Удар" }, { "Elle s'abat sur une zone marquée au sol", "Обрушивается на отмеченную на земле зону" },
+        { "Onde", "Волна" }, { "Une vague de corruption s'étend et vous ralentit", "Волна порчи расходится и замедляет тебя" },
+        { "Poursuite", "Погоня" }, { "Si vous fuyez trop loin, elle vous rejoint : son point d'arrivée s'affiche au sol", "Если убежишь слишком далеко, он настигнет тебя: точка прибытия видна на земле" },
+        { "Écho", "Эхо" }, { "À mi-vie, elle invoque l'écho du Dragon ou du Cerf", "На половине здоровья призывает эхо Дракона или Оленя" },
+        { "Implosion", "Имплозия" }, { "À mi-vie, elle peut vous attirer vers elle avant d'exploser", "На половине здоровья может притянуть тебя к себе перед взрывом" },
+        { "Écartez-vous du couloir de charge dès qu'il s'affiche au sol", "Уходи с линии тарана, как только она появится на земле" },
+        { "Sortez du cercle d'atterrissage avant qu'il ne retombe : son bond frappe fort", "Выйди из круга приземления, пока он не упал: его прыжок бьёт сильно" },
+        { "Pendant l'Implosion, le Dash vous empêche d'être attiré", "Во время Имплозии Рывок не даёт себя притянуть" },
+        { "{0} : {1}", "{0}: {1}" }, { "Conseil : {0}", "Совет: {0}" },
+
+        // ======================================================== Progression entre héros : réduction de maître, victoires du milieu, rattrapage d'or (2026-12-07) ----
+        { "Prix réduit de {0} % : {1} a déjà débloqué ce palier dans sa branche", "Цена ниже на {0}%: этот уровень уже открыт в ветви героя {1}" },
+        { "{0} et {1}", "{0} и {1}" }, { "avec n'importe quel héros", "персонаж: любой" }, { "Bonus de rattrapage : +{0} % d'or", "Бонус за отставание: +{0}% золота" },
+        { "Prix réduit de {0} % : {1} ont déjà débloqué ce palier dans leur branche", "Цена ниже на {0}%: этот уровень уже открыт в ветвях героев {1}" },
 
         // ======================================================== Formes propres à cette langue
         { "victoires#few", "победы" },

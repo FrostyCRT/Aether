@@ -58,6 +58,79 @@ Ancien état : dernier commit `9aba757` du 2026-11-18 (« Polish »). Le journal
 
 ## Journal des sessions (du plus récent au plus ancien)
 
+### 2026-12-08 — Visuels fidèles aux illustrations : Aura de mana, Couronne Prismatique, Pluie de Météores ; cristaux du boss 3
+- Aura de mana : `AuraSigil.shader` réécrit (tourbillon aquarelle jade, traits, spirales, bord lumineux au rayon de dégâts,
+  brume au-delà, paillettes or) ; `AuraMistFX.cs` (volutes + poussières dorées). Quad = rayon x1,3 (brume). Testé niv. 1-3.
+- Couronne Prismatique (ManaVortex) : anneau tressé jade `ManaCrown.shader` + cristaux émeraude PaintedCrystal couchés dans
+  le sens du flux ; la zone est maintenant un CERCLE (avant : hexagone) -> ~+21 % de surface, +5 % de bord. Lasers gardés.
+- Pluie de Météores (ScorchedEarth) : cratère `ScorchedCrater.shader` (plaques de pierre grises, fissures de lave orange
+  doré qui refroidissent, bord de suie) + `ScorchedCraterVFX.cs` (fumée sombre, braises) ; le disque de boue est caché
+  (HideVisual). Orange gardé (comme l'illustration) : pas de disque/anneau rouge, la pierre domine. Testé en partie réelle.
+- Pluie de Météores, suite (retours : « on ne voit pas la météorite tombée », puis « bien plus reconnaissable d'une boule
+  de feu dans la fantasy » + « une zone de warning qui montre où ça tombe ») : l'ancienne chute (sprites bruns tombant à la
+  verticale) est remplacée par une BOULE DE FEU (shader `Fireball` sur un quad face caméra : tête blanc-jaune, flammes
+  orange animées, queue orientée à l'opposé du mouvement à l'écran) qui arrive EN BIAIS du haut-gauche, + traînée de feu,
+  fumée, braises (`MeteorFallVFX.cs`). Marque au sol `MeteorMark` = SCEAU DE FEU or-ambré : 18 flammes séparées pointées
+  vers l'extérieur au rayon d'impact (pas d'anneau lisse), runes qui s'allument, étoile centrale, sol roussi ; remplace
+  l'ombre (retirée de WeaponFusionScorchedEarth). Pas de rouge. Essai intermédiaire « rocher 3D » abandonné et supprimé.
+- Retouches après test de l'utilisateur (météorite validée) : cratère plus SOMBRE (pierre 0,43/0,19, lave moins vive,
+  halo réduit) ; Aura ADOUCIE (voile, brume, traits et volutes moins opaques : boue et projectiles visibles dessous) ;
+  Couronne Prismatique : l'intérieur n'est plus vide (voile jade aquarelle qui tourne, arcs de tourbillon, poussières,
+  même langage que l'aura, opacité basse).
+- Boss 3, cristaux en orbite : DÉFAUT = le boss est agrandi x5, le rayon local 3 les envoyait à 15 m (loin du lotus,
+  souvent hors écran) -> `_crystalOrbitRadius` = 7 m DU MONDE, converti par l'échelle (BossCorruptedSource). Nouveau
+  modèle `Blender/build_boss3_crystal.py` -> `Boss3/SM_SourceCrystal.fbx` (cristal biterminé + couronne de 9 prismes +
+  6 éclats, cœurs lumineux), même style que le cœur du lotus ; OrbitalCrystal : inclinaison 18°, échelle 1,2, plus haut.
+  Les salves de Pulsation partent des cristaux, donc de 7 m au lieu de 15 m (plus proches du boss).
+
+### 2026-12-07 — Grimoire des boss, Échap pendant l'entraînement
+- **Grimoire, fiches des boss** (GrimoireUI) : en-tête « Boss n°X · arrive à MM:SS en mode Classique » + résumé, puis une liste
+  d'attaques (nom en or, retrait suspendu, TMP séparé `_detailAttacks` sous l'icône) et un conseil en italique lavande. Contenu
+  vérifié dans le code des boss (Dragon : Venin/Charge/Morsure ; Cerf : Spirale/Bond/Morsure/Furie ; Source : Cristaux/Frappe/
+  Onde/Poursuite/Écho/Implosion). 34 clés (ids 800-833), 11 langues ; vérifié en FR, DE, JA. Anciennes clés du 05/12 inutilisées.
+- **Arbre de compétences partagé : fait puis ANNULÉ le jour même**. L'utilisateur l'a refusé : « les branches sont faites par
+  personnages [...] la Réputation a été créée justement pour régler ce problème ». À la place, il a choisi 3 aides qui
+  gardent les branches séparées (MetaProgressionManager, section « PROGRESSION ENTRE HÉROS ») :
+  1. **Réduction de maître** : -25 % sur un palier déjà atteint au même endroit de sa branche par un autre héros
+     (-50 % si les deux autres l'ont). Correspondance des emplacements : `BranchSlots`. Un nœud unique n'est réduit que si
+     le nœud à paliers équivalent est complet. Prix arrondi à la dizaine. La fiche affiche une ligne dorée « Réduction de
+     maître −25 % : déjà acquis au même endroit par Kael » et les prix réduits de chaque palier.
+     Renommé le même jour (l'utilisateur trouvait « maître » bizarre) : « Prix réduit de 25 % : Kael a déjà débloqué ce
+     palier dans sa branche » (pluriel : « Kael et Lyra ont déjà… dans leur branche », clé 838).
+  2. **Victoires du milieu partagées** : la condition « victoire en Modéré » accepte n'importe quel héros. Le sommet garde
+     « victoire en Violent avec ce héros ».
+  3. **Rattrapage d'or** : +50 % x min(1, retard / 100 000 or investis) pour le héros dont la branche est moins avancée.
+     Appliqué dans AddRunGold, comme le palier de difficulté (pas sur la prime du défi, pas en entraînement). Affiché en
+     doré à droite de « PARCOURS » sur la page Personnages.
+  4 clés (834-837), 11 langues. Testé en Play :
+  - Concentration 1 500 → 1 120 grâce à Vitalité 3 de Kael ;
+  - Impulsion Nova 25 000 → 18 750 ;
+  - Aether +26 % d'or par minute (300 → 378) ;
+  - fiche et page Personnages vérifiées.
+  Défi Fortune adapté le même jour, à la demande de l'utilisateur : l'objectif est multiplié par (1 + rattrapage du héros
+  joué), arrondi à la centaine (`ChallengeManager.FortuneGoldGoal`). Testé : Aether à +26 % doit gagner
+  12 600 / 18 900 / 25 200 or au lieu de 10 000 / 15 000 / 20 000.
+- Arbre : le bandeau du haut dit seulement « X compétences achetables » (« · repère le halo doré » retiré, terme peu employé ;
+  mêmes clés 335-336, 11 langues).
+- Bouton DEBUG « Réinitialiser » de l'arbre : en plus de remettre l'arbre à zéro avec 1 000 000 d'or, il ouvre TOUS les
+  nœuds. L'indicateur `SaveData.debugTreeAllOpen` fait ignorer les conditions de victoire ; ce ne sont pas de fausses
+  victoires, donc les primes et les paliers débloqués restent intacts. Il débloque aussi Kael et Lyra. Le tout est sous
+  `#if UNITY_EDITOR || DEVELOPMENT_BUILD` (sans effet en version publique, où le bouton est caché par DevOnly). Testé : le
+  Clone spectral s'achète sans victoire en Violent.
+- Arbre : la fiche d'une compétence passait derrière le bandeau du haut (« Cliquez sur un médaillon... »). Corrigé dans
+  `SkillTreeUI.OnNodeClicked` : `_detailPanel.SetAsLastSibling()` à chaque ouverture, donc la fiche passe aussi devant la
+  pastille d'or et le bouton Reset. Fait dans le code et pas dans la scène, car MainMenu avait des modifications non
+  enregistrées d'origine inconnue.
+- Textes : plus de Justifié automatique (`TextBalancer.JustifyEnabled = false`), tout est aligné à gauche.
+  L'utilisateur ne comprenait pas pourquoi certaines descriptions étaient justifiées et d'autres non (la règle du
+  2026-10-26 justifiait seulement à partir de 3 lignes, donc le résultat changeait selon le texte et la langue) ; il a
+  choisi ma recommandation. L'équilibrage des textes centrés et les espaces insécables restent actifs.
+- **Échap pendant la partie d'entraînement** : une fenêtre du didacticiel n'empêche plus le menu pause (`GameManager`
+  OpenPracticeMenu/ClosePracticeMenu : la pause et la vitesse du temps d'avant sont mémorisées et rendues à la fermeture ; les
+  demandes du didacticiel pendant le menu sont différées par SetPausedFlag/SetRunTimeScale). La fenêtre du didacticiel se cache
+  sous le menu et ne réagit plus à Entrée. Pendant le choix d'une carte, Échap reste sans effet (comme en partie normale).
+  Testé en Play : menu ouvert sur « Déplacement », Reprendre = fenêtre revenue, jeu toujours figé pour la lecture.
+
 ### 2026-12-04 — Diorama abandonné : logo + bloc de lancement unique sur l'Accueil
 - Raison : le fond de l'Accueil change déjà d'heure selon le palier (MenuBackgroundController, jour/crépuscule/nuit × 3 héros) ; le diorama faisait double emploi et cachait la cour. Un essai d'emblème peint + multiplicateurs a été refusé (« pas dans la DA »).
 - Logo « Logo Aether » (déjà dans MainMenu, désactivé) réactivé en haut au centre : il occupe le ciel vide de l'illustration.
@@ -66,6 +139,76 @@ Ancien état : dernier commit `9aba757` du 2026-11-18 (« Polish »). Le journal
 - 2026-12-05 (suite) : bouton Jouer = plaque de parchemin des onglets (Parchemin-removebg-preview, bordures 9 tranches 72/46 posées à l'import, sans effet sur les onglets en Simple) + `PlayButtonFX` (halo doré qui respire, grossissement au survol / sélection manette, halo éteint si bloqué), branché par HomeCommandPanelFX (`_parchment`). HomeCommandPanel à y +30, Jouer 470×104 centré entre le bas de la pastille et le bas de l'écran (41 px de chaque côté).
 - 2026-12-05 (lot de retours) : didacticiel = texte pleine largeur (`TextBalancer.KeepFullWidth` dans TutorialOverlay, hauteur adaptée par le ContentSizeFitter) ; plus aucun « ; » dans les textes ; rose des pierres runiques adouci (RuneGlow 1.3/0.56/0.66, traînée 1/0.72/0.78 -> 0.94/0.6/0.7, brume et paillettes du prefab OrbitalProjectile sans mauve) ; zone de l'Ultime qui suit le héros (CrystalSystem.UltCenter/Follow) ; légende « Pierres runiques » (HudKeyLegend + touches 62/63) ; orbe de cristal décrit comme « orbe de cristal qui rebondit sans arrêt… » (364/404/406 + SO_Upgrade_BouncingOrb) ; musique baissée (SetPauseDuck) sur Victoire / Game Over ; textes à la 2e personne : réécriture complète ANNULÉE à la demande de l'utilisateur (« ça ne va pas », on adaptera phrase par phrase) — seuls restent « Pierres runiques », la description de l'orbe de cristal et le « ; » de la clé 715 remplacé par une virgule (+ ES/PT 317) ; plus aucun rebond au clic (ButtonHoverFX.PressDip false, CloseButtonHover, PlayButtonFX, GameModeSelector, ReputationUI.PunchPill).
 - 2026-12-05 (lot 11) : (1) arbre : halo « en cours » d'un personnage non sélectionné atténué (0,15 fixe au lieu de 0,48 pulsé), SkillNode.UpdateGlow. (2) Grimoire : fiche d'une fusion = « : description » dans toutes les langues (pas de LevelUpManager au menu, les 2 sorts d'origine introuvables) -> FusionSourcesLabel(pool) avec la liste du Grimoire + deux-points selon la langue (FR insécable, ZH/JA pleine chasse). Vérifié en FR/EN/DE/JA/KO. Audit des 5 onglets du menu dans les 11 langues : aucun texte resté en français (hors noms propres).
+- 2026-12-06 — PARAMÈTRES (demande utilisateur) : Volume général par défaut 50 % (GameSettings, s'ajoute au gain global
+  x0,6 ; ne change pas une sauvegarde existante, seulement nouvelle partie / « Réinitialiser ») ; barres d'ajustement du
+  prefab SettingsPanel agrandies (barre 10->14 px, poignée 30->38, zone de clic invisible de 48 px de haut sur le Slider) ;
+  défaut gris corrigé : la zone de remplissage était rentrée de 10 px (bout gris arrondi visible à gauche), elle couvre
+  maintenant toute la barre. Testé en jeu : 0 % et 100 % propres, clic accepté à ±18 px du centre de la barre.
+- 2026-12-06 — MENU PAUSE, mot de difficulté (retour utilisateur : « bizarrement fait, plus simple et plus lisible ») : même
+  police et taille que le texte, couleur seule (DifficultyStyle.Plain, choisies en jeu sur le fond gris du menu ; 2e retour « trop doux, insiste » :
+  saturées, puis « trop flash » : entre-deux #86E070 / #FFC940 / #FF8466, sans gras ; 2026-12-07 : + petite ombre portée sombre sous le mot, matériau underlay — contour testé et écarté, il salissait les lettres) ; WrapInFont supprimé. L'annonce de début de partie garde Wrap (variante sobre).
+- 2026-12-06 — LISTE DE RÉGLAGES (demande utilisateur), testée en jeu : volume global x0,6 (SettingsApplier.GlobalGain) ;
+  tir manuel retiré (WeaponBase toujours en visée auto, réglage « Visée », AimReticle, GameInput.Aim/PadAimDirection
+  supprimés ; clés de traduction « Visée » laissées inutilisées) ; descriptions des Paramètres revues + 6 traductions
+  (Légende des touches, Disposition du clavier, Zone morte, Vibrations, Taille des nombres « infligés comme subis ») ;
+  bug TMP corrigé : textes auto-size hors écran à l'ouverture jamais dessinés (titres pierres runiques) -> ForceMeshUpdate
+  dans SettingsPage.ShowCategory ; 1er lancement -> onglet Langue ; didacticiel : « Passer » masqué s'il n'y a qu'une
+  étape (sauf libellé dédié) ; annonce du défi : mot de difficulté en variante SOBRE (comme la Pause, sans lueur).
+- 2026-12-06 — PREMIER LANCEMENT (demande utilisateur) : au tout 1er lancement (aucun héros choisi), la page Paramètres
+  s'ouvre seule EN PLEIN ÉCRAN, sans la barre d'onglets du menu ni le bouton œil (MenuTutorial.FirstLaunchSettings,
+  SettingsPage.EnterFirstLaunch) : « BIENVENUE » doré au-dessus du titre, « Quitter le jeu » devient le bouton doré
+  « Commencer » -> Accueil (décor sans personnage) + visite guidée. La bienvenue de la visite ne redemande plus la langue
+  dans ce cas (nouvelle clé 793 = 1re phrase de la 730, dans les 11 langues), carte centrée. « Revoir le didacticiel »
+  (bouton ?) inchangé. LB/RB bloqués sur cet écran. Testé (joueur neuf simulé, save remise à l'identique) : FR + EN,
+  bouton qui reprend « Quitter le jeu » ensuite, console vide.
+- 2026-12-06 — DIDACTICIEL, cartes de l'entraînement : le tirage forçait la Boule de feu (exclusive à Aether) -> 2 cartes
+  seulement avec Kael ou Lyra. GameTutorial.ExclusiveSpell : Aura pour Kael, Dagues pour Lyra. Testé : 3 cartes pour
+  les deux.
+- 2026-12-06 — PAGE PERSONNAGES, flèches (demande utilisateur, « pour bien montrer l'ordre des personnages ») : plus de
+  bouclage ; flèche gauche grisée et inactive sur Aether, droite sur Lyra (même gris que le carrousel de difficulté).
+  Les flèches ne se désactivent plus pendant le glissement (clics déjà ignorés) : pas de clignotement gris. Testé :
+  Kael (2 actives) -> Lyra (droite grisée, clic ignoré) -> Kael -> Aether (gauche grisée) ; console vide.
+- 2026-12-06 — FONDS DE L'ACCUEIL REFAITS (méthode de l'utilisateur : « même background pour le fond sans les
+  personnages et leur bâton, puis on rajoute le personnage et le bâton, identiques sur les 3 fonds ») :
+  - 3 décors vides communs (Menu/Decor/MenuDecorVide{Jour,Crépuscule,Nuit}.jpg) : base = fond de Lyra ; ce que Lyra cache
+    repris du fond de Kael (recalé 4-5 px), le bâton de Kael remplacé par le mur du fond d'Aether ; tronc derrière Lyra
+    reconstitué ; nuit : arbre lumineux de Lyra, mur sous Lyra = décor du jour réassombri (les cristaux laissaient du bleu).
+  - 9 fonds = décor + héros/bâton détourés (rembg : isnet-anime pour Aether/Kael, u2net pour Lyra et les bâtons) pris dans
+    l'image de jour (crépuscule : image de crépuscule, même dessin) ; nuit : dessin du jour aux couleurs du héros de nuit
+    d'origine (correspondance d'histogramme). Scripts de travail hors projet (scratchpad), anciennes images dans git.
+  - MenuBackgroundController : _emptyByTier[3] (décor vide par difficulté, clés 9+tier) ; _empty reste en secours.
+    Vérifié en jeu (sonde image par image) : retour au menu en Apocalyptique = DecorVideNuit puis KaelNuit en fondu, plus
+    de crépuscule ; captures des 3 difficultés OK ; console vide.
+  - Retours utilisateur corrigés : (1) côté droit de l'arbre (on doit voir un peu de ciel et le HAUT DU MURET) : le haut du
+    trou de Lyra vient maintenant du fond de Kael de la même heure (recalé 6-7 px) au lieu d'une texture de tronc ; nuit
+    (arbre de nuit redessiné, la partie cachée n'existe nulle part) : tronc = décor du jour rééclairé par la lumière de
+    nuit voisine, haut du muret suivant une ligne relevée à la main, trouée de ciel aux couleurs du ciel de nuit ;
+    (2) Kael perdait sa jambe arrière (et un pan de cape) au détourage : ajoutées à la main au masque. Vérifié en jeu
+    (Aether, 3 difficultés). Piège : les images de travail doivent partir des ORIGINAUX (git), pas des fonds installés.
+- 2026-12-06 — FONDS DE L'ACCUEIL (retours utilisateur), historique :
+  - MenuKaelNuit.jpg : arbre = FORME de l'arbre du crépuscule de Kael (identique d'une difficulté à l'autre), avec les
+    couleurs de l'arbre de nuit de Lyra (correspondance d'histogramme par canal) + ses points lumineux ; ciel de nuit
+    reconstitué là où l'ancien arbre dépassait. Essais refusés : feuillage recoloré de l'arbre de nuit de Kael ; arbre de
+    Lyra collé tel quel (forme différente du crépuscule). Original dans git.
+  - Constat : Jour et Crépuscule = même dessin (recoloré) ; Nuit = REDESSINÉE (visage/tenue/pose des héros, détails du
+    décor). Proposition : nuit = image de jour rééclairée (éclairage basse fréquence de la nuit) + ciel et arbre de la
+    nuit + lumières (cristaux, lanternes) ; comparaisons montrées à l'utilisateur, en attente de son avis.
+  - Retour au menu : le décor vide d'entrée (MenuBackground.png) est un crépuscule d'un autre cadrage -> passage
+    crépuscule -> fond voulu. À refaire : un décor vide par moment de la journée.
+- 2026-12-06 — HUD, contour du défi plus fin qu'« Éliminations » (retour utilisateur) : mêmes réglages (Bangers, contour
+  0,2) mais un contour TMP est proportionnel à la taille (31 pt contre 38 pt). GameUI.MatchChallengeOutline met la largeur
+  à 0,2 × 38/31 sur la copie de matériau du texte du défi (fontMaterial). Vérifié en jeu : 7,6 = 7,6 ; matériau de la
+  police intact ; console vide.
+- 2026-12-06 — DIDACTICIEL, texte trop haut et trop étroit (« écrit sur trop de hauteur alors qu'il y a de la place en
+  largeur ») : TutorialOverlay survit aux changements de scène mais TextBalancer vide ses réglages à chaque chargement,
+  la pleine largeur (KeepFullWidth, posée une fois dans Build) était perdue -> reposée à chaque Refresh. Mesuré après un
+  rechargement de scène : texte de l'étape PARTIE sur 3 lignes (6 avant).
+- 2026-12-06 — DIDACTICIEL, sort choisi à l'entraînement NON activé (demande utilisateur) : LevelUpManager.TutorialNoApply
+  (posé par GameTutorial.Setup = sort exclusif du héros, remis à null en fin d'entraînement) : la carte se choisit mais
+  Apply/Grimoire sont sautés. Testé avec Lyra : Dagues choisies -> aucune arme Dagues ; contrôle : Apply normal -> 1.
+- 2026-12-06 — À FAIRE ensuite (demande utilisateur, « modèles 3D restants ») : valider les dernières fusions, revoir les
+  cristaux qui tournent autour du boss 3, chercher dans le jeu tout ce qui utilise encore des prefabs basiques à
+  couleur simple.
 - 2026-12-06 — AUDIT DU CODE, lot B (équité / perf) : (1) cadence de tir indépendante des FPS : WeaponBase.AfterShot garde
   le temps dépassé à chaque tir (borné à 1 image, pas de rafale après une attente) dans WeaponBase, Fireball, Chaîne de
   foudre, Dagues, Lames ricochets. Mesuré à 20 images/s (Time.captureDeltaTime) : tir de base 87 tirs en 74,3 s = 1,17/s

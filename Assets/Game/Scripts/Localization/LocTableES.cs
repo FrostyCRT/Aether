@@ -157,8 +157,8 @@ public static class LocTableES
         { "Cette compétence est au maximum", "Esta habilidad está al máximo" }, { "INDISPONIBLE", "NO DISPONIBLE" }, { "Sélectionnez {0} dans l'onglet Personnages pour acheter", "Selecciona a {0} en la pestaña Personajes para comprar" },
         { "VERROUILLÉ", "BLOQUEADO" }, { "Débloquez d'abord les prérequis ci-dessus", "Primero desbloquea los requisitos de arriba" },
         { "OR INSUFFISANT", "ORO INSUFICIENTE" }, { "Il vous manque {0} or", "Te faltan {0} de oro" }, { "ACHETER", "COMPRAR" },
-        { "reste {0}", "te quedarán {0}" }, { "{0} compétences achetables  ·  repère le halo doré", "{0} habilidades disponibles  ·  busca el brillo dorado" },
-        { "{0} compétence achetable  ·  repère le halo doré", "{0} habilidad disponible  ·  busca el brillo dorado" }, { "Cliquez sur un médaillon pour voir ses niveaux et ses prérequis", "Haz clic en un medallón para ver sus niveles y requisitos" },
+        { "reste {0}", "te quedarán {0}" }, { "{0} compétences achetables", "{0} habilidades disponibles" }, { "{0} compétence achetable", "{0} habilidad disponible" },
+        { "Cliquez sur un médaillon pour voir ses niveaux et ses prérequis", "Haz clic en un medallón para ver sus niveles y requisitos" },
         { "PERSONNAGE ACTIF", "PERSONAJE ACTIVO" }, { "COMPÉTENCES", "HABILIDADES" },
 
         // ======================================================== Méta-progression (MetaProgressionManager)
@@ -400,5 +400,40 @@ public static class LocTableES
 
         // ======================================================== Alerte avant l'arrivée d'un boss (2026-12-06) ----
         { "BOSS EN APPROCHE !", "¡SE ACERCA UN JEFE!" }, { "Le boss arrive dans {0} s", "El jefe llega en {0} s" },
+
+        // ======================================================== Premier lancement : bienvenue sans choix de langue (2026-12-06) ----
+        { "Aether Storm Survivor est un jeu de survie : affrontez des hordes de monstres, renforcez votre héros et survivez.", "Aether Storm Survivor es un juego de supervivencia: enfréntate a hordas de monstruos, refuerza a tu héroe y sobrevive." },
+
+        // ======================================================== Paramètres : visée manuelle retirée, descriptions raccourcies (2026-12-06) ----
+        { "Pause et retours de combat", "Pausa y respuesta en combate" }, { "Taille des nombres de dégâts, infligés comme subis.", "Tamaño de los números de daño, infligido y recibido." },
+        { "Rappel des touches de jeu, à gauche de l'écran.", "Recordatorio de teclas a la izquierda de la pantalla." },
+        { "Adapte les touches au type de votre clavier", "Adapta las teclas a tu tipo de teclado" }, { "Ignore les petits mouvements involontaires du stick.", "Ignora los pequeños movimientos involuntarios del stick." },
+        { "Fait vibrer la manette lors des moments forts.", "Hace vibrar el mando en los momentos intensos." },
+
+        // ======================================================== Grimoire : fiches des boss (2026-12-07) ----
+        { "Boss n°{0} · arrive à {1} en mode Classique", "Jefe n.º {0} · llega a los {1} en el modo Clásico" }, { "Rapide et agressif, il vous poursuit sans relâche", "Rápido y agresivo, te persigue sin descanso" },
+        { "Un tireur infatigable qui bondit sur ses proies", "Un tirador incansable que salta sobre sus presas" }, { "Ancrée dans sa mare, elle contrôle tout le terrain autour d'elle", "Arraigada en su estanque, controla todo el terreno a su alrededor" },
+        { "Venin", "Veneno" }, { "Il crache des salves de projectiles dans toutes les directions", "Escupe ráfagas de proyectiles en todas direcciones" },
+        { "Charge", "Embestida" }, { "Il marque sa trajectoire au sol, puis fonce en ligne droite", "Marca su trayectoria en el suelo y luego carga en línea recta" },
+        { "Morsure", "Mordisco" }, { "Il vous mord si vous restez près de sa gueule", "Te muerde si te quedas cerca de sus fauces" },
+        { "Spirale", "Espiral" }, { "Il tire sans relâche une double spirale de projectiles", "Dispara sin descanso una doble espiral de proyectiles" },
+        { "Bond", "Salto" }, { "Il saute sur vous : sa zone d'atterrissage s'affiche au sol", "Salta sobre ti: su zona de aterrizaje se muestra en el suelo" },
+        { "De près, il cesse de tirer pour vous mordre", "De cerca, deja de disparar para morderte" }, { "Furie", "Furia" },
+        { "À mi-vie il accélère, puis sa spirale et ses bonds s'enchaînent plus vite", "Con la mitad de su vida acelera, y luego su espiral y sus saltos se suceden más rápido" },
+        { "Cristaux", "Cristales" }, { "Ses cristaux tournent autour d'elle et tirent en rafales", "Sus cristales giran a su alrededor y disparan en ráfagas" },
+        { "Frappe", "Golpe" }, { "Elle s'abat sur une zone marquée au sol", "Cae sobre una zona marcada en el suelo" },
+        { "Onde", "Onda" }, { "Une vague de corruption s'étend et vous ralentit", "Una ola de corrupción se expande y te ralentiza" },
+        { "Poursuite", "Persecución" }, { "Si vous fuyez trop loin, elle vous rejoint : son point d'arrivée s'affiche au sol", "Si huyes demasiado lejos, va a por ti: su punto de llegada se muestra en el suelo" },
+        { "Écho", "Eco" }, { "À mi-vie, elle invoque l'écho du Dragon ou du Cerf", "Con la mitad de su vida, invoca el eco del Dragón o del Ciervo" },
+        { "Implosion", "Implosión" }, { "À mi-vie, elle peut vous attirer vers elle avant d'exploser", "Con la mitad de su vida, puede atraerte hacia ella antes de estallar" },
+        { "Écartez-vous du couloir de charge dès qu'il s'affiche au sol", "Apártate del pasillo de embestida en cuanto aparezca en el suelo" },
+        { "Sortez du cercle d'atterrissage avant qu'il ne retombe : son bond frappe fort", "Sal del círculo de aterrizaje antes de que caiga: su salto golpea fuerte" },
+        { "Pendant l'Implosion, le Dash vous empêche d'être attiré", "Durante la Implosión, el Dash evita que te atraiga" },
+        { "{0} : {1}", "{0}: {1}" }, { "Conseil : {0}", "Consejo: {0}" },
+
+        // ======================================================== Progression entre héros : réduction de maître, victoires du milieu, rattrapage d'or (2026-12-07) ----
+        { "Prix réduit de {0} % : {1} a déjà débloqué ce palier dans sa branche", "Precio rebajado un {0} %: {1} ya desbloqueó este nivel en su rama" },
+        { "{0} et {1}", "{0} y {1}" }, { "avec n'importe quel héros", "con cualquier héroe" }, { "Bonus de rattrapage : +{0} % d'or", "Bonificación de recuperación: +{0} % de oro" },
+        { "Prix réduit de {0} % : {1} ont déjà débloqué ce palier dans leur branche", "Precio rebajado un {0} %: {1} ya desbloquearon este nivel en su rama" },
     };
 }

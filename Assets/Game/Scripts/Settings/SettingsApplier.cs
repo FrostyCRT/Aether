@@ -240,10 +240,14 @@ public class SettingsApplier : MonoBehaviour
 
     private static float ToDb(float linear) => linear > 0.0001f ? Mathf.Log10(linear) * 20f : -80f;
 
+    // AJOUTÉ (2026-12-06, demande utilisateur : « baisser le son général du jeu entier ») - tout le jeu sort à 60 % : le curseur
+    // « Volume général » à 100 % donne ce niveau (il se règle toujours de 0 à 100 %).
+    private const float GlobalGain = 0.6f;
+
     private void ApplyAudioVolumes()
     {
         bool muted = !_focused && GameSettings.GetBool(GameSettings.MuteInBackground) && !Application.isEditor;
-        AudioListener.volume = muted ? 0f : GameSettings.GetFloat(GameSettings.Master) * _duck;
+        AudioListener.volume = muted ? 0f : GameSettings.GetFloat(GameSettings.Master) * _duck * GlobalGain;
         if (_mixer == null) return;
         _mixer.SetFloat("MusicVolume", ToDb(GameSettings.GetFloat(GameSettings.Music)));
         _mixer.SetFloat("SFXVolume", ToDb(GameSettings.GetFloat(GameSettings.Sfx)));

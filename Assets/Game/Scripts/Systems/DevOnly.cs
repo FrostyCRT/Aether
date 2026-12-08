@@ -10,7 +10,7 @@ public static class DevOnly
 {
     // MODIFIÉ (2026-11-10, demande utilisateur avant une build : "cache les boutons de réinitialisation dans le menu") -
     // à remettre à false pour retrouver les boutons dans l'éditeur et les builds de développement.
-    private const bool HideResetButtons = true;
+    private const bool HideResetButtons = false;   // (2026-12-06) réaffichés à la demande de l'utilisateur
 
     public static void Show(GameObject go)
     {

@@ -137,8 +137,8 @@ public static class LocTableKO
         { "NIV {0}", "Lv.{0}" }, { "ACQUIS", "습득함" }, { "NIVEAU MAX", "최대 레벨" }, { "Ce talent est actif", "이 특성은 활성화되어 있습니다" },
         { "Cette compétence est au maximum", "이 스킬은 최대 레벨입니다" }, { "INDISPONIBLE", "사용 불가" }, { "Sélectionnez {0} dans l'onglet Personnages pour acheter", "캐릭터 탭에서 {0} 캐릭터를 선택하면 구매할 수 있어요" },
         { "VERROUILLÉ", "잠김" }, { "Débloquez d'abord les prérequis ci-dessus", "먼저 위의 선행 스킬을 해금하세요" }, { "OR INSUFFISANT", "골드 부족" },
-        { "Il vous manque {0} or", "골드가 {0} 부족해요" }, { "ACHETER", "구매" }, { "reste {0}", "잔액 {0}" }, { "{0} compétences achetables  ·  repère le halo doré", "구매 가능한 스킬： {0}  ·  금빛 광채를 찾아보세요" },
-        { "{0} compétence achetable  ·  repère le halo doré", "구매 가능한 스킬： {0}  ·  금빛 광채를 찾아보세요" }, { "Cliquez sur un médaillon pour voir ses niveaux et ses prérequis", "메달을 클릭하면 레벨과 선행 조건을 볼 수 있어요" },
+        { "Il vous manque {0} or", "골드가 {0} 부족해요" }, { "ACHETER", "구매" }, { "reste {0}", "잔액 {0}" }, { "{0} compétences achetables", "구매 가능한 스킬： {0}" },
+        { "{0} compétence achetable", "구매 가능한 스킬： {0}" }, { "Cliquez sur un médaillon pour voir ses niveaux et ses prérequis", "메달을 클릭하면 레벨과 선행 조건을 볼 수 있어요" },
         { "PERSONNAGE ACTIF", "현재 캐릭터" }, { "COMPÉTENCES", "스킬" },
 
         // ======================================================== Méta-progression (MetaProgressionManager)
@@ -353,5 +353,35 @@ public static class LocTableKO
 
         // ======================================================== Alerte avant l'arrivée d'un boss (2026-12-06) ----
         { "BOSS EN APPROCHE !", "보스 접근 중！" }, { "Le boss arrive dans {0} s", "{0}초 후 보스 등장" },
+
+        // ======================================================== Premier lancement : bienvenue sans choix de langue (2026-12-06) ----
+        { "Aether Storm Survivor est un jeu de survie : affrontez des hordes de monstres, renforcez votre héros et survivez.", "Aether Storm Survivor는 생존 게임입니다． 몬스터 무리와 싸우고， 영웅을 강화하며 살아남으세요．" },
+
+        // ======================================================== Paramètres : visée manuelle retirée, descriptions raccourcies (2026-12-06) ----
+        { "Pause et retours de combat", "일시정지와 전투 피드백" }, { "Taille des nombres de dégâts, infligés comme subis.", "주는 피해와 받는 피해 숫자의 크기입니다．" },
+        { "Rappel des touches de jeu, à gauche de l'écran.", "화면 왼쪽에 키 안내를 표시합니다．" }, { "Adapte les touches au type de votre clavier", "키보드 종류에 맞게 키를 설정합니다" },
+        { "Ignore les petits mouvements involontaires du stick.", "의도하지 않은 스틱의 작은 움직임을 무시합니다．" }, { "Fait vibrer la manette lors des moments forts.", "중요한 순간에 패드를 진동시킵니다．" },
+
+        // ======================================================== Grimoire : fiches des boss (2026-12-07) ----
+        { "Boss n°{0} · arrive à {1} en mode Classique", "보스 {0} · 클래식 모드 {1}에 등장" }, { "Rapide et agressif, il vous poursuit sans relâche", "빠르고 공격적이며， 끈질기게 추격합니다" },
+        { "Un tireur infatigable qui bondit sur ses proies", "먹잇감에게 달려드는 지칠 줄 모르는 사수입니다" }, { "Ancrée dans sa mare, elle contrôle tout le terrain autour d'elle", "연못에 뿌리를 내린 채， 주변의 모든 땅을 장악합니다" },
+        { "Venin", "독액" }, { "Il crache des salves de projectiles dans toutes les directions", "사방으로 투사체를 연달아 뱉어 냅니다" },
+        { "Charge", "돌진" }, { "Il marque sa trajectoire au sol, puis fonce en ligne droite", "바닥에 경로를 표시한 뒤 일직선으로 돌진합니다" },
+        { "Morsure", "물기" }, { "Il vous mord si vous restez près de sa gueule", "입 근처에 머무르면 물어 버립니다" }, { "Spirale", "나선" },
+        { "Il tire sans relâche une double spirale de projectiles", "이중 나선 투사체를 쉴 새 없이 쏩니다" }, { "Bond", "도약" }, { "Il saute sur vous : sa zone d'atterrissage s'affiche au sol", "플레이어에게 뛰어듭니다． 착지 지점이 바닥에 표시됩니다" },
+        { "De près, il cesse de tirer pour vous mordre", "가까이 있으면 사격을 멈추고 물어 버립니다" }, { "Furie", "격노" }, { "À mi-vie il accélère, puis sa spirale et ses bonds s'enchaînent plus vite", "체력이 절반이 되면 빨라지고， 이후 나선과 도약이 더 빠르게 이어집니다" },
+        { "Cristaux", "수정" }, { "Ses cristaux tournent autour d'elle et tirent en rafales", "주위를 도는 수정이 연사합니다" }, { "Frappe", "내리찍기" },
+        { "Elle s'abat sur une zone marquée au sol", "바닥에 표시된 구역으로 내리찍습니다" }, { "Onde", "파동" }, { "Une vague de corruption s'étend et vous ralentit", "타락의 파동이 퍼지며 이동을 늦춥니다" },
+        { "Poursuite", "추격" }, { "Si vous fuyez trop loin, elle vous rejoint : son point d'arrivée s'affiche au sol", "너무 멀리 달아나면 쫓아옵니다． 도착 지점이 바닥에 표시됩니다" },
+        { "Écho", "잔영" }, { "À mi-vie, elle invoque l'écho du Dragon ou du Cerf", "체력이 절반이 되면 마나 드래곤이나 고대의 수사슴의 잔영을 불러냅니다" },
+        { "Implosion", "내파" }, { "À mi-vie, elle peut vous attirer vers elle avant d'exploser", "체력이 절반이 되면 폭발하기 전에 끌어당길 수 있습니다" },
+        { "Écartez-vous du couloir de charge dès qu'il s'affiche au sol", "돌진 경로가 바닥에 나타나면 바로 벗어나세요" }, { "Sortez du cercle d'atterrissage avant qu'il ne retombe : son bond frappe fort", "떨어지기 전에 착지 원에서 벗어나세요． 도약은 강력합니다" },
+        { "Pendant l'Implosion, le Dash vous empêche d'être attiré", "내파 중에는 대시로 끌려가지 않을 수 있습니다" }, { "{0} : {1}", "{0}: {1}" },
+        { "Conseil : {0}", "팁： {0}" },
+
+        // ======================================================== Progression entre héros : réduction de maître, victoires du milieu, rattrapage d'or (2026-12-07) ----
+        { "Prix réduit de {0} % : {1} a déjà débloqué ce palier dans sa branche", "가격 {0}% 할인： 이 단계를 자신의 갈래에서 이미 해금한 영웅： {1}" },
+        { "{0} et {1}", "{0}, {1}" }, { "avec n'importe quel héros", "캐릭터： 아무나" }, { "Bonus de rattrapage : +{0} % d'or", "따라잡기 보너스： 골드 +{0}%" },
+        { "Prix réduit de {0} % : {1} ont déjà débloqué ce palier dans leur branche", "가격 {0}% 할인： 이 단계를 각자의 갈래에서 이미 해금한 영웅： {1}" },
     };
 }

@@ -13865,6 +13865,7 @@ MonoBehaviour:
   _bossName: La Source Corrompue
   _bossMusicClip: {fileID: 8300000, guid: 737e7c132b871c4438bb5be4a0c2d911, type: 3}
   _roarClip: {fileID: 0}
+  _arrivalFreeze: 3
   _bodyRenderer: {fileID: 5435220313989372165}
   _emissionColorProperty: _EmissionColor
   _manaGlowColor: {r: 0.3, g: 0.6, b: 1, a: 1}
@@ -13887,12 +13888,14 @@ MonoBehaviour:
   _isWindingUpParam: IsWindingUp
   _isCruisingParam: IsCruising
   _isRecoveringParam: IsRecovering
+  _biteAttack: 0
+  _dragonBiteRange: 4.4
   _shotSpawnRadius: 3.6
   _anchorLeashRadius: 18
   _crystalPrefab: {fileID: 7410838741697927729, guid: 2a0016e916d8ea448a5c7064e0315455,
     type: 3}
   _crystalCount: 6
-  _crystalOrbitRadius: 3
+  _crystalOrbitRadius: 7
   _crystalOrbitSpeedIdle: 20
   _crystalOrbitSpeedCharging: 180
   _pulseWindupDuration: 1.2

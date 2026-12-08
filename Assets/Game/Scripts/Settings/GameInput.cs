@@ -9,7 +9,6 @@ using UnityEngine.InputSystem.Controls;
 //   GameInput.Held(action)   touche maintenue (l'un ou l'autre des 2 emplacements, ou le bouton de manette)
 //   GameInput.Down(action)   touche enfoncée CETTE image
 //   GameInput.Move()         vecteur de déplacement (clavier + stick gauche + croix), norme <= 1
-//   GameInput.Aim()          visée au stick droit (zéro sous la zone morte)
 //
 // MODIFIÉ (2026-10-28, session manette) - la manette passe par le package Input System (Gamepad.current) au lieu des
 // axes "PadMoveX/PadMoveY" et des JoystickButtonN de l'ancien système : mêmes boutons sur Xbox, PlayStation et
@@ -63,17 +62,6 @@ public static class GameInput
 
         return v.sqrMagnitude > 1f ? v.normalized : v;
     }
-
-    // Visée manuelle à la manette (WeaponBase, quand la visée automatique est coupée).
-    public static Vector2 Aim()
-    {
-        Gamepad g = Gamepad.current;
-        return g != null ? Stick(g.rightStick) : Vector2.zero;
-    }
-
-    // Dernière direction visée au stick droit (normalisée ; zéro tant que le joueur n'a jamais visé) : stick relâché, les
-    // tirs continuent dans cette direction et le viseur en partie y reste (WeaponBase, AimReticle).
-    public static Vector2 PadAimDirection { get; private set; }
 
     // Zone morte radiale sur la valeur BRUTE (sans le traitement par défaut d'Input System), sortie remise à l'échelle.
     internal static Vector2 Stick(StickControl stick)
@@ -150,9 +138,6 @@ public static class GameInput
 
     internal static void TrackDevice()
     {
-        Vector2 aim = Aim();
-        if (aim.sqrMagnitude > 0.04f) PadAimDirection = aim.normalized;
-
         bool pad = UsingGamepad;
         PadKind style = PadStyle;
 
@@ -215,7 +200,6 @@ public static class GameInput
     {
         UsingGamepad = false;
         PadStyle = PadKind.Xbox;
-        PadAimDirection = Vector2.zero;
         _styledPad = null;
         _styledKind = PadKind.Xbox;
         DeviceChanged = null;

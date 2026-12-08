@@ -156,8 +156,7 @@ public static class LocTablePT
         { "Cette compétence est au maximum", "Esta habilidade está no máximo" }, { "INDISPONIBLE", "INDISPONÍVEL" }, { "Sélectionnez {0} dans l'onglet Personnages pour acheter", "Selecione {0} na aba Personagens para comprar" },
         { "VERROUILLÉ", "BLOQUEADA" }, { "Débloquez d'abord les prérequis ci-dessus", "Desbloqueie primeiro os pré-requisitos acima" },
         { "OR INSUFFISANT", "OURO INSUFICIENTE" }, { "Il vous manque {0} or", "Faltam {0} de ouro" }, { "ACHETER", "COMPRAR" },
-        { "reste {0}", "vão sobrar {0}" }, { "{0} compétences achetables  ·  repère le halo doré", "{0} habilidades disponíveis  ·  procure o brilho dourado" },
-        { "{0} compétence achetable  ·  repère le halo doré", "{0} habilidade disponível  ·  procure o brilho dourado" },
+        { "reste {0}", "vão sobrar {0}" }, { "{0} compétences achetables", "{0} habilidades disponíveis" }, { "{0} compétence achetable", "{0} habilidade disponível" },
         { "Cliquez sur un médaillon pour voir ses niveaux et ses prérequis", "Clique em um medalhão para ver os níveis e os pré-requisitos" },
         { "PERSONNAGE ACTIF", "PERSONAGEM ATIVO" }, { "COMPÉTENCES", "HABILIDADES" },
 
@@ -402,5 +401,40 @@ public static class LocTablePT
 
         // ======================================================== Alerte avant l'arrivée d'un boss (2026-12-06) ----
         { "BOSS EN APPROCHE !", "CHEFE A CAMINHO!" }, { "Le boss arrive dans {0} s", "O chefe chega em {0} s" },
+
+        // ======================================================== Premier lancement : bienvenue sans choix de langue (2026-12-06) ----
+        { "Aether Storm Survivor est un jeu de survie : affrontez des hordes de monstres, renforcez votre héros et survivez.", "Aether Storm Survivor é um jogo de sobrevivência: enfrente hordas de monstros, fortaleça o seu herói e sobreviva." },
+
+        // ======================================================== Paramètres : visée manuelle retirée, descriptions raccourcies (2026-12-06) ----
+        { "Pause et retours de combat", "Pausa e respostas de combate" }, { "Taille des nombres de dégâts, infligés comme subis.", "Tamanho dos números de dano, causado e recebido." },
+        { "Rappel des touches de jeu, à gauche de l'écran.", "Lembrete das teclas à esquerda da tela." }, { "Adapte les touches au type de votre clavier", "Ajusta as teclas ao tipo do seu teclado" },
+        { "Ignore les petits mouvements involontaires du stick.", "Ignora pequenos movimentos involuntários do analógico." },
+        { "Fait vibrer la manette lors des moments forts.", "Faz o controle vibrar nos momentos intensos." },
+
+        // ======================================================== Grimoire : fiches des boss (2026-12-07) ----
+        { "Boss n°{0} · arrive à {1} en mode Classique", "Chefe n.º {0} · chega aos {1} no modo Clássico" }, { "Rapide et agressif, il vous poursuit sans relâche", "Rápido e agressivo, persegue você sem descanso" },
+        { "Un tireur infatigable qui bondit sur ses proies", "Um atirador incansável que salta sobre suas presas" }, { "Ancrée dans sa mare, elle contrôle tout le terrain autour d'elle", "Enraizada em seu lago, controla todo o terreno ao seu redor" },
+        { "Venin", "Veneno" }, { "Il crache des salves de projectiles dans toutes les directions", "Cospe rajadas de projéteis em todas as direções" },
+        { "Charge", "Investida" }, { "Il marque sa trajectoire au sol, puis fonce en ligne droite", "Marca sua trajetória no chão e então avança em linha reta" },
+        { "Morsure", "Mordida" }, { "Il vous mord si vous restez près de sa gueule", "Morde você se ficar perto da boca dele" },
+        { "Spirale", "Espiral" }, { "Il tire sans relâche une double spirale de projectiles", "Dispara sem parar uma espiral dupla de projéteis" },
+        { "Bond", "Salto" }, { "Il saute sur vous : sa zone d'atterrissage s'affiche au sol", "Salta em você: a zona de aterrissagem aparece no chão" },
+        { "De près, il cesse de tirer pour vous mordre", "De perto, para de atirar para morder você" }, { "Furie", "Fúria" },
+        { "À mi-vie il accélère, puis sa spirale et ses bonds s'enchaînent plus vite", "Com metade da vida, acelera, e então a espiral e os saltos ficam mais rápidos" },
+        { "Cristaux", "Cristais" }, { "Ses cristaux tournent autour d'elle et tirent en rafales", "Os cristais giram ao redor dela e disparam em rajadas" },
+        { "Frappe", "Golpe" }, { "Elle s'abat sur une zone marquée au sol", "Desaba sobre uma zona marcada no chão" }, { "Onde", "Onda" },
+        { "Une vague de corruption s'étend et vous ralentit", "Uma onda de corrupção se espalha e deixa você mais lento" },
+        { "Poursuite", "Perseguição" }, { "Si vous fuyez trop loin, elle vous rejoint : son point d'arrivée s'affiche au sol", "Se você fugir para longe demais, ela vai atrás de você: o ponto de chegada aparece no chão" },
+        { "Écho", "Eco" }, { "À mi-vie, elle invoque l'écho du Dragon ou du Cerf", "Com metade da vida, invoca o eco do Dragão ou do Cervo" },
+        { "Implosion", "Implosão" }, { "À mi-vie, elle peut vous attirer vers elle avant d'exploser", "Com metade da vida, pode puxar você para perto antes de explodir" },
+        { "Écartez-vous du couloir de charge dès qu'il s'affiche au sol", "Saia do corredor da investida assim que ele aparecer no chão" },
+        { "Sortez du cercle d'atterrissage avant qu'il ne retombe : son bond frappe fort", "Saia do círculo de aterrissagem antes que ele caia: o salto dele acerta forte" },
+        { "Pendant l'Implosion, le Dash vous empêche d'être attiré", "Durante a Implosão, o Dash impede que você seja puxado" },
+        { "{0} : {1}", "{0}: {1}" }, { "Conseil : {0}", "Dica: {0}" },
+
+        // ======================================================== Progression entre héros : réduction de maître, victoires du milieu, rattrapage d'or (2026-12-07) ----
+        { "Prix réduit de {0} % : {1} a déjà débloqué ce palier dans sa branche", "Preço {0}% menor: {1} já desbloqueou este nível no seu ramo" },
+        { "{0} et {1}", "{0} e {1}" }, { "avec n'importe quel héros", "com qualquer herói" }, { "Bonus de rattrapage : +{0} % d'or", "Bônus de recuperação: +{0}% de ouro" },
+        { "Prix réduit de {0} % : {1} ont déjà débloqué ce palier dans leur branche", "Preço {0}% menor: {1} já desbloquearam este nível nos seus ramos" },
     };
 }

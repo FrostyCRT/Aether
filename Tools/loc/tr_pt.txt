@@ -348,8 +348,8 @@
 332| Faltam {0} de ouro
 333| COMPRAR
 334| vão sobrar {0}
-335| {0} habilidades disponíveis  ·  procure o brilho dourado
-336| {0} habilidade disponível  ·  procure o brilho dourado
+335| {0} habilidades disponíveis
+336| {0} habilidade disponível
 337| Clique em um medalhão para ver os níveis e os pré-requisitos
 338| PERSONAGEM ATIVO
 339| HABILIDADES
@@ -835,3 +835,49 @@
 790| Segure para mudar o alcance
 791| CHEFE A CAMINHO!
 792| O chefe chega em {0} s
+793| Aether Storm Survivor é um jogo de sobrevivência: enfrente hordas de monstros, fortaleça o seu herói e sobreviva.
+794| Pausa e respostas de combate
+795| Tamanho dos números de dano, causado e recebido.
+796| Lembrete das teclas à esquerda da tela.
+797| Ajusta as teclas ao tipo do seu teclado
+798| Ignora pequenos movimentos involuntários do analógico.
+799| Faz o controle vibrar nos momentos intensos.
+800| Chefe n.º {0} · chega aos {1} no modo Clássico
+801| Rápido e agressivo, persegue você sem descanso
+802| Um atirador incansável que salta sobre suas presas
+803| Enraizada em seu lago, controla todo o terreno ao seu redor
+804| Veneno
+805| Cospe rajadas de projéteis em todas as direções
+806| Investida
+807| Marca sua trajetória no chão e então avança em linha reta
+808| Mordida
+809| Morde você se ficar perto da boca dele
+810| Espiral
+811| Dispara sem parar uma espiral dupla de projéteis
+812| Salto
+813| Salta em você: a zona de aterrissagem aparece no chão
+814| De perto, para de atirar para morder você
+815| Fúria
+816| Com metade da vida, acelera, e então a espiral e os saltos ficam mais rápidos
+817| Cristais
+818| Os cristais giram ao redor dela e disparam em rajadas
+819| Golpe
+820| Desaba sobre uma zona marcada no chão
+821| Onda
+822| Uma onda de corrupção se espalha e deixa você mais lento
+823| Perseguição
+824| Se você fugir para longe demais, ela vai atrás de você: o ponto de chegada aparece no chão
+825| Eco
+826| Com metade da vida, invoca o eco do Dragão ou do Cervo
+827| Implosão
+828| Com metade da vida, pode puxar você para perto antes de explodir
+829| Saia do corredor da investida assim que ele aparecer no chão
+830| Saia do círculo de aterrissagem antes que ele caia: o salto dele acerta forte
+831| Durante a Implosão, o Dash impede que você seja puxado
+832| {0}: {1}
+833| Dica: {0}
+834| Preço {0}% menor: {1} já desbloqueou este nível no seu ramo
+835| {0} e {1}
+836| com qualquer herói
+837| Bônus de recuperação: +{0}% de ouro
+838| Preço {0}% menor: {1} já desbloquearam este nível nos seus ramos

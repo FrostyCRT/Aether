@@ -311,9 +311,15 @@ public static class TextBalancer
         s.justified = false;
     }
 
+    // DÉSACTIVÉ (2026-12-07, retour utilisateur : « certains textes sont en format justifié, et d'autres non » ; choix :
+    // tout aligner à gauche) - le Justifié automatique (3 lignes ou plus) donnait des formats différents selon la longueur
+    // du texte et la langue. Remettre à true pour retrouver l'ancien comportement.
+    private static readonly bool JustifyEnabled = false;   // readonly (pas const) : évite l'avertissement de code inaccessible
+
     // Paragraphe (police de lecture), aligné à gauche, avec retour à la ligne.
     private static bool CanJustify(TextMeshProUGUI t, HorizontalAlignmentOptions h)
     {
+        if (!JustifyEnabled) return false;
         if (h != HorizontalAlignmentOptions.Left) return false;
         if (t.font == null || t.font != GameFonts.Body) return false;
         return t.textWrappingMode != TextWrappingModes.NoWrap && t.textWrappingMode != TextWrappingModes.PreserveWhitespaceNoWrap;

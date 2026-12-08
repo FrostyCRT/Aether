@@ -349,8 +349,8 @@
 332| Ti mancano {0} monete d'oro
 333| ACQUISTA
 334| ti resteranno {0}
-335| {0} abilità acquistabili  ·  cerca il bagliore dorato
-336| {0} abilità acquistabile  ·  cerca il bagliore dorato
+335| {0} abilità acquistabili
+336| {0} abilità acquistabile
 337| Clicca su un medaglione per vederne livelli e requisiti
 338| PERSONAGGIO ATTIVO
 339| ABILITÀ
@@ -836,3 +836,49 @@
 790| Tieni premuto per cambiare la portata
 791| ARRIVA UN BOSS!
 792| Il boss arriva tra {0} s
+793| Aether Storm Survivor è un gioco di sopravvivenza: affronta orde di mostri, potenzia il tuo eroe e sopravvivi.
+794| Pausa e riscontri in combattimento
+795| Dimensione dei numeri dei danni, inflitti e subiti.
+796| Promemoria dei tasti a sinistra dello schermo.
+797| Adatta i tasti al tipo della tua tastiera
+798| Ignora i piccoli movimenti involontari dello stick.
+799| Fa vibrare il controller nei momenti intensi.
+800| Boss n. {0} · arriva a {1} in modalità Classica
+801| Rapido e aggressivo, ti insegue senza sosta
+802| Un tiratore instancabile che balza sulle sue prede
+803| Radicata nel suo stagno, controlla tutto il terreno intorno a sé
+804| Veleno
+805| Sputa raffiche di proiettili in tutte le direzioni
+806| Carica
+807| Segna la sua traiettoria a terra, poi si lancia in linea retta
+808| Morso
+809| Ti morde se resti vicino alle sue fauci
+810| Spirale
+811| Spara senza sosta una doppia spirale di proiettili
+812| Balzo
+813| Ti salta addosso: la sua zona di atterraggio appare a terra
+814| Da vicino smette di sparare per morderti
+815| Furia
+816| A metà vita accelera, poi spirale e balzi si susseguono più in fretta
+817| Cristalli
+818| I suoi cristalli le ruotano intorno e sparano a raffiche
+819| Schianto
+820| Si abbatte su una zona segnata a terra
+821| Onda
+822| Un'onda di corruzione si espande e ti rallenta
+823| Inseguimento
+824| Se fuggi troppo lontano, ti raggiunge: il suo punto di arrivo appare a terra
+825| Eco
+826| A metà vita evoca l'eco del Drago o del Cervo
+827| Implosione
+828| A metà vita può attirarti a sé prima di esplodere
+829| Esci dal corridoio della carica appena appare a terra
+830| Esci dal cerchio di atterraggio prima che ricada: il suo balzo colpisce forte
+831| Durante l'Implosione, lo Scatto impedisce di essere attirati
+832| {0}: {1}
+833| Consiglio: {0}
+834| Prezzo ridotto del {0}%: {1} ha già sbloccato questo livello nel suo ramo
+835| {0} e {1}
+836| con qualsiasi eroe
+837| Bonus di recupero: +{0}% di oro
+838| Prezzo ridotto del {0}%: {1} hanno già sbloccato questo livello nel loro ramo

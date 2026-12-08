@@ -131,8 +131,8 @@ public static class LocTableZH
         { "NIV {0}", "Lv.{0}" }, { "ACQUIS", "已拥有" }, { "NIVEAU MAX", "已满级" }, { "Ce talent est actif", "此天赋已生效" }, { "Cette compétence est au maximum", "此技能已满级" },
         { "INDISPONIBLE", "不可用" }, { "Sélectionnez {0} dans l'onglet Personnages pour acheter", "请在「角色」页面选择 {0} 后购买" },
         { "VERROUILLÉ", "未解锁" }, { "Débloquez d'abord les prérequis ci-dessus", "请先解锁上方的前置技能" }, { "OR INSUFFISANT", "金币不足" },
-        { "Il vous manque {0} or", "还差 {0} 金币" }, { "ACHETER", "购买" }, { "reste {0}", "剩余 {0}" }, { "{0} compétences achetables  ·  repère le halo doré", "可购买技能：{0}  ·  留意金色光晕" },
-        { "{0} compétence achetable  ·  repère le halo doré", "可购买技能：{0}  ·  留意金色光晕" }, { "Cliquez sur un médaillon pour voir ses niveaux et ses prérequis", "点击徽章，查看其等级与前置条件" },
+        { "Il vous manque {0} or", "还差 {0} 金币" }, { "ACHETER", "购买" }, { "reste {0}", "剩余 {0}" }, { "{0} compétences achetables", "可购买技能：{0}" },
+        { "{0} compétence achetable", "可购买技能：{0}" }, { "Cliquez sur un médaillon pour voir ses niveaux et ses prérequis", "点击徽章，查看其等级与前置条件" },
         { "PERSONNAGE ACTIF", "当前角色" }, { "COMPÉTENCES", "技能" },
 
         // ======================================================== Méta-progression (MetaProgressionManager)
@@ -338,5 +338,33 @@ public static class LocTableZH
 
         // ======================================================== Alerte avant l'arrivée d'un boss (2026-12-06) ----
         { "BOSS EN APPROCHE !", "首领即将来袭！" }, { "Le boss arrive dans {0} s", "首领将在 {0} 秒后到达" },
+
+        // ======================================================== Premier lancement : bienvenue sans choix de langue (2026-12-06) ----
+        { "Aether Storm Survivor est un jeu de survie : affrontez des hordes de monstres, renforcez votre héros et survivez.", "《Aether Storm Survivor》是一款生存游戏：对抗成群的怪物，强化你的英雄并存活下来。" },
+
+        // ======================================================== Paramètres : visée manuelle retirée, descriptions raccourcies (2026-12-06) ----
+        { "Pause et retours de combat", "暂停与战斗反馈" }, { "Taille des nombres de dégâts, infligés comme subis.", "伤害数字的大小，包括造成和承受的伤害。" },
+        { "Rappel des touches de jeu, à gauche de l'écran.", "在屏幕左侧显示按键提示。" }, { "Adapte les touches au type de votre clavier", "根据你的键盘类型调整按键" },
+        { "Ignore les petits mouvements involontaires du stick.", "忽略摇杆无意的轻微移动。" }, { "Fait vibrer la manette lors des moments forts.", "在关键时刻让手柄震动。" },
+
+        // ======================================================== Grimoire : fiches des boss (2026-12-07) ----
+        { "Boss n°{0} · arrive à {1} en mode Classique", "首领 {0} · 经典模式中于 {1} 到来" }, { "Rapide et agressif, il vous poursuit sans relâche", "迅捷而凶猛，对你穷追不舍" },
+        { "Un tireur infatigable qui bondit sur ses proies", "不知疲倦的射手，会扑向猎物" }, { "Ancrée dans sa mare, elle contrôle tout le terrain autour d'elle", "扎根于池水之中，掌控周围的整片地面" },
+        { "Venin", "毒液" }, { "Il crache des salves de projectiles dans toutes les directions", "向四面八方喷吐成串的弹幕" }, { "Charge", "冲锋" },
+        { "Il marque sa trajectoire au sol, puis fonce en ligne droite", "先在地面标出路线，然后沿直线猛冲" }, { "Morsure", "撕咬" }, { "Il vous mord si vous restez près de sa gueule", "如果你停留在它嘴边，它就会咬你" },
+        { "Spirale", "螺旋" }, { "Il tire sans relâche une double spirale de projectiles", "不停射出双重螺旋弹幕" }, { "Bond", "飞扑" },
+        { "Il saute sur vous : sa zone d'atterrissage s'affiche au sol", "扑向你：落点会显示在地面上" }, { "De près, il cesse de tirer pour vous mordre", "近身时会停止射击，转而咬你" },
+        { "Furie", "狂怒" }, { "À mi-vie il accélère, puis sa spirale et ses bonds s'enchaînent plus vite", "生命降到一半时加速，随后螺旋与飞扑越来越快" },
+        { "Cristaux", "水晶" }, { "Ses cristaux tournent autour d'elle et tirent en rafales", "水晶环绕在它周围并连发射击" }, { "Frappe", "重击" },
+        { "Elle s'abat sur une zone marquée au sol", "猛击地面上标出的区域" }, { "Onde", "波动" }, { "Une vague de corruption s'étend et vous ralentit", "腐化之波向外扩散，使你减速" },
+        { "Poursuite", "追击" }, { "Si vous fuyez trop loin, elle vous rejoint : son point d'arrivée s'affiche au sol", "如果你逃得太远，它会追上你：抵达点会显示在地面上" },
+        { "Écho", "回响" }, { "À mi-vie, elle invoque l'écho du Dragon ou du Cerf", "生命降到一半时，召唤法力巨龙或远古神鹿的回响" }, { "Implosion", "内爆" },
+        { "À mi-vie, elle peut vous attirer vers elle avant d'exploser", "生命降到一半时，可能会在爆炸前将你吸向自己" }, { "Écartez-vous du couloir de charge dès qu'il s'affiche au sol", "冲锋路线一出现在地面上，就立刻离开" },
+        { "Sortez du cercle d'atterrissage avant qu'il ne retombe : son bond frappe fort", "在它落地前离开落点圆圈：飞扑伤害很高" }, { "Pendant l'Implosion, le Dash vous empêche d'être attiré", "内爆期间，冲刺可让你不被吸过去" },
+        { "{0} : {1}", "{0}：{1}" }, { "Conseil : {0}", "提示：{0}" },
+
+        // ======================================================== Progression entre héros : réduction de maître, victoires du milieu, rattrapage d'or (2026-12-07) ----
+        { "Prix réduit de {0} % : {1} a déjà débloqué ce palier dans sa branche", "价格降低 {0}%：{1} 已在其分支中解锁此等级" }, { "{0} et {1}", "{0} 和 {1}" },
+        { "avec n'importe quel héros", "任意英雄均可" }, { "Bonus de rattrapage : +{0} % d'or", "追赶加成：金币 +{0}%" }, { "Prix réduit de {0} % : {1} ont déjà débloqué ce palier dans leur branche", "价格降低 {0}%：{1} 已在各自分支中解锁此等级" },
     };
 }

@@ -61417,6 +61417,10 @@ MonoBehaviour:
   - {fileID: 21300000, guid: f9796cc225487074b8d9988ec8337782, type: 3}
   - {fileID: 21300000, guid: aa914b488de7c024987aa53a5fc1b13f, type: 3}
   _empty: {fileID: 21300000, guid: 022b8b380b7f24445b2341f7dc912c94, type: 3}
+  _emptyByTier:
+  - {fileID: 21300000, guid: 4245d97aee5c0794380f1ef09b042317, type: 3}
+  - {fileID: 21300000, guid: cc0a8f157e749804b95e5464522fe784, type: 3}
+  - {fileID: 21300000, guid: 65d9c89ba753787478c8a10b257e014c, type: 3}
   _windShader: {fileID: 4800000, guid: a944b17170e773b42908ac0ff9df214b, type: 3}
   _fadeSeconds: 0.9
   _bottomCropBias: 0.12

@@ -200,6 +200,83 @@ public class SettingsPage : MonoBehaviour
         if (fill != null) fill.color = new Color32(0x2C, 0x25, 0x40, 0xFF);
     }
 
+    // ---- premier lancement ----------------------------------------------------------------------------------------
+    // AJOUTÉ (2026-12-06, retour utilisateur : « pour la première arrivée dans le jeu, mettre l'écran de paramètres en prenant
+    // tout l'écran pour que le joueur configure son jeu, sans mettre les onglets au-dessus ; en bas un bouton pour accéder au
+    // jeu ») - la page prend tout l'écran (la barre d'onglets du menu est cachée par MenuTutorial), « BIENVENUE » coiffe le
+    // titre, et « Quitter le jeu » devient le bouton doré « Commencer », qui mène à l'Accueil et au didacticiel.
+    public static bool FirstLaunchOpen { get; private set; }
+    private Action _onFirstLaunchStart;
+    private TextMeshProUGUI _welcomeBadge, _quitLabel;
+    private Vector2 _savedOffsetMax;
+    private Color _savedQuitTextColor, _savedQuitFill, _savedQuitBorder;
+    private Vector2 _savedQuitSize;
+
+    private void OnDestroy() { if (_onFirstLaunchStart != null) FirstLaunchOpen = false; }   // scène quittée avant « Commencer »
+
+    public void EnterFirstLaunch(Action onStart)
+    {
+        if (_inGame || _onFirstLaunchStart != null) return;
+        _onFirstLaunchStart = onStart;
+        FirstLaunchOpen = true;
+        // AJOUTÉ (2026-12-06, demande utilisateur) - au premier lancement, la page s'ouvre sur la Langue (et non Affichage)
+        int langIndex = _cats != null ? _cats.FindIndex(c => c.id == "language") : -1;
+        if (langIndex >= 0) ShowCategory(langIndex, 0, true);
+
+        RectTransform rt = (RectTransform)transform;
+        _savedOffsetMax = rt.offsetMax;
+        rt.offsetMax = new Vector2(rt.offsetMax.x, 0f);   // la place de la barre d'onglets est rendue à la page
+
+        if (_subtitle != null && _welcomeBadge == null)
+        {
+            _welcomeBadge = Instantiate(_subtitle, _subtitle.transform.parent);
+            _welcomeBadge.name = "WelcomeBadge";
+            _welcomeBadge.fontSize = 30;
+            _welcomeBadge.color = SettingsStyle.Gold;
+            _welcomeBadge.characterSpacing = 10f;
+            _welcomeBadge.rectTransform.anchoredPosition = new Vector2(0f, 494f);
+        }
+        if (_welcomeBadge != null) { _welcomeBadge.text = Loc.T("BIENVENUE"); _welcomeBadge.gameObject.SetActive(true); }
+
+        if (_quitButton != null)
+        {
+            _quitLabel = _quitButton.GetComponentInChildren<TextMeshProUGUI>(true);
+            RectTransform q = (RectTransform)_quitButton.transform;
+            _savedQuitSize = q.sizeDelta;
+            q.sizeDelta = new Vector2(q.sizeDelta.x, q.sizeDelta.y + 10f);
+            if (_quitLabel != null)
+            {
+                _savedQuitTextColor = _quitLabel.color;
+                _quitLabel.text = Loc.T("Commencer");
+                _quitLabel.color = SettingsStyle.Gold;
+            }
+            Image fill = _quitButton.targetGraphic as Image;
+            if (fill != null) { _savedQuitFill = fill.color; fill.color = new Color32(0x3A, 0x2A, 0x0E, 0xFF); }
+            Transform border = _quitButton.transform.Find("Border");
+            Image borderImg = border != null ? border.GetComponent<Image>() : null;
+            if (borderImg != null) { _savedQuitBorder = borderImg.color; borderImg.color = SettingsStyle.Gold; }
+        }
+    }
+
+    private void ExitFirstLaunch()
+    {
+        if (_onFirstLaunchStart == null) return;
+        _onFirstLaunchStart = null;
+        FirstLaunchOpen = false;
+        ((RectTransform)transform).offsetMax = _savedOffsetMax;
+        if (_welcomeBadge != null) _welcomeBadge.gameObject.SetActive(false);
+        if (_quitButton != null)
+        {
+            ((RectTransform)_quitButton.transform).sizeDelta = _savedQuitSize;
+            if (_quitLabel != null) { _quitLabel.text = Loc.T("Quitter le jeu"); _quitLabel.color = _savedQuitTextColor; }   // langue du moment (elle a pu changer)
+            Image fill = _quitButton.targetGraphic as Image;
+            if (fill != null) fill.color = _savedQuitFill;
+            Transform border = _quitButton.transform.Find("Border");
+            Image borderImg = border != null ? border.GetComponent<Image>() : null;
+            if (borderImg != null) borderImg.color = _savedQuitBorder;
+        }
+    }
+
     private void OnAnySettingChanged(string key) => RefreshRows();
 
     // AJOUTÉ (2026-10-14) - changement de langue en direct : toute la page (onglets, titres, lignes) est reconstruite
@@ -220,6 +297,11 @@ public class SettingsPage : MonoBehaviour
         BuildTabs();
         if (_inGameBadge != null) _inGameBadge.text = Loc.T("PARTIE EN PAUSE");
         if (_backLabel != null) _backLabel.text = Loc.T("Retour");
+        if (_onFirstLaunchStart != null)
+        {
+            if (_welcomeBadge != null) _welcomeBadge.text = Loc.T("BIENVENUE");
+            if (_quitLabel != null) _quitLabel.text = Loc.T("Commencer");
+        }
         if (isActiveAndEnabled) ShowCategory(Mathf.Clamp(_index, 0, _cats.Count - 1), 0, true);
     }
     private void OnBindingChanged(GameAction a) => RefreshRows();
@@ -342,6 +424,11 @@ public class SettingsPage : MonoBehaviour
             _scroll.verticalNormalizedPosition = 1f;
             UpdateScrollbarVisibility();
         }
+        // CORRIGÉ (2026-12-06, retour utilisateur : « Légende des touches », « Zone morte du stick », « Vibrations » sans
+        // description, touches des pierres runiques sans titre) - un texte à taille automatique hors de la zone visible à
+        // l'ouverture de la page restait sans dessin une fois la liste défilée : tous les textes sont redessinés une fois
+        // la mise en page finie.
+        foreach (TMP_Text t in _content.GetComponentsInChildren<TMP_Text>(false)) t.ForceMeshUpdate(true, true);
 
         if (_transition != null) StopCoroutine(_transition);
         if (instant || !isActiveAndEnabled)
@@ -395,6 +482,10 @@ public class SettingsPage : MonoBehaviour
     private void LateUpdate()
     {
         if (_rebuildPending) { _rebuildPending = false; RebuildForLanguage(); }
+        // « BIENVENUE » apparaît en fondu avec le sous-titre dont il est la copie (apparition de la page, MenuPageReveal)
+        if (_welcomeBadge != null && _welcomeBadge.gameObject.activeSelf && _subtitle != null
+            && _welcomeBadge.TryGetComponent(out CanvasGroup badgeGroup) && _subtitle.TryGetComponent(out CanvasGroup subGroup))
+            badgeGroup.alpha = subGroup.alpha;
         UpdateScrollbarVisibility();
     }
 
@@ -622,6 +713,7 @@ public class SettingsPage : MonoBehaviour
     private void AskQuit()
     {
         if (_inGame) { gameObject.SetActive(false); return; }
+        if (_onFirstLaunchStart != null) { Action start = _onFirstLaunchStart; ExitFirstLaunch(); start(); return; }
         // CORRIGÉ (2026-10-18, diagnostic complet - audit §9 "formulation maladroite") - "La partie en cours de
         // préparation sera fermée" était une tournure passive et confuse pour un simple message de confirmation
         // de fermeture du jeu depuis le menu.
