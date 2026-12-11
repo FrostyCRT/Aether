@@ -307,7 +307,7 @@
 291| Dano de Cristal
 292| Aumenta o dano da suprema e da Nova.
 293| Sobrecarga
-294| Depois da suprema, seu dano dobra por 10 segundos.
+294| Depois da suprema, seu dano dobra por 8 segundos.
 295| Vitalidade
 296| Aumenta seus pontos de vida máximos.
 297| Recuperação
@@ -320,7 +320,7 @@
 304| Armadura
 305| Reduz o dano recebido de todos os inimigos.
 306| Escudo de Mana
-307| Uma bolha de 3 cargas bloqueia os projéteis inimigos e os absorve como o dash. Recarga: 1 carga a cada 3 segundos, pausada por 4 segundos se a bolha se romper.
+307| Uma bolha de 2 cargas bloqueia os projéteis inimigos e os absorve como o dash. Recarga: 1 carga a cada 3 segundos, pausada por 4 segundos se a bolha se romper.
 308| Impulso Nova
 309| Se a Nova disparada por uma absorção matar pelo menos um inimigo, a recarga do dash zera na hora.
 310| Dash Aprimorado
@@ -329,8 +329,8 @@
 313| Reduz o número de cargas necessárias para a suprema.
 314| Nova Ampliada
 315| Aumenta o raio da Nova de Cristal.
-316| Dash Fantasma
-317| Desbloqueia um clone espectral, ativado por uma tecla própria: por 3 segundos ele atrai todos os inimigos e você fica invencível. Depois ele explode e causa 1.200 de dano ao redor. Recarga: 8 segundos.
+316| Clone espectral
+317| Desbloqueia um clone espectral, ativado por uma tecla própria: por 3 segundos ele atrai todos os inimigos e você fica invencível. Depois ele explode e causa 1.200 de dano ao redor, cada vez mais ao longo da partida e com seus bônus de dano. Recarga: 9 segundos.
 318| TALENTO ÚNICO
 319| NÍVEL {0} / {1}
 320| desbloqueado
@@ -843,36 +843,36 @@
 798| Ignora pequenos movimentos involuntários do analógico.
 799| Faz o controle vibrar nos momentos intensos.
 800| Chefe n.º {0} · chega aos {1} no modo Clássico
-801| Rápido e agressivo, persegue você sem descanso
-802| Um atirador incansável que salta sobre suas presas
-803| Enraizada em seu lago, controla todo o terreno ao seu redor
+801| Rápido e agressivo, ele não larga você
+802| Atira sem parar e pula em você
+803| Fica perto do seu lago e ataca tudo ao redor
 804| Veneno
-805| Cospe rajadas de projéteis em todas as direções
+805| Cospe veneno em todas as direções
 806| Investida
-807| Marca sua trajetória no chão e então avança em linha reta
+807| Toma impulso e depois avança direto em você
 808| Mordida
-809| Morde você se ficar perto da boca dele
+809| Suas mandíbulas abocanham quem chegar perto demais
 810| Espiral
-811| Dispara sem parar uma espiral dupla de projéteis
+811| Atira uma espiral dupla de esporos
 812| Salto
-813| Salta em você: a zona de aterrissagem aparece no chão
+813| Pula e cai em cima de você
 814| De perto, para de atirar para morder você
 815| Fúria
-816| Com metade da vida, acelera, e então a espiral e os saltos ficam mais rápidos
+816| Com metade da vida, atira e pula com mais frequência
 817| Cristais
-818| Os cristais giram ao redor dela e disparam em rajadas
+818| Seus cristais giram ao redor dela e atiram em você
 819| Golpe
-820| Desaba sobre uma zona marcada no chão
+820| Ela se ergue e depois golpeia o chão à sua frente
 821| Onda
-822| Uma onda de corrupção se espalha e deixa você mais lento
+822| Uma onda sai do lago e deixa você mais lento
 823| Perseguição
-824| Se você fugir para longe demais, ela vai atrás de você: o ponto de chegada aparece no chão
+824| Se você se afastar demais, ela vem atrás de você
 825| Eco
 826| Com metade da vida, invoca o eco do Dragão ou do Cervo
 827| Implosão
-828| Com metade da vida, pode puxar você para perto antes de explodir
-829| Saia do corredor da investida assim que ele aparecer no chão
-830| Saia do círculo de aterrissagem antes que ele caia: o salto dele acerta forte
+828| Enfraquecida, ela puxa você e depois explode
+829| Desvie da investida para o lado: em linha reta, ele alcança você
+830| Continue se movendo quando ele pular: a queda machuca
 831| Durante a Implosão, o Dash impede que você seja puxado
 832| {0}: {1}
 833| Dica: {0}

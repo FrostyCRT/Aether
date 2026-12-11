@@ -469,8 +469,8 @@ public class WaveManager : MonoBehaviour
             // qui se remplissait, rien ne marquait le moment précis de L'ARRIVÉE elle-même. CameraShakeFX est
             // volontairement utilisée ici (contrairement aux dégâts courants, où elle est proscrite - voir son
             // en-tête) : l'arrivée d'un boss EST justement l'un des "gros moments rares" auxquels elle est réservée.
-            ExpandingRingVFX.Spawn(spawnPos, 4f, new Color(0.85f, 0.15f, 0.15f), 0.6f);
-            ImpactSparkVFX.Spawn(spawnPos, new Color(0.85f, 0.15f, 0.15f), 2.2f);
+            // MODIFIÉ (2026-12-10) - plus d'anneau rouge en trait fin ni d'étincelles rouges ici (rouge = zones à esquiver) :
+            // l'onde de choc et la gerbe d'étincelles de l'arrivée sont faites aux couleurs du boss par BossFX.PlayArrival.
             CameraShakeFX.Shake(0.55f);
 
             // AJOUTÉ — applique le zoom propre à CE boss, lu directement sur son prefab

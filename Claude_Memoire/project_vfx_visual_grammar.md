@@ -18,3 +18,7 @@ comme ça".
 **How to apply:** pour tout nouvel effet du joueur, créer ou réutiliser des formes cristal facettées (ShatterRing,
 CrystalFragment, Splinter, CrystalShard), jamais un anneau lisse ou gradué. Ne pas proposer un "symbole commun" à partir
 des télégraphes.
+
+Repère d'impact du joueur (2026-12-08, Pluie de Météores, demandé par l'utilisateur) : sceau de feu or-ambré = flammes
+SÉPARÉES pointées vers l'extérieur + runes + étoile (MeteorMark.shader) ; un premier essai en couronne continue se lisait
+comme un anneau de télégraphe ennemi.

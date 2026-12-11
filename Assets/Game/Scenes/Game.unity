@@ -2323,8 +2323,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: -185, y: 63}
-  m_SizeDelta: {x: 350, y: 480}
+  m_AnchoredPosition: {x: -168.75, y: 69}
+  m_SizeDelta: {x: 367.5, y: 504}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &179269662
 CanvasRenderer:
@@ -7083,8 +7083,6 @@ MonoBehaviour:
   _dotColorEmpty: {r: 0.35, g: 0.3, b: 0.25, a: 0.6}
   _dotColorFilled: {r: 0.176, g: 0.831, b: 0.812, a: 1}
   _dotColorMax: {r: 1, g: 0.788, b: 0.302, a: 1}
-  _slotDotsRowOffsetWithUnlockDot: 0
-  _slotDotsRowOffsetWithoutUnlockDot: -17.6
   _timeText: {fileID: 41970564}
   _killsText: {fileID: 460701582}
   _goldText: {fileID: 1430114757}
@@ -13439,7 +13437,6 @@ MonoBehaviour:
   _areaHalfX: 16
   _areaHalfZ: 12
   _heightMin: 0.3
-  _heightMax: 3.2
   _minLifetime: 5
   _maxLifetime: 9
   _fadeDuration: 0.8
@@ -20374,6 +20371,8 @@ MonoBehaviour:
   _spawnMediumGemKey: 290
   _spawnLargeGemKey: 277
   _clearEnemiesKey: 293
+  _shootersOnlyKey: 280
+  _startEclipseKey: 281
 --- !u!1 &1733652938
 GameObject:
   m_ObjectHideFlags: 0
@@ -23210,8 +23209,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: -70, y: 54}
-  m_SizeDelta: {x: 350, y: 530}
+  m_AnchoredPosition: {x: -58.75, y: 65}
+  m_SizeDelta: {x: 367.5, y: 556.5}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &1964289234
 CanvasRenderer:
@@ -23419,6 +23418,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _fuseWindow: 0.15
+  _maxFuseDuration: 1.5
 --- !u!4 &1969112948
 Transform:
   m_ObjectHideFlags: 0

@@ -1,6 +1,6 @@
 # Aether Storm Survivor — reprise de travail pour Claude Code
 
-Fichier lu automatiquement par Claude Code à l'ouverture du projet. Écrit le 2026-11-27 (changement de PC), mis à jour le 2026-11-28. **À la première réponse : prendre connaissance de ce fichier, de
+Fichier lu automatiquement par Claude Code à l'ouverture du projet. Écrit le 2026-11-27 (changement de PC), mis à jour le 2026-12-11. **À la première réponse : prendre connaissance de ce fichier, de
 `Claude_Memoire/MEMORY.md` et des fichiers qu'il référence, puis reprendre là où on en était, sans tout redemander.**
 
 ## Le projet
@@ -24,32 +24,41 @@ de chaque section du jour).
   - rouge = réservé aux zones au sol à esquiver ; pas de cristaux ajoutés par défaut ; pas d'humanoïde modélisé par code.
 - Il apprécie l'honnêteté : dire clairement ce qui n'est pas au niveau et proposer une recommandation.
 
-## Où on en est (2026-11-28)
-**Sujet en cours : le boss 3, « Le Lotus de la Source ».**
-- Historique rapide : serpent -> Archonte (humanoïde, abandonné : « modèle 3D pas terminé ») -> **Lotus** (fleur sacrée
-  rose de ~12 m sur une mare, cœur de cristal bleu). Validé visuellement par l'utilisateur (« c'est bien maintenant »).
-- Fichiers : `Blender/lotus_build.py` + `Blender/lotus_rig.py` (modèle, squelette, 6 animations) -> export
-  `Assets/Game/3D Models/Boss3/SK_Lotus.fbx` ; prefab `Assets/Game/Prefabs/Enemies/BossCorruptedSource.prefab`
-  (enfants LotusMesh et SourcePond) ; shaders `LotusPetal`, `SourcePond`, `ArchonSoft`, `PlayerSilhouette` ;
-  scripts `Enemies/LotusSourceFX.cs` (mise en scène), `Enemies/BossCorruptedSource.cs`, `Systems/RenderPriority.cs`.
-- **En attente : son test EN COMBAT** des derniers changements (2026-11-27) :
-  1. boss moins mobile : Frappe avec 10 s de recharge, cercle = point d'atterrissage (5 m), ruée ≤ 8 m ;
-  2. repositionnement seulement au-delà de 18 m, zone d'arrivée affichée 1,4 s, s'arrête à 10 m du joueur, pas de
-     dégâts de contact pendant le trajet ;
-  3. ordre d'affichage : projectiles ennemis (toujours visibles) > silhouette du héros caché > ennemis > chiffres de
-     dégâts > sorts (calques de rendu 8/9/10 + Render Objects dans les 3 renderers URP).
-- Restes connus : illustration du Grimoire du boss 3 à refaire (elle montre encore un serpent) ; anciens modèles
-  Archonte/serpent inutilisés dans `Assets/Game/3D Models/Boss3/` (ne les supprimer que s'il le demande).
-- **Git** : tout est commité (dernier commit `cfbec8a`, 2026-11-27). Seul `Test et Remarques.txt` (notes perso) est modifié.
-- **Nouveau PC (2026-11-28)** : Blender 5.2 installé ; MCP Blender réinstallé (voir section ci-dessous). Le MCP Unity
-  `unity-mcp` marche ; l'ancienne entrée `unity` (npx @unity/mcp-server) échoue : l'ignorer.
-- **Idées / à faire (notes perso de l'utilisateur)** : mode coop 2 joueurs ; vérifier la fusion boue + foudre ;
-  animations Blender : cris des boss, mort du boss, morsure du dragon, marche/course du cerf ancestral (il court
-  parfois alors qu'il est lent).
-- **Avant version publique** : `SaveSystem.FreshSaveOnNewBuild` à remettre à `false` ; aucun bruitage encore.
+## Où on en est (2026-12-11)
+**Depuis le 2026-11-28** (détail : `NOTES.md`, section « ▶ REPRENDRE ICI » puis le journal) :
+- **Boss 3 = Lotus de la Source**, terminé : cri, cristaux en 3D, zones agrandies le 10/12 (Frappe 7 m, Onde 14 m,
+  jaillissement 7 m, Implosion 14 m), illustration du Grimoire = Lotus. **Boss 1 et 2** : cris faits dans Blender (le
+  Dragon crie tête relevée, gueule ouverte pendant toute la pause d'arrivée), morsure et mort du Dragon, brame du Cerf,
+  marche/course du Cerf selon sa vitesse réelle. Mort des boss en pièces 3D (`BossShatterFX`). Arrivée des boss : onde de
+  choc douce aux couleurs du boss (`ShockwaveVFX`, plus d'anneau rouge).
+- **Modèles 3D faits par code dans Blender** : Bulbe cracheur animé, coffre de boss (+ ouverture festive), Orbe de boue,
+  pierres de la Constellation, foudre en relief, explosions 3D, bouclier de Mana, éclat de l'Éclipse, pièces d'or du
+  Gobelin doré, météores de la Tempête de cristaux (raccourci de test « $ »). **Plus aucun objet visible en forme Unity de
+  base.** Cartes (maps) : à retravailler (prévu par l'utilisateur).
+- **Effets** : tous les anneaux d'impact au rendu « onde de choc » (`ExpandingRingVFX`), indicateur de ralentissement
+  (flèches violettes, `SlowIndicatorFX`), effet à l'écran de la Surpuissance refait (cadre doré + braises, centre intact),
+  Nova / Ultime en onde au sol, ordre d'affichage (projectiles ennemis > ennemis > sorts).
+- **Héros** : Surpuissance d'Aether 8 s ; Kael commence avec son bouclier ; bouclier de Mana à 2 charges ; dagues de Lyra
+  sans limite de perforation ; Clone de Lyra : recharge 9 s, explosion qui grandit avec le temps de partie et les bonus de
+  dégâts (carte « Dégâts + » comprise).
+- **Menus** : Accueil = logo + bloc de lancement unique + bouton Jouer en parchemin (diorama abandonné) ; Grimoire : fiches
+  des boss (attaques et conseil, textes simples, sans « marquage au sol ») ; arbre : 3 aides entre héros (prix réduit,
+  victoires du milieu partagées, rattrapage d'or), branches toujours séparées ; plus de texte justifié ; Paramètres :
+  volume général 50 % par défaut, visée manuelle retirée ; alerte « BOSS EN APPROCHE ! » 10 s avant chaque boss.
+- **Audit du code (2026-12-06)** : lots A (bugs), C (propreté), B (perf/équité) faits et testés ; lot D volontairement
+  non fait (fusion des utilitaires, découpage de GameUI).
 
-## MCP Blender (réinstallé le 2026-11-28)
-- uv installé par winget ; add-on copié dans `%APPDATA%\Blender Foundation\Blender\5.2\scripts\addons\addon.py`
+**Pas encore testé en partie réelle** : explosion du Clone de Lyra, zones agrandies du boss 3, Bulbes remplacés par de la
+mêlée quand l'écran est plein, portée de la fusion pierres runiques + foudre, Surpuissance avec un vrai Ultime, nouveaux
+anneaux du bouclier / portail / jaillissement du boss 3.
+**Reste** : cartes à retravailler ; **aucun bruitage** ; anciens modèles Archonte/serpent dans `3D Models/Boss3/` (ne les
+supprimer que sur demande) ; idée : mode coop à 2 joueurs.
+**Git** : dernier commit `74a0233` (2026-12-08) ; le travail depuis le 08/12 n'est pas encore commité.
+- **Avant version publique** : `SaveSystem.FreshSaveOnNewBuild` à remettre à `false`.
+- MCP Unity : `unity-mcp` marche ; l'ancienne entrée `unity` (npx @unity/mcp-server) échoue : l'ignorer.
+
+## MCP Blender (réinstallé le 2026-11-28, Blender 5.3 depuis)
+- uv installé par winget ; add-on dans `%APPDATA%\Blender Foundation\Blender\5.3\scripts\addons\blender_mcp.py`
   (source : `blender_mcp/bundled/addon.py` du paquet `mcp-for-blender`) ; serveur déclaré au niveau utilisateur :
   `uvx --system-certs --from mcp-for-blender python -m blender_mcp.server` (DISABLE_TELEMETRY=true).
 - Côté Blender : activer l'add-on (Édition > Préférences > Add-ons), puis dans la vue 3D (N) > onglet MCP > démarrer
@@ -62,3 +71,5 @@ copier le contenu de `Claude_Memoire/` dans
 (le nom du dossier dépend de l'emplacement du projet ; Claude Code le crée à la première conversation dans le projet —
 on peut aussi demander à Claude de faire la copie). Tant que ce n'est pas fait, ce fichier et `Claude_Memoire/`
 suffisent pour reprendre.
+- Scripts Blender sans le MCP : `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b Fichier.blend --python script.py`
+  (utilisé le 2026-12-10 pour recuire et réexporter les animations du Dragon sans toucher au Blender ouvert).

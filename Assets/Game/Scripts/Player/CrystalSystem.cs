@@ -385,6 +385,9 @@ public class CrystalSystem : MonoBehaviour
         GameUI.Instance.ShowUltEffect(false);
     }
 
+    // MODIFIÉ (2026-12-11, demande utilisateur : « 10 sec -> 8 sec ») - durée du x2 de la Surpuissance.
+    private const float OverpowerDuration = 8f;
+
     private IEnumerator OverpowerBuff()
     {
         // MODIFIÉ (2026-10-16, audit) - passe par le multiplicateur global (PlayerBuffs) au lieu de
@@ -396,8 +399,8 @@ public class CrystalSystem : MonoBehaviour
         // c'est vraiment pas assez") - 5s -> 10s.
         _overpowerActive = true;
         PlayerBuffs.SetOverpowerActive(true);
-        if (GameUI.Instance != null) GameUI.Instance.SetOverpowerVisualActive(true);
-        yield return new WaitForSeconds(10f);
+        if (GameUI.Instance != null) GameUI.Instance.SetOverpowerVisualActive(true, OverpowerDuration);
+        yield return new WaitForSeconds(OverpowerDuration);
         PlayerBuffs.SetOverpowerActive(false);
         if (GameUI.Instance != null) GameUI.Instance.SetOverpowerVisualActive(false);
         _overpowerActive = false;

@@ -41,39 +41,37 @@ public class GrimoireUI : MonoBehaviour
     // Clés traduites : LocTableEN « Grimoire : fiches des boss ».
     private static readonly string[] BossSummary =
     {
-        "Rapide et agressif, il vous poursuit sans relâche",
-        "Un tireur infatigable qui bondit sur ses proies",
-        "Ancrée dans sa mare, elle contrôle tout le terrain autour d'elle",
+        "Rapide et agressif, il ne vous lâche pas",
+        "Il tire sans arrêt et vous saute dessus",
+        "Elle reste près de sa mare et attaque tout autour d'elle",
     };
     private static readonly string[][] BossAttacks =
     {
         new[]
         {
-            "Venin", "Il crache des salves de projectiles dans toutes les directions",
-            "Charge", "Il marque sa trajectoire au sol, puis fonce en ligne droite",
-            "Morsure", "Il vous mord si vous restez près de sa gueule",
+            "Venin", "Il crache du venin dans toutes les directions",
+            "Charge", "Il prend son élan puis fonce droit sur vous",
         },
         new[]
         {
-            "Spirale", "Il tire sans relâche une double spirale de projectiles",
-            "Bond", "Il saute sur vous : sa zone d'atterrissage s'affiche au sol",
-            "Morsure", "De près, il cesse de tirer pour vous mordre",
-            "Furie", "À mi-vie il accélère, puis sa spirale et ses bonds s'enchaînent plus vite",
+            "Spirale", "Il tire une double spirale de spores",
+            "Bond", "Il saute et vous retombe dessus",
+            "Furie", "À la moitié de sa vie, il tire et saute plus souvent",
         },
         new[]
         {
-            "Cristaux", "Ses cristaux tournent autour d'elle et tirent en rafales",
-            "Frappe", "Elle s'abat sur une zone marquée au sol",
-            "Onde", "Une vague de corruption s'étend et vous ralentit",
-            "Poursuite", "Si vous fuyez trop loin, elle vous rejoint : son point d'arrivée s'affiche au sol",
-            "Écho", "À mi-vie, elle invoque l'écho du Dragon ou du Cerf",
-            "Implosion", "À mi-vie, elle peut vous attirer vers elle avant d'exploser",
+            "Cristaux", "Ses cristaux tournent autour d'elle et vous tirent dessus",
+            "Frappe", "Elle se redresse puis s'abat devant elle",
+            "Onde", "Une vague sort de sa mare et vous ralentit",
+            "Poursuite", "Si vous vous éloignez trop, elle vous rejoint",
+            "Écho", "À la moitié de sa vie, elle invoque l'écho du Dragon ou du Cerf",
+            "Implosion", "Quand elle est affaiblie, elle vous attire vers elle puis explose",
         },
     };
     private static readonly string[] BossTip =
     {
-        "Écartez-vous du couloir de charge dès qu'il s'affiche au sol",
-        "Sortez du cercle d'atterrissage avant qu'il ne retombe : son bond frappe fort",
+        "Esquivez sa charge sur le côté : en ligne droite, il vous rattrape",
+        "Bougez quand il saute : l'atterrissage fait mal",
         "Pendant l'Implosion, le Dash vous empêche d'être attiré",
     };
     private const float BossAttacksGap = 12f;   // entre le portrait et la liste des attaques

@@ -13895,7 +13895,7 @@ MonoBehaviour:
   _crystalPrefab: {fileID: 7410838741697927729, guid: 2a0016e916d8ea448a5c7064e0315455,
     type: 3}
   _crystalCount: 6
-  _crystalOrbitRadius: 7
+  _crystalOrbitRadius: 15
   _crystalOrbitSpeedIdle: 20
   _crystalOrbitSpeedCharging: 180
   _pulseWindupDuration: 1.2
@@ -13904,12 +13904,12 @@ MonoBehaviour:
   _rearWindupDuration: 1.6
   _strikeLungeDistance: 8
   _strikeLungeSpeed: 22
-  _strikeImpactRadius: 5
+  _strikeImpactRadius: 7
   _strikeDamage: 300
   _strikeCooldown: 10
   _strikeTelegraphColor: {r: 1, g: 0.28, b: 0.18, a: 1}
   _waveExpandSpeed: 6
-  _waveMaxRadius: 9
+  _waveMaxRadius: 14
   _slowDuration: 2.5
   _slowMultiplier: 0.4
   _waveColor: {r: 0.62, g: 0.28, b: 1, a: 1}
@@ -13918,7 +13918,7 @@ MonoBehaviour:
   _repositionTravelDuration: 1.6
   _resurfaceBurstPrefab: {fileID: 5196147696218930488, guid: a99eeb3cc49a1144094c735dd5290bda,
     type: 3}
-  _resurfaceBurstRadius: 5
+  _resurfaceBurstRadius: 7
   _resurfaceBurstDamage: 150
   _repositionStopDistance: 10
   _miniBoss1Prefab: {fileID: 7732996451166620575, guid: c8b30a9595b433d46a53ca0171b2836b,
@@ -13935,7 +13935,7 @@ MonoBehaviour:
   _summonedEmergeDuration: 0.35
   _implosionPullDuration: 1.5
   _implosionPullForce: 15
-  _implosionRadius: 10
+  _implosionRadius: 14
   _implosionDamage: 400
   _implosionColor: {r: 0.78, g: 0.22, b: 1, a: 1}
   _minSafeWindow: 0.6

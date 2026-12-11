@@ -458,13 +458,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 833a11ce60761234db73f4da813ba363, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _maxCharges: 3
+  _maxCharges: 2
   _rechargeInterval: 3
   _breakLockoutDuration: 4
   _bubbleColor: {r: 0.212, g: 0.851, b: 0.212, a: 0.16}
-  _bubbleRadius: 0.85
-  _bubbleHeight: 3.2
-  _bubbleCenterOffset: {x: 0, y: 0, z: 0}
+  _bubbleRadius: 0.9
+  _bubbleHeight: 3.6
+  _bubbleCenterOffset: {x: 0, y: 0.2, z: 0}
   _hitFlashPeakAlpha: 0.35
   _hitFlashDuration: 2.5
 --- !u!114 &3032113605969148718

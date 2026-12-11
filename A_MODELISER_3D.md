@@ -2,6 +2,15 @@
 
 Audit du 2026-10-15, mis à jour le 2026-10-16 (Vortex de Mana ramené au sol, rayon d'apparition des ennemis corrigé), le 2026-10-18 (fusion "Orbes Jumeaux" retirée, remplacée par "Sillage Boueux" — voir §4.1 et §5), le 2026-10-19 (§7.1/§7.2 : diagnostic du sol + liste de nouveaux modèles 3D proposés pour Tripo3D, en remplacement des arbres/rochers de bordure actuels que l'utilisateur juge hors DA), puis le 2026-10-20 (§7.2 confirmée comme LA liste active après l'abandon d'une tentative de props de sol procéduraux, jugés trop pauvres visuellement ; §13 ajoutée : diorama du nouveau carrousel de difficulté de la page Accueil du menu ; §8.1 ajoutée : le coffre de boss, système déjà fonctionnel en jeu, oublié de cette liste jusqu'ici). Rien de cette liste n'est encore produit. J'ai parcouru tout le jeu (prefabs, scènes, `Resources/`, scripts qui créent des objets en code) et lancé des parties pour voir ce qui s'affiche vraiment à l'écran.
 
+> **Mise à jour du 2026-12-11 : à part les cartes, il ne reste plus rien en forme simple.** Faits par code dans Blender
+> (scripts dans `Blender/`, détail dans `NOTES.md`) : Bulbe cracheur animé (§2.1), coffre de boss (§8.1), projectiles du joueur
+> et des boss (§4), Orbe de boue, pierres de la Constellation, foudre en relief, explosions en pièces 3D, bouclier de Mana,
+> Nova / Ultime en onde au sol (§6), éclat de l'Éclipse, pièces d'or du Gobelin doré, météores de la Tempête de cristaux. Le
+> boss 3 est devenu le Lotus de la Source (§3). Le diorama du carrousel (§13) est **abandonné** (2026-12-04). Les effets
+> génériques (§10) ont leurs versions dédiées, et les anneaux d'impact ont le rendu « onde de choc » depuis le 2026-12-11.
+> **Reste** : cartes / décor de l'arène (§7, prévu par l'utilisateur), 21 skins (§1), sanglier (§2.2, non intégré), sons (§9).
+> Le reste du document est l'audit d'origine, gardé pour l'historique.
+
 > **Mise à jour du 2026-10-29** : les 6 fusions ont toutes été refaites (2026-10-27/28) avec leurs **propres visuels procéduraux en cristal** (`PrismaticCrownVFX`, `StormConstellationVFX`, `BladeWaltzVFX`, `MagneticBogVFX`, `MudWakeVFX`, `MeteorFallVFX`) : elles ne réutilisent plus les sphères/cylindres de leurs armes sources (§4.1 et §5 mis à jour). Les gros éléments (orbe de Sillage Boueux en premier) seront remplacés par des modèles Tripo3D de l'utilisateur : brancher le modèle à la place du maillage construit en code (`MudWakeVFX` → `OrbMesh`), ne pas repolir le procédural. Le level-up a maintenant son effet (`LevelUpAscensionVFX`, §6).
 
 > **Mise à jour du 2026-11-06** : contrôle de tous les prefabs, des 3 scènes et des scripts (hors packs FlexUnit et TextMesh Pro), analyse des fichiers sans lancer de partie : aucune forme Unity visible en jeu n'est absente de ce document. Corrections : le coffre de boss est un cube (§8), les prefabs cylindres du boss 3 ne sont jamais instanciés (§3), la flaque de boue existe en 2 copies (§5), nettoyages déjà faits retirés (§2.4, §6, §12). `PFB_XPGem` (sphère inutilisée) supprimé.

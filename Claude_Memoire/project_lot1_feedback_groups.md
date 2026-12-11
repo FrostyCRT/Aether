@@ -1,6 +1,6 @@
 ---
 name: project-lot1-feedback-groups
-description: "Retours lot 1 (2026-11-25) : groupes 1-5 validés ; boss 3 devenu le LOTUS DE LA SOURCE (modèle, mare, effets, mobilité, ordre d'affichage faits au 2026-11-27, test en combat de l'utilisateur attendu)"
+description: "Retours lot 1 (2026-11-25) : groupes 1-5 validés ; boss 3 devenu le LOTUS DE LA SOURCE (modèle, mare, effets, mobilité, ordre d'affichage faits au 2026-11-27, lot terminé ; état général dans NOTES.md)"
 metadata:
   node_type: memory
   type: project
@@ -10,7 +10,7 @@ metadata:
 
 Retours du 2026-11-25 sur le lot 1 des modèles Blender. Ils sont traités groupe par groupe, avec un /clear entre deux groupes.
 
-**ÉTAT AU 2026-11-27 (fin de session, changement de PC)** : tous les groupes validés. Boss 3 = Lotus de la Source validé visuellement (« c'est bien maintenant »). Derniers changements EN ATTENTE DE TEST EN COMBAT par l'utilisateur : Frappe moins fréquente (10 s) avec cercle d'atterrissage de 5 m, repositionnement seulement au-delà de 18 m avec zone d'arrivée affichée, ordre d'affichage (projectiles ennemis > silhouette du héros > ennemis > chiffres de dégâts > sorts), voir [[project-render-priority]]. Restes connus : illustration du Grimoire du boss 3 à refaire (montre un serpent), anciens modèles Archonte/serpent inutilisés (suppression possible si l'utilisateur le demande), tout le travail depuis le commit 84b1a33 n'est PAS commité.
+**ÉTAT AU 2026-12-11** : lot terminé. Le Lotus a été repris ensuite (cri, zones agrandies à 7/14/7/14 m le 2026-12-10) ; l'illustration du Grimoire montre bien le Lotus. Reste : anciens modèles Archonte/serpent inutilisés (suppression seulement si l'utilisateur le demande). État général du projet : section « ▶ REPRENDRE ICI » de NOTES.md.
 L'utilisateur surveille sa consommation de tokens : faire peu de captures et des réponses courtes.
 
 **Groupe 1 : FAIT** (le détail est dans NOTES.md, 2026-11-25)

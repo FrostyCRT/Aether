@@ -14,3 +14,4 @@ metadata:
 **Why:** l'utilisateur veut tester sans altérer sa save ; build et éditeur partagent le même save.json.
 **How to apply:** à « remets ma save », jeu fermé, recopier save.json ET save.bak du dossier du Bureau 2026-11-12 (le plus récent). Voir [[feedback_save_is_test_data]].
 - Depuis le 2026-11-16 : `SaveSystem.FreshSaveOnNewBuild = true` → la 1re ouverture de chaque nouvelle BUILD efface save.json/save.bak (dossier partagé avec l'éditeur) pour tester le didacticiel. Au 2026-11-20 la save de l'éditeur est une save de test (~9,7 M d'or, ~86 000 éclats).
+- 2026-12-05 : avant la build « vierge », save de test de l'éditeur copiée dans `...\LocalLow\DefaultCompany\Aether Storm Survivor\_sauvegarde_test_2026-12-05\`. Une nouvelle build efface maintenant AUSSI les réglages de la build (PlayerPrefs, séparés de l'éditeur).

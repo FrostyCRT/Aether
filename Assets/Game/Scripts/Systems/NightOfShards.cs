@@ -51,7 +51,16 @@ public class NightOfShards : MonoBehaviour
 
     // éclat
     private GameObject _shard;
-    private SpriteRenderer _halo, _ring, _pillar, _gem, _gemGlow;
+    private SpriteRenderer _halo, _pillar, _gem, _gemGlow, _flare;
+    // AJOUTÉ (2026-12-09, retour utilisateur : « faire le modèle 3D et restyliser l'animation de l'éclat de l'éclipse ») -
+    // vraie gemme 3D (SM_EclipseShard, Blender/build_eclipse_shard.py, d'après l'icône de l'Éclat) au lieu du sprite ;
+    // plus d'anneau blanc au sol (grammaire : anneau lisse = télégraphe ennemi) ; battement de cœur lumineux, poussières
+    // lavande qui montent. Le sprite reste en secours si le modèle manque.
+    private Transform _gemModel;
+    private ParticleSystem _motes;
+    private static Material _moteMat;
+    private static readonly Color Lavender = new Color(0.72f, 0.66f, 1f);
+    private const float GemHeight = 1.9f;
     private Light _shardLight;
     private TutorialPointer _pointer;
     private readonly List<Vector3> _arrowList = new List<Vector3>(1);
@@ -205,12 +214,30 @@ public class NightOfShards : MonoBehaviour
         _shard.transform.position = pos;
 
         _halo = FXSprites.MakeRenderer(_shard.transform, "Halo", FXSprites.Glow(), 40, 0.15f);
-        FXSprites.SetFlat(_halo, 7f, 0f);
-        _ring = FXSprites.MakeRenderer(_shard.transform, "Ring", FXSprites.ThinRing(), 41, 0.18f);
-        FXSprites.SetFlat(_ring, 4f, 0f);
+        FXSprites.SetFlat(_halo, 5f, 0f);
         _pillar = FXSprites.MakeRenderer(_shard.transform, "Pillar", FXSprites.Pillar(), 42, 0.2f);
         _gemGlow = FXSprites.MakeRenderer(_shard.transform, "GemGlow", FXSprites.Glow(), 43, 1.9f);
-        _gem = FXSprites.MakeRenderer(_shard.transform, "Gem", FXSprites.Gem(), 44, 1.9f);
+        _flare = FXSprites.MakeRenderer(_shard.transform, "Flare", FXSprites.Glow(), 46, 1.9f);
+
+        GameObject model = Resources.Load<GameObject>("FX/SM_EclipseShard");
+        Material gemMat = Resources.Load<Material>("FX/M_EclipseShard");
+        MeshFilter mf = model != null ? model.GetComponentInChildren<MeshFilter>() : null;
+        if (mf != null && gemMat != null)
+        {
+            var go = new GameObject("GemModel", typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(_shard.transform, false);
+            go.GetComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
+            var mr = go.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = gemMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            mr.sortingOrder = 44;   // devant la couronne lumineuse (43), derrière l'éclat du battement (46)
+            _gemModel = go.transform;
+        }
+        else
+            _gem = FXSprites.MakeRenderer(_shard.transform, "Gem", FXSprites.Gem(), 44, 1.9f);
+
+        BuildMotes();
 
         GameObject lightGO = new GameObject("ShardLight");
         lightGO.transform.SetParent(_shard.transform, false);
@@ -263,48 +290,118 @@ public class NightOfShards : MonoBehaviour
         }
     }
 
+    private void BuildMotes()
+    {
+        if (_moteMat == null) _moteMat = new Material(Shader.Find("Sprites/Default")) { mainTexture = AuraMistFX.DotTexture() };
+        var go = new GameObject("Motes");
+        go.transform.SetParent(_shard.transform, false);
+        go.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);   // cercle d'émission à plat, vitesse vers le haut
+        _motes = go.AddComponent<ParticleSystem>();
+        _motes.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = _motes.main;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 80;
+        main.playOnAwake = false;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 2.6f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.7f, 1.6f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.26f);
+        main.startColor = new ParticleSystem.MinMaxGradient(Lavender, new Color(0.9f, 0.95f, 1f));
+        var em = _motes.emission; em.rateOverTime = 16f;
+        var sh = _motes.shape; sh.shapeType = ParticleSystemShapeType.Circle; sh.radius = 1.7f; sh.radiusThickness = 0.6f;
+        var col = _motes.colorOverLifetime; col.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                  new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.9f, 0.2f), new GradientAlphaKey(0f, 1f) });
+        col.color = g;
+        var size = _motes.sizeOverLifetime; size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.3f));
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.sharedMaterial = _moteMat;
+        r.sortingOrder = 45;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        _motes.Play();
+    }
+
+    // Battement de cœur (double pulsation toutes les 1,6 s) : la gemme enfle légèrement et s'illumine.
+    private static float Heartbeat(float t)
+    {
+        float ph = t % 1.6f;
+        float b1 = Mathf.Exp(-ph * 9f);
+        float d = ph - 0.22f;
+        float b2 = d >= 0f ? 0.6f * Mathf.Exp(-d * 9f) : 0f;
+        return Mathf.Clamp01(b1 + b2);
+    }
+
     private void AnimateShard(float t)
     {
         if (_shard == null) return;
         Camera cam = Camera.main;
         Quaternion face = cam != null ? cam.transform.rotation : Quaternion.identity;
-        float appear = Mathf.Clamp01(t / 0.8f);
+        float appear = Mathf.Clamp01(t / 0.9f);
+        float grow = FXSprites.EaseOutBack(appear, 1.6f);
         // clignote dans les 10 dernières secondes de sa vie : il va disparaître
         float blink = 1f;
         float left = Mathf.Min(ShardLifetime - t, TimeBeforeBoss());
         if (left < 10f) blink = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(t * 7f));
-        float pulse = 0.5f + 0.5f * Mathf.Sin(t * 3f);
+        float beat = Heartbeat(t) * appear;
 
-        _halo.color = FXSprites.A(NightBlue, (0.30f + 0.15f * pulse) * appear * blink);
-        _ring.color = FXSprites.A(Color.white, (0.55f + 0.25f * pulse) * appear * blink);
-        FXSprites.SetFlat(_ring, 3.6f + 0.8f * pulse, t * 40f);
+        // flaque de lumière douce au sol (pas d'anneau)
+        _halo.color = FXSprites.A(Lavender, (0.16f + 0.12f * beat) * appear * blink);
 
-        // pilier : face à la caméra, base au sol
+        // pilier : repérable de loin, face à la caméra, base au sol
         _pillar.transform.rotation = face;
-        float pw = 2.4f / _pillar.sprite.bounds.size.x;
+        float pw = 1.8f / _pillar.sprite.bounds.size.x;
         float ph = 15f / _pillar.sprite.bounds.size.y;
-        _pillar.transform.localScale = new Vector3(pw, ph * appear, 1f);
-        _pillar.color = FXSprites.A(NightBlue, 0.45f * appear * blink);
+        _pillar.transform.localScale = new Vector3(pw * (0.9f + 0.2f * beat), ph * appear, 1f);
+        _pillar.color = FXSprites.A(Color.Lerp(NightBlue, Lavender, 0.5f), (0.30f + 0.15f * beat) * appear * blink);
 
-        // gemme qui flotte
-        float bob = Mathf.Sin(t * 2.2f) * 0.25f;
-        _gem.transform.position = _shard.transform.position + new Vector3(0f, 1.9f + bob, 0f);
-        _gem.transform.rotation = face;
-        _gem.transform.localScale = Vector3.one * (1.7f * appear / Mathf.Max(0.01f, _gem.sprite.bounds.size.y));
-        _gem.color = FXSprites.A(new Color(0.75f, 0.95f, 1f), blink);
-        _gemGlow.transform.position = _gem.transform.position;
+        // la gemme : sort du sol, flotte, se balance face à la caméra et bat comme un cœur
+        float rise = Mathf.Lerp(0.3f, 2.3f, FXSprites.EaseOutCubic(appear));
+        Vector3 gemPos = _shard.transform.position + new Vector3(0f, rise + Mathf.Sin(t * 1.8f) * 0.18f, 0f);
+        Quaternion sway = Quaternion.Euler(Mathf.Sin(t * 0.7f) * 6f, Mathf.Sin(t * 0.9f) * 38f, Mathf.Sin(t * 0.6f) * 7f);
+        if (_gemModel != null)
+        {
+            _gemModel.position = gemPos;
+            _gemModel.rotation = face * sway;
+            _gemModel.localScale = Vector3.one * (GemHeight * grow * (1f + 0.07f * beat));
+            _gemModel.gameObject.SetActive(blink > 0.6f || ((int)(t * 14f) & 1) == 0);
+        }
+        else if (_gem != null)
+        {
+            _gem.transform.position = gemPos;
+            _gem.transform.rotation = face;
+            _gem.transform.localScale = Vector3.one * (1.7f * grow / Mathf.Max(0.01f, _gem.sprite.bounds.size.y));
+            _gem.color = FXSprites.A(new Color(0.75f, 0.95f, 1f), blink);
+        }
+        // couronne lumineuse derrière la gemme (éclipse) + éclat blanc au battement, devant
+        _gemGlow.transform.position = gemPos + (cam != null ? cam.transform.forward * 0.6f : Vector3.zero);
         _gemGlow.transform.rotation = face;
-        _gemGlow.transform.localScale = Vector3.one * (4.2f * appear / Mathf.Max(0.01f, _gemGlow.sprite.bounds.size.x)) * (0.9f + 0.15f * pulse);
-        _gemGlow.color = FXSprites.A(NightBlue, 0.55f * blink);
-        if (_shardLight != null) _shardLight.intensity = (2.6f + 1.2f * pulse) * appear * blink;
+        _gemGlow.transform.localScale = Vector3.one * (4.6f * grow / Mathf.Max(0.01f, _gemGlow.sprite.bounds.size.x)) * (0.9f + 0.3f * beat);
+        _gemGlow.color = FXSprites.A(Color.Lerp(NightBlue, Lavender, 0.6f), (0.28f + 0.22f * beat) * blink);
+        _flare.transform.position = gemPos - (cam != null ? cam.transform.forward * 0.6f : Vector3.zero);
+        _flare.transform.rotation = face;
+        _flare.transform.localScale = Vector3.one * (1.6f / Mathf.Max(0.01f, _flare.sprite.bounds.size.x)) * (0.5f + 0.7f * beat);
+        _flare.color = FXSprites.A(Color.Lerp(Color.white, Lavender, 0.3f), 0.28f * beat * blink);
+        if (_shardLight != null) _shardLight.intensity = (1.6f + 1.4f * beat) * appear * blink;
     }
 
     private void Collect()
     {
         Vector3 pos = _shard.transform.position;
-        ExpandingRingVFX.Spawn(pos, 7f, NightBlue, 0.8f);
-        ImpactSparkVFX.Spawn(pos + Vector3.up, NightBlue, 2.2f);
-        CameraShakeFX.Shake(0.25f);
+        // MODIFIÉ (2026-12-09, « une petite animation lorsqu'on l'a pris ») - la gemme 3D quitte l'éclat avant sa destruction :
+        // elle s'élève en tournoyant puis file dans le héros et éclate en lumière (EclipseShardCollectFX). Plus d'anneau au sol.
+        if (_gemModel != null && _player != null)
+        {
+            _gemModel.gameObject.SetActive(true);
+            EclipseShardCollectFX.Spawn(_gemModel, _player, Lavender, NightBlue);
+            _gemModel = null;
+        }
+        else
+        {
+            ImpactSparkVFX.Spawn(pos + Vector3.up * 2.3f, Lavender, 2.6f);
+            ImpactSparkVFX.Spawn(pos + Vector3.up * 2.3f, NightBlue, 1.8f);
+            CameraShakeFX.Shake(0.25f);
+        }
         DestroyShard();
         StartNight();
     }
@@ -478,7 +575,11 @@ public class NightOfShards : MonoBehaviour
     // Test / debug : fait apparaître l'éclat tout de suite (RunCommand).
     public void DebugSpawnNow()
     {
-        if (_phase == Phase.Shard || _phase == Phase.Night) return;
+        if (_phase == Phase.Shard || _phase == Phase.Night)
+        {
+            Debug.Log("[NightOfShards] Éclat non créé : " + (_phase == Phase.Shard ? "un éclat est déjà là." : "l'Éclipse est en cours."));
+            return;
+        }
         _phase = Phase.Waiting;
         if (_player == null) { GameObject p = GameObject.FindWithTag("Player"); if (p != null) _player = p.transform; }
         if (_player != null) SpawnShard();

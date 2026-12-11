@@ -13,6 +13,7 @@ The user asked (2026-10-27) to rework every fusion with the quality of the recen
 - Done 2026-10-28, waiting for the user's in-game test: Sillage Boueux polish pass (MudOrb) - same mechanic, own crystal orbs (no BouncingOrbProjectile, fixed orbs dragged along the screen edge), mud blots with azure shards instead of the prefab disc (MudPuddleZone.HideVisual), first real measurement x2.5.
 - 2026-10-28: the user validated ALL reworked fusions. Campaign closed.
 - Sillage Boueux visuals judged too weak by the user, but they will model the big elements (bouncing orb etc.) themselves with Tripo3D (AI 3D modelling). When a model arrives, plug it in place of the code-built mesh (MudWakeVFX.cs OrbMesh) rather than polishing the procedural one.
+- 2026-12-08: visual pass to match the card art (Aura de mana, Couronne Prismatique = now a CIRCLE, Pluie de Météores = stone crater with lava cracks) done and tested in game by Claude, waiting for the user's validation. Boss 3 orbit crystals fixed the same day (7 m world radius, new SM_SourceCrystal).
 - One fusion at a time; the user tests each in game before the next.
 
 **Why:** the old fusions were "source weapon + small bonus", with no new gameplay.

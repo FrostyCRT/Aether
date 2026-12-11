@@ -119,6 +119,23 @@ public class DebugCheats : MonoBehaviour
             if (NightOfShards.Instance != null) NightOfShards.Instance.DebugStartNightNow();
             else Debug.LogWarning("[DebugCheats] Pas d'Éclipse dans cette partie (NightOfShards absent).");
         }
+
+        // AJOUTÉ (2026-12-09, demande utilisateur) - « ! » : fait apparaître l'éclat de l'Éclipse SANS lancer la nuit (il faut
+        // aller le ramasser). Lu sur le caractère tapé (Input.inputString) et non sur une touche : marche en AZERTY comme en QWERTY.
+        if (Input.inputString.IndexOf('!') >= 0)
+        {
+            if (NightOfShards.Instance != null) NightOfShards.Instance.DebugSpawnNow();
+            else Debug.LogWarning("[DebugCheats] Pas d'Éclipse dans cette partie (NightOfShards absent).");
+        }
+
+        // AJOUTÉ (2026-12-09, demande utilisateur) - « $ » : lance tout de suite la Tempête de cristaux (pluie de météores),
+        // durée normale. Même lecture par caractère tapé que « ! ».
+        if (Input.inputString.IndexOf('$') >= 0)
+        {
+            if (CrystalStormEvent.Instance == null) Debug.LogWarning("[DebugCheats] Pas de Tempête de cristaux dans cette partie (CrystalStormEvent absent).");
+            else if (CrystalStormEvent.Instance.DebugActive) Debug.Log("[DebugCheats] La Tempête de cristaux est déjà en cours.");
+            else CrystalStormEvent.Instance.DebugStartNow();
+        }
     }
 
     private void OnDestroy() => EnemySpawner.DebugShootersOnly = false;   // jamais reporté sur la partie suivante

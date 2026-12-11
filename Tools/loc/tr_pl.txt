@@ -309,7 +309,7 @@
 291| Obrażenia kryształu
 292| Zwiększa obrażenia supermocy i Novy.
 293| Potęga
-294| Po użyciu supermocy twoje obrażenia są podwojone przez 10 sekund.
+294| Po użyciu supermocy twoje obrażenia są podwojone przez 8 sekund.
 295| Witalność
 296| Zwiększa twoje maksymalne punkty życia.
 297| Odnowa
@@ -322,7 +322,7 @@
 304| Pancerz
 305| Zmniejsza obrażenia otrzymywane od wszystkich wrogów.
 306| Tarcza many
-307| Bańka z 3 ładunkami blokuje wrogie pociski i pochłania je jak zryw. Odnawianie: 1 ładunek co 3 sekundy, wstrzymane na 4 sekundy po pęknięciu bańki.
+307| Bańka z 2 ładunkami blokuje wrogie pociski i pochłania je jak zryw. Odnawianie: 1 ładunek co 3 sekundy, wstrzymane na 4 sekundy po pęknięciu bańki.
 308| Impuls Novy
 309| Jeśli Nova wywołana pochłonięciem zabije choć jednego wroga, czas odnowienia zrywu natychmiast się zeruje.
 310| Ulepszony zryw
@@ -331,8 +331,8 @@
 313| Zmniejsza liczbę ładunków potrzebnych do supermocy.
 314| Szeroka Nova
 315| Zwiększa promień Kryształowej Novy.
-316| Widmowy zryw
-317| Odblokowuje widmowego klona przywoływanego osobnym klawiszem: przez 3 sekundy przyciąga wszystkich wrogów, a nic nie może cię zranić, po czym wybucha i zadaje 1200 obrażeń wokół siebie. Odnowienie: 8 sekund.
+316| Widmowy klon
+317| Odblokowuje widmowego klona przywoływanego osobnym klawiszem: przez 3 sekundy przyciąga wszystkich wrogów, a nic nie może cię zranić, po czym wybucha i zadaje 1200 obrażeń wokół siebie, a z biegiem rozgrywki i z premiami do obrażeń coraz więcej. Odnowienie: 9 sekund.
 318| UNIKALNY TALENT
 319| POZIOM {0} / {1}
 320| odblokowanie
@@ -851,36 +851,36 @@
 798| Ignoruje drobne, mimowolne ruchy gałki.
 799| Pad wibruje w najważniejszych momentach.
 800| Boss nr {0} · pojawia się w {1} w trybie klasycznym
-801| Szybki i agresywny, ściga cię bez wytchnienia
-802| Niestrudzony strzelec, który rzuca się na swoją ofiarę
-803| Zakorzenione w swoim stawie, kontroluje cały teren wokół siebie
+801| Szybki i agresywny, nie daje ci spokoju
+802| Strzela bez przerwy i skacze na ciebie
+803| Trzyma się swojego stawu i atakuje wszystko wokół
 804| Jad
-805| Wypluwa serie pocisków we wszystkich kierunkach
+805| Pluje jadem we wszystkich kierunkach
 806| Szarża
-807| Zaznacza swój tor na ziemi, a potem pędzi prosto przed siebie
+807| Bierze rozbieg, a potem szarżuje prosto na ciebie
 808| Ugryzienie
-809| Gryzie cię, jeśli zostaniesz blisko jego paszczy
+809| Jego szczęki kłapią na każdego, kto podejdzie zbyt blisko
 810| Spirala
-811| Bez przerwy wystrzeliwuje podwójną spiralę pocisków
+811| Wystrzeliwuje podwójną spiralę zarodników
 812| Skok
-813| Skacze na ciebie: miejsce lądowania widać na ziemi
+813| Skacze i spada prosto na ciebie
 814| Z bliska przestaje strzelać, żeby cię ugryźć
 815| Furia
-816| Przy połowie zdrowia przyspiesza, a potem spirala i skoki następują coraz szybciej
+816| Przy połowie zdrowia strzela i skacze częściej
 817| Kryształy
-818| Jego kryształy krążą wokół niego i strzelają seriami
+818| Jej kryształy krążą wokół niej i strzelają do ciebie
 819| Uderzenie
-820| Uderza w strefę zaznaczoną na ziemi
+820| Unosi się, a potem uderza przed sobą
 821| Fala
-822| Fala zepsucia rozchodzi się i cię spowalnia
+822| Ze stawu wychodzi fala, która cię spowalnia
 823| Pościg
-824| Jeśli uciekniesz za daleko, dogoni cię: miejsce przybycia widać na ziemi
+824| Jeśli oddalisz się za bardzo, idzie za tobą
 825| Echo
 826| Przy połowie zdrowia przyzywa echo Smoka lub Jelenia
 827| Implozja
-828| Przy połowie zdrowia może przyciągnąć cię do siebie, zanim wybuchnie
-829| Zejdź z toru szarży, gdy tylko pojawi się na ziemi
-830| Wyjdź z kręgu lądowania, zanim spadnie: jego skok mocno uderza
+828| Osłabiona przyciąga cię do siebie, a potem wybucha
+829| Unikaj szarży w bok: po prostej on cię dogoni
+830| Ruszaj się, gdy skacze: lądowanie boli
 831| Podczas Implozji Zryw chroni przed przyciągnięciem
 832| {0}: {1}
 833| Wskazówka: {0}

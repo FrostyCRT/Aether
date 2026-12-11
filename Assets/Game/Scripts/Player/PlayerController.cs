@@ -54,7 +54,7 @@ public class PlayerController : MonoBehaviour
     // OBSOLÈTE (2026-09-19) : la touche se règle désormais dans Paramètres > Commandes (GameAction.PhantomClone).
     // Le champ est conservé pour ne pas casser la sérialisation des prefabs joueur.
     //[SerializeField, HideInInspector] private KeyCode _phantomCloneKey = KeyCode.C;
-    [SerializeField] private float _phantomCloneCooldown = 8f; // 6 s essayé le 2026-11-11 puis annulé : la recharge démarre dès la pose du clone, 6 s le rendait trop fort
+    [SerializeField] private float _phantomCloneCooldown = 9f; // 6 s essayé le 2026-11-11 puis annulé ; 8 -> 9 s le 2026-12-10 (demande utilisateur)
     [SerializeField] private float _phantomCloneDuration = 2f;
     [SerializeField] private float _phantomAttractRadius = 10f;
     [SerializeField] private int _phantomMaxAttracted = 14;
@@ -426,7 +426,13 @@ public class PlayerController : MonoBehaviour
     // AJOUTÉ (2026-11-15) - Éclat spectral : le Clone spectral explose en disparaissant (il vient d'attirer les ennemis).
     private static void CloneBurst(Vector3 position)
     {
-        float damage = MetaProgressionManager.CloneBurstDamage * PlayerBuffs.OutgoingDamageMultiplier;
+        // MODIFIÉ (2026-12-10, retour utilisateur : « retravailler les dégâts de son clone à l'explosion, ils ne bénéficient pas des
+        // bonus de dégâts comme la carte Dégâts + ») - 1 200 de base x carte Dégâts + (1 + total des picks, comme les armes)
+        // x montée avec la partie (+8 %/min, plafonnée à x2,2 vers 15 min, pour suivre les PV des ennemis) x buffs du joueur.
+        float minutes = GameManager.Instance != null ? GameManager.Instance.RunTimer / 60f : 0f;
+        float timeFactor = Mathf.Min(1f + 0.08f * minutes, 2.2f);
+        float cardFactor = 1f + (LevelUpManager.Instance != null ? LevelUpManager.Instance.DamageBonusTotal : 0f);
+        float damage = MetaProgressionManager.CloneBurstDamage * timeFactor * cardFactor * PlayerBuffs.OutgoingDamageMultiplier;
         Vector3 ground = new Vector3(position.x, 0.2f, position.z);
         ArcaneBurstVFX.Spawn(ground, MetaProgressionManager.CloneBurstRadius, PhantomStrikeColor);
         CameraShakeFX.Shake(0.25f);
@@ -914,8 +920,12 @@ public class PlayerController : MonoBehaviour
 
     private Coroutine _slowCoroutine;
 
+    // AJOUTÉ (2026-12-10) - indicateur visuel du ralentissement (flèches violettes, SlowIndicatorFX)
+    public bool IsTemporarilySlowed => _slowCoroutine != null;
+
     public void ApplyTemporarySlow(float multiplier, float duration)
     {
+        if (GetComponent<SlowIndicatorFX>() == null) gameObject.AddComponent<SlowIndicatorFX>();
         if (_slowCoroutine != null) StopCoroutine(_slowCoroutine);
         _slowCoroutine = StartCoroutine(TemporarySlowRoutine(multiplier, duration));
     }

@@ -308,7 +308,7 @@
 291| Danni del cristallo
 292| Aumenta i danni della suprema e della Nova.
 293| Strapotere
-294| Dopo la suprema, i tuoi danni raddoppiano per 10 secondi.
+294| Dopo la suprema, i tuoi danni raddoppiano per 8 secondi.
 295| Vitalità
 296| Aumenta i tuoi punti salute massimi.
 297| Recupero
@@ -321,7 +321,7 @@
 304| Armatura
 305| Riduce i danni subiti da tutti i nemici.
 306| Scudo di mana
-307| Una bolla da 3 cariche blocca i proiettili nemici e li assorbe come lo scatto. Ricarica: 1 carica ogni 3 secondi, in pausa per 4 secondi se la bolla si rompe.
+307| Una bolla da 2 cariche blocca i proiettili nemici e li assorbe come lo scatto. Ricarica: 1 carica ogni 3 secondi, in pausa per 4 secondi se la bolla si rompe.
 308| Impulso Nova
 309| Se la Nova innescata da un assorbimento uccide almeno un nemico, la ricarica dello scatto si azzera all'istante.
 310| Scatto potenziato
@@ -330,8 +330,8 @@
 313| Riduce il numero di cariche necessarie per la suprema.
 314| Nova estesa
 315| Aumenta il raggio della Nova di cristallo.
-316| Scatto fantasma
-317| Sblocca un clone spettrale, attivabile con un tasto dedicato: per 3 secondi attira tutti i nemici e diventi invulnerabile, poi esplode e infligge 1.200 danni intorno a sé. Ricarica: 8 secondi.
+316| Clone spettrale
+317| Sblocca un clone spettrale, attivabile con un tasto dedicato: per 3 secondi attira tutti i nemici e diventi invulnerabile, poi esplode e infligge 1.200 danni intorno a sé, sempre di più col passare della partita e con i tuoi bonus ai danni. Ricarica: 9 secondi.
 318| TALENTO UNICO
 319| LIVELLO {0} / {1}
 320| sbloccato
@@ -844,36 +844,36 @@
 798| Ignora i piccoli movimenti involontari dello stick.
 799| Fa vibrare il controller nei momenti intensi.
 800| Boss n. {0} · arriva a {1} in modalità Classica
-801| Rapido e aggressivo, ti insegue senza sosta
-802| Un tiratore instancabile che balza sulle sue prede
-803| Radicata nel suo stagno, controlla tutto il terreno intorno a sé
+801| Veloce e aggressivo, non ti molla mai
+802| Spara senza sosta e ti salta addosso
+803| Resta vicino al suo stagno e attacca tutto intorno a sé
 804| Veleno
-805| Sputa raffiche di proiettili in tutte le direzioni
+805| Sputa veleno in tutte le direzioni
 806| Carica
-807| Segna la sua traiettoria a terra, poi si lancia in linea retta
+807| Prende la rincorsa, poi carica dritto verso di te
 808| Morso
-809| Ti morde se resti vicino alle sue fauci
+809| Le sue fauci azzannano chiunque si avvicini troppo
 810| Spirale
-811| Spara senza sosta una doppia spirale di proiettili
+811| Spara una doppia spirale di spore
 812| Balzo
-813| Ti salta addosso: la sua zona di atterraggio appare a terra
+813| Salta e ti ricade addosso
 814| Da vicino smette di sparare per morderti
 815| Furia
-816| A metà vita accelera, poi spirale e balzi si susseguono più in fretta
+816| A metà vita, spara e salta più spesso
 817| Cristalli
-818| I suoi cristalli le ruotano intorno e sparano a raffiche
+818| I suoi cristalli le girano intorno e ti sparano
 819| Schianto
-820| Si abbatte su una zona segnata a terra
+820| Si solleva, poi si abbatte davanti a sé
 821| Onda
-822| Un'onda di corruzione si espande e ti rallenta
+822| Un'onda esce dal suo stagno e ti rallenta
 823| Inseguimento
-824| Se fuggi troppo lontano, ti raggiunge: il suo punto di arrivo appare a terra
+824| Se ti allontani troppo, ti raggiunge
 825| Eco
 826| A metà vita evoca l'eco del Drago o del Cervo
 827| Implosione
-828| A metà vita può attirarti a sé prima di esplodere
-829| Esci dal corridoio della carica appena appare a terra
-830| Esci dal cerchio di atterraggio prima che ricada: il suo balzo colpisce forte
+828| Indebolita, ti attira a sé e poi esplode
+829| Schiva la sua carica di lato: in linea retta ti raggiunge
+830| Muoviti quando salta: l'atterraggio fa male
 831| Durante l'Implosione, lo Scatto impedisce di essere attirati
 832| {0}: {1}
 833| Consiglio: {0}

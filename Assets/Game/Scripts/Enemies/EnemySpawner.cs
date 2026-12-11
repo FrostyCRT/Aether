@@ -218,6 +218,8 @@ public class EnemySpawner : MonoBehaviour
     }
 
     private static bool IsRangedTag(string tag) => tag == "EnemyShooter" || tag == "EnemyBulb";
+    private const int BulbCrowdFrom = 40, BulbCrowdFull = 100;
+    private const float BulbCrowdSwapMax = 0.35f;
 
     // AJOUTÉ (2026-11-22, retour utilisateur : « j'aimerais pouvoir tester rapidement les 2 [projectiles], sauf qu'en vraie
     // partie les Bulbes ne sont pas là tout de suite, et il peut y avoir d'autres ennemis que des tireurs ») - test uniquement
@@ -233,6 +235,19 @@ public class EnemySpawner : MonoBehaviour
         {
             if (EnemyBase.ActiveRangedCount >= _maxSimultaneousRanged) return;
             tag = Random.value < 0.5f ? "EnemyShooter" : "EnemyBulb";
+        }
+
+        // AJOUTÉ (2026-12-10, retour utilisateur : « baisser légèrement le taux d'apparition des bulbes quand il y a beaucoup
+        // d'ennemis pour en rajouter à un ennemi de corps à corps ») - au-delà de BulbCrowdFrom ennemis présents, une part
+        // des Bulbes tirés (0 -> BulbCrowdSwapMax, atteinte à BulbCrowdFull ennemis) devient un ennemi de mêlée du palier.
+        if (tag == "EnemyBulb" && !DebugShootersOnly)
+        {
+            float crowd = Mathf.InverseLerp(BulbCrowdFrom, BulbCrowdFull, EnemySpatialGrid.Count);
+            if (crowd > 0f && Random.value < BulbCrowdSwapMax * crowd)
+            {
+                string meleeTag = PickWeightedTag(palier.composition, excludeRanged: true);
+                if (!string.IsNullOrEmpty(meleeTag)) tag = meleeTag;
+            }
         }
 
         if (IsRangedTag(tag) && EnemyBase.ActiveRangedCount >= _maxSimultaneousRanged)

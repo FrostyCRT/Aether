@@ -22,9 +22,13 @@
 - [Début de partie : règles fixes](feedback_run_start_rules.md) — tir de base seul au départ, courbe d'XP intouchable, concevoir les événements en détail avant de coder
 - [Escarmouche, Grimoire, didacticiel, Éclipse, Gobelin doré, Tempête : FAITS](project_next_features.md) — état au 22/11, reste à vérifier ; FreshSaveOnNewBuild à remettre à false avant sortie
 - [Identité visuelle de Lyra](project_lyra_identity.md) — voleuse/assassin, violet+bleu, croissant de lune, illustration LyraTR.png
-- [Retours lot 1 en 5 groupes (2026-11-25)](project_lot1_feedback_groups.md) — groupes 1-5 validés ; boss 3 = LOTUS DE LA SOURCE (fait, test en combat attendu au 2026-11-27)
+- [Retours lot 1 en 5 groupes (2026-11-25)](project_lot1_feedback_groups.md) — groupes 1-5 validés ; boss 3 = LOTUS DE LA SOURCE, lot terminé (état général : NOTES.md « REPRENDRE ICI »)
 - [Trop de cristaux dans le jeu](feedback_too_many_crystals.md) — ne plus en ajouter par défaut (le boss 3 garde son cœur de cristal)
 - [Pas d'humanoïde modélisé par code](feedback_no_procedural_humanoids.md) — rendu « mannequin pas terminé » ; formes géométriques/radiales ou base Tripo3D
 - [Mesurer le sol EN JEU](feedback_measure_ground_in_game.md) — BakeMesh sur chaque état avant de dire « rien ne traverse le sol »
 - [Ordre d'affichage (2026-11-27)](project_render_priority.md) — projectiles ennemis > ennemis > sorts ; calques de rendu + Render Objects URP ; silhouette du héros
 - [Idée Kitsune pour plus tard](project_future_kitsune_idea.md) — renard à 9 queues = futur boss/ennemi si le jeu s'étend, pas dans l'Archonte
+- [Limites du rig du Cerf](project_deer_rig_limits.md) — tête pesée Spine_4+Head, Chin sans sommets : partir des poses de l'artiste (Jump) et vérifier en gros plan
+- [Audit du code (terminé 2026-12-06)](project_code_audit_next.md) — lots A/C/B faits et testés ; D volontairement non fait
+- [Branches de l'arbre = par personnage](feedback_branches_per_character.md) — jamais en commun, la Réputation est le tronc commun ; proposer avant de toucher la structure
+- [Plus de texte justifié](feedback_no_justified_text.md) — tout aligné à gauche depuis le 2026-12-07 (TextBalancer.JustifyEnabled = false)

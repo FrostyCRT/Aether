@@ -178,6 +178,7 @@ public class EnemyProjectile : MonoBehaviour
     private Vector3 _direction;
     public Vector3 Direction => _direction;   // didacticiel : sens de déplacement
     private Vector3 _startPosition;
+    private int _spawnFrame;
     private bool _hasHit = false;
 
     // AJOUTE (2026-10-16, audit) - cause de mort transmise au HealthSystem : "boss" pour les tirs de boss (sinon le
@@ -208,6 +209,7 @@ public class EnemyProjectile : MonoBehaviour
         transform.position = spawnPos;
 
         _startPosition = transform.position;
+        _spawnFrame = Time.frameCount;   // identifie la salve (voir HealthSystem.TakeDamageFromProjectile)
         _hasHit = false;
         SetLook(Look.Plain);
         _rangeThisShot = damageSource == "boss" ? _maxRange * BossRangeMultiplier : _maxRange;
@@ -291,7 +293,7 @@ public class EnemyProjectile : MonoBehaviour
             // pas déjà invincible et qu'une charge de bouclier est disponible, le
             // projectile est absorbé (0 dégât) et alimente le Cristal.
             other.TryGetComponent(out ManaShield shield);
-            if (shield != null && shield.TryAbsorb())
+            if (shield != null && shield.TryAbsorb(transform.position))
             {
                 // AJOUTÉ (2026-10-03) - absorption par le Bouclier de Mana : même vert que la bulle (#36D936).
                 ExpandingRingVFX.Spawn(transform.position, 0.9f, new Color(0.212f, 0.851f, 0.212f, 0.85f), 0.3f);
@@ -308,7 +310,7 @@ public class EnemyProjectile : MonoBehaviour
             // HealthSystem.TakeDamageFromProjectile, qui a maintenant sa propre fenêtre anti-cumul).
             if (playerHealthCheck != null)
             {
-                playerHealthCheck.TakeDamageFromProjectile(_damage * GameModes.EnemyDamageScale, _damageSource);
+                playerHealthCheck.TakeDamageFromProjectile(_damage * GameModes.EnemyDamageScale, _damageSource, _spawnFrame, _startPosition);
 
                 // AJOUTÉ (2026-10-03) - jusqu'ici le projectile disparaissait sans rien au moment même où il touche le
                 // joueur (seul le chiffre de dégâts, un peu après, signalait le coup). Même rouge que

@@ -3,6 +3,14 @@
 Audit du 2026-10-15. J'ai lu **tous les scripts du jeu** : Systems, Enemies, Player, Weapons (+ 6 fusions), Animation, Settings, Data, UI (toutes les pages), Music & VFX, Challenge, Localization, WaitingScreen, Editor, TrailerCapture. J'ai aussi regardé les prefabs, les scènes et les réglages du projet.
 Ce document ne change rien au code : c'est une liste de travail. Chaque point donne le fichier et la ligne, ce qui se passe, et la correction proposée.
 
+> ### Avancement au 2026-12-11
+> - **Audit du code du 2026-12-06** (nouvelle lecture de tout le code) : lot A (5 bugs, chacun reproduit en jeu puis
+>   revérifié), lot C (propreté : variables et code mort retirés, restes du modèle Unity supprimés), lot B (performance et
+>   équité) faits ; lot D (fusion des utilitaires en double, découpage de `GameUI`) **volontairement non fait** avant la
+>   sortie. Détail : `NOTES.md`, 2026-12-06.
+> - Toujours ouverts (reportés par l'utilisateur) : nom de société, IL2CPP, Steam Cloud, option secousses / flashs,
+>   **sons (aucun bruitage)**, intégration Steamworks, `SaveSystem.FreshSaveOnNewBuild` à remettre à `false`.
+
 > ### ✅ Avancement au 2026-10-16 : étape 1 du plan faite (§12)
 > Corrigés **et vérifiés en Play** : 1.1 PV du Cerf (90 000 mesurés) · 1.2 soin des boss (600 → 1600 sur 2000, soit +50 %) · 1.3 Ultime en pause + hitstop (la pause reste à `timeScale` 0, et sans pause le temps revient bien à 1) · 1.6 double mort (+1 kill / +1 or seulement, y compris pour un ennemi ressorti du pool) · 1.7 kills après la fin de partie (plus comptés) · 1.8 anneau du Vortex (y = 0,05, rayon 8).
 > Corrigés (code relu, scénario difficile à reproduire en test) : 1.9 frappe du boss 3 bornée à la carte + multiplicateur du mode sans fin sur Frappe/Implosion/Ressurgissement · 2.1 fuite du maillage du clone de Lyra · 2.2 compteurs statiques des éclairs **et** des éclats d'impact (`ImpactSparkVFX` avait le même défaut) remis à zéro à chaque scène · 2.3 masque de couche « Enemy » ajouté à **toutes** les recherches d'ennemis des armes (16 requêtes, nouveau `Weapons/EnemyLayers.cs`) et à celles de l'Ultime/Nova · 2.12 cause « boss » pour les projectiles de boss et le saut du Cerf.

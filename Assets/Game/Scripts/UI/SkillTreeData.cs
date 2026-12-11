@@ -146,7 +146,7 @@ public static class SkillTreeData
         {
             displayName = "Surpuissance",
             // CORRIGÉ (2026-10-25) - la durée réelle est de 10 s depuis le 2026-10-22 (CrystalSystem.OverpowerBuff).
-            description = "Après l'Ultime, vos dégâts sont doublés pendant 10 secondes.",
+            description = "Après l'Ultime, vos dégâts sont doublés pendant 8 secondes.",
             isUnique = true,
             costLevel1 = 120000,
             prerequisites = new[] { "fragmentation", "crystalDamage" },
@@ -221,7 +221,7 @@ public static class SkillTreeData
             displayName = "Bouclier de Mana",
             // CORRIGÉ (2026-10-25) - l'ancien texte décrivait une version abandonnée (1 projectile toutes les 8 s). Valeurs
             // réelles : ManaShield._maxCharges / _rechargeInterval / _breakLockoutDuration.
-            description = "Bulle de 3 charges qui bloque les projectiles ennemis et les absorbe comme le dash. Recharge : 1 charge toutes les 3 secondes, bloquée 4 secondes si la bulle est brisée.",
+            description = "Bulle de 2 charges qui bloque les projectiles ennemis et les absorbe comme le dash. Recharge : 1 charge toutes les 3 secondes, bloquée 4 secondes si la bulle est brisée.",
             isUnique = true,
             costLevel1 = 120000,
             prerequisites = new[] { "secondWind", "armor" },
@@ -301,7 +301,7 @@ public static class SkillTreeData
             // Pas de nom de touche ici : depend des futurs parametres de remapping.
             // CORRIGÉ (2026-10-25) - valeurs réelles du prefab de Lyra : 3 s (et non 2), recharge 8 s, TOUS les ennemis
             // ciblent le clone (PlayerController.TryAttractToPhantom, sans rayon) et le joueur est invincible pendant ce temps.
-            description = "Débloque un Clone spectral, activable via une touche dédiée : pendant 3 secondes, il attire tous les ennemis et vous devenez invincible, puis il explose et inflige 1 200 dégâts autour de lui. Recharge : 8 secondes.",
+            description = "Débloque un Clone spectral, activable via une touche dédiée : pendant 3 secondes, il attire tous les ennemis et vous devenez invincible, puis il explose et inflige 1 200 dégâts autour de lui, de plus en plus au fil de la partie et avec vos bonus de dégâts. Recharge : 9 secondes.",
             isUnique = true,
             costLevel1 = 120000,
             prerequisites = new[] { "crystalMastery", "novaRadius" },

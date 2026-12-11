@@ -10,7 +10,7 @@ Shader "Aether/ManaCrown"
     {
         _Deep("Émeraude profond", Color) = (0.03, 0.36, 0.27, 1)
         _Jade("Jade", Color) = (0.16, 0.70, 0.48, 1)
-        _Light("Traînées", Color) = (0.80, 1, 0.86, 1)
+        _Light("Traînées", Color) = (0.62, 0.87, 1, 1)   // bleu ciel (2026-12-09)
         _Dust("Poussière", Color) = (0.46, 0.42, 0.54, 1)
         _Scale("Diamètre du quad (m)", Float) = 20
         _Radius("Rayon de l'anneau (m)", Float) = 6.5
@@ -156,7 +156,7 @@ Shader "Aether/ManaCrown"
                 c = lerp(c, _Dust.rgb * lerp(0.8, 1.1, dustN), dustA * (1.0 - body));
                 alpha = alpha + dustA * (1.0 - alpha) * (1.0 - body * 0.6);
                 // brins et traînées
-                c = lerp(c, lerp(_Jade.rgb, _Light.rgb, 0.65), strands * 0.85);
+                c = lerp(c, lerp(_Jade.rgb, _Light.rgb, 0.8), strands * 0.85);
                 c = lerp(c, _Light.rgb, streaks * 0.8);
                 alpha = max(alpha, max(strands * 0.85, streaks * 0.8));
                 // charge de la Réfraction : l'anneau blanchit
@@ -164,7 +164,7 @@ Shader "Aether/ManaCrown"
                 alpha = saturate(alpha + _Charge * 0.15 * body);
                 // points et étincelles
                 float sp = saturate(dots * 0.9 + stars + motes * 0.85);
-                c = lerp(c, half3(0.96, 1.0, 0.96), sp);
+                c = lerp(c, half3(0.92, 0.98, 1.0), sp);
                 alpha = max(alpha, sp);
                 return half4(c, saturate(alpha));
             }

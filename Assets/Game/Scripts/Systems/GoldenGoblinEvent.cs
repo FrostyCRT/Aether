@@ -447,12 +447,29 @@ public class GoldenGoblinEvent : MonoBehaviour
         }
         else
         {
-            go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            go.name = "GoldCoin";
-            Destroy(go.GetComponent<Collider>());
-            go.transform.localScale = new Vector3(0.55f, 0.04f, 0.55f);
-            Renderer r = go.GetComponent<Renderer>();
-            r.sharedMaterial = CoinMaterial();
+            // MODIFIÉ (2026-12-09, « fais le modèle 3D des pièces d'or du gobelin ») : modèle Blender (Blender/build_gold_coin.py,
+            // Resources/FX/SM_GoldCoin) : tranche crénelée, bord en relief, fond creusé or sombre, étoile à 4 branches. Taille
+            // réelle (0,55 m), axe sur Y comme l'ancien cylindre, qui reste en secours si le modèle manque.
+            if (_coinMesh == null) _coinMesh = Resources.Load<Mesh>("FX/SM_GoldCoin");
+            Vector3 rimScale = new Vector3(1.2f, 2.2f, 1.2f);
+            Renderer r;
+            if (_coinMesh != null)
+            {
+                go = new GameObject("GoldCoin", typeof(MeshFilter), typeof(MeshRenderer));
+                go.GetComponent<MeshFilter>().sharedMesh = _coinMesh;
+                r = go.GetComponent<Renderer>();
+                r.sharedMaterials = new[] { CoinMaterial(), CoinDeepMaterial() };
+                rimScale = new Vector3(0.55f * 1.2f, 0.04f * 2.2f, 0.55f * 1.2f);
+            }
+            else
+            {
+                go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                go.name = "GoldCoin";
+                Destroy(go.GetComponent<Collider>());
+                go.transform.localScale = new Vector3(0.55f, 0.04f, 0.55f);
+                r = go.GetComponent<Renderer>();
+                r.sharedMaterial = CoinMaterial();
+            }
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             // AJOUTÉ (2026-12-05, retour utilisateur : « les pièces qu'il fait tomber se fondent dans le décor, il faut plus
@@ -464,7 +481,7 @@ public class GoldenGoblinEvent : MonoBehaviour
             rim.transform.SetParent(go.transform, false);
             // MODIFIÉ (2026-12-06, « contour trop noir, trouve un entre-deux ») : brun ambré au lieu du presque noir, un peu plus fin
             // (1,28 -> 1,2), choisi en jeu parmi 4 teintes côte à côte : reste lisible sur l'herbe.
-            rim.transform.localScale = new Vector3(1.2f, 2.2f, 1.2f);
+            rim.transform.localScale = rimScale;
             Renderer rr = rim.GetComponent<Renderer>();
             rr.sharedMaterial = CoinRimMaterial();
             rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -497,6 +514,19 @@ public class GoldenGoblinEvent : MonoBehaviour
         _coinMat.EnableKeyword("_EMISSION");
         _coinMat.SetColor("_EmissionColor", new Color(0.55f, 0.38f, 0.08f));
         return _coinMat;
+    }
+
+    private static Mesh _coinMesh;
+    private static Material _coinDeepMat;
+    // Fond creusé de la pièce : or plus sombre et moins brillant, pour que le bord et l'étoile ressortent.
+    private static Material CoinDeepMaterial()
+    {
+        if (_coinDeepMat != null) return _coinDeepMat;
+        _coinDeepMat = new Material(CoinMaterial()) { name = "GoldCoinDeep" };
+        _coinDeepMat.SetColor("_BaseColor", new Color(0.78f, 0.5f, 0.12f));
+        _coinDeepMat.SetFloat("_Smoothness", 0.6f);
+        _coinDeepMat.SetColor("_EmissionColor", new Color(0.3f, 0.17f, 0.03f));
+        return _coinDeepMat;
     }
 
     private static Material _coinRimMat;

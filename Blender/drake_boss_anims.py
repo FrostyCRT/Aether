@@ -21,18 +21,25 @@ def flap(rate=1.0):
 # (images 54-61) et le clip finit à l'image 62 : plus de temps mort après la gueule fermée (« il y a un temps long d'1 s
 # après qu'il ferme sa gueule, retire ça »). Le gel de l'arrivée finit avec le clip (BossIntro.RoarFinished).
 # Historique : 48, 66 (« trop rapide »), 96 à deux cris, 42 (« ne pas raccourcir »), 96 à un cri, 72.
+# MODIFIÉ (2026-12-10, « il ouvre la bouche 1 s, la ferme [...] je veux que sa gueule soit ouverte presque tout le long
+# de son introduction ») - même durée (62 images = la pause), mais la gueule s'ouvre dès l'image 6 (grande ouverte à 12)
+# et reste ouverte jusqu'à l'image 55 (avant : ouverture lente jusqu'à 30, ouverte ~1,1 s seulement). Mesuré en jeu :
+# la pause dure exactement le clip (2,6 s).
+# MODIFIÉ (2026-12-10, 2e retour : « quand il a sa gueule ouverte c'est quand il a la tête en l'air [...] quand il baisse
+# sa tête il ferme sa gueule ») - la tête monte (images 1-10) et RESTE relevée pendant tout le cri ; elle ne redescend
+# qu'aux images 54-61, en même temps que la gueule se ferme.
 ROAR_N = 62
 
 
 def roar_rot(f):
     T = C.track
-    shake = math.sin(f * 1.7) * 2.5 if 30 <= f <= 52 else 0.0
-    neck = T([(1, 0), (24, -22), (32, 6), (54, 8), (61, 0)], f)   # négatif = museau qui monte
-    head = T([(1, 0), (24, -16), (32, -6), (54, -4), (61, 0)], f) + shake
-    jaw = T([(1, 0), (18, 8), (30, 52), (54, 50), (60, 0)], f) + shake * 0.6
-    rear = T([(1, 0), (24, -16), (32, -10), (54, -9), (61, 0)], f)   # tout le corps se cabre
-    chest = T([(1, 0), (24, -10), (32, 2), (54, 2), (61, 0)], f)
-    tail = T([(1, 0), (24, 6), (38, -4), (54, -4), (61, 0)], f)
+    shake = math.sin(f * 1.7) * 2.5 if 12 <= f <= 53 else 0.0
+    neck = T([(1, 0), (10, -24), (30, -26), (53, -24), (61, 0)], f)   # négatif = museau qui monte
+    head = T([(1, 0), (10, -18), (30, -20), (53, -18), (61, 0)], f) + shake
+    jaw = T([(1, 0), (6, 22), (12, 52), (53, 50), (60, 0)], f) + shake * 0.6
+    rear = T([(1, 0), (10, -16), (53, -14), (61, 0)], f)   # tout le corps se cabre
+    chest = T([(1, 0), (10, -10), (53, -8), (61, 0)], f)
+    tail = T([(1, 0), (8, 6), (20, -4), (54, -4), (61, 0)], f)
     return {
         "root": [(X, rear)],
         "spine_1": [(X, chest)], "spine_2": [(X, chest)],
@@ -43,7 +50,7 @@ def roar_rot(f):
 
 
 def roar_loc(f):
-    return {"root": Vector((0, C.track([(1, 0), (24, 0.06), (32, -0.03), (54, -0.03), (61, 0)], f), 0))}
+    return {"root": Vector((0, C.track([(1, 0), (10, 0.06), (53, 0.05), (61, 0)], f), 0))}
 
 
 # ---- Morsure : recul de la tête, gueule ouverte, détente du cou, claquement à l'image 12 ; 22 images ----

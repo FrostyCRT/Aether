@@ -17,7 +17,10 @@ public class PrismaticCrownVisual : MonoBehaviour
     public static readonly Color Prism = new Color(0.42f, 0.82f, 0.60f);      // jade de l'illustration
     public static readonly Color WhiteHot = new Color(0.88f, 0.98f, 0.90f);
     private static readonly Color EmeraldA = new Color(0.16f, 0.74f, 0.46f);
-    private static readonly Color EmeraldB = new Color(0.40f, 0.90f, 0.62f);
+    // MODIFIÉ (2026-12-09, retour : « j'aime bien la couleur bleu ciel pour cette fusion qu'il y avait avant ») - 2e nuance des
+    // facettes = aigue-marine bleu ciel : les cristaux sont émeraude ET bleu ciel ; lasers et étincelles bleu ciel.
+    private static readonly Color EmeraldB = new Color(0.50f, 0.86f, 0.98f);
+    public static readonly Color Sky = new Color(0.56f, 0.86f, 1f);
     private static readonly int ColorAId = Shader.PropertyToID("_ColorA");
     private static readonly int ColorBId = Shader.PropertyToID("_ColorB");
     private static readonly int GlowId = Shader.PropertyToID("_Glow");
@@ -37,6 +40,8 @@ public class PrismaticCrownVisual : MonoBehaviour
     private Transform _ground;
     private Material _groundMat;
     private float _flash;
+    private float _aim;           // 0 = au repos (couché dans le courant), 1 = pointé vers l'extérieur pour tirer
+    private const float CrystalTip = 1.25f;   // pointe du cristal (y local du maillage)
 
     private static Material _beamMat;
     private static Mesh _crystalMesh;
@@ -96,9 +101,17 @@ public class PrismaticCrownVisual : MonoBehaviour
         float step = 360f / count;
         float chargeEase = charge01 * charge01;
 
+        // AJOUTÉ (2026-12-09, retour : « quand ils font leur laser, ils sont pas du bon sens [...] une animation où ils tournent
+        // vers l'extérieur, s'illuminent et jaillissent les lasers ») - pendant la charge les cristaux pivotent vers l'extérieur
+        // (petit dépassement, comme un viseur qui se cale), restent pointés pendant les faisceaux, puis reviennent au repos.
+        bool firing = laserAlpha > 0f && laserLength > 0.05f;
+        float aimTarget = firing ? laserAlpha : Mathf.Clamp01(charge01 / 0.65f);
+        _aim = Mathf.MoveTowards(_aim, aimTarget, Time.deltaTime * (aimTarget > _aim ? 4.5f : 2.2f));
+        float aimEase = FXSprites.EaseOutBack(_aim, 1.2f);
+
         // Teinte des cristaux : émeraude -> blanc pendant la charge, avec un scintillement qui accélère.
         float flicker = charge01 > 0f ? 0.5f + 0.5f * Mathf.Sin(time * Mathf.Lerp(8f, 40f, charge01)) : 0.5f;
-        float white = Mathf.Clamp01(chargeEase * (0.6f + 0.4f * flicker) + _flash);
+        float white = Mathf.Clamp01(Mathf.Max(chargeEase * (0.6f + 0.4f * flicker), _aim * 0.7f) + _flash);   // reste illuminé pendant le tir
         _crystalMat.SetColor(ColorAId, Color.Lerp(EmeraldA, WhiteHot, white));
         _crystalMat.SetColor(ColorBId, Color.Lerp(EmeraldB, WhiteHot, white));
         _crystalMat.SetFloat(GlowId, 1.05f + 0.6f * white);
@@ -127,31 +140,34 @@ public class PrismaticCrownVisual : MonoBehaviour
             // couché dans le sens du courant (tangente, sens de rotation), pointe relevée de 30° : vu du dessus on lit une
             // gemme allongée comme sur l'illustration, et non sa seule pointe ; il tourne sur son propre axe.
             Vector3 tangent = new Vector3(-dir.z, 0f, dir.x);
-            Vector3 axis = (tangent * 0.866f + Vector3.up * 0.5f).normalized;
-            cr.localRotation = Quaternion.FromToRotation(Vector3.up, axis) * Quaternion.Euler(0f, time * 70f + i * 37f, 0f);
+            Vector3 axisRest = (tangent * 0.866f + Vector3.up * 0.5f).normalized;
+            Vector3 axisOut = (dir * 0.985f + Vector3.up * 0.17f).normalized;     // pointé vers l'extérieur, à peine relevé
+            Vector3 axis = Vector3.SlerpUnclamped(axisRest, axisOut, aimEase).normalized;
+            cr.localRotation = Quaternion.FromToRotation(Vector3.up, axis) * Quaternion.Euler(0f, time * Mathf.Lerp(70f, 220f, _aim) + i * 37f, 0f);
             cr.localScale = Vector3.one * scale;
 
             SpriteRenderer glow = _crystalGlows[i];
             glow.transform.localPosition = local + Vector3.up * 0.06f;
             FXSprites.SetFlat(glow, 2.4f * (1f + 0.8f * chargeEase + 0.6f * _flash), 0f);
-            glow.color = FXSprites.A(Color.Lerp(Prism, WhiteHot, chargeEase), 0.30f + 0.30f * chargeEase + 0.2f * _flash);
+            glow.color = FXSprites.A(Color.Lerp(Color.Lerp(Prism, Sky, 0.35f), WhiteHot, Mathf.Max(chargeEase, _aim * 0.6f)), 0.30f + 0.35f * Mathf.Max(chargeEase, _aim) + 0.2f * _flash);
 
             if (!laserOn) continue;
 
             // Faisceau de Réfraction, du cristal vers l'extérieur.
             float laserFlicker = 1f + 0.15f * Mathf.Sin(time * 31f + i * 1.7f);
-            Vector3 l0 = local + Vector3.up * LaserY;
-            Vector3 l1 = local + dir * laserLength + Vector3.up * LaserY;
-            SetBeam(_laserGlow[i], l0, l1, 1.15f * laserFlicker, FXSprites.A(Prism, 0.55f * laserAlpha));
+            // le faisceau jaillit de la POINTE du cristal, dans l'axe où il pointe
+            Vector3 l0 = cr.localPosition + axis * (CrystalTip * scale * 0.95f);
+            Vector3 l1 = l0 + dir * laserLength;
+            SetBeam(_laserGlow[i], l0, l1, 1.15f * laserFlicker, FXSprites.A(Color.Lerp(Prism, Sky, 0.7f), 0.6f * laserAlpha));
             SetBeam(_laserCore[i], l0, l1, 0.28f * laserFlicker, FXSprites.A(WhiteHot, laserAlpha));
 
             Vector3 tip = l1 + Vector3.up * 0.01f;
             _laserTips[i].transform.localPosition = tip;
             FXSprites.SetFlat(_laserTips[i], 1.3f * laserFlicker, time * 260f + i * 40f);
-            _laserTips[i].color = FXSprites.A(Color.Lerp(Prism, WhiteHot, 0.6f), laserAlpha);
+            _laserTips[i].color = FXSprites.A(Color.Lerp(Sky, WhiteHot, 0.5f), laserAlpha);
             _laserTipGlows[i].transform.localPosition = tip - Vector3.up * 0.01f;
             FXSprites.SetFlat(_laserTipGlows[i], 2.4f, 0f);
-            _laserTipGlows[i].color = FXSprites.A(Prism, 0.5f * laserAlpha);
+            _laserTipGlows[i].color = FXSprites.A(Sky, 0.5f * laserAlpha);
         }
 
         UpdateGround(radius, angleDeg, density01, Mathf.Clamp01(chargeEase + _flash * 0.6f));
@@ -306,8 +322,8 @@ public class PrismaticCrownVisual : MonoBehaviour
         m.SetColor(ColorAId, EmeraldA);
         m.SetColor(ColorBId, EmeraldB);
         m.SetColor("_DeepColor", new Color(0.02f, 0.26f, 0.18f));
-        m.SetColor("_SkyColor", new Color(0.86f, 1f, 0.92f));
-        m.SetColor("_RimColor", new Color(0.80f, 1f, 0.88f));
+        m.SetColor("_SkyColor", new Color(0.82f, 0.95f, 1f));
+        m.SetColor("_RimColor", new Color(0.78f, 0.94f, 1f));
         m.SetFloat("_EdgePixels", 0.9f);
         m.SetFloat("_EdgeOpacity", 0.6f);
         m.SetFloat("_Iridescence", 0.12f);

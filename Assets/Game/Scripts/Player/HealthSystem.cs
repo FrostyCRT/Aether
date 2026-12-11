@@ -108,8 +108,6 @@ public class HealthSystem : MonoBehaviour
         if (_damageTimer > 0f)
             _damageTimer -= Time.deltaTime;
 
-        if (_projectileDamageTimer > 0f)
-            _projectileDamageTimer -= Time.deltaTime;
 
         if (_regenPerSecond > 0f && _currentHealth < _maxHealth)
         {
@@ -287,16 +285,27 @@ public class HealthSystem : MonoBehaviour
     // ActiveRangedCount) - cette fenêtre n'a plus besoin de faire ce travail en double. Redescendue à 0,1s, plus
     // courte même que l'originale (0,15s) : une vraie salve simultanée (même frame, ~16 ms d'écart) reste fondue en
     // un coup, mais 2 tirs à 100 ms d'écart ou plus comptent maintenant chacun pour de vrai.
-    private float _projectileDamageTimer = 0f;
-    [SerializeField] private float _projectileDamageMergeWindow = 0.1f;
+    // MODIFIÉ (2026-12-09, retour utilisateur : « si on se prend 2 balles dans la même frame, il n'y a qu'une balle sur
+    // les 2 qui inflige des dégâts ») - la fenêtre de 0,1 s avalait aussi les tirs de 2 tireurs différents arrivés
+    // ensemble. On ne fond plus que les projectiles d'une MÊME salve : même image d'apparition et même point de départ
+    // (à 3 m près, ex. tir radial d'un boss collé au joueur). Toute autre balle compte.
+    private const int SalvoMemory = 8;
+    private const float SalvoMergeDistSqr = 9f;
+    private readonly int[] _salvoFrames = new int[SalvoMemory];
+    private readonly Vector3[] _salvoOrigins = new Vector3[SalvoMemory];
+    private int _salvoIndex;
 
-    public void TakeDamageFromProjectile(float damage, string source = "horde")
+    public void TakeDamageFromProjectile(float damage, string source, int salvoFrame, Vector3 salvoOrigin)
     {
         if (IsInvincible) return;
-        if (_projectileDamageTimer > 0f) return;
+        for (int i = 0; i < SalvoMemory; i++)
+            if (_salvoFrames[i] == salvoFrame && salvoFrame > 0 && (_salvoOrigins[i] - salvoOrigin).sqrMagnitude < SalvoMergeDistSqr)
+                return;   // une autre balle de cette salve a déjà touché
+        _salvoFrames[_salvoIndex] = salvoFrame;
+        _salvoOrigins[_salvoIndex] = salvoOrigin;
+        _salvoIndex = (_salvoIndex + 1) % SalvoMemory;
 
         TakeDamage(damage, source);
-        _projectileDamageTimer = _projectileDamageMergeWindow;
     }
 
     // AJOUTÉ (2026-10-27) - carte Soin : +percent des PV max de DÉPART de la partie (bonus de méta inclus, figés à la

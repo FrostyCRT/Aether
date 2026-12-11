@@ -85,11 +85,14 @@ public static class ExpandingRingVFX
     }
 }
 
+// MODIFIÉ (2026-12-11, retour utilisateur sur l'anneau d'arrivée des boss : « prefab simple, rends-le plus beau et plus
+// fluide fondu », puis « tu peux faire ces recommandations ») - le cercle en trait fin (LineRenderer, couleur unie, fondu
+// linéaire) est remplacé par le rendu de l'onde de choc (ShockwaveVFX) : front net + traînée douce + halo, extension en
+// ease-out, fondu lissé. Même API, même pool, mêmes tailles/couleurs/durées chez tous les appelants (impacts de tirs
+// ennemis, Dash, bouclier de mana, gemmes d'XP, portail d'invocation, jaillissement et Implosion du boss 3).
 public class ExpandingRingRunner : MonoBehaviour
 {
-    private const int SegmentCount = 32;
-
-    private LineRenderer _line;
+    private SpriteRenderer _wave, _edge;
     private System.Action<ExpandingRingRunner> _onComplete;
     private Coroutine _co;
 
@@ -98,54 +101,46 @@ public class ExpandingRingRunner : MonoBehaviour
         _onComplete = onComplete;
         transform.position = center;
 
-        if (_line == null)
+        if (_wave == null)
         {
-            _line = GetComponent<LineRenderer>();
-            if (_line == null) _line = gameObject.AddComponent<LineRenderer>();
-            _line.useWorldSpace = true;
-            _line.loop = true;
-            _line.positionCount = SegmentCount;
-            _line.widthMultiplier = 0.12f;
+            LineRenderer old = GetComponent<LineRenderer>();
+            if (old != null) old.enabled = false;
+            _wave = FXSprites.MakeRenderer(transform, "Wave", ShockwaveVFX.WaveSprite, 18, 0f);
+            _edge = FXSprites.MakeRenderer(transform, "Edge", ShockwaveVFX.EdgeSprite, 19, 0.01f);
         }
-        _line.material = material;
-        _line.startColor = baseColor;
-        _line.endColor = baseColor;
 
         if (_co != null) StopCoroutine(_co);
-        _co = StartCoroutine(Animate(center, targetRadius, baseColor, duration));
+        _co = StartCoroutine(Animate(targetRadius, baseColor, Mathf.Max(0.05f, duration)));
     }
 
-    private IEnumerator Animate(Vector3 center, float targetRadius, Color baseColor, float duration)
+    private IEnumerator Animate(float targetRadius, Color baseColor, float duration)
     {
+        Color edgeColor = Color.Lerp(baseColor, Color.white, 0.55f);
+        edgeColor.a = baseColor.a;
         float elapsed = 0f;
+        Apply(targetRadius * 0.08f, baseColor, edgeColor, 0f);
 
         while (elapsed < duration)
         {
-            elapsed += BossIntro.DeltaTime;   // BossIntro.DeltaTime (2026-11-21) : temps réel pendant le gel de l'arrivée d'un boss, sinon Time.deltaTime.
+            elapsed += BossIntro.DeltaTime;   // temps réel pendant le gel de l'arrivée d'un boss, sinon Time.deltaTime
             float t = Mathf.Clamp01(elapsed / duration);
-
-            float radius = Mathf.Lerp(0.05f, targetRadius, t);
-            DrawCircle(center, radius);
-
-            Color c = baseColor;
-            c.a = Mathf.Lerp(baseColor.a, 0f, t);
-            _line.startColor = c;
-            _line.endColor = c;
-
+            float r = Mathf.Lerp(targetRadius * 0.08f, targetRadius, FXSprites.EaseOutCubic(t));
+            float fadeIn = FXSprites.Smooth(Mathf.Clamp01(elapsed / Mathf.Min(0.06f, duration * 0.2f)));
+            Apply(r, baseColor, edgeColor, fadeIn * Mathf.Pow(1f - t, 1.6f));
             yield return null;
         }
 
+        Apply(0.01f, baseColor, edgeColor, 0f);
         _co = null;
         _onComplete?.Invoke(this);
     }
 
-    private void DrawCircle(Vector3 center, float radius)
+    private void Apply(float radius, Color baseColor, Color edgeColor, float alpha)
     {
-        for (int i = 0; i < SegmentCount; i++)
-        {
-            float angle = (i / (float)SegmentCount) * Mathf.PI * 2f;
-            Vector3 point = center + new Vector3(Mathf.Cos(angle), 0.05f, Mathf.Sin(angle)) * radius;
-            _line.SetPosition(i, point);
-        }
+        float diameter = Mathf.Max(0.01f, radius * 2f / ShockwaveVFX.SpriteFront);
+        FXSprites.SetFlat(_wave, diameter, 0f);
+        FXSprites.SetFlat(_edge, diameter, 0f);
+        _wave.color = FXSprites.A(baseColor, baseColor.a * alpha * 0.85f);
+        _edge.color = FXSprites.A(edgeColor, edgeColor.a * alpha);
     }
 }

@@ -30,7 +30,8 @@ using System.Collections.Generic;
 public class WeaponFusionThunderingOrbs : MonoBehaviour
 {
     [Header("Orbes d'orage (hérités des Orbitaux, A/E)")]
-    [SerializeField] private float _orbitRadius = 4.5f;
+    // MODIFIÉ (2026-12-10, retour utilisateur : « au déploiement elle est petite ») - rayon de départ 4,5 -> 7,5 m (A/E règle toujours de 2,6 à 11)
+    [SerializeField] private float _orbitRadius = 7.5f;
     [SerializeField] private float _minOrbitRadius = 2.6f;
     [SerializeField] private float _maxOrbitRadius = 11f;   // MODIFIÉ (2026-11-06) - suit les Orbitaux (8 -> 10), était 9 puis 13
     [SerializeField] private float _rangeChangeSpeed = 2.5f;

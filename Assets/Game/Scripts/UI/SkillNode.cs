@@ -400,7 +400,11 @@ public class SkillNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     // Un halo permanent doit paraître égal partout : devant un décor sombre, la même opacité ressort bien plus. Mesuré en
     // luminosité perçue autour des nœuds (2026-11-29) : +40 sur « Cadence » contre +21 sur fond orange. La compensation
     // générale du décor (0,75 à 1) est trop faible ici : elle est élevée à la puissance 6 (0,18 à 1).
-    private float MaxedStrength => _background != null ? Mathf.Pow(_haloFactor, 6f) : 1f;
+    // MODIFIÉ (2026-12-09, retour utilisateur : « certains nœuds brillent moins que d'autres alors qu'ils sont achetés
+    // comme les autres ») - la puissance 6 éteignait presque le liseré des nœuds du bas (0,2 contre 1). Compensation douce
+    // (0,75 à 1) pour la lueur large seulement ; le liseré doré, lui, est identique partout (RingStrength).
+    private float MaxedStrength => _background != null ? _haloFactor : 1f;
+    private const float RingStrength = 1f;
 
     private void UpdateMaxedRing(float t)
     {
@@ -425,7 +429,7 @@ public class SkillNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         _maxedRing.enabled = maxed;
         if (!maxed) return;
         Color gold = Color.Lerp(SkillTreeStyle.Gold, Color.white, 0.15f);
-        gold.a = (0.68f + 0.06f * Mathf.Sin(t * 1.4f + _phase)) * MaxedStrength;
+        gold.a = (0.68f + 0.06f * Mathf.Sin(t * 1.4f + _phase)) * RingStrength;
         _maxedRing.color = gold;
     }
 }

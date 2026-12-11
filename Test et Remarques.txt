@@ -13,15 +13,12 @@ Idée de temps mort dans le jeu. 'on peut se balader librement dans la map les e
 
 revoir les lueurs qui sortent des nœuds dans l'arbre de compétences.
 
-remettre les cristaux du boss 3 plus loin autour de lui.
-
-agrandir légèrement l'image du personnage dans le victory/game over panel, et le décaler un peu sur la droite pour qu'il y ait le même écart entre la gauche et la droite.
-
-revoir le modèle 3D du bouclier de mana.
-et l'effet à l'écran de surpuissance de Aether.
 
 
+Retravailler la map.
 
+revoir les descriptions des boss dans le grimoire, ça ne va toujours pas.
 
+retravailler le design de l'affichage du défi au lancement de la partie.
 
-
+refaire le logo au milieu 

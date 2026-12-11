@@ -3,10 +3,10 @@
 Ce fichier est un **index de repérage rapide** : pour chaque script C# du projet, une ou deux lignes qui disent ce qu'il EST (type de composant) et ce qu'il FAIT. Ce n'est pas une documentation exhaustive.
 
 - Pour l'historique détaillé session par session (pourquoi tel choix, quels bugs ont été corrigés, quelles valeurs ont été réglées à la main) : **`NOTES.md`**, la source la plus à jour.
-- Pour la vue d'ensemble du design du jeu et l'état d'avancement (personnages, armes, modes, progression méta, ce qui reste à faire) : **`AETHER_STORM_SURVIVOR_PROJECT_COMPLET_V16.md`** (remis à jour le 2026-10-19, version V16 - le nom du fichier suit maintenant le numéro de version). En cas de doute, `NOTES.md` fait foi.
+- Pour la vue d'ensemble du design du jeu et l'état d'avancement (personnages, armes, modes, progression méta, ce qui reste à faire) : **`AETHER_STORM_SURVIVOR_PROJECT_COMPLET_V16.md`** (remis à jour le 2026-12-11, version V16 - le nom du fichier suit maintenant le numéro de version). En cas de doute, `NOTES.md` fait foi.
 - Pour la liste des bugs / points à régler avant la sortie et leur avancement : **`AUDIT_VERSION_FINALE.md`**. Pour tout ce qui reste à modéliser en 3D (skins compris) et les sons manquants : **`A_MODELISER_3D.md`**.
 
-*Index vérifié le 2026-10-29 contre les fichiers réels : tous les scripts du jeu y figurent (ajoutés depuis le 2026-10-19 : refonte des fusions et leurs visuels, manette, typographie, gemmes d'XP en données, apparition des pages du menu, effet de level-up...).*
+*Index vérifié le 2026-12-11 contre les fichiers réels : tous les scripts du jeu y figurent (ajoutés depuis le 2026-11-22 : effets en 3D, Lotus de la Source, ordre d'affichage, onde de choc, indicateur de ralentissement, importeurs Blender...).*
 
 ## Comment naviguer
 
@@ -49,6 +49,7 @@ Ce fichier est un **index de repérage rapide** : pour chaque script C# du proje
 | `GoldenGoblinEvent.cs` | (2026-11-22) Événement **Gobelin doré** (2:30) : gobelin doré qui fuit 30 s (`EnemyShooter.UpdateGoldenFlee`), sème des pièces, +750 or s'il est tué (ligne sur l'écran de fin), redevient normal sinon. Cible prioritaire des armes à visée à moins de 10 m (`PriorityTarget`). Créé par `WaveManager.Start` (Classique, Sans fin) ; `DebugSpawnNow`. |
 | `CrystalStormEvent.cs` | (2026-11-22) Événement **Tempête de cristaux** (13:30 → 14:45) : sceaux de cristal au sol puis météorites (15 % PV max au joueur, écrase les ennemis de la zone). Modèle : `Resources/CrystalStorm/Meteor` (sinon cristal construit par le code). Créé par `WaveManager.Start` ; `DebugStartNow`. |
 | `NightOfShards.cs` | (2026-11-18) Événement **Éclipse** (nom joueur ; ex-« Nuit des Éclats ») : crée l'éclat à ramasser à 30-40 m (pilier, halo, flèche de bord d'écran), puis la nuit (éclairage, voile, dégâts ×1,25, ennemis ×1,4, XP ÷ 1,4, 1 éclat par 8 kills, bandeaux). Créé par `WaveManager.Start` ; moments et durées par mode ; `DebugSpawnNow` / `DebugStartNightNow` pour tester. Constantes en tête + `GameModes` (`Night…`). |
+| `RenderPriority.cs` | (2026-11-27) Ordre d'affichage : ennemis sur le calque « EnemyVisual », projectiles ennemis sur « EnemyFX » (toujours visibles), redessinés par les Render Objects URP. |
 
 ## Player (`Assets/Game/Scripts/Player`)
 
@@ -61,6 +62,7 @@ Ce fichier est un **index de repérage rapide** : pour chaque script C# du proje
 | `PlayerBuffs.cs` | Multiplicateur STATIQUE de dégâts sortants du joueur (`OutgoingDamageMultiplier` = Concentration × Surpuissance), lu par TOUTES les armes au moment des dégâts. Concentration est gérée ici ; Surpuissance est activée par `CrystalSystem` via `SetOverpowerActive`. |
 | `PlayerController.cs` | Le plus gros script Player : déplacement, rotation, Dash (avec tout son VFX : silhouettes fantômes, squash & stretch), Clone spectral de Lyra, curseur, invincibilité temporaire externe. (2026-11-15) Lame fantôme (`DashBladeTick`) et explosion du Clone spectral (`CloneBurst`), branche Fantôme. |
 | `StartingUpgradeGranter.cs` | Composant vidé de son contenu — les armes exclusives ne s'équipent plus au spawn (passent par les cartes de level-up), laissé en place pour ne pas casser les prefabs. |
+| `SlowIndicatorFX.cs` | (2026-12-10) Indicateur de ralentissement du héros (Lotus, araignée) : 3 chevrons violets qui descendent en fondu, ajouté à la volée par `PlayerController.ApplyTemporarySlow`. |
 
 ## Enemies (`Assets/Game/Scripts/Enemies`)
 
@@ -78,6 +80,8 @@ Ce fichier est un **index de repérage rapide** : pour chaque script C# du proje
 | `EnemySpatialGrid.cs` | Classe statique : grille spatiale des ennemis actifs (séparation entre ennemis sans appel physique par ennemi) ; `Count` = nombre d'ennemis normaux actifs, lu par `EnemySpawner`. |
 | `EnemySpawner.cs` | Fait apparaître les ennemis normaux. **Seule référence de la densité** : 6 phases réglables dans l'Inspector (scène Game, liste « Phases De Jeu » : plafond, ennemis par vague, cadence), calées sur `GameManager.RunTimer`, + paliers de composition (types d'ennemis, multiplicateur de PV). (2026-11-15) `KeepSpawnDistance` : un ennemi tiré hors des murs (tunnel Violent, boîte Apocalyptique) n'est plus recollé au mur à côté du joueur mais repoussé le long de l'axe libre ; rampe de PV de début de partie aussi en Violent (x0,85 jusqu'à 6 min). |
 | `EnemyTank.cs` | Ennemi "costaud" basique — hérite entièrement de `EnemyBase` sans rien ajouter (juste des stats différentes sur son prefab). |
+| `LotusSourceFX.cs` | (2026-11-26) Mise en scène visuelle du boss 3 (Lotus de la Source) : apparition de la mare, respiration des pétales, cœur de cristal. |
+| `BossCameraTilt.cs` | (2026-11-26) Redresse légèrement la vue d'un boss debout pour qu'on le lise de dessus (caméra à 65°). |
 
 ## Weapons (`Assets/Game/Scripts/Weapons`)
 
@@ -220,6 +224,13 @@ Polices des langues hors alphabet latin (voir NOTES.md, session 2026-10-15) : `T
 | `GameTutorial.cs` | (2026-11-16 → 18) **Partie d'entraînement scénarisée** (spawner coupé, tout placé par le scénario : déplacement, HUD élément par élément, loups, gemmes, niveau et cartes limitées, Dash au ralenti puis figé, Ultime face à 70 loups) ; ne compte pas (`SuppressWrites` + snapshot), HUD masqué puis révélé, fondu vers le menu. |
 | `TutorialPointer.cs` | (2026-11-16) Flèches dorées animées qui désignent un point du monde (gemmes, projectile, ennemi, éclat de l'Éclipse) ; au bord de l'écran si la cible est hors champ. |
 | `TextFit.cs` | (2026-11-18) Outils pour qu'un texte tienne dans sa place quelle que soit la langue (`ShrinkToWidth`, taille de base mémorisée). |
+| `CharacterBackdropFX.cs` | (2026-11-07) Vie du décor de la page Personnages (gros cristal, lueurs, poussières). |
+| `DifficultyStyle.cs` | (2026-11-11) Couleurs et habillage du mot de difficulté (annonce de début, menu Pause). |
+| `HudRightColumn.cs` | (2026-11-11) Colonne de droite du HUD (or, éliminations, défi) : les lignes visibles se recalent sans trou. |
+| `MenuShapedGlow.cs` | (2026-11-07) Lueur « sur mesure » d'un fond de menu, découpée dans l'illustration (`Tools/build_menu_glows.py`). |
+| `MenuViewMode.cs` | (2026-11-08) Mode contemplation des menus (bouton œil : cache les panneaux pour admirer le fond). |
+| `PlayButtonFX.cs` | (2026-12-05) Bouton Jouer en plaque de parchemin : halo doré qui respire, grossissement au survol, éteint si bloqué. |
+| `SkillTreeBackground.cs` | (2026-11-08) Fond de la page Compétences selon la difficulté (jour / crépuscule / nuit). |
 
 ## Environment (`Assets/Game/Scripts/Environment`)
 
@@ -272,13 +283,33 @@ Polices des langues hors alphabet latin (voir NOTES.md, session 2026-10-15) : `T
 | `LevelUpAscensionVFX.cs` | (2026-10-29) Temps fort du passage de niveau : halo doux aux pieds, trait de lumière, fragments de cristal dorés qui montent en spirale, étoile de cristal au-dessus du héros, éclats et poussières. Tout monte, rien ne s'étale au sol (l'ancien anneau se lisait comme une zone). Temps réel, suit le héros. |
 | `MagneticBogVFX.cs` | (2026-10-27) Visuel de la Tourbière Magnétique : voile d'orage, aspiration et arcs pendant la charge, décharge. |
 | `ImpactSparkVFX.cs` | Éclat d'impact générique poolé (4 traits, 0,18 s) à la couleur de l'arme qui frappe ; compteur remis à zéro à chaque scène. |
-| `ExpandingRingVFX.cs` | Fonction statique : anneau procédural (`LineRenderer`) qui s'agrandit puis s'estompe — utilisé par la Nova, le souffle de départ du Dash, etc. |
+| `ExpandingRingVFX.cs` | Fonction statique poolée : anneau d'impact qui s'agrandit puis s'efface (impacts de tirs ennemis, Dash, bouclier de mana, gemmes, portail, boss 3). Rendu « onde de choc » depuis le 2026-12-11 (sprites de `ShockwaveVFX`, plus de `LineRenderer`). |
 | `MeteorFallVFX.cs` | Objet qui tombe du ciel pendant la fenêtre de télégraphe (billboard caméra, pool statique de Runner réutilisés), utilisé uniquement par la fusion "Terre Calcinée" — `UpdateLandPosition` permet de recaler la chute en vol tant que l'ennemi ciblé reste vivant. |
 | `MudWakeVFX.cs` | (2026-10-28) Visuel de Sillage Boueux : orbes de cristal 3D azur à cœur ambré (`OrbMesh`, à remplacer par un modèle Tripo3D), taches de boue semées d'éclats. |
 | `MusicStarter.cs` | Singleton : lance/change la musique avec fondus courts, attend que les volumes sauvegardés soient appliqués avant de démarrer. |
 | `PrismaticCrownVFX.cs` | (2026-10-27) Visuel de la Couronne Prismatique : cristaux 3D taillés reliés par des faisceaux de lumière. |
 | `StormConstellationVFX.cs` | (2026-10-27) Visuel de la Constellation Orageuse : orbes d'orage 3D, éclats d'ionisation sous les ennemis, Surcharge. |
 | `XPGemCollectFX.cs` | Petit éclat (~0,22 s) au ramassage d'une gemme d'XP. |
+| `ShockwaveVFX.cs` | (2026-12-10) Onde de choc au sol (front net + traînée douce + halo, ease-out, fondu) : arrivée des boss ; ses sprites servent aussi à `ExpandingRingVFX`. |
+| `AuraMistFX.cs` | (2026-12-08) Volutes de brume et poussières dorées de l'Aura de mana (le sol est dessiné par le shader AuraSigil). |
+| `AuraShockwaveVFX.cs` | (2026-11-07) Onde de choc lisse et verte de l'Aura de Kael. |
+| `BossShatterFX.cs` | (2026-11-29) Mort des boss en pièces 3D : cristaux qui percent le sol, éclats qui se détachent, éclatement final. |
+| `Burst3DVFX.cs` | (2026-11-29) Explosions en pièces 3D (`Blender/build_burst_pieces.py`) : Fragmentation, surcharge de la Tourbière. |
+| `ChestRewardVFX.cs` | (2026-11-28) Ouverture festive du coffre : rayons, confettis, cartes gagnées qui jaillissent. |
+| `CrystalTumble.cs` | (2026-11-23) L'Orbe rebondissant roule dans le sens de son déplacement. |
+| `EclipseShardCollectFX.cs` | (2026-12-09) Ramassage de l'éclat de l'Éclipse : la gemme s'élève, file dans le héros, éclair de lumière. |
+| `ElectricArcs.cs` | (2026-11-28) Arcs électriques persistants (lignes brisées redessinées toutes les 50 ms). |
+| `FireballFlight.cs` | (2026-11-22) Vol de la Boule de feu : flottement, pas de roulis. |
+| `KnifeRoll.cs` | (2026-11-23) Balancement des dagues de Lyra autour de leur axe de vol (reliefs visibles). |
+| `KnifeSwirl.cs` | (2026-11-22) Souffle magique menthe et rose en spirale derrière les dagues de Lyra. |
+| `LightningBolt3D.cs` | (2026-11-29) Éclairs en relief du sort Foudre (`Blender/build_lightning_bolt.py`), pool plafonné. |
+| `ManaWaveVFX.cs` | (2026-11-28) Onde de mana au sol de la Nova et de l'Ultime (shader ManaWave), front calé sur les dégâts. |
+| `MudDrip.cs` | Fusion Orbe de boue : la boue plaquée sur l'orbe (`Blender/build_crystal_orb_mud.py`) et ses gouttes. |
+| `MudStorm.cs` | (2026-11-28) Petits arcs électriques sur les flaques du Marécage (fusion boue + foudre). |
+| `ScorchedCraterVFX.cs` | (2026-12-08) Cratère de la Pluie de Météores : terre craquelée de lave, fumée, braises. |
+| `SpinY.cs` | (2026-11-24) Rotation lente et flottement d'un visuel (cristaux du boss 3). |
+| `ThunderStoneFX.cs` | (2026-11-29) Fumée dorée et étincelles autour des pierres de la Constellation Orageuse. |
+| `WaterSplashVFX.cs` | (2026-11-22) Éclaboussure 3D à l'impact du tir de base (goutte d'eau). |
 
 ---
 
@@ -300,6 +331,9 @@ Scripts `[MenuItem]` sous le menu **Aether >**, jamais exécutés en jeu — ils
 | `SkillTreePageBuilder.cs` | **Aether > Rebuild Skill Tree Page** (+ variante Nodes) : construit l'onglet Compétences complet (nœuds, liaisons, fiche, ambiance). |
 | `TextFitAudit.cs` | (2026-11-18) Audit des textes en Play : `TextFitAudit.Begin("menu" ou "game", langues)` parcourt pages, nœuds, réglages, Grimoire, didacticiel, bandeaux, cartes, pause, victoire / défaite dans chaque langue et écrit `textfit_*.txt` + captures des textes qui dépassent. |
 | `NightOfShardsDebugMenu.cs` | (2026-11-18) **Aether > Debug > Lancer la Nuit des Éclats** (raccourci **=**) : lance l'Éclipse tout de suite en Play. |
+| `BulbImporter.cs` | (2026-11-28) Importe le Bulbe calculé dans Blender (VAT, matériau, prefab) : menu Aether > Importer le Bulbe. |
+| `CrystalOrbMudImporter.cs` | Importe la boue de l'Orbe de cristal (maillage et matériau dans Resources). |
+| `ThunderStonesImporter.cs` | Matériaux des pierres de la Constellation Orageuse (émission incluse dans la version finale). |
 
 ## Outil trailer (`Assets/TrailerCapture`)
 

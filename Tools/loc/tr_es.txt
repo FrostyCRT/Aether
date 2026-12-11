@@ -308,7 +308,7 @@
 291| Daño de cristal
 292| Aumenta el daño de la definitiva y de la Nova.
 293| Sobrecarga
-294| Tras usar la definitiva, tu daño se duplica durante 10 segundos.
+294| Tras usar la definitiva, tu daño se duplica durante 8 segundos.
 295| Vitalidad
 296| Aumenta tus puntos de vida máximos.
 297| Recuperación
@@ -321,7 +321,7 @@
 304| Armadura
 305| Reduce el daño que recibes de todos los enemigos.
 306| Escudo de maná
-307| Una burbuja de 3 cargas bloquea los proyectiles enemigos y los absorbe como el dash. Recarga: 1 carga cada 3 segundos, en pausa 4 segundos si la burbuja se rompe.
+307| Una burbuja de 2 cargas bloquea los proyectiles enemigos y los absorbe como el dash. Recarga: 1 carga cada 3 segundos, en pausa 4 segundos si la burbuja se rompe.
 308| Impulso Nova
 309| Si la Nova provocada por una absorción mata al menos a un enemigo, el tiempo de recarga del dash se reinicia al instante.
 310| Dash mejorado
@@ -330,8 +330,8 @@
 313| Reduce el número de cargas que necesita la definitiva.
 314| Nova amplia
 315| Aumenta el radio de la Nova de cristal.
-316| Dash fantasma
-317| Desbloquea un clon espectral que se activa con su propia tecla: durante 3 segundos atrae a todos los enemigos y eres invulnerable. Después explota e inflige 1200 de daño a su alrededor. Recarga: 8 segundos.
+316| Clon espectral
+317| Desbloquea un clon espectral que se activa con su propia tecla: durante 3 segundos atrae a todos los enemigos y eres invulnerable. Después explota e inflige 1200 de daño a su alrededor, cada vez más a lo largo de la partida y con tus bonificaciones de daño. Recarga: 9 segundos.
 318| TALENTO ÚNICO
 319| NIVEL {0} / {1}
 320| desbloqueado
@@ -844,36 +844,36 @@
 798| Ignora los pequeños movimientos involuntarios del stick.
 799| Hace vibrar el mando en los momentos intensos.
 800| Jefe n.º {0} · llega a los {1} en el modo Clásico
-801| Rápido y agresivo, te persigue sin descanso
-802| Un tirador incansable que salta sobre sus presas
-803| Arraigada en su estanque, controla todo el terreno a su alrededor
+801| Rápido y agresivo, no te deja en paz
+802| Dispara sin parar y salta sobre ti
+803| Se queda cerca de su charca y ataca todo a su alrededor
 804| Veneno
-805| Escupe ráfagas de proyectiles en todas direcciones
+805| Escupe veneno en todas direcciones
 806| Embestida
-807| Marca su trayectoria en el suelo y luego carga en línea recta
+807| Toma impulso y luego carga directo hacia ti
 808| Mordisco
-809| Te muerde si te quedas cerca de sus fauces
+809| Sus fauces muerden a quien se acerque demasiado
 810| Espiral
-811| Dispara sin descanso una doble espiral de proyectiles
+811| Dispara una doble espiral de esporas
 812| Salto
-813| Salta sobre ti: su zona de aterrizaje se muestra en el suelo
+813| Salta y cae sobre ti
 814| De cerca, deja de disparar para morderte
 815| Furia
-816| Con la mitad de su vida acelera, y luego su espiral y sus saltos se suceden más rápido
+816| Con la mitad de su vida, dispara y salta más a menudo
 817| Cristales
-818| Sus cristales giran a su alrededor y disparan en ráfagas
+818| Sus cristales giran a su alrededor y te disparan
 819| Golpe
-820| Cae sobre una zona marcada en el suelo
+820| Se alza y luego golpea el suelo delante de ella
 821| Onda
-822| Una ola de corrupción se expande y te ralentiza
+822| Una ola sale de su charca y te ralentiza
 823| Persecución
-824| Si huyes demasiado lejos, va a por ti: su punto de llegada se muestra en el suelo
+824| Si te alejas demasiado, va a por ti
 825| Eco
 826| Con la mitad de su vida, invoca el eco del Dragón o del Ciervo
 827| Implosión
-828| Con la mitad de su vida, puede atraerte hacia ella antes de estallar
-829| Apártate del pasillo de embestida en cuanto aparezca en el suelo
-830| Sal del círculo de aterrizaje antes de que caiga: su salto golpea fuerte
+828| Debilitada, te atrae hacia ella y luego explota
+829| Esquiva su embestida hacia un lado: en línea recta, te alcanza
+830| Muévete cuando salte: el aterrizaje duele
 831| Durante la Implosión, el Dash evita que te atraiga
 832| {0}: {1}
 833| Consejo: {0}

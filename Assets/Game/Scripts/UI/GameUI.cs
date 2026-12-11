@@ -3412,31 +3412,47 @@ public class GameUI : MonoBehaviour
     // par ~2,7 - simple renfort d'ambiance, plus le porteur principal du message). Le CENTRE de l'écran reste
     // intégralement dégagé (demande explicite), et la forme aux coins + la couleur dorée (jamais utilisée pour les
     // dégâts ni l'Ultime) rendent l'effet reconnaissable comme un buff de puissance, pas un bug ni une alerte.
+    // REFONTE 2 (2026-12-11, retour utilisateur : « revoir l'effet à l'écran de surpuissance de Aether ») - mesuré en jeu :
+    // la vignette dorée teintait TOUT l'écran (rendu « filtre sépia », lu comme un bug) et les éclats flous des coins se
+    // voyaient à peine. Remplacé par un CADRE D'ÉNERGIE dorée, le centre de l'écran restant intact :
+    //   - 4 bandes de bord (RawImage, dégradé généré) : liseré net et clair tout au bord + lueur douce qui meurt vers
+    //     l'intérieur (~9 % de la hauteur de l'écran) ; respiration lente ;
+    //   - braises dorées qui montent le long des bords gauche/droit et depuis le bas (pool de 28 Image) ;
+    //   - à l'activation : éclat (bandes 2,2x plus épaisses et plus vives qui se resserrent en 0,5 s) ;
+    //   - 2 dernières secondes : la respiration s'accélère pour prévenir la fin du x2.
+    // Or canonique du jeu (jamais pris par les dégâts ni l'Ultime). Durée fournie par CrystalSystem (10 s).
     private RectTransform _overpowerVfxRoot;
-    private Image _overpowerGlowImage;
-    private readonly Image[] _overpowerShardImages = new Image[8]; // 2 couches (intérieure/extérieure) x 4 coins
+    private readonly RawImage[] _overpowerEdges = new RawImage[4];   // haut, bas, gauche, droite
+    private const int OverpowerEmberCount = 28;
+    private readonly Image[] _overpowerEmbers = new Image[OverpowerEmberCount];
+    private readonly Vector4[] _overpowerEmberState = new Vector4[OverpowerEmberCount];   // x, y (0..1 écran), âge, durée
     private Coroutine _overpowerVfxRoutine;
-    private float _overpowerShardAlphaScale;
+    private float _overpowerPresence, _overpowerStart, _overpowerDuration;
+    private static Texture2D _overpowerEdgeTex;
 
-    private static readonly Color OverpowerGlowColor = new Color(1f, 0.79f, 0.30f); // or canonique du jeu
-    private static readonly Color OverpowerShardMidColor = new Color(1f, 0.79f, 0.30f);
-    private static readonly Color OverpowerShardHotColor = new Color(1f, 0.92f, 0.62f);
-    private static readonly Color OverpowerShardEdgeColor = new Color(0.68f, 0.40f, 0.07f);
+    private static readonly Color OverpowerGlowColor = new Color(1f, 0.74f, 0.22f);   // or canonique du jeu
+    private static readonly Color OverpowerHotColor = new Color(1f, 0.93f, 0.66f);
+    private const float OverpowerEdgeFraction = 0.09f;   // épaisseur de la lueur, en part de la hauteur de l'écran
 
-    private const float OverpowerGlowPeakAlpha = 0.20f;
-    private const float OverpowerShardPeakAlpha = 0.62f;
-    private const float OverpowerShardBaseSize = 280f;
-
-    private static readonly Vector2[] OverpowerCornerAnchors =
+    // dégradé vertical : bord de l'écran en haut de la texture (v = 1)
+    private static Texture2D OverpowerEdgeTexture()
     {
-        new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f),
-    };
-    // Direction DEPUIS chaque coin VERS le centre de l'écran - décale chaque foyer d'éclats légèrement à
-    // l'intérieur du coin plutôt que pile sur le bord coupé par l'écran.
-    private static readonly Vector2[] OverpowerCornerInward =
-    {
-        new Vector2(1f, -1f), new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f),
-    };
+        if (_overpowerEdgeTex != null) return _overpowerEdgeTex;
+        const int h = 128;
+        _overpowerEdgeTex = new Texture2D(1, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
+        for (int y = 0; y < h; y++)
+        {
+            float d = 1f - (y + 0.5f) / h;                        // 0 = bord de l'écran, 1 = intérieur
+            float line = Mathf.Exp(-d / 0.035f);                  // liseré net
+            float glow = 0.6f * Mathf.Pow(1f - d, 2.6f);          // lueur douce
+            float a = Mathf.Clamp01(line + glow);
+            // le liseré tire vers le blanc chaud, la lueur reste dorée (teinte finale donnée par RawImage.color)
+            float hot = line / Mathf.Max(0.001f, line + glow);
+            _overpowerEdgeTex.SetPixel(0, y, new Color(1f, Mathf.Lerp(0.85f, 1f, hot), Mathf.Lerp(0.6f, 1f, hot), a));
+        }
+        _overpowerEdgeTex.Apply();
+        return _overpowerEdgeTex;
+    }
 
     private void EnsureOverpowerVFXBuilt()
     {
@@ -3453,131 +3469,141 @@ public class GameUI : MonoBehaviour
         _overpowerVfxRoot.offsetMin = _overpowerVfxRoot.offsetMax = Vector2.zero;
         _overpowerVfxRoot.SetAsLastSibling();
 
-        GameObject glowGO = new GameObject("Glow", typeof(RectTransform), typeof(Image));
-        RectTransform glowRect = (RectTransform)glowGO.transform;
-        glowRect.SetParent(_overpowerVfxRoot, false);
-        glowRect.anchorMin = Vector2.zero;
-        glowRect.anchorMax = Vector2.one;
-        glowRect.offsetMin = glowRect.offsetMax = Vector2.zero;
-        _overpowerGlowImage = glowGO.GetComponent<Image>();
-        _overpowerGlowImage.sprite = HudSprites.Vignette;
-        _overpowerGlowImage.type = Image.Type.Simple;
-        _overpowerGlowImage.color = FXSprites.A(OverpowerGlowColor, 0f);
-        _overpowerGlowImage.raycastTarget = false;
-
-        for (int corner = 0; corner < 4; corner++)
+        Texture2D tex = OverpowerEdgeTexture();
+        for (int i = 0; i < 4; i++)
         {
-            for (int layer = 0; layer < 2; layer++)
-            {
-                GameObject shardGO = new GameObject($"Shard_{corner}_{layer}", typeof(RectTransform), typeof(Image));
-                RectTransform shardRect = (RectTransform)shardGO.transform;
-                shardRect.SetParent(_overpowerVfxRoot, false);
-                shardRect.anchorMin = shardRect.anchorMax = OverpowerCornerAnchors[corner];
-                shardRect.pivot = new Vector2(0.5f, 0.5f);
-                float size = OverpowerShardBaseSize * (layer == 0 ? 1f : 1.4f);
-                shardRect.sizeDelta = new Vector2(size, size);
-                shardRect.anchoredPosition = OverpowerCornerInward[corner] * (layer == 0 ? 90f : 70f);
+            GameObject g = new GameObject("Edge" + i, typeof(RectTransform), typeof(RawImage));
+            RectTransform r = (RectTransform)g.transform;
+            r.SetParent(_overpowerVfxRoot, false);
+            RawImage img = g.GetComponent<RawImage>();
+            img.texture = tex;
+            img.raycastTarget = false;
+            img.color = FXSprites.A(OverpowerGlowColor, 0f);
+            _overpowerEdges[i] = img;
+        }
 
-                Image shardImage = shardGO.GetComponent<Image>();
-                shardImage.sprite = FXSprites.CrystalShard();
-                shardImage.type = Image.Type.Simple;
-                shardImage.color = FXSprites.A(OverpowerShardMidColor, 0f);
-                shardImage.raycastTarget = false;
-
-                _overpowerShardImages[corner * 2 + layer] = shardImage;
-            }
+        for (int i = 0; i < OverpowerEmberCount; i++)
+        {
+            GameObject g = new GameObject("Ember" + i, typeof(RectTransform), typeof(Image));
+            RectTransform r = (RectTransform)g.transform;
+            r.SetParent(_overpowerVfxRoot, false);
+            r.anchorMin = r.anchorMax = Vector2.zero;
+            Image img = g.GetComponent<Image>();
+            img.sprite = FXSprites.Glow();
+            img.raycastTarget = false;
+            img.color = Color.clear;
+            _overpowerEmbers[i] = img;
+            _overpowerEmberState[i] = new Vector4(0f, 0f, 1f, 0f);   // âge >= durée : à relancer
         }
 
         rootGO.SetActive(false);
     }
 
-    public void SetOverpowerVisualActive(bool active)
+    public void SetOverpowerVisualActive(bool active, float duration = 10f)
     {
         EnsureOverpowerVFXBuilt();
         if (_overpowerVfxRoot == null) return;
 
         if (_overpowerVfxRoutine != null) StopCoroutine(_overpowerVfxRoutine);
-        _overpowerVfxRoutine = StartCoroutine(active ? OverpowerVFXInRoutine() : OverpowerVFXOutRoutine());
+        if (active) { _overpowerStart = Time.unscaledTime; _overpowerDuration = Mathf.Max(0.5f, duration); }
+        _overpowerVfxRoutine = StartCoroutine(OverpowerVFXRoutine(active));
     }
 
-    private IEnumerator OverpowerVFXInRoutine()
+    private IEnumerator OverpowerVFXRoutine(bool active)
     {
         _overpowerVfxRoot.gameObject.SetActive(true);
-        const float InDuration = 0.18f;
-        float t = 0f;
-        while (t < InDuration)
-        {
-            t += Time.unscaledDeltaTime;
-            float p = t / InDuration;
-            SetOverpowerGlowAlpha(Mathf.Lerp(0f, OverpowerGlowPeakAlpha, p));
-            _overpowerShardAlphaScale = Mathf.Lerp(0f, 1f, p);
-            AnimateOverpowerShards();
-            yield return null;
-        }
-        // Tenue + rotation/pulsation continues (fin pilotée par SetOverpowerVisualActive(false), jamais par ce
-        // minutage interne - voir commentaire plus haut).
+        float fadeOut = 0.45f;
         while (true)
         {
-            SetOverpowerGlowAlpha(OverpowerGlowPeakAlpha + 0.04f * Mathf.Sin(Time.unscaledTime * 2.2f));
-            _overpowerShardAlphaScale = 1f;
-            AnimateOverpowerShards();
-            yield return null;
-        }
-    }
+            float dt = Time.unscaledDeltaTime;
+            // la pause du jeu fige l'effet (le x2 est lui aussi en pause : WaitForSeconds en temps de jeu)
+            bool paused = GameManager.Instance != null && GameManager.Instance.IsPaused;
+            if (paused) { _overpowerStart += dt; yield return null; continue; }
 
-    private IEnumerator OverpowerVFXOutRoutine()
-    {
-        const float OutDuration = 0.4f;
-        float startGlow = _overpowerGlowImage != null ? _overpowerGlowImage.color.a : 0f;
-        float startShardScale = _overpowerShardAlphaScale;
-        float t = 0f;
-        while (t < OutDuration)
-        {
-            t += Time.unscaledDeltaTime;
-            float p = t / OutDuration;
-            SetOverpowerGlowAlpha(Mathf.Lerp(startGlow, 0f, p));
-            _overpowerShardAlphaScale = Mathf.Lerp(startShardScale, 0f, p);
-            AnimateOverpowerShards();
+            _overpowerPresence = active
+                ? Mathf.MoveTowards(_overpowerPresence, 1f, dt / 0.15f)
+                : Mathf.MoveTowards(_overpowerPresence, 0f, dt / fadeOut);
+            AnimateOverpower(dt, active);
+            if (!active && _overpowerPresence <= 0f) break;
             yield return null;
         }
-        SetOverpowerGlowAlpha(0f);
-        _overpowerShardAlphaScale = 0f;
-        AnimateOverpowerShards();
         _overpowerVfxRoot.gameObject.SetActive(false);
         _overpowerVfxRoutine = null;
     }
 
-    private void SetOverpowerGlowAlpha(float a)
+    private void AnimateOverpower(float dt, bool active)
     {
-        if (_overpowerGlowImage != null) _overpowerGlowImage.color = FXSprites.A(OverpowerGlowColor, a);
-    }
+        RectTransform canvas = _overpowerVfxRoot;
+        float W = canvas.rect.width, H = canvas.rect.height;
+        float elapsed = Time.unscaledTime - _overpowerStart;
+        float remaining = _overpowerDuration - elapsed;
 
-    // Rotation lente continue (sens opposé entre couche intérieure/extérieure - effet de parallaxe), pulsation
-    // d'alpha déphasée par coin (jamais synchronisée - lecture "énergie vivante", pas un clignotement uniforme) et
-    // dégradé chaud/or/ambré entre couches (même principe que FireExplosionVFX.UpdateBurst).
-    private void AnimateOverpowerShards()
-    {
-        float time = Time.unscaledTime;
-        for (int corner = 0; corner < 4; corner++)
+        // éclat d'activation : 0 -> 0,5 s
+        float burst = active ? 1f - FXSprites.EaseOutCubic(Mathf.Clamp01(elapsed / 0.5f)) : 0f;
+        // respiration, plus rapide les 2 dernières secondes
+        float warn = active ? Mathf.Clamp01(1f - remaining / 2f) : 0f;
+        float speed = Mathf.Lerp(2.2f, 9f, warn);
+        float breath = 0.5f + 0.5f * Mathf.Sin(elapsed * speed);
+        float alpha = _overpowerPresence * (Mathf.Lerp(0.72f, 0.95f, breath) * (1f - 0.35f * warn * (1f - breath)) + 0.5f * burst);
+        float thick = H * OverpowerEdgeFraction * (1f + 1.2f * burst) * Mathf.Lerp(0.95f, 1.05f, breath);
+        Color c = Color.Lerp(OverpowerGlowColor, OverpowerHotColor, 0.6f * burst);
+
+        for (int i = 0; i < 4; i++)
         {
-            float phase = corner * 1.7f; // déphasage fixe par coin, pas aléatoire (forme stable, lecture cohérente)
-            for (int layer = 0; layer < 2; layer++)
+            RawImage img = _overpowerEdges[i];
+            RectTransform r = img.rectTransform;
+            switch (i)
             {
-                Image img = _overpowerShardImages[corner * 2 + layer];
-                if (img == null) continue;
-
-                float spinSpeed = layer == 0 ? 9f : -6f;
-                img.rectTransform.localRotation = Quaternion.Euler(0f, 0f, time * spinSpeed + corner * 37f);
-
-                float pulse = 0.5f + 0.5f * Mathf.Sin(time * 2.6f + phase + layer * 0.8f);
-                Color edgeTint = layer == 0 ? OverpowerShardHotColor : OverpowerShardEdgeColor;
-                Color tinted = Color.Lerp(OverpowerShardMidColor, edgeTint, 0.5f + 0.5f * pulse);
-                float alpha = Mathf.Lerp(OverpowerShardPeakAlpha * 0.5f, OverpowerShardPeakAlpha, pulse) * _overpowerShardAlphaScale;
-                img.color = FXSprites.A(tinted, alpha);
+                case 0: r.anchorMin = new Vector2(0f, 1f); r.anchorMax = Vector2.one; r.pivot = new Vector2(0.5f, 1f);
+                        r.sizeDelta = new Vector2(0f, thick); img.uvRect = new Rect(0f, 0f, 1f, 1f); r.localRotation = Quaternion.identity; break;
+                case 1: r.anchorMin = Vector2.zero; r.anchorMax = new Vector2(1f, 0f); r.pivot = new Vector2(0.5f, 0f);
+                        r.sizeDelta = new Vector2(0f, thick); img.uvRect = new Rect(0f, 1f, 1f, -1f); r.localRotation = Quaternion.identity; break;
+                default:
+                    // côtés : bande verticale de la hauteur de l'écran, tournée de 90°
+                    bool left = i == 2;
+                    r.anchorMin = r.anchorMax = new Vector2(left ? 0f : 1f, 0.5f);
+                    r.pivot = new Vector2(0.5f, 1f);
+                    r.sizeDelta = new Vector2(H, thick);
+                    r.anchoredPosition = Vector2.zero;
+                    r.localRotation = Quaternion.Euler(0f, 0f, left ? 90f : -90f);
+                    img.uvRect = new Rect(0f, 0f, 1f, 1f);
+                    break;
             }
+            if (i < 2) r.anchoredPosition = Vector2.zero;
+            img.color = FXSprites.A(c, Mathf.Clamp01(alpha));
+        }
+
+        // braises : naissent au bord (gauche, droite ou bas), montent en ondulant, s'éteignent
+        for (int i = 0; i < OverpowerEmberCount; i++)
+        {
+            Vector4 s = _overpowerEmberState[i];
+            s.z += dt;
+            if (s.z >= s.w)
+            {
+                if (!active) { _overpowerEmbers[i].color = Color.clear; _overpowerEmberState[i] = s; continue; }
+                float side = Random.value;
+                float inset = Random.Range(0.005f, OverpowerEdgeFraction * 0.8f);
+                if (side < 0.35f) { s.x = inset * H / W; s.y = Random.Range(0f, 0.9f); }
+                else if (side < 0.7f) { s.x = 1f - inset * H / W; s.y = Random.Range(0f, 0.9f); }
+                else { s.x = Random.Range(0.03f, 0.97f); s.y = inset * 0.6f; }
+                s.z = burst > 0.2f ? Random.Range(0f, 0.6f) : 0f;   // à l'activation, toutes en même temps
+                s.w = Random.Range(0.9f, 1.6f);
+            }
+            _overpowerEmberState[i] = s;
+
+            float p = Mathf.Clamp01(s.z / s.w);
+            float wob = Mathf.Sin((s.z * 3f + i) * 2.1f) * 10f;
+            float x = s.x * W + wob;
+            float y = s.y * H + p * H * 0.2f;
+            Image img = _overpowerEmbers[i];
+            RectTransform er = img.rectTransform;
+            er.anchoredPosition = new Vector2(x, y);
+            float size = Mathf.Lerp(30f, 12f, p) * (0.8f + 0.4f * ((i * 37) % 10) / 10f);
+            er.sizeDelta = new Vector2(size, size);
+            float ea = FXSprites.Smooth(p / 0.15f) * (1f - FXSprites.Smooth((p - 0.5f) / 0.5f)) * _overpowerPresence;
+            img.color = FXSprites.A(Color.Lerp(OverpowerHotColor, OverpowerGlowColor, p), ea);
         }
     }
-
     public void UpdateDashCooldown(float percent)
     {
         if (_dashCooldownBar != null)

@@ -307,7 +307,7 @@
 291| Kristallschaden
 292| Erhöht den Schaden deiner Ultimate und der Nova.
 293| Übermacht
-294| Nach deiner Ultimate ist dein Schaden 10 Sekunden lang verdoppelt.
+294| Nach deiner Ultimate ist dein Schaden 8 Sekunden lang verdoppelt.
 295| Vitalität
 296| Erhöht deine maximalen LP.
 297| Erholung
@@ -320,7 +320,7 @@
 304| Rüstung
 305| Verringert den Schaden, den du von allen Gegnern erleidest.
 306| Manaschild
-307| Eine Blase mit 3 Ladungen blockt gegnerische Projektile und absorbiert sie wie dein Dash. Aufladung: 1 Ladung alle 3 Sekunden, 4 Sekunden pausiert, wenn die Blase zerbricht.
+307| Eine Blase mit 2 Ladungen blockt gegnerische Projektile und absorbiert sie wie dein Dash. Aufladung: 1 Ladung alle 3 Sekunden, 4 Sekunden pausiert, wenn die Blase zerbricht.
 308| Nova-Impuls
 309| Tötet die durch eine Absorption ausgelöste Nova mindestens einen Gegner, wird die Abklingzeit deines Dash sofort zurückgesetzt.
 310| Verbesserter Dash
@@ -329,8 +329,8 @@
 313| Verringert die Anzahl der Ladungen, die deine Ultimate braucht.
 314| Weite Nova
 315| Vergrößert den Radius der Kristallnova.
-316| Phantom-Dash
-317| Schaltet einen Spektralklon frei, den du mit einer eigenen Taste rufst: 3 Sekunden lang zieht er alle Gegner auf sich und du bist unverwundbar, dann explodiert er und verursacht 1.200 Schaden um sich herum. Abklingzeit: 8 Sekunden.
+316| Spektralklon
+317| Schaltet einen Spektralklon frei, den du mit einer eigenen Taste rufst: 3 Sekunden lang zieht er alle Gegner auf sich und du bist unverwundbar, dann explodiert er und verursacht 1.200 Schaden um sich herum, im Laufe der Partie und mit deinen Schadensboni immer mehr. Abklingzeit: 9 Sekunden.
 318| EINZIGARTIGES TALENT
 319| STUFE {0} / {1}
 320| freigeschaltet
@@ -843,36 +843,36 @@
 798| Ignoriert kleine, ungewollte Stickbewegungen.
 799| Lässt den Controller in intensiven Momenten vibrieren.
 800| Boss Nr. {0} · erscheint bei {1} im Modus Klassisch
-801| Schnell und aggressiv, verfolgt er dich unerbittlich
-802| Ein unermüdlicher Schütze, der sich auf seine Beute stürzt
-803| Fest in ihrem Teich verwurzelt, beherrscht sie das ganze Gelände um sich herum
+801| Schnell und aggressiv, er lässt dich nicht los
+802| Er schießt ununterbrochen und springt dich an
+803| Sie bleibt nahe ihrem Teich und greift alles um sich herum an
 804| Gift
-805| Er speit Salven von Geschossen in alle Richtungen
+805| Er spuckt Gift in alle Richtungen
 806| Sturmangriff
-807| Er markiert seine Bahn am Boden und stürmt dann geradeaus los
+807| Er nimmt Anlauf und stürmt dann direkt auf dich zu
 808| Biss
-809| Er beißt dich, wenn du in der Nähe seines Mauls bleibst
+809| Seine Kiefer schnappen nach jedem, der ihm zu nahe kommt
 810| Spirale
-811| Er feuert unablässig eine doppelte Spirale aus Geschossen
+811| Er schießt eine doppelte Sporenspirale
 812| Sprung
-813| Er springt auf dich zu: Seine Landezone wird am Boden angezeigt
+813| Er springt und landet auf dir
 814| Aus der Nähe hört er auf zu schießen, um dich zu beißen
 815| Raserei
-816| Bei halben LP wird er schneller, dann folgen Spirale und Sprünge immer dichter
+816| Bei halber Lebenskraft schießt und springt er öfter
 817| Kristalle
-818| Ihre Kristalle kreisen um sie und feuern in Salven
+818| Ihre Kristalle kreisen um sie und schießen auf dich
 819| Schlag
-820| Sie schlägt auf eine am Boden markierte Zone nieder
+820| Sie richtet sich auf und schlägt dann vor sich nieder
 821| Welle
-822| Eine Welle der Verderbnis breitet sich aus und verlangsamt dich
+822| Eine Welle kommt aus ihrem Teich und verlangsamt dich
 823| Verfolgung
-824| Fliehst du zu weit, holt sie dich ein: Ihr Ankunftspunkt wird am Boden angezeigt
+824| Entfernst du dich zu weit, kommt sie dir nach
 825| Echo
-826| Bei halben LP beschwört sie das Echo des Drachen oder des Hirsches
+826| Bei halber Lebenskraft beschwört sie das Echo des Drachen oder des Hirsches
 827| Implosion
-828| Bei halben LP kann sie dich zu sich ziehen, bevor sie explodiert
-829| Verlass die Sturmbahn, sobald sie am Boden erscheint
-830| Verlass den Landekreis, bevor er herunterkommt: Sein Sprung trifft hart
+828| Geschwächt zieht sie dich an und explodiert dann
+829| Weich seinem Sturmangriff seitlich aus: Geradeaus holt er dich ein
+830| Bleib in Bewegung, wenn er springt: Die Landung tut weh
 831| Während der Implosion verhindert der Dash, dass du angezogen wirst
 832| {0}: {1}
 833| Tipp: {0}

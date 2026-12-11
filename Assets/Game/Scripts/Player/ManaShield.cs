@@ -23,7 +23,7 @@ using UnityEngine;
 public class ManaShield : MonoBehaviour
 {
     [Header("Charges")]
-    [SerializeField] private int _maxCharges = 3;
+    [SerializeField] private int _maxCharges = 2;   // MODIFIÉ (2026-12-09, équilibrage) - 3 -> 2 : la bulle protège désormais toute sa durée
     [Tooltip("Temps pour regagner 1 charge (hors verrou de casse).")]
     [SerializeField] private float _rechargeInterval = 3f;
     [Tooltip("Durée pendant laquelle la recharge est bloquée après que les charges soient tombées à 0.")]
@@ -67,6 +67,15 @@ public class ManaShield : MonoBehaviour
     private float _rechargeTimer;
     private float _lockoutTimer;
     private float _hitFlash; // 0..1, décroît, pic à chaque projectile absorbé
+    private float _hitT = 1f;            // onde d'impact sur la coque (0 -> 1)
+    private Vector3 _hitDir = Vector3.forward;
+    private bool _modelShield;           // vrai modèle 3D (SM_ManaShield + Aether/ManaShield) plutôt que la capsule de secours
+    // modèle : rayon horizontal 0,95 m, demi-hauteur 1,55 m (Blender/build_mana_shield.py)
+    private const float ModelRadius = 0.95f, ModelHalfHeight = 1.55f;
+    private const float ModelPeak = 0.55f;   // opacité de la bulle (1 = shader à pleine force, jugé trop fort)
+    private static readonly int AlphaID = Shader.PropertyToID("_Alpha");
+    private static readonly int HitDirID = Shader.PropertyToID("_HitDir");
+    private static readonly int HitTID = Shader.PropertyToID("_HitT");
 
     private CrystalSystem _crystal;
 
@@ -145,21 +154,23 @@ public class ManaShield : MonoBehaviour
     // Appelé par EnemyProjectile quand un tir toucherait le joueur NON invincible.
     // Retourne true si le projectile a été absorbé (l'appelant annule alors les
     // dégâts et despawn le projectile).
-    public bool TryAbsorb()
+    // MODIFIÉ (2026-12-09, retour utilisateur : « il reste visuellement plusieurs secondes, alors qu'on peut se prendre des
+    // dégâts de balles qui viennent après ») - tant que la bulle est visible (_hitFlash > 0), elle arrête TOUS les tirs
+    // sans prendre de charge ; une nouvelle charge n'est consommée que si la bulle précédente a complètement disparu.
+    public bool IsBubbleUp => _active && _hitFlash > 0f;
+
+    public bool TryAbsorb(Vector3 hitPoint)
     {
-        if (!_active || _charges <= 0 || _lockoutTimer > 0f) return false;
+        if (!_active) return false;
+        bool bubbleUp = _hitFlash > 0f;
+        if (!bubbleUp && (_charges <= 0 || _lockoutTimer > 0f)) return false;
 
-        _charges--;
-        _hitFlash = 1f;
-
-        if (_charges == 0)
+        if (!bubbleUp) ConsumeCharge();
+        _hitT = 0f;
+        if (_bubble != null)
         {
-            _lockoutTimer = _breakLockoutDuration;
-            ExpandingRingVFX.Spawn(
-                transform.position + _bubbleCenterOffset,
-                _bubbleRadius * 2f,
-                new Color(_bubbleColor.r, _bubbleColor.g, _bubbleColor.b, 0.8f),
-                0.3f);
+            Vector3 local = _bubble.transform.InverseTransformPoint(hitPoint);
+            _hitDir = local.sqrMagnitude > 1e-4f ? local.normalized : Vector3.forward;
         }
 
         // Défense -> ressource : même traitement qu'une absorption au dash
@@ -172,6 +183,21 @@ public class ManaShield : MonoBehaviour
         return true;
     }
 
+    private void ConsumeCharge()
+    {
+        _charges--;
+        _hitFlash = 1f;
+        if (_charges == 0)
+        {
+            _lockoutTimer = _breakLockoutDuration;
+            ExpandingRingVFX.Spawn(
+                transform.position + _bubbleCenterOffset,
+                _bubbleRadius * 2f,
+                new Color(_bubbleColor.r, _bubbleColor.g, _bubbleColor.b, 0.8f),
+                0.3f);
+        }
+    }
+
     private void PushHUD()
     {
         if (GameUI.Instance != null)
@@ -182,6 +208,27 @@ public class ManaShield : MonoBehaviour
 
     private void BuildBubble()
     {
+        // AJOUTÉ (2026-12-09, retour utilisateur : « il faut faire le modèle 3D du bouclier de mana ») - coque hexagonale,
+        // bande de runes et losanges (SM_ManaShield), shader Aether/ManaShield ; la capsule reste en secours.
+        GameObject model = Resources.Load<GameObject>("FX/SM_ManaShield");
+        Material shieldMat = Resources.Load<Material>("FX/M_ManaShield");
+        MeshFilter modelFilter = model != null ? model.GetComponentInChildren<MeshFilter>() : null;
+        if (modelFilter != null && shieldMat != null)
+        {
+            _modelShield = true;
+            _bubble = new GameObject("ManaShieldBubble", typeof(MeshFilter), typeof(MeshRenderer));
+            _bubble.GetComponent<MeshFilter>().sharedMesh = modelFilter.sharedMesh;
+            _bubbleRenderer = _bubble.GetComponent<MeshRenderer>();
+            _bubbleRenderer.sharedMaterial = shieldMat;
+            _bubbleRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _bubbleRenderer.receiveShadows = false;
+            _bubbleBlock = new MaterialPropertyBlock();
+            ApplyBubbleScale();
+            _bubble.transform.position = transform.position + _bubbleCenterOffset;
+            UpdateBubble();
+            return;
+        }
+
         // MODIFIE (2026-09-16) - capsule plutôt que sphère (retour utilisateur) :
         // enveloppe le gabarit debout d'un personnage bien mieux qu'une boule
         // uniforme. Capsule primitive Unity : rayon 0,5 et hauteur 2 à l'échelle
@@ -237,6 +284,9 @@ public class ManaShield : MonoBehaviour
 
         ApplyBubbleScale();
         _bubble.transform.position = transform.position + _bubbleCenterOffset;
+        // CORRIGÉ (2026-12-09, retour utilisateur : « les premières secondes son bouclier est activé ») - le matériau
+        // gardait l'alpha de _bubbleColor tant qu'Update n'avait pas tourné (partie en pause au départ) : invisible d'emblée.
+        UpdateBubble();
     }
 
     // AJOUTE (2026-09-16) - la capsule primitive Unity a un rayon de 0,5 et une
@@ -245,7 +295,10 @@ public class ManaShield : MonoBehaviour
     // correspondant. X/Z pilotent le rayon, Y pilote la hauteur totale.
     private void ApplyBubbleScale()
     {
-        _bubble.transform.localScale = new Vector3(_bubbleRadius * 2f, _bubbleHeight * 0.5f, _bubbleRadius * 2f);
+        if (_modelShield)
+            _bubble.transform.localScale = new Vector3(_bubbleRadius / ModelRadius, _bubbleHeight * 0.5f / ModelHalfHeight, _bubbleRadius / ModelRadius);
+        else
+            _bubble.transform.localScale = new Vector3(_bubbleRadius * 2f, _bubbleHeight * 0.5f, _bubbleRadius * 2f);
     }
 
     private void UpdateBubble()
@@ -257,6 +310,24 @@ public class ManaShield : MonoBehaviour
         // MODIFIE (2026-09-16) - la bulle n'existe plus visuellement qu'au
         // moment du flash d'absorption (_hitFlash, remis à 1 dans TryAbsorb()
         // puis redescend vers 0) - voir la note sur _hitFlashPeakAlpha plus haut.
+        if (_modelShield)
+        {
+            // MODIFIÉ (2026-12-09, « un peu trop fort, plus transparent ») - bulle stable pendant toute la protection (petit
+            // éclat à l'apparition), extinction sur les ~0,4 dernières secondes : visible = protège, disparue = ne protège plus.
+            // L'onde d'impact traverse la coque en ~0,7 s, relancée à chaque tir arrêté.
+            _hitT = Mathf.MoveTowards(_hitT, 1f, Time.deltaTime / 0.7f);
+            float pop = Mathf.Clamp01((_hitFlash - 0.92f) / 0.08f);
+            float k = _hitFlash <= 0f ? 0f : ModelPeak * (0.8f + 0.35f * pop) * Mathf.SmoothStep(0f, 1f, _hitFlash / 0.16f);
+            _bubble.transform.rotation = Quaternion.identity;
+            _bubbleRenderer.enabled = k > 0.001f;
+            _bubbleRenderer.GetPropertyBlock(_bubbleBlock);
+            _bubbleBlock.SetFloat(AlphaID, k);
+            _bubbleBlock.SetVector(HitDirID, _hitDir);
+            _bubbleBlock.SetFloat(HitTID, _hitT);
+            _bubbleRenderer.SetPropertyBlock(_bubbleBlock);
+            return;
+        }
+
         float alpha = Mathf.Clamp01(_hitFlash * _hitFlashPeakAlpha);
 
         Color c = new Color(_bubbleColor.r, _bubbleColor.g, _bubbleColor.b, alpha);

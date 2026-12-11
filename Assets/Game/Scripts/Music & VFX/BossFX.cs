@@ -119,8 +119,10 @@ public class BossFX : MonoBehaviour
         Vector3 mid = ground + Vector3.up * 1.0f;
         StartFlash(mid, _radius * 3f, 0.35f);
         StartPillar(ground, _radius * 2.2f, _radius * 0.8f, 0.55f);
-        ExpandingRingVFX.Spawn(ground + Vector3.up * 0.15f, _radius * 2.4f, FXSprites.A(_bright, 0.8f), 0.5f);
-        ExpandingRingVFX.Spawn(ground + Vector3.up * 0.15f, _radius * 1.3f, FXSprites.A(_hot, 0.7f), 0.3f);
+        // MODIFIÉ (2026-12-10, « rends-le plus beau visuellement et plus fluide fondu ») - onde de choc dessinée (ShockwaveVFX)
+        // à la place des deux anneaux en trait fin : une grande onde lente + une plus petite, claire, juste derrière.
+        ShockwaveVFX.Spawn(ground + Vector3.up * 0.12f, _radius * 2.8f, FXSprites.A(_bright, 0.9f), 1.1f);
+        ShockwaveVFX.Spawn(ground + Vector3.up * 0.13f, _radius * 1.6f, FXSprites.A(_hot, 0.75f), 0.8f, 0.1f);
         Burst(ground + Vector3.up * 0.2f, 34, 3f, 8f, 1.3f, 0.5f, 1.0f, 0.12f, 0.28f, 12f);
         // AJOUTÉ (2026-10-05) - l'arrivée d'un boss est déjà spectaculaire (éclat, pilier, gerbe) ; une secousse
         // de caméra à l'impact lui donne enfin un vrai POIDS physique, pas juste visuel.
