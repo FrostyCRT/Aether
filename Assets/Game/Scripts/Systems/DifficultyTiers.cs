@@ -269,9 +269,22 @@ public static class DifficultyTiers
     {
         switch (tier)
         {
-            case DifficultyTier.Violent: return new Color(1f, 0.72f, 0.45f);        // ambre/orage
-            case DifficultyTier.Apocalyptic: return new Color(0.85f, 0.5f, 0.85f);  // violet arcanique
+            // MODIFIÉ (2026-12-12, refonte des cartes) - teintes adoucies : chaque carte porte maintenant son identité dans son sol et ses
+            // décors ; une lumière très colorée (ambre 0,72 / violet 0,5) écrasait tout dans la même couleur (nuit = tout violet, crépuscule = tout orange).
+            case DifficultyTier.Violent: return new Color(1f, 0.84f, 0.66f);        // ambre doux
+            case DifficultyTier.Apocalyptic: return new Color(0.76f, 0.78f, 1f);    // clair de lune bleuté
             default: return new Color(1f, 0.93f, 0.78f);                           // or chaud
+        }
+    }
+
+    // AJOUTÉ (2026-12-12, refonte des cartes) - sol propre à chaque carte (Assets/Resources/Maps/), voir Blender/build_map_ground.py.
+    public static string GroundMaterialPath(DifficultyTier tier)
+    {
+        switch (tier)
+        {
+            case DifficultyTier.Violent: return "Maps/Mat_Ground_Dusk";
+            case DifficultyTier.Apocalyptic: return "Maps/Mat_Ground_Night";
+            default: return "Maps/Mat_Ground_Day";
         }
     }
 
@@ -279,8 +292,8 @@ public static class DifficultyTiers
     {
         switch (tier)
         {
-            case DifficultyTier.Violent: return 1.1f;
-            case DifficultyTier.Apocalyptic: return 1.2f;
+            case DifficultyTier.Violent: return 1.05f;
+            case DifficultyTier.Apocalyptic: return 1.1f;
             default: return 1f;
         }
     }

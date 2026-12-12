@@ -342,7 +342,7 @@ public static class LocTableDE
         // ======================================================== didacticiel (2026-11-16, refonte 2) ----
         { "le stick gauche", "den linken Stick" }, { "le curseur de la manette", "dem Cursor des Controllers" }, { "Suivant", "Weiter" },
         { "Confirmer ?", "Bestätigen?" }, { "Passer le didacticiel", "Tutorial überspringen" }, { "BIENVENUE", "WILLKOMMEN" },
-        { "Commencer", "Los geht's" }, { "PERSONNAGES", "CHARAKTERE" }, { "HÉROS", "HELDEN" }, { "PARTIE", "PARTIE" }, { "GRIMOIRE", "GRIMOIRE" },
+        { "Commencer", "Los geht's" }, { "Continuer", "Weiter" }, { "LANGUE", "SPRACHE" }, { "Choisissez votre langue", "Wähle deine Sprache" }, { "PERSONNAGES", "CHARAKTERE" }, { "HÉROS", "HELDEN" }, { "PARTIE", "PARTIE" }, { "GRIMOIRE", "GRIMOIRE" },
         { "Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie.", "Fähigkeiten sind dauerhafte Boni, die mit dem in Partien verdienten Gold gekauft werden." },
         { "ENTRAÎNEMENT", "TRAINING" }, { "Une partie d'entraînement guidée présente les commandes. Vous pouvez aussi lancer directement une partie sans assistance.", "Eine geführte Trainingspartie stellt die Steuerung vor. Du kannst auch direkt eine Partie ohne Hilfe starten." },
         { "Entraînement", "Training" }, { "Passer", "Überspringen" }, { "PREMIÈRE PARTIE TERMINÉE", "ERSTE PARTIE ABGESCHLOSSEN" },

@@ -81,6 +81,8 @@ public class InfiniteDecorStreamer : MonoBehaviour
 
     private void Start()
     {
+        // REMPLACÉ (2026-12-12, refonte des cartes) par MapRampart (tronçons de remparts déterministes).
+        if (MapRampart.ReplacesRandomDecor) return;
         // ÉTENDU (2026-10-20, carrousel de difficulté) - le palier Violent (et son tunnel) s'applique maintenant
         // aussi en Sans fin et Ruée de boss, voir MapBoundaryUtils.ResetForNewRun.
         _active = GameModes.UsesDifficultyTier && DifficultyTiers.Current == DifficultyTier.Violent;

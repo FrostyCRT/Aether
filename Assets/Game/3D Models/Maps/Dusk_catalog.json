@@ -1,0 +1,345 @@
+{
+ "palette": {
+  "Dk_StoneLow": {
+   "color": "#463F34",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dk_StoneMid": {
+   "color": "#756B5A",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dk_StoneTop": {
+   "color": "#9C9078",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dk_MossLow": {
+   "color": "#55602F",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dk_MossMid": {
+   "color": "#6F7C3C",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dk_MossTop": {
+   "color": "#93A04E",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dk_BarkLow": {
+   "color": "#3B2A1E",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dk_BarkMid": {
+   "color": "#5E432D",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dk_BarkTop": {
+   "color": "#7A5A3E",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dk_LeafLow": {
+   "color": "#74441F",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dk_LeafMid": {
+   "color": "#A06428",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dk_LeafTop": {
+   "color": "#C49042",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dk_LeafMid2": {
+   "color": "#8E5A26",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dk_LeafTop2": {
+   "color": "#B07C36",
+   "emission": null,
+   "strength": 0.0
+  }
+ },
+ "pieces": {
+  "Dusk_WallLow_A": {
+   "kit": "Dusk",
+   "min": [
+    -3.061,
+    -1.119,
+    -0.102
+   ],
+   "max": [
+    3.092,
+    1.222,
+    1.527
+   ],
+   "mats": [
+    "Dk_StoneLow",
+    "Dk_StoneMid",
+    "Dk_StoneTop",
+    "Dk_MossLow",
+    "Dk_MossMid",
+    "Dk_MossTop"
+   ],
+   "tris": 720
+  },
+  "Dusk_WallLow_B": {
+   "kit": "Dusk",
+   "min": [
+    -2.172,
+    -1.178,
+    -0.124
+   ],
+   "max": [
+    2.185,
+    1.18,
+    1.655
+   ],
+   "mats": [
+    "Dk_StoneLow",
+    "Dk_StoneMid",
+    "Dk_StoneTop",
+    "Dk_MossLow",
+    "Dk_MossMid",
+    "Dk_MossTop"
+   ],
+   "tris": 660
+  },
+  "Dusk_WallLow_C": {
+   "kit": "Dusk",
+   "min": [
+    -3.077,
+    -1.179,
+    -0.124
+   ],
+   "max": [
+    2.896,
+    1.154,
+    1.321
+   ],
+   "mats": [
+    "Dk_StoneLow",
+    "Dk_StoneMid",
+    "Dk_StoneTop",
+    "Dk_MossLow",
+    "Dk_MossMid",
+    "Dk_MossTop"
+   ],
+   "tris": 660
+  },
+  "Dusk_Column_Tall": {
+   "kit": "Dusk",
+   "min": [
+    -1.376,
+    -1.183,
+    -0.147
+   ],
+   "max": [
+    1.402,
+    1.423,
+    4.195
+   ],
+   "mats": [
+    "Dk_StoneLow",
+    "Dk_StoneMid",
+    "Dk_StoneTop",
+    "Dk_MossLow",
+    "Dk_MossMid",
+    "Dk_MossTop"
+   ],
+   "tris": 612
+  },
+  "Dusk_Column_Broken": {
+   "kit": "Dusk",
+   "min": [
+    -1.904,
+    -1.39,
+    -0.126
+   ],
+   "max": [
+    2.328,
+    1.362,
+    2.283
+   ],
+   "mats": [
+    "Dk_StoneLow",
+    "Dk_StoneMid",
+    "Dk_StoneTop",
+    "Dk_MossLow",
+    "Dk_MossMid",
+    "Dk_MossTop"
+   ],
+   "tris": 1036
+  },
+  "Dusk_Arch": {
+   "kit": "Dusk",
+   "min": [
+    -3.1,
+    -1.552,
+    -0.155
+   ],
+   "max": [
+    3.073,
+    1.57,
+    6.273
+   ],
+   "mats": [
+    "Dk_StoneLow",
+    "Dk_StoneMid",
+    "Dk_StoneTop",
+    "Dk_MossLow",
+    "Dk_MossMid",
+    "Dk_MossTop"
+   ],
+   "tris": 1544
+  },
+  "Dusk_Rubble_A": {
+   "kit": "Dusk",
+   "min": [
+    -1.55,
+    -1.016,
+    -0.25
+   ],
+   "max": [
+    1.311,
+    1.064,
+    0.75
+   ],
+   "mats": [
+    "Dk_StoneLow",
+    "Dk_StoneMid",
+    "Dk_StoneTop",
+    "Dk_MossLow",
+    "Dk_MossMid",
+    "Dk_MossTop"
+   ],
+   "tris": 444
+  },
+  "Dusk_Rubble_B": {
+   "kit": "Dusk",
+   "min": [
+    -1.654,
+    -0.796,
+    -0.25
+   ],
+   "max": [
+    0.981,
+    0.723,
+    0.752
+   ],
+   "mats": [
+    "Dk_StoneLow",
+    "Dk_StoneMid",
+    "Dk_StoneTop",
+    "Dk_MossLow",
+    "Dk_MossMid",
+    "Dk_MossTop"
+   ],
+   "tris": 228
+  },
+  "Dusk_Tree_A": {
+   "kit": "Dusk",
+   "min": [
+    -3.091,
+    -3.068,
+    -0.13
+   ],
+   "max": [
+    3.279,
+    2.91,
+    5.806
+   ],
+   "mats": [
+    "Dk_BarkLow",
+    "Dk_BarkMid",
+    "Dk_BarkTop",
+    "Dk_LeafLow",
+    "Dk_LeafMid",
+    "Dk_LeafTop",
+    "Dk_LeafMid2",
+    "Dk_LeafTop2"
+   ],
+   "tris": 624
+  },
+  "Dusk_Tree_B": {
+   "kit": "Dusk",
+   "min": [
+    -3.465,
+    -3.455,
+    -0.128
+   ],
+   "max": [
+    3.46,
+    3.176,
+    5.034
+   ],
+   "mats": [
+    "Dk_BarkLow",
+    "Dk_BarkMid",
+    "Dk_BarkTop",
+    "Dk_LeafLow",
+    "Dk_LeafMid",
+    "Dk_LeafTop",
+    "Dk_LeafMid2",
+    "Dk_LeafTop2"
+   ],
+   "tris": 704
+  },
+  "Dusk_Tree_C": {
+   "kit": "Dusk",
+   "min": [
+    -2.658,
+    -2.869,
+    -0.132
+   ],
+   "max": [
+    2.463,
+    2.57,
+    6.178
+   ],
+   "mats": [
+    "Dk_BarkLow",
+    "Dk_BarkMid",
+    "Dk_BarkTop",
+    "Dk_LeafLow",
+    "Dk_LeafMid",
+    "Dk_LeafTop",
+    "Dk_LeafMid2",
+    "Dk_LeafTop2"
+   ],
+   "tris": 624
+  },
+  "Dusk_Bush": {
+   "kit": "Dusk",
+   "min": [
+    -1.491,
+    -1.426,
+    -0.25
+   ],
+   "max": [
+    1.564,
+    1.647,
+    1.252
+   ],
+   "mats": [
+    "Dk_LeafLow",
+    "Dk_LeafMid",
+    "Dk_LeafTop",
+    "Dk_LeafMid2",
+    "Dk_LeafTop2"
+   ],
+   "tris": 400
+  }
+ }
+}

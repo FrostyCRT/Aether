@@ -90,6 +90,7 @@ public class GameManager : MonoBehaviour
         // jamais l'inverse entre deux Awake de GameObjects différents - GameManager doit donc le faire au plus tôt).
         MapBoundaryUtils.ResetForNewRun();
         ScaleGroundToZone();
+        MapRampart.Build();   // AJOUTÉ (2026-12-12, refonte des cartes) : remparts visuels des murs invisibles (Violent / Apocalyptique)
 
         SpawnSelectedCharacter();
     }
@@ -132,6 +133,11 @@ public class GameManager : MonoBehaviour
         ground.TryGetComponent(out Renderer groundRenderer);
         if (groundRenderer != null)
         {
+            // AJOUTÉ (2026-12-12, refonte des cartes) - un sol par carte (jour / crépuscule / nuit), chargé avant de lire le tiling.
+            Material tierGround = Resources.Load<Material>(DifficultyTiers.GroundMaterialPath(
+                GameModes.UsesDifficultyTier ? DifficultyTiers.Current : DifficultyTier.Moderate));
+            if (tierGround != null) groundRenderer.sharedMaterial = tierGround;
+
             Vector2 baseTiling = groundRenderer.sharedMaterial.mainTextureScale;
             Material groundMat = groundRenderer.material; // instancie une copie, voir commentaire ci-dessus
             groundMat.mainTextureScale = new Vector2(baseTiling.x * ratioX, baseTiling.y * ratioZ);

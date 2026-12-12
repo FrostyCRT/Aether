@@ -340,7 +340,7 @@ public static class LocTablePL
 
         // ======================================================== didacticiel (2026-11-16, refonte 2) ----
         { "le stick gauche", "lewej gałki" }, { "le curseur de la manette", "kursora pada" }, { "Suivant", "Dalej" }, { "Confirmer ?", "Potwierdzić?" },
-        { "Passer le didacticiel", "Pomiń samouczek" }, { "BIENVENUE", "WITAJ" }, { "Commencer", "Zaczynamy" }, { "PERSONNAGES", "POSTACIE" },
+        { "Passer le didacticiel", "Pomiń samouczek" }, { "BIENVENUE", "WITAJ" }, { "Commencer", "Zaczynamy" }, { "Continuer", "Dalej" }, { "LANGUE", "JĘZYK" }, { "Choisissez votre langue", "Wybierz swój język" }, { "PERSONNAGES", "POSTACIE" },
         { "HÉROS", "BOHATEROWIE" }, { "PARTIE", "ROZGRYWKA" }, { "GRIMOIRE", "GRIMUAR" }, { "Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie.", "Umiejętności to stałe bonusy kupowane za złoto zdobyte w rozgrywkach." },
         { "ENTRAÎNEMENT", "TRENING" }, { "Une partie d'entraînement guidée présente les commandes. Vous pouvez aussi lancer directement une partie sans assistance.", "Prowadzona rozgrywka treningowa przedstawia sterowanie. Możesz też od razu zacząć rozgrywkę bez pomocy." },
         { "Entraînement", "Trening" }, { "Passer", "Pomiń" }, { "PREMIÈRE PARTIE TERMINÉE", "PIERWSZA ROZGRYWKA UKOŃCZONA" },

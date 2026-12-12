@@ -27,24 +27,38 @@ public class SettingsDropdown : MonoBehaviour
     private Action<int> _onPick;
     private float _openedAt;
 
+    // AJOUTÉ (2026-12-12, retour utilisateur) - fermeture en fondu léger, déclenchée quand le curseur quitte TOUTE la ligne du
+    // réglage (et non plus seulement le bouton) et la liste. Un clic pendant le fondu l'interrompt (Close() immédiat, puis
+    // réouverture) ; si le curseur revient sur la ligne avant la fin, la liste reprend toute son opacité.
+    private const float FadeDuration = 0.18f;
+    private RectTransform _zone;          // ligne entière du réglage
+    private CanvasGroup _group;
+    private float _fadeT = -1f;           // < 0 : pas de fondu en cours
+
     public bool IsOpen => gameObject.activeSelf;
     public int ClosedFrame { get; private set; } = -1;     // image de la dernière fermeture (l'Échap qui ferme la liste ne doit pas fermer la page)
-    public RectTransform Anchor => IsOpen ? _anchor : null;
+    public RectTransform Anchor => IsOpen && _fadeT < 0f ? _anchor : null;   // pendant le fondu, un clic sur le même bouton rouvre la liste
+
+    private CanvasGroup Group => _group != null ? _group : (_group = gameObject.GetComponent<CanvasGroup>() ?? gameObject.AddComponent<CanvasGroup>());
 
     private void Awake()
     {
         if (_itemTemplate != null) _itemTemplate.gameObject.SetActive(false);
     }
 
-    public void Open(RectTransform anchor, string[] options, int current, Action<int> onPick)
+    public void Open(RectTransform anchor, string[] options, int current, Action<int> onPick, RectTransform zone = null)
     {
         Close();
         if (anchor == null || options == null || options.Length == 0) return;
         _anchor = anchor;
+        _zone = zone != null ? zone : anchor;
         _onPick = onPick;
         _openedAt = Time.unscaledTime;
 
         gameObject.SetActive(true);
+        _fadeT = -1f;
+        Group.alpha = 1f;
+        Group.blocksRaycasts = true;
         transform.SetAsLastSibling();          // au-dessus des lignes et de la carte (les fenêtres restent au-dessus si elles sont rouvertes ensuite)
 
         for (int i = 0; i < options.Length; i++)
@@ -105,7 +119,9 @@ public class SettingsDropdown : MonoBehaviour
         foreach (Button b in _items) if (b != null) Destroy(b.gameObject);
         _items.Clear();
         _anchor = null;
+        _zone = null;
         _onPick = null;
+        _fadeT = -1f;
         if (gameObject.activeSelf) { ClosedFrame = Time.frameCount; gameObject.SetActive(false); }
     }
 
@@ -123,13 +139,23 @@ public class SettingsDropdown : MonoBehaviour
         if (GameInput.BackDown()) { Close(); return; }
         if (Time.unscaledTime - _openedAt < 0.12f) return;
 
-        // le curseur s'éloigne du bouton ET de la liste (marge de 14 px, qui couvre l'espace entre les deux)
+        // le curseur s'éloigne de la LIGNE du réglage ET de la liste (marge de 14 px, qui couvre l'espace entre les deux)
         RectTransform parent = (RectTransform)transform.parent;
         Canvas canvas = parent.GetComponentInParent<Canvas>();
         Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, GameInput.PointerPosition, cam, out Vector2 local)) { Close(); return; }
+        bool outside;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, GameInput.PointerPosition, cam, out Vector2 local)) outside = true;
+        else outside = !Contains(parent, _zone != null ? _zone : _anchor, local) && !Contains(parent, _panel, local);
 
-        if (!Contains(parent, _anchor, local) && !Contains(parent, _panel, local)) Close();
+        if (outside && _fadeT < 0f) { _fadeT = 0f; Group.blocksRaycasts = false; }
+        else if (!outside && _fadeT >= 0f) { _fadeT = -1f; Group.alpha = 1f; Group.blocksRaycasts = true; }
+
+        if (_fadeT >= 0f)
+        {
+            _fadeT += Time.unscaledDeltaTime;
+            Group.alpha = 1f - Mathf.SmoothStep(0f, 1f, _fadeT / FadeDuration);
+            if (_fadeT >= FadeDuration) Close();
+        }
     }
 
     private bool Contains(RectTransform space, RectTransform target, Vector2 localPoint)

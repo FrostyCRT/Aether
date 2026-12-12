@@ -57,6 +57,9 @@ public class BoundaryDecorationPlacer : MonoBehaviour
     // bande de décor pour les signaler.
     private void Start()
     {
+        // REMPLACÉ (2026-12-12, refonte des cartes) par MapRampart (remparts en couches, pièces Blender) : plus de semis d'arbres au hasard.
+        // Les enfants posés dans l'éditeur éventuels restent inertes ; on ne génère plus rien.
+        if (MapRampart.ReplacesRandomDecor) return;
         if (!GameModes.UsesDifficultyTier) return;
         if (DifficultyTiers.Current != DifficultyTier.Apocalyptic) return;
 

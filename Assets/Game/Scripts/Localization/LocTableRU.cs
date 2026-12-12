@@ -341,7 +341,7 @@ public static class LocTableRU
         // ======================================================== didacticiel (2026-11-16, refonte 2) ----
         { "le stick gauche", "левый стик" }, { "le curseur de la manette", "курсора геймпада" }, { "Suivant", "Далее" },
         { "Confirmer ?", "Подтвердить?" }, { "Passer le didacticiel", "Пропустить обучение" }, { "BIENVENUE", "ДОБРО ПОЖАЛОВАТЬ" },
-        { "Commencer", "Начать" }, { "PERSONNAGES", "ПЕРСОНАЖИ" }, { "HÉROS", "ГЕРОИ" }, { "PARTIE", "ЗАБЕГ" }, { "GRIMOIRE", "ГРИМУАР" },
+        { "Commencer", "Начать" }, { "Continuer", "Продолжить" }, { "LANGUE", "ЯЗЫК" }, { "Choisissez votre langue", "Выберите язык" }, { "PERSONNAGES", "ПЕРСОНАЖИ" }, { "HÉROS", "ГЕРОИ" }, { "PARTIE", "ЗАБЕГ" }, { "GRIMOIRE", "ГРИМУАР" },
         { "Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie.", "Навыки — постоянные бонусы, покупаемые за золото, заработанное в забегах." },
         { "ENTRAÎNEMENT", "ТРЕНИРОВКА" }, { "Une partie d'entraînement guidée présente les commandes. Vous pouvez aussi lancer directement une partie sans assistance.", "Тренировочный забег с подсказками знакомит с управлением. Можно также сразу начать забег без помощи." },
         { "Entraînement", "Тренировка" }, { "Passer", "Пропустить" }, { "PREMIÈRE PARTIE TERMINÉE", "ПЕРВЫЙ ЗАБЕГ ЗАВЕРШЁН" },

@@ -1,0 +1,11 @@
+Nt_RockLow;#10121C;-;0.0
+Nt_RockMid;#2C3350;-;0.0
+Nt_RockTop;#58628A;-;0.0
+Nt_RockMid2;#262C45;-;0.0
+Nt_RockTop2;#48517A;-;0.0
+Nt_WoodLow;#14111C;-;0.0
+Nt_WoodMid;#2C2636;-;0.0
+Nt_WoodTop;#463E54;-;0.0
+Nt_CrystalLow;#3A30A0;#3A30A0;0.25
+Nt_CrystalMid;#6A5AE4;#5B4CE0;0.55
+Nt_CrystalTop;#B0A6FF;#8E82FF;0.7

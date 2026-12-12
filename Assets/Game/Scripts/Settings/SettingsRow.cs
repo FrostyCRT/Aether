@@ -306,7 +306,7 @@ public class SettingsRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     {
         if (_binding || _options == null || _options.Length == 0) return;
         int cur = Def.getIndex != null ? Def.getIndex() : GameSettings.GetInt(Def.key);
-        _page.ToggleDropdown((RectTransform)_choiceCenter.transform, _options, cur, ApplyChoice);
+        _page.ToggleDropdown((RectTransform)_choiceCenter.transform, _options, cur, ApplyChoice, (RectTransform)transform);
     }
 
     private void ApplyChoice(int index)

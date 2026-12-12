@@ -101,7 +101,10 @@ public class GameModeSelector : MonoBehaviour
         // débloqué, ou Sans fin sans victoire dans ce palier) : bouton Jouer grisé et raison à la place de la description.
         string blocked = GameModes.BlockReason(mode, DifficultyTiers.Current, data);
         // 1er lancement : Jouer reste grisé tant qu'aucun héros n'est choisi (didacticiel).
-        if (blocked.Length == 0 && Tutorial.NoHeroYet) blocked = Loc.T("Sélectionnez d'abord un personnage");
+        // MODIFIÉ (2026-12-12, retour utilisateur : le didacticiel y amène forcément) - plus de phrase « Sélectionnez d'abord un
+        // personnage » : le bouton reste grisé, la description normale du mode reste affichée.
+        string shownReason = blocked;
+        if (blocked.Length == 0 && Tutorial.NoHeroYet) blocked = " ";
         _lastNoHero = Tutorial.NoHeroYet;
 
         if (_nameText != null)
@@ -111,7 +114,7 @@ public class GameModeSelector : MonoBehaviour
             _nameText.fontStyle |= FontStyles.Bold;   // (2026-12-06, demande utilisateur) nom du mode en gras, comme la difficulté
             _nameText.fontSize = 46f;                  // (2026-12-06) 53 -> 46 : textes trop collés au-dessus/au-dessous
         }
-        if (_descriptionText != null) _descriptionText.text = blocked.Length > 0 ? blocked : info.description;
+        if (_descriptionText != null) _descriptionText.text = shownReason.Length > 0 ? shownReason : info.description;
         RefreshRecord(mode, data, unlocked);
 
         // Un mode verrouillé ne peut pas être lancé.

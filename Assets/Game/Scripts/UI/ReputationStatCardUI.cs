@@ -58,7 +58,8 @@ public class ReputationStatCardUI : MonoBehaviour
         _accent = ReputationStyle.StatAccent(_nodeId);
         _phase = UnityEngine.Random.Range(0f, 6.28f);
         if (_icon != null) _iconBase = _icon.anchoredPosition;
-        if (_buy != null) _buy.onClick.AddListener(() => BuyClicked?.Invoke(this));
+        // MODIFIÉ (2026-12-12, idée de l'utilisateur) - achat en MAINTENANT le bouton (HoldToConfirm), plus au simple clic.
+        if (_buy != null) HoldToConfirm.Attach(_buy).Confirmed += () => BuyClicked?.Invoke(this);
         if (_flash != null) _flash.color = new Color(1f, 1f, 1f, 0f);
         if (_name != null) _name.text = ReputationStyle.StatName(_nodeId);
         SetupBuyLayout();
@@ -182,7 +183,7 @@ public class ReputationStatCardUI : MonoBehaviour
         if (_costText != null)
         {
             _costText.text = cost.ToString();
-            _costText.color = _affordable ? Color.white : ReputationStyle.Warn;
+            _costText.color = _affordable ? Color.white : ReputationStyle.Unavailable;
         }
         if (_costRow != null && !_maxed) LayoutRebuilder.ForceRebuildLayoutImmediate(_costRow);   // largeur du prix connue tout de suite
 
@@ -194,7 +195,7 @@ public class ReputationStatCardUI : MonoBehaviour
             // « SÉLECTIONNÉ » (Personnages) : parchemin grisé par la teinte « désactivé » de leur bouton (gris 0,784 à 50 %,
             // valeur par défaut de Unity ; celui-ci a une teinte désactivée blanche, d'où la couleur posée ici), texte gris foncé.
             if (_buyImage != null)
-                _buyImage.color = _affordable ? Color.white : _maxed ? new Color(0.784f, 0.784f, 0.784f, 0.502f) : new Color(0.62f, 0.56f, 0.54f, 1f);
+                _buyImage.color = _affordable ? Color.white : _maxed ? new Color(0.784f, 0.784f, 0.784f, 0.502f) : ReputationStyle.UnavailableButton;
             if (_buyLabel != null) LayoutBuyLabel();
         }
         _shownLevel = level;
@@ -283,7 +284,7 @@ public class ReputationStatCardUI : MonoBehaviour
         else
         {
             _buyLabel.text = Loc.T("ÉCLATS INSUFFISANTS");
-            _buyLabel.color = ReputationStyle.Warn;
+            _buyLabel.color = ReputationStyle.Unavailable;
             _buyLabel.alignment = TextAlignmentOptions.MidlineLeft;
             _buyLabel.fontSizeMax = Mathf.Min(_labelMaxSize, 22f);
             l.offsetMin = new Vector2(ButtonMargin, l.offsetMin.y);

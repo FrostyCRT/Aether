@@ -286,7 +286,7 @@ public static class LocTableZH
 
         // ======================================================== didacticiel (2026-11-16, refonte 2) ----
         { "le stick gauche", "左摇杆" }, { "le curseur de la manette", "手柄光标" }, { "Suivant", "下一步" }, { "Confirmer ?", "确认？" },
-        { "Passer le didacticiel", "跳过教程" }, { "BIENVENUE", "欢迎" }, { "Commencer", "开始" }, { "PERSONNAGES", "角色" }, { "HÉROS", "英雄" },
+        { "Passer le didacticiel", "跳过教程" }, { "BIENVENUE", "欢迎" }, { "Commencer", "开始" }, { "Continuer", "继续" }, { "LANGUE", "语言" }, { "Choisissez votre langue", "请选择你的语言" }, { "PERSONNAGES", "角色" }, { "HÉROS", "英雄" },
         { "PARTIE", "对局" }, { "GRIMOIRE", "魔典" }, { "Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie.", "技能是永久加成，用对局中赚到的金币购买。" },
         { "ENTRAÎNEMENT", "训练" }, { "Une partie d'entraînement guidée présente les commandes. Vous pouvez aussi lancer directement une partie sans assistance.", "带引导的训练对局会介绍操作方式。你也可以不带辅助，直接开始一局。" },
         { "Entraînement", "训练" }, { "Passer", "跳过" }, { "PREMIÈRE PARTIE TERMINÉE", "首局完成" }, { "L'Or accumulé suffit pour acheter une première compétence.", "累积的金币足够购买第一个技能。" },

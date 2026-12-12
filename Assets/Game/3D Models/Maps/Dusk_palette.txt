@@ -1,0 +1,14 @@
+Dk_StoneLow;#463F34;-;0.0
+Dk_StoneMid;#756B5A;-;0.0
+Dk_StoneTop;#9C9078;-;0.0
+Dk_MossLow;#55602F;-;0.0
+Dk_MossMid;#6F7C3C;-;0.0
+Dk_MossTop;#93A04E;-;0.0
+Dk_BarkLow;#3B2A1E;-;0.0
+Dk_BarkMid;#5E432D;-;0.0
+Dk_BarkTop;#7A5A3E;-;0.0
+Dk_LeafLow;#74441F;-;0.0
+Dk_LeafMid;#A06428;-;0.0
+Dk_LeafTop;#C49042;-;0.0
+Dk_LeafMid2;#8E5A26;-;0.0
+Dk_LeafTop2;#B07C36;-;0.0

@@ -22,3 +22,11 @@ revoir les descriptions des boss dans le grimoire, ça ne va toujours pas.
 retravailler le design de l'affichage du défi au lancement de la partie.
 
 refaire le logo au milieu 
+
+Bug, avec le déplacement du gobelin qui recule quand on est à côté de lui, il peut reculer hors de la map.
+Il faut arrondir les bords dans la difficulté apocalyptique, parce que là c'est un angle droit trop brute.
+le mur invisible est juste avant le modèle 3D des murs, c'est bien visuellement pour le player, le problème c'est la marre du boss 3 qui suis aussi ce mur invisible, donc ça fait un décalage pas logique avec le mur, tu vois ce que je veux dire ? Donc pour le player c'est bien comme ça, mais pour la marre du boss 3, ça se voit clairement la limite.
+Rajoute quelques détails dans la map de modéré, parce que là je trouve que c'est un peu trop simple.
+Raccourci légèrement la map de la difficulté Violent en hauteur.
+
+

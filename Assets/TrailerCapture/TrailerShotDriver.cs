@@ -581,7 +581,14 @@ public class TrailerShotDriver : MonoBehaviour
     private void ClickModeArrow() => Press(ModeArrow());
     private void ClickUnlock() => Press(UnlockButton());
     private void ClickSelect() => Press(SelectButton());
-    private void ClickBuy() => Press(BuyButton());
+    // l'achat se fait en maintenant le bouton (HoldToConfirm) : la capture le déclenche directement
+    private void ClickBuy()
+    {
+        RectTransform buy = BuyButton();
+        HoldToConfirm hold = buy != null ? buy.GetComponent<HoldToConfirm>() : null;
+        if (hold != null) { _clickTime = _now; hold.Complete(); }
+        else Press(buy);
+    }
 
     private void ClickNode(string id)
     {

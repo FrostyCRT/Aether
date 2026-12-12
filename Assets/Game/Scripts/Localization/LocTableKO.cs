@@ -300,7 +300,7 @@ public static class LocTableKO
 
         // ======================================================== didacticiel (2026-11-16, refonte 2) ----
         { "le stick gauche", "왼쪽 스틱" }, { "le curseur de la manette", "게임패드 커서" }, { "Suivant", "다음" }, { "Confirmer ?", "확인할까요？" },
-        { "Passer le didacticiel", "튜토리얼 건너뛰기" }, { "BIENVENUE", "환영합니다" }, { "Commencer", "시작" }, { "PERSONNAGES", "캐릭터" },
+        { "Passer le didacticiel", "튜토리얼 건너뛰기" }, { "BIENVENUE", "환영합니다" }, { "Commencer", "시작" }, { "Continuer", "계속" }, { "LANGUE", "언어" }, { "Choisissez votre langue", "언어를 선택하세요" }, { "PERSONNAGES", "캐릭터" },
         { "HÉROS", "영웅" }, { "PARTIE", "판" }, { "GRIMOIRE", "마도서" }, { "Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie.", "스킬은 판에서 얻은 골드로 구매하는 영구 보너스입니다．" },
         { "ENTRAÎNEMENT", "연습" }, { "Une partie d'entraînement guidée présente les commandes. Vous pouvez aussi lancer directement une partie sans assistance.", "안내가 있는 연습 판에서 조작법을 소개합니다． 도움 없이 바로 판을 시작할 수도 있습니다．" },
         { "Entraînement", "연습" }, { "Passer", "건너뛰기" }, { "PREMIÈRE PARTIE TERMINÉE", "첫 판 완료" }, { "L'Or accumulé suffit pour acheter une première compétence.", "모은 골드로 첫 스킬을 살 수 있습니다．" },

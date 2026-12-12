@@ -295,7 +295,7 @@ public static class LocTableJA
 
         // ======================================================== didacticiel (2026-11-16, refonte 2) ----
         { "le stick gauche", "左スティック" }, { "le curseur de la manette", "ゲームパッドのカーソル" }, { "Suivant", "次へ" }, { "Confirmer ?", "確認？" },
-        { "Passer le didacticiel", "チュートリアルをスキップ" }, { "BIENVENUE", "ようこそ" }, { "Commencer", "開始" }, { "PERSONNAGES", "キャラクター" },
+        { "Passer le didacticiel", "チュートリアルをスキップ" }, { "BIENVENUE", "ようこそ" }, { "Commencer", "開始" }, { "Continuer", "続ける" }, { "LANGUE", "言語" }, { "Choisissez votre langue", "言語を選択してください" }, { "PERSONNAGES", "キャラクター" },
         { "HÉROS", "ヒーロー" }, { "PARTIE", "戦闘" }, { "GRIMOIRE", "魔導書" }, { "Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie.", "スキルは、戦闘で稼いだゴールドで買う永続ボーナスです。" },
         { "ENTRAÎNEMENT", "練習" }, { "Une partie d'entraînement guidée présente les commandes. Vous pouvez aussi lancer directement une partie sans assistance.", "ガイド付きの練習戦闘で操作を紹介します。補助なしで直接戦闘を始めることもできます。" },
         { "Entraînement", "練習" }, { "Passer", "スキップ" }, { "PREMIÈRE PARTIE TERMINÉE", "初戦闘完了" }, { "L'Or accumulé suffit pour acheter une première compétence.", "貯まったゴールドで、最初のスキルを買えます。" },

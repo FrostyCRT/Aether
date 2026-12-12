@@ -13,6 +13,10 @@ public static class ReputationStyle
     public static readonly Color Gold = new Color32(0xFF, 0xC8, 0x3D, 0xFF);
     public static readonly Color Eclat = new Color32(0xB7, 0x9C, 0xFF, 0xFF);
     public static readonly Color Warn = new Color32(0xE2, 0x60, 0x4F, 0xFF);
+    // AJOUTÉ (2026-12-12, retour utilisateur : le rouge ne se lit pas sur le bouton grisé ; le noir non plus) - comme
+    // « OR INSUFFISANT » de l'arbre de compétences (SkillDetailPanel) : texte crème sur bouton teinté gris-violet.
+    public static readonly Color Unavailable = new Color32(0xC2, 0xB6, 0xA3, 0xFF);   // crème un peu foncé (retour utilisateur : trop blanc)
+    public static readonly Color UnavailableButton = new Color(0.5f, 0.48f, 0.55f, 0.9f);
     public static readonly Color Ok = new Color32(0x52, 0xD4, 0x6B, 0xFF);
     public static readonly Color ButtonText = new Color32(0x32, 0x32, 0x32, 0xFF);   // texte sur parchemin (comme l'onglet Compétences)
 

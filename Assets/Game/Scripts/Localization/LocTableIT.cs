@@ -347,7 +347,7 @@ public static class LocTableIT
         // ======================================================== didacticiel (2026-11-16, refonte 2) ----
         { "le stick gauche", "lo stick sinistro" }, { "le curseur de la manette", "il cursore del controller" }, { "Suivant", "Avanti" },
         { "Confirmer ?", "Confermare?" }, { "Passer le didacticiel", "Salta il tutorial" }, { "BIENVENUE", "BENVENUTO" },
-        { "Commencer", "Inizia" }, { "PERSONNAGES", "PERSONAGGI" }, { "HÉROS", "EROI" }, { "PARTIE", "PARTITA" }, { "GRIMOIRE", "GRIMORIO" },
+        { "Commencer", "Inizia" }, { "Continuer", "Continua" }, { "LANGUE", "LINGUA" }, { "Choisissez votre langue", "Scegli la tua lingua" }, { "PERSONNAGES", "PERSONAGGI" }, { "HÉROS", "EROI" }, { "PARTIE", "PARTITA" }, { "GRIMOIRE", "GRIMORIO" },
         { "Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie.", "Le abilità sono bonus permanenti acquistati con le monete d'oro guadagnate nelle partite." },
         { "ENTRAÎNEMENT", "ALLENAMENTO" }, { "Une partie d'entraînement guidée présente les commandes. Vous pouvez aussi lancer directement une partie sans assistance.", "Una partita di allenamento guidata presenta i comandi. Puoi anche avviare direttamente una partita, senza assistenza." },
         { "Entraînement", "Allenamento" }, { "Passer", "Salta" }, { "PREMIÈRE PARTIE TERMINÉE", "PRIMA PARTITA COMPLETATA" },

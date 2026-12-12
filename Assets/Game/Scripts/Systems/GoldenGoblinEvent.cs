@@ -560,7 +560,7 @@ public class GoldenGoblinEvent : MonoBehaviour
             if (GameUI.Instance != null && GameUI.Instance.HudFont != null) _coinText.font = GameUI.Instance.HudFont;
             _coinText.fontSize = 11f;
             _coinText.textWrappingMode = TextWrappingModes.NoWrap;
-            GameUI.ApplyDarkOutline(_coinText, 0.18f);   // blanc à contour sombre, comme l'or affiché à la capture
+            GameUI.ApplyDarkOutline(_coinText, 0.12f);   // blanc à contour sombre, même épaisseur que l'or affiché à la capture (sous-titre du bandeau : 0,12)
             _coinText.fontMaterial.SetFloat("unity_GUIZTestMode", (float)UnityEngine.Rendering.CompareFunction.Always);
             if (RenderPriority.EnemyFxLayer >= 0) _coinText.gameObject.layer = RenderPriority.EnemyFxLayer;
             _coinText.GetComponent<MeshRenderer>().sortingOrder = -9;

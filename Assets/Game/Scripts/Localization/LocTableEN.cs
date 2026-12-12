@@ -478,7 +478,7 @@ public static class LocTableEN
         { "Confirmer ?", "Confirm?" },
         { "Passer le didacticiel", "Skip the tutorial" },
         { "BIENVENUE", "WELCOME" },
-        { "Commencer", "Start" },
+        { "Commencer", "Start" }, { "Continuer", "Continue" }, { "LANGUE", "LANGUAGE" }, { "Choisissez votre langue", "Choose your language" },
         { "PERSONNAGES", "CHARACTERS" },
         { "HÉROS", "HEROES" },
         { "PARTIE", "MATCH" },

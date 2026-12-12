@@ -1,0 +1,356 @@
+{
+ "palette": {
+  "Nt_RockLow": {
+   "color": "#10121C",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Nt_RockMid": {
+   "color": "#2C3350",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Nt_RockTop": {
+   "color": "#58628A",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Nt_RockMid2": {
+   "color": "#262C45",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Nt_RockTop2": {
+   "color": "#48517A",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Nt_WoodLow": {
+   "color": "#14111C",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Nt_WoodMid": {
+   "color": "#2C2636",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Nt_WoodTop": {
+   "color": "#463E54",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Nt_CrystalLow": {
+   "color": "#3A30A0",
+   "emission": "#3A30A0",
+   "strength": 0.25
+  },
+  "Nt_CrystalMid": {
+   "color": "#6A5AE4",
+   "emission": "#5B4CE0",
+   "strength": 0.55
+  },
+  "Nt_CrystalTop": {
+   "color": "#B0A6FF",
+   "emission": "#8E82FF",
+   "strength": 0.7
+  }
+ },
+ "pieces": {
+  "Night_RockLow_A": {
+   "kit": "Night",
+   "min": [
+    -3.225,
+    -1.292,
+    -0.25
+   ],
+   "max": [
+    3.108,
+    1.328,
+    1.29
+   ],
+   "mats": [
+    "Nt_RockLow",
+    "Nt_RockMid",
+    "Nt_RockTop",
+    "Nt_RockMid2",
+    "Nt_RockTop2"
+   ],
+   "tris": 220
+  },
+  "Night_RockLow_B": {
+   "kit": "Night",
+   "min": [
+    -2.608,
+    -1.359,
+    -0.25
+   ],
+   "max": [
+    2.181,
+    1.075,
+    1.362
+   ],
+   "mats": [
+    "Nt_RockLow",
+    "Nt_RockMid",
+    "Nt_RockTop",
+    "Nt_RockMid2",
+    "Nt_RockTop2"
+   ],
+   "tris": 180
+  },
+  "Night_RockLow_C": {
+   "kit": "Night",
+   "min": [
+    -3.304,
+    -1.31,
+    -0.25
+   ],
+   "max": [
+    2.875,
+    1.397,
+    1.521
+   ],
+   "mats": [
+    "Nt_RockLow",
+    "Nt_RockMid",
+    "Nt_RockTop",
+    "Nt_RockMid2",
+    "Nt_RockTop2"
+   ],
+   "tris": 220
+  },
+  "Night_Cliff_A": {
+   "kit": "Night",
+   "min": [
+    -4.749,
+    -2.031,
+    -0.25
+   ],
+   "max": [
+    4.408,
+    1.814,
+    5.504
+   ],
+   "mats": [
+    "Nt_RockLow",
+    "Nt_RockMid",
+    "Nt_RockTop",
+    "Nt_RockMid2",
+    "Nt_RockTop2"
+   ],
+   "tris": 180
+  },
+  "Night_Cliff_B": {
+   "kit": "Night",
+   "min": [
+    -3.867,
+    -1.821,
+    -0.25
+   ],
+   "max": [
+    3.94,
+    1.738,
+    4.964
+   ],
+   "mats": [
+    "Nt_RockLow",
+    "Nt_RockMid",
+    "Nt_RockTop",
+    "Nt_RockMid2",
+    "Nt_RockTop2"
+   ],
+   "tris": 144
+  },
+  "Night_Cliff_C": {
+   "kit": "Night",
+   "min": [
+    -4.789,
+    -1.73,
+    -0.25
+   ],
+   "max": [
+    4.57,
+    1.797,
+    6.59
+   ],
+   "mats": [
+    "Nt_RockLow",
+    "Nt_RockMid2",
+    "Nt_RockTop2",
+    "Nt_RockMid",
+    "Nt_RockTop"
+   ],
+   "tris": 180
+  },
+  "Night_Spire": {
+   "kit": "Night",
+   "min": [
+    -2.312,
+    -2.409,
+    -0.25
+   ],
+   "max": [
+    2.477,
+    2.173,
+    7.864
+   ],
+   "mats": [
+    "Nt_RockLow",
+    "Nt_RockMid",
+    "Nt_RockTop",
+    "Nt_RockMid2",
+    "Nt_RockTop2"
+   ],
+   "tris": 108
+  },
+  "Night_Crystal_S": {
+   "kit": "Night",
+   "min": [
+    -1.192,
+    -1.144,
+    -0.168
+   ],
+   "max": [
+    1.241,
+    0.574,
+    1.56
+   ],
+   "mats": [
+    "Nt_RockLow",
+    "Nt_RockMid",
+    "Nt_RockTop",
+    "Nt_CrystalLow",
+    "Nt_CrystalMid",
+    "Nt_CrystalTop"
+   ],
+   "tris": 220
+  },
+  "Night_Crystal_M": {
+   "kit": "Night",
+   "min": [
+    -1.386,
+    -1.79,
+    -0.25
+   ],
+   "max": [
+    1.912,
+    1.713,
+    3.32
+   ],
+   "mats": [
+    "Nt_RockLow",
+    "Nt_RockMid",
+    "Nt_RockTop",
+    "Nt_RockMid2",
+    "Nt_RockTop2",
+    "Nt_CrystalLow",
+    "Nt_CrystalMid",
+    "Nt_CrystalTop"
+   ],
+   "tris": 300
+  },
+  "Night_Crystal_L": {
+   "kit": "Night",
+   "min": [
+    -2.684,
+    -2.468,
+    -0.25
+   ],
+   "max": [
+    2.557,
+    2.104,
+    4.77
+   ],
+   "mats": [
+    "Nt_RockLow",
+    "Nt_RockMid",
+    "Nt_RockTop",
+    "Nt_RockMid2",
+    "Nt_RockTop2",
+    "Nt_CrystalLow",
+    "Nt_CrystalMid",
+    "Nt_CrystalTop"
+   ],
+   "tris": 380
+  },
+  "Night_Boulders": {
+   "kit": "Night",
+   "min": [
+    -1.77,
+    -1.145,
+    -0.25
+   ],
+   "max": [
+    1.55,
+    1.693,
+    1.107
+   ],
+   "mats": [
+    "Nt_RockLow",
+    "Nt_RockMid2",
+    "Nt_RockTop2",
+    "Nt_RockMid",
+    "Nt_RockTop"
+   ],
+   "tris": 100
+  },
+  "Night_DeadTree_A": {
+   "kit": "Night",
+   "min": [
+    -1.878,
+    -2.646,
+    -0.184
+   ],
+   "max": [
+    3.289,
+    3.95,
+    8.131
+   ],
+   "mats": [
+    "Nt_WoodLow",
+    "Nt_WoodMid",
+    "Nt_WoodTop"
+   ],
+   "tris": 424
+  },
+  "Night_DeadTree_B": {
+   "kit": "Night",
+   "min": [
+    -2.699,
+    -3.495,
+    -0.196
+   ],
+   "max": [
+    1.729,
+    1.569,
+    6.697
+   ],
+   "mats": [
+    "Nt_WoodLow",
+    "Nt_WoodMid",
+    "Nt_WoodTop"
+   ],
+   "tris": 324
+  },
+  "Night_DeadTree_C": {
+   "kit": "Night",
+   "min": [
+    -1.851,
+    -2.232,
+    -0.179
+   ],
+   "max": [
+    2.77,
+    3.654,
+    9.331
+   ],
+   "mats": [
+    "Nt_WoodLow",
+    "Nt_WoodMid",
+    "Nt_WoodTop"
+   ],
+   "tris": 564
+  }
+ }
+}

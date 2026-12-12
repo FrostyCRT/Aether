@@ -219,9 +219,10 @@ public class SettingsPage : MonoBehaviour
         if (_inGame || _onFirstLaunchStart != null) return;
         _onFirstLaunchStart = onStart;
         FirstLaunchOpen = true;
-        // AJOUTÉ (2026-12-06, demande utilisateur) - au premier lancement, la page s'ouvre sur la Langue (et non Affichage)
-        int langIndex = _cats != null ? _cats.FindIndex(c => c.id == "language") : -1;
-        if (langIndex >= 0) ShowCategory(langIndex, 0, true);
+        // MODIFIÉ (2026-12-12, demande utilisateur) - étape 1 : panneau de choix de la langue (toutes les langues visibles d'un
+        // coup, sans onglets ni liste déroulante) ; « Continuer » mène à la catégorie Affichage avec ses onglets, puis
+        // « Commencer » lance le jeu.
+        if (_cats != null) ShowCategory(0, 0, true);
 
         RectTransform rt = (RectTransform)transform;
         _savedOffsetMax = rt.offsetMax;
@@ -247,7 +248,7 @@ public class SettingsPage : MonoBehaviour
             if (_quitLabel != null)
             {
                 _savedQuitTextColor = _quitLabel.color;
-                _quitLabel.text = Loc.T("Commencer");
+                _quitLabel.text = Loc.T("Continuer");
                 _quitLabel.color = SettingsStyle.Gold;
             }
             Image fill = _quitButton.targetGraphic as Image;
@@ -256,7 +257,133 @@ public class SettingsPage : MonoBehaviour
             Image borderImg = border != null ? border.GetComponent<Image>() : null;
             if (borderImg != null) { _savedQuitBorder = borderImg.color; borderImg.color = SettingsStyle.Gold; }
         }
+        BeginLanguageStep();
     }
+
+    // ---- étape « langue » du premier lancement --------------------------------------------------------------------
+    private bool _langStep;
+    private GameObject _langPanel;
+    private readonly List<Button> _langButtons = new List<Button>();
+    private GameObject[] _langHidden;
+
+    private void BeginLanguageStep()
+    {
+        if (_tabTemplate == null || _title == null) return;
+        _langStep = true;
+        _langHidden = new[]
+        {
+            _tabsRoot != null ? _tabsRoot.gameObject : null,
+            _arrowLeft != null ? _arrowLeft.gameObject : null,
+            _arrowRight != null ? _arrowRight.gameObject : null,
+            _scroll != null ? _scroll.gameObject : null,
+            _resetPageButton != null ? _resetPageButton.gameObject : null,
+            _resetAllButton != null ? _resetAllButton.gameObject : null,
+            _title.gameObject,
+            _subtitle != null ? _subtitle.gameObject : null,
+        };
+        foreach (GameObject g in _langHidden) if (g != null) g.SetActive(false);
+
+        if (_langPanel == null)
+        {
+            _langPanel = new GameObject("FirstLaunchLanguage", typeof(RectTransform));
+            RectTransform pr = (RectTransform)_langPanel.transform;
+            pr.SetParent(transform, false);
+            pr.anchorMin = Vector2.zero; pr.anchorMax = Vector2.one; pr.offsetMin = pr.offsetMax = Vector2.zero;
+
+            // titre et sous-titre : copies des originaux (même place), écrits dans les deux langues
+            TextMeshProUGUI t = Instantiate(_title, _title.transform.parent);
+            t.name = "LangTitle"; t.gameObject.SetActive(true);
+            TextMeshProUGUI s = _subtitle != null ? Instantiate(_subtitle, _subtitle.transform.parent) : null;
+            if (s != null) { s.name = "LangSubtitle"; s.gameObject.SetActive(true); }
+            _langTitleText = t; _langSubText = s;
+            // le groupe (bienvenue + titre + sous-titre) descend : même écart en haut de l'écran qu'entre le sous-titre et le cadre
+            t.rectTransform.anchoredPosition += new Vector2(0f, -LangHeaderDrop);
+            if (s != null) s.rectTransform.anchoredPosition += new Vector2(0f, -LangHeaderDrop);
+            // les copies héritent de l'opacité du fondu d'apparition de la page (0 au moment de la copie) : remise à 1
+            foreach (TextMeshProUGUI x in new[] { t, s })
+                if (x != null && x.TryGetComponent(out CanvasGroup cgx)) cgx.alpha = 1f;
+            _langPanel.AddComponent<LangStepMarker>().Targets = s != null ? new[] { t.gameObject, s.gameObject } : new[] { t.gameObject };
+
+            // 3 colonnes x 4 rangées (11 langues : la dernière rangée, à 2, est centrée), centrées dans le cadre de la page
+            // (centre du cadre ~55 px sous le centre de l'écran en 1920x1080)
+            const float w = 360f, h = 96f, gap = 26f, centerY = -55f;
+            const int cols = 3, count = 11;
+            for (int i = 0; i < SettingsSchema.LanguageNames.Length; i++)
+            {
+                int idx = i;
+                Button b = Instantiate(_tabTemplate, pr);
+                b.gameObject.SetActive(true);
+                b.name = "Lang_" + i;
+                RectTransform rt = (RectTransform)b.transform;
+                rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = new Vector2(w, h);
+                int row = i / cols, col = i % cols;
+                int inRow = Mathf.Min(cols, count - row * cols);   // éléments de cette rangée (centrée)
+                rt.anchoredPosition = new Vector2((col - (inRow - 1) * 0.5f) * (w + gap), centerY + (1.5f - row) * (h + gap));
+                TextMeshProUGUI lt = b.GetComponentInChildren<TextMeshProUGUI>();
+                lt.text = SettingsSchema.LanguageNames[i];
+                b.onClick.AddListener(() => PickFirstLanguage(idx));
+                _langButtons.Add(b);
+            }
+        }
+        _langPanel.SetActive(true);
+        RefreshLanguageButtons();
+        if (_welcomeBadge != null) _welcomeBadge.rectTransform.anchoredPosition += new Vector2(0f, -LangHeaderDrop);
+
+        // « Continuer » centré sous la grille pendant cette étape (il retrouve sa place à droite ensuite)
+        if (_quitButton != null)
+        {
+            RectTransform q = (RectTransform)_quitButton.transform;
+            _savedQuitPos = q.anchoredPosition;
+            RectTransform page = (RectTransform)transform;
+            float dx = page.TransformPoint(page.rect.center).x - q.TransformPoint(q.rect.center).x;
+            q.position += new Vector3(dx, 0f, 0f);
+        }
+    }
+    private Vector2 _savedQuitPos;
+    private const float LangHeaderDrop = 24f;
+    private TextMeshProUGUI _langTitleText, _langSubText;
+
+    private void PickFirstLanguage(int index)
+    {
+        GameSettings.SetInt(GameSettings.Language, index);   // la page se reconstruit dans la langue choisie (RequestRebuild)
+        RefreshLanguageButtons();
+    }
+
+    private void RefreshLanguageButtons()
+    {
+        if (_langTitleText != null) _langTitleText.text = Loc.T("LANGUE");
+        if (_langSubText != null) _langSubText.text = Loc.T("Choisissez votre langue");
+        int cur = (int)Loc.Current;
+        for (int i = 0; i < _langButtons.Count; i++)
+        {
+            bool sel = i == cur;
+            Image bg = _langButtons[i].targetGraphic as Image;
+            TextMeshProUGUI t = _langButtons[i].GetComponentInChildren<TextMeshProUGUI>();
+            if (bg != null) bg.color = sel ? SettingsStyle.AccentFill : SettingsStyle.Field;
+            if (t != null) t.color = sel ? Color.white : SettingsStyle.Body;
+        }
+    }
+
+    private void EndLanguageStep()
+    {
+        _langStep = false;
+        if (_langPanel != null)
+        {
+            LangStepMarker m = _langPanel.GetComponent<LangStepMarker>();
+            if (m != null) foreach (GameObject g in m.Targets) if (g != null) g.SetActive(false);
+            _langPanel.SetActive(false);
+        }
+        if (_langHidden != null) foreach (GameObject g in _langHidden) if (g != null) g.SetActive(true);
+        _langHidden = null;
+        if (_quitLabel != null) _quitLabel.text = Loc.T("Commencer");
+        if (_welcomeBadge != null) _welcomeBadge.rectTransform.anchoredPosition += new Vector2(0f, LangHeaderDrop);
+        if (_quitButton != null) ((RectTransform)_quitButton.transform).anchoredPosition = _savedQuitPos;
+        ShowCategory(0, 0, true);
+    }
+
+    // porte les 2 textes copiés (titre / sous-titre de l'étape) pour pouvoir les masquer à la sortie de l'étape
+    private class LangStepMarker : MonoBehaviour { public GameObject[] Targets; }
 
     private void ExitFirstLaunch()
     {
@@ -300,7 +427,8 @@ public class SettingsPage : MonoBehaviour
         if (_onFirstLaunchStart != null)
         {
             if (_welcomeBadge != null) _welcomeBadge.text = Loc.T("BIENVENUE");
-            if (_quitLabel != null) _quitLabel.text = Loc.T("Commencer");
+            if (_quitLabel != null) _quitLabel.text = Loc.T(_langStep ? "Continuer" : "Commencer");
+            RefreshLanguageButtons();
         }
         if (isActiveAndEnabled) ShowCategory(Mathf.Clamp(_index, 0, _cats.Count - 1), 0, true);
     }
@@ -461,11 +589,11 @@ public class SettingsPage : MonoBehaviour
     private bool DialogOpen => _capturing || (_confirmRoot != null && _confirmRoot.activeSelf) || _revertOpen;
 
     // Ouvre la liste des valeurs sous `anchor` ; un second clic sur le même bouton la referme.
-    public void ToggleDropdown(RectTransform anchor, string[] options, int current, Action<int> onPick)
+    public void ToggleDropdown(RectTransform anchor, string[] options, int current, Action<int> onPick, RectTransform zone = null)
     {
         if (_dropdown == null || DialogOpen) return;
         if (_dropdown.IsOpen && _dropdown.Anchor == anchor) { _dropdown.Close(); return; }
-        _dropdown.Open(anchor, options, current, onPick);
+        _dropdown.Open(anchor, options, current, onPick, zone);
     }
 
     private void CloseDialogs()
@@ -713,6 +841,7 @@ public class SettingsPage : MonoBehaviour
     private void AskQuit()
     {
         if (_inGame) { gameObject.SetActive(false); return; }
+        if (_onFirstLaunchStart != null && _langStep) { EndLanguageStep(); return; }
         if (_onFirstLaunchStart != null) { Action start = _onFirstLaunchStart; ExitFirstLaunch(); start(); return; }
         // CORRIGÉ (2026-10-18, diagnostic complet - audit §9 "formulation maladroite") - "La partie en cours de
         // préparation sera fermée" était une tournure passive et confuse pour un simple message de confirmation

@@ -100,8 +100,12 @@ public class SkillTreeUI : MonoBehaviour
         {
             if (_detail.BuyButton != null)
             {
+                // MODIFIÉ (2026-12-12, idée de l'utilisateur) - l'achat se fait en MAINTENANT le bouton (barre qui se remplit de
+                // gauche à droite, voir HoldToConfirm) : plus d'achat au simple clic.
                 _detail.BuyButton.onClick.RemoveAllListeners();
-                _detail.BuyButton.onClick.AddListener(OnBuyClicked);
+                HoldToConfirm hold = HoldToConfirm.Attach(_detail.BuyButton);
+                hold.Confirmed -= OnBuyClicked;
+                hold.Confirmed += OnBuyClicked;
             }
             if (_detail.CloseButton != null)
             {

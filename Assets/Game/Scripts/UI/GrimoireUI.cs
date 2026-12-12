@@ -111,6 +111,7 @@ public class GrimoireUI : MonoBehaviour
     private TextMeshProUGUI _detailName, _detailText, _detailReward, _detailStatus, _detailAttacks;
     private Tile _shown;
     private float _detailAlpha, _detailTarget;
+    private Tile _pendingTile;   // changement d'entrée : la fiche s'efface, puis la nouvelle apparaît (voir ShowDetail / TickDetail)
     private float _detailH = DetailH;
     private readonly List<KeyValuePair<RectTransform, float>> _detailBottom = new List<KeyValuePair<RectTransform, float>>();
     private float _detailTextW, _detailTextH;
@@ -550,13 +551,20 @@ public class GrimoireUI : MonoBehaviour
             cellBack.color = new Color(0f, 0f, 0f, 0f);
             // CHANGÉ (2026-11-22, retour utilisateur) - la fiche s'ouvre au CLIC (plus au survol) : chaque entrée est un bouton ;
             // le léger grossissement au survol (x1,06) vient de ButtonHoverFX et laisse de l'air avec les voisines.
-            var entryBtn = cell.gameObject.AddComponent<Button>();
-            entryBtn.transition = Selectable.Transition.None;
-            entryBtn.targetGraphic = cellBack;
-            entryBtn.onClick.AddListener(() => ToggleDetail(tile));
+            // MODIFIÉ (2026-12-12, retour utilisateur) - seule la MÉDAILLE est cliquable (plus toute la case) : le bouton est sur
+            // le disque, la case et le nom ne captent plus la souris ; le grossissement au survol ne touche que la médaille.
+            cellBack.raycastTarget = false;
 
             tile.frame = NewImage("Frame", cell, HudSprites.Disc, NightRaised);
             Place(tile.frame.rectTransform, (tileWidth - s) * 0.5f, 0f, s, s);
+            // pivot au centre (position inchangée) : le grossissement au survol part du milieu du disque, il ne le décale plus
+            tile.frame.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            tile.frame.rectTransform.anchoredPosition += new Vector2(s * 0.5f, -s * 0.5f);
+            var entryBtn = tile.frame.gameObject.AddComponent<Button>();
+            entryBtn.transition = Selectable.Transition.None;
+            entryBtn.targetGraphic = tile.frame;
+            tile.frame.raycastTarget = true;   // NewImage les désactive toutes : sans ça, plus aucun clic
+            entryBtn.onClick.AddListener(() => ToggleDetail(tile));
             tile.ring = NewImage("Ring", tile.frame.rectTransform, HudSprites.RingFlat, new Color(0.58f, 0.52f, 0.92f, 0.45f));
             Stretch(tile.ring.rectTransform, -2f);
             tile.icon = NewImage("Icon", tile.frame.rectTransform, tile.sprite, Color.white);
@@ -571,6 +579,7 @@ public class GrimoireUI : MonoBehaviour
             tile.label = NewText("Name", cell, GameFonts.Body, 17f, TextColor, TextAlignmentOptions.Center);
             Place(tile.label.rectTransform, -8f, -s - 8f, tileWidth + 16f, LabelH);
             tile.label.enableAutoSizing = true; tile.label.fontSizeMax = 17f; tile.label.fontSizeMin = 11f;
+            tile.label.raycastTarget = false;
 
             tile.claim = BuildClaimButton(tile, x + tileWidth * 0.5f, y - s - 8f - LabelH - 8f, Mathf.Min(tileWidth - 6f, 150f));
             _tiles.Add(tile);
@@ -612,7 +621,7 @@ public class GrimoireUI : MonoBehaviour
         if (meta == null || !meta.ClaimDiscovery(tile.id, tile.eclats)) return;
         _badgeCheck = 0f;
         Refresh();
-        if (_shown == tile) FillDetail(tile);
+        if (_shown == tile && _pendingTile == null) FillDetail(tile);
         StartCoroutine(ClaimFX(tile));
     }
 
@@ -746,25 +755,38 @@ public class GrimoireUI : MonoBehaviour
     // Fermeture aussi par la croix de la fiche, un clic ailleurs dans la fenêtre, ou Échap / B (qui ferme d'abord la fiche).
     private void ToggleDetail(Tile tile)
     {
-        if (_shown == tile && _detailTarget > 0f) HideDetail();
+        if (_shown == tile && (_detailTarget > 0f || _pendingTile != null)) HideDetail();
         else ShowDetail(tile);
     }
 
     private void TickDetail()
     {
         if (_detail == null) return;
-        _detailAlpha = Mathf.MoveTowards(_detailAlpha, _detailTarget, Time.unscaledDeltaTime / 0.12f);
+        // Changement d'entrée : l'ancienne fiche s'efface vite (0,09 s), puis la nouvelle prend sa place et apparaît (0,14 s).
+        // Un clic sur une 3e entrée pendant ce temps remplace simplement l'entrée en attente : pas d'à-coup, pas d'empilement.
+        float speed = _pendingTile != null ? 1f / 0.09f : 1f / 0.14f;
+        _detailAlpha = Mathf.MoveTowards(_detailAlpha, _detailTarget, Time.unscaledDeltaTime * speed);
+        if (_pendingTile != null && _detailAlpha <= 0.001f)
+        {
+            Tile next = _pendingTile;
+            _pendingTile = null;
+            _detailAlpha = 0f;
+            FillDetail(next);
+            PositionDetail(next);
+            _detailTarget = 1f;
+        }
         _detailGroup.alpha = _detailAlpha;
         float s = Mathf.Lerp(0.97f, 1f, _detailAlpha);
         _detail.localScale = new Vector3(s, s, 1f);
         if (_detailAlpha <= 0f && _detailTarget <= 0f && _detail.gameObject.activeSelf) _detail.gameObject.SetActive(false);
     }
 
-    private bool DetailOpen => _detail != null && _detailTarget > 0f;
+    private bool DetailOpen => _detail != null && (_detailTarget > 0f || _pendingTile != null);
 
     private void HideDetail()
     {
         _shown = null;
+        _pendingTile = null;
         _detailTarget = 0f;
         if (_detailGroup != null) _detailGroup.blocksRaycasts = false;   // les entrées redeviennent cliquables tout de suite
     }
@@ -780,7 +802,17 @@ public class GrimoireUI : MonoBehaviour
     private void ShowDetail(Tile tile)
     {
         if (_detail == null || tile == null) return;
+        // Une fiche est déjà visible (ou en train de l'être) pour une autre entrée : fondu de sortie, puis la nouvelle (TickDetail).
+        if (_shown != null && _shown != tile && _detail.gameObject.activeSelf && _detailAlpha > 0.02f)
+        {
+            _shown = tile;
+            _pendingTile = tile;
+            _detailTarget = 0f;
+            _detailGroup.blocksRaycasts = true;
+            return;
+        }
         _shown = tile;
+        _pendingTile = null;
         FillDetail(tile);
         PositionDetail(tile);
         _detail.gameObject.SetActive(true);
