@@ -306,7 +306,7 @@
 295	Vitalité	Vitality
 296	Augmente vos points de vie maximum.	Increases your maximum HP.
 297	Récupération	Recovery
-298	Chaque projectile absorbé, par le dash ou par le Bouclier de Mana, restaure des PV.	Each projectile absorbed, by your dash or your Mana Shield, restores HP.
+298	Chaque projectile absorbé par le dash restaure des PV.	Each projectile absorbed by your dash restores HP.
 299	+15 PV par absorption	+15 HP per absorb
 300	+35 PV par absorption	+35 HP per absorb
 301	+55 PV par absorption	+55 HP per absorb
@@ -315,7 +315,7 @@
 304	Armure	Armor
 305	Réduit les dégâts reçus de tous les ennemis.	Reduces damage taken from all enemies.
 306	Bouclier de Mana	Mana Shield
-307	Bulle de 2 charges qui bloque les projectiles ennemis et les absorbe comme le dash. Recharge : 1 charge toutes les 3 secondes, bloquée 4 secondes si la bulle est brisée.	A 2-charge bubble that blocks enemy projectiles and absorbs them like your dash. Recharge: 1 charge every 3 seconds, paused for 4 seconds if the bubble breaks.
+307	Bulle qui bloque tous les projectiles ennemis pendant 2,5 secondes. Recharge : 8 secondes après sa disparition.	A bubble that blocks all enemy projectiles for 2.5 seconds. Recharge: 8 seconds after it fades.
 308	Impulsion Nova	Nova Impulse
 309	Si la Nova déclenchée par une absorption tue au moins un ennemi, le temps de recharge du dash est immédiatement réinitialisé.	If the Nova triggered by an absorb kills at least one enemy, your dash cooldown is instantly reset.
 310	Dash Amélioré	Improved Dash
@@ -411,7 +411,7 @@
 396	Débloque la Brûlure : les ennemis touchés brûlent sur la durée	Unlocks Burn: enemies hit keep burning over time
 397	Débloque l'Aura de mana : équipe le sort exclusif de Kael	Unlocks the Mana Aura: equips Kael's exclusive spell
 398	+{0}% rayon	+{0}% radius
-399	Ralentissement porté à {0}%	Slow increased to {0}%
+399	Les ennemis dans l'aura sont ralentis de {0}%	Enemies in the aura are slowed by {0}%
 400	Débloque les Dagues : équipe le sort exclusif de Lyra	Unlocks the Daggers: equips Lyra's exclusive spell
 401	Une lame de plus dans chaque salve	One more blade in every volley
 402	+{0} ennemis perforés en plus	Pierces {0} more enemies
@@ -738,156 +738,225 @@
 701	Passer le didacticiel	Skip the tutorial
 702	BIENVENUE	WELCOME
 703	Commencer	Start
-704	PERSONNAGES	CHARACTERS
-705	HÉROS	HEROES
-706	PARTIE	MATCH
-707	GRIMOIRE	GRIMOIRE
-708	Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie.	Skills are permanent bonuses bought with the Gold earned in matches.
-709	ENTRAÎNEMENT	TRAINING
-710	Une partie d'entraînement guidée présente les commandes. Vous pouvez aussi lancer directement une partie sans assistance.	A guided training match introduces the controls. You can also start a match directly, without assistance.
-711	Entraînement	Training
-712	Passer	Skip
-713	PREMIÈRE PARTIE TERMINÉE	FIRST RUN COMPLETE
-714	L'Or accumulé suffit pour acheter une première compétence.	The accumulated Gold is enough to buy a first skill.
-715	La première compétence coûte {0} Or, vous en avez {1}. Continuez à jouer pour l'obtenir.	The first skill costs {0} Gold, you have {1}. Keep playing to afford it.
-716	Compris	Got it
-717	DÉPLACEMENT	MOVEMENT
-718	NIVEAU SUPÉRIEUR	LEVEL UP
-719	Choisissez une carte : un nouveau sort, l'amélioration d'un sort, ou un bonus comme des dégâts, de la cadence ou du soin.	Choose a card: a new spell, a spell upgrade, or a bonus such as damage, fire rate or healing.
-720	BOSS	BOSS
-721	VIE	HEALTH
-722	Votre santé. Si elle tombe à 0, la partie est terminée.	Your health. If it drops to 0, the run is over.
-723	EXPÉRIENCE	EXPERIENCE
-724	Ramassez les gemmes laissées par les monstres pour monter de niveau.	Pick up the gems dropped by monsters to level up.
-725	ACTIONS	ACTIONS
-726	Dash ({0}) et Ultime ({1}).	Dash ({0}) and Ultimate ({1}).
-727	Terminer	Finish
-728	ACCUEIL	HOME
-729	Sélectionnez d'abord un personnage	Select a character first
-730	Aether Storm Survivor est un jeu de survie : affrontez des hordes de monstres, renforcez votre héros et survivez. Choisissez votre langue pour commencer.	Aether Storm Survivor is a survival game: fight hordes of monsters, strengthen your hero and survive. Choose your language to begin.
-731	Aucun héros n'est sélectionné. Ouvrez l'onglet Personnages pour en choisir un.	No hero is selected. Open the Characters tab to choose one.
-732	Chaque héros possède son style de combat et son arbre de compétences. Sélectionnez Aether pour commencer.	Each hero has their own combat style and skill tree. Select Aether to begin.
-733	Chaque héros possède son style de combat et son arbre de compétences. Les autres héros se débloquent en progressant.	Each hero has their own combat style and skill tree. Other heroes unlock as you progress.
-734	Choisissez un mode de jeu et une difficulté, puis lancez la partie avec Jouer. Les difficultés supérieures se débloquent en progressant.	Choose a game mode and a difficulty, then start the run with Play. Higher difficulties unlock as you progress.
-735	Le Grimoire garde la trace de vos découvertes. Chaque nouvelle découverte vous rapporte une récompense.	The Grimoire keeps track of your discoveries. Each new discovery earns you a reward.
-736	La Réputation offre des bonus permanents qui s'achètent avec vos Éclats.	Reputation grants permanent bonuses bought with your Shards.
-737	TIR AUTOMATIQUE	AUTO-FIRE
-738	Un ennemi approche. Votre héros vise et tire automatiquement : concentrez-vous sur vos déplacements pour garder vos distances.	An enemy is approaching. Your hero aims and fires automatically: focus on your movement to keep your distance.
-739	L'ennemi vaincu laisse des gemmes d'expérience. Passez dessus pour les ramasser.	Defeated enemies drop experience gems. Move over them to pick them up.
-740	Éliminez les ennemis et ramassez leurs gemmes jusqu'à remplir la barre d'expérience.	Defeat enemies and pick up their gems until the experience bar is full.
-741	Maintenez la direction vers le projectile, puis effectuez un dash à travers lui ({0}). Le dash vous rend invincible : le projectile est absorbé, déclenche une Nova qui blesse les ennemis proches et charge le Cristal d'ultime.	Hold the direction toward the projectile, then dash through it ({0}). Dashing makes you invincible: the projectile is absorbed, triggers a Nova that hurts nearby enemies, and charges the ultimate Crystal.
-742	DASH OFFENSIF	OFFENSIVE DASH
-743	Le dash n'est pas qu'un déplacement : c'est aussi une attaque. Absorber un projectile inflige des dégâts avec la Nova et charge l'ultime, mais un dash mal chronométré vous laisse exposé.	The dash is not just a way to move: it is also an attack. Absorbing a projectile deals damage with the Nova and charges the ultimate, but a badly timed dash leaves you exposed.
-744	ABSORPTION	ABSORPTION
-745	Absorbez les projectiles des gobelins avec le dash pour remplir le Cristal d'ultime.	Absorb the goblins' projectiles with the dash to fill the ultimate Crystal.
-746	Le Cristal est chargé : {0} déclenche l'Ultime. Il blesse tous les ennemis, les ralentit et attire toutes les gemmes au sol.	The Crystal is charged: {0} triggers the Ultimate. It damages every enemy, slows them and pulls in all gems on the ground.
-747	ENTRAÎNEMENT TERMINÉ	TRAINING COMPLETE
-748	Vous connaissez l'essentiel. Les vraies parties vous attendent.	You know the essentials. Real runs await.
-749	Passer l'entraînement	Skip training
-750	Déplacez-vous avec {0}.	Move with {0}.
-751	UN ÉCLAT APPARAÎT !	A SHARD APPEARS!
-752	Allez le ramasser pour déclencher l'Éclipse.	Go and grab it to trigger the Eclipse.
-753	ÉCLIPSE	ECLIPSE
-754	Vos dégâts augmentent, mais le nombre d'ennemis aussi.	Your damage increases, but so does the number of enemies.
-755	LE JOUR SE LÈVE	DAWN BREAKS
-756	Éclats de l'éclipse : +{0}	Eclipse shards: +{0}
-757	Éclipse	Eclipse
-758	+{0} éclats gagnés	+{0} shards earned
-759	Achetés avec de l'Or	Bought with gold
-760	GOBELIN DORÉ !	GOLDEN GOBLIN!
-761	Rattrapez-le avant qu'il ne s'échappe !	Catch it before it gets away!
-762	TROP TARD !	TOO LATE!
-763	Le Gobelin doré s'est échappé.	The Golden Goblin got away.
-764	GOBELIN DORÉ ATTRAPÉ !	GOLDEN GOBLIN CAUGHT!
-765	Gobelin doré attrapé ! {0}	Golden Goblin caught! {0}
-766	Gobelin doré	Golden Goblin
-767	TEMPÊTE DE CRISTAUX	CRYSTAL STORM
-768	Évitez les sceaux au sol et attirez-y les ennemis !	Dodge the sigils on the ground and lure enemies onto them!
-769	LA TEMPÊTE SE CALME	THE STORM SUBSIDES
-770	{0} ennemis écrasés	{0} enemies crushed
+704	Continuer	Continue
+705	LANGUE	LANGUAGE
+706	Choisissez votre langue	Choose your language
+707	PERSONNAGES	CHARACTERS
+708	HÉROS	HEROES
+709	PARTIE	MATCH
+710	GRIMOIRE	GRIMOIRE
+711	Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie.	Skills are permanent bonuses bought with the Gold earned in matches.
+712	ENTRAÎNEMENT	TRAINING
+713	Une partie d'entraînement guidée présente les commandes. Vous pouvez aussi lancer directement une partie sans assistance.	A guided training match introduces the controls. You can also start a match directly, without assistance.
+714	Entraînement	Training
+715	Passer	Skip
+716	PREMIÈRE PARTIE TERMINÉE	FIRST RUN COMPLETE
+717	L'Or accumulé suffit pour acheter une première compétence.	The accumulated Gold is enough to buy a first skill.
+718	La première compétence coûte {0} Or, vous en avez {1}. Continuez à jouer pour l'obtenir.	The first skill costs {0} Gold, you have {1}. Keep playing to afford it.
+719	Compris	Got it
+720	DÉPLACEMENT	MOVEMENT
+721	NIVEAU SUPÉRIEUR	LEVEL UP
+722	Choisissez une carte : un nouveau sort, l'amélioration d'un sort, ou un bonus comme des dégâts, de la cadence ou du soin.	Choose a card: a new spell, a spell upgrade, or a bonus such as damage, fire rate or healing.
+723	BOSS	BOSS
+724	VIE	HEALTH
+725	Votre santé. Si elle tombe à 0, la partie est terminée.	Your health. If it drops to 0, the run is over.
+726	EXPÉRIENCE	EXPERIENCE
+727	Ramassez les gemmes laissées par les monstres pour monter de niveau.	Pick up the gems dropped by monsters to level up.
+728	ACTIONS	ACTIONS
+729	Dash ({0}) et Ultime ({1}).	Dash ({0}) and Ultimate ({1}).
+730	Terminer	Finish
+731	ACCUEIL	HOME
+732	Sélectionnez d'abord un personnage	Select a character first
+733	Aether Storm Survivor est un jeu de survie : affrontez des hordes de monstres, renforcez votre héros et survivez. Choisissez votre langue pour commencer.	Aether Storm Survivor is a survival game: fight hordes of monsters, strengthen your hero and survive. Choose your language to begin.
+734	Aucun héros n'est sélectionné. Ouvrez l'onglet Personnages pour en choisir un.	No hero is selected. Open the Characters tab to choose one.
+735	Chaque héros possède son style de combat et son arbre de compétences. Sélectionnez Aether pour commencer.	Each hero has their own combat style and skill tree. Select Aether to begin.
+736	Chaque héros possède son style de combat et son arbre de compétences. Les autres héros se débloquent en progressant.	Each hero has their own combat style and skill tree. Other heroes unlock as you progress.
+737	Choisissez un mode de jeu et une difficulté, puis lancez la partie avec Jouer. Les difficultés supérieures se débloquent en progressant.	Choose a game mode and a difficulty, then start the run with Play. Higher difficulties unlock as you progress.
+738	Le Grimoire garde la trace de vos découvertes. Chaque nouvelle découverte vous rapporte une récompense.	The Grimoire keeps track of your discoveries. Each new discovery earns you a reward.
+739	La Réputation offre des bonus permanents qui s'achètent avec vos Éclats.	Reputation grants permanent bonuses bought with your Shards.
+740	TIR AUTOMATIQUE	AUTO-FIRE
+741	Un ennemi approche. Votre héros vise et tire automatiquement : concentrez-vous sur vos déplacements pour garder vos distances.	An enemy is approaching. Your hero aims and fires automatically: focus on your movement to keep your distance.
+742	L'ennemi vaincu laisse des gemmes d'expérience. Passez dessus pour les ramasser.	Defeated enemies drop experience gems. Move over them to pick them up.
+743	Éliminez les ennemis et ramassez leurs gemmes jusqu'à remplir la barre d'expérience.	Defeat enemies and pick up their gems until the experience bar is full.
+744	Maintenez la direction vers le projectile, puis effectuez un dash à travers lui ({0}). Le dash vous rend invincible : le projectile est absorbé, déclenche une Nova qui blesse les ennemis proches et charge le Cristal d'ultime.	Hold the direction toward the projectile, then dash through it ({0}). Dashing makes you invincible: the projectile is absorbed, triggers a Nova that hurts nearby enemies, and charges the ultimate Crystal.
+745	DASH OFFENSIF	OFFENSIVE DASH
+746	Le dash n'est pas qu'un déplacement : c'est aussi une attaque. Absorber un projectile inflige des dégâts avec la Nova et charge l'ultime, mais un dash mal chronométré vous laisse exposé.	The dash is not just a way to move: it is also an attack. Absorbing a projectile deals damage with the Nova and charges the ultimate, but a badly timed dash leaves you exposed.
+747	ABSORPTION	ABSORPTION
+748	Absorbez les projectiles des gobelins avec le dash pour remplir le Cristal d'ultime.	Absorb the goblins' projectiles with the dash to fill the ultimate Crystal.
+749	Le Cristal est chargé : {0} déclenche l'Ultime. Il blesse tous les ennemis, les ralentit et attire toutes les gemmes au sol.	The Crystal is charged: {0} triggers the Ultimate. It damages every enemy, slows them and pulls in all gems on the ground.
+750	ENTRAÎNEMENT TERMINÉ	TRAINING COMPLETE
+751	Vous connaissez l'essentiel. Les vraies parties vous attendent.	You know the essentials. Real runs await.
+752	Passer l'entraînement	Skip training
+753	Déplacez-vous avec {0}.	Move with {0}.
+754	UN ÉCLAT APPARAÎT !	A SHARD APPEARS!
+755	Allez le ramasser pour déclencher l'Éclipse.	Go and grab it to trigger the Eclipse.
+756	ÉCLIPSE	ECLIPSE
+757	Vos dégâts augmentent, mais le nombre d'ennemis aussi.	Your damage increases, but so does the number of enemies.
+758	LE JOUR SE LÈVE	DAWN BREAKS
+759	Éclats de l'éclipse : +{0}	Eclipse shards: +{0}
+760	Éclipse	Eclipse
+761	+{0} éclats gagnés	+{0} shards earned
+762	Achetés avec de l'Or	Bought with gold
+763	GOBELIN DORÉ !	GOLDEN GOBLIN!
+764	Rattrapez-le avant qu'il ne s'échappe !	Catch it before it gets away!
+765	TROP TARD !	TOO LATE!
+766	Le Gobelin doré s'est échappé.	The Golden Goblin got away.
+767	GOBELIN DORÉ ATTRAPÉ !	GOLDEN GOBLIN CAUGHT!
+768	Gobelin doré attrapé ! {0}	Golden Goblin caught! {0}
+769	Gobelin doré	Golden Goblin
+770	TEMPÊTE DE CRISTAUX	CRYSTAL STORM
+771	Évitez les sceaux au sol et attirez-y les ennemis !	Dodge the sigils on the ground and lure enemies onto them!
+772	LA TEMPÊTE SE CALME	THE STORM SUBSIDES
+773	{0} ennemis écrasés	{0} enemies crushed
 
 ## Grimoire : primes à récupérer, fiche de survol (2026-11-22) ----
-771	Récupérer	Claim
-772	Récompense	Reward
-773	À récupérer	Ready to claim
-774	Récupérée	Claimed
-775	À découvrir	Not discovered yet
-776	Choisissez cette carte une première fois pour la découvrir	Pick this card once to discover it
-777	Obtenez cette fusion une première fois pour la découvrir	Get this fusion once to discover it
-778	Battez ce boss une première fois pour le découvrir	Defeat this boss once to discover it
-779	Apparaît à {0} en mode Classique	Appears at {0} in Classic mode
+774	Récupérer	Claim
+775	Récompense	Reward
+776	À récupérer	Ready to claim
+777	Récupérée	Claimed
+778	À découvrir	Not discovered yet
+779	Choisissez cette carte une première fois pour la découvrir	Pick this card once to discover it
+780	Obtenez cette fusion une première fois pour la découvrir	Get this fusion once to discover it
+781	Battez ce boss une première fois pour le découvrir	Defeat this boss once to discover it
+782	Apparaît à {0} en mode Classique	Appears at {0} in Classic mode
 
 ## Tir de base en 3 paliers : Double Tir, Triple Tir, Déluge (2026-11-25) ----
-780	Triple Tir	Triple Shot
-781	Déluge	Deluge
-782	Votre tir de base tire deux fois de suite	Your basic attack fires twice in a row
-783	Votre tir de base tire trois fois de suite	Your basic attack fires three times in a row
-784	Votre tir de base devient un jet continu	Your basic attack becomes a continuous stream
-785	Défi + Gobelin doré : {0}	Challenge + Golden Goblin: {0}
-786	DIFFICULTÉ	DIFFICULTY
+783	Triple Tir	Triple Shot
+784	Déluge	Deluge
+785	Votre tir de base tire deux fois de suite	Your basic attack fires twice in a row
+786	Votre tir de base tire trois fois de suite	Your basic attack fires three times in a row
+787	Votre tir de base devient un jet continu	Your basic attack becomes a continuous stream
+788	Défi + Gobelin doré : {0}	Challenge + Golden Goblin: {0}
+789	DIFFICULTÉ	DIFFICULTY
 
 ## Grimoire : ce que fait chaque boss en jeu (2026-12-05) ----
-787	Il vous poursuit en crachant des salves de venin dans toutes les directions. Avant de charger, il marque sa trajectoire au sol puis fonce en ligne droite. Si vous restez près de sa gueule, il vous mord	It chases you, spitting volleys of venom in every direction. Before charging, it marks its path on the ground, then rushes in a straight line. Stay near its jaws and it bites you
-788	Il tire sans relâche une double spirale de projectiles et bondit sur vous : sa zone d'atterrissage s'affiche au sol. De près, il cesse de tirer pour vous mordre. À mi-vie, il accélère, puis il enrage : spirale plus rapide et sauts plus fréquents	It fires a relentless double spiral of projectiles and leaps at you: its landing zone is shown on the ground. Up close, it stops shooting to bite you. At half health it speeds up, then flies into a rage: faster spiral and more frequent leaps
-789	Ancrée dans sa mare, elle fait tourner des cristaux qui tirent en rafales, s'abat sur un cercle marqué au sol et libère une onde qui vous ralentit. À mi-vie, elle invoque l'écho du Dragon ou du Cerf et vous attire vers elle avant d'exploser	Anchored in its pond, it spins crystals that fire in bursts, slams down on a circle marked on the ground and releases a wave that slows you. At half health, it summons the echo of the Dragon or the Stag and pulls you in before exploding
+790	Il vous poursuit en crachant des salves de venin dans toutes les directions. Avant de charger, il marque sa trajectoire au sol puis fonce en ligne droite. Si vous restez près de sa gueule, il vous mord	It chases you, spitting volleys of venom in every direction. Before charging, it marks its path on the ground, then rushes in a straight line. Stay near its jaws and it bites you
+791	Il tire sans relâche une double spirale de projectiles et bondit sur vous : sa zone d'atterrissage s'affiche au sol. De près, il cesse de tirer pour vous mordre. À mi-vie, il accélère, puis il enrage : spirale plus rapide et sauts plus fréquents	It fires a relentless double spiral of projectiles and leaps at you: its landing zone is shown on the ground. Up close, it stops shooting to bite you. At half health it speeds up, then flies into a rage: faster spiral and more frequent leaps
+792	Ancrée dans sa mare, elle fait tourner des cristaux qui tirent en rafales, s'abat sur un cercle marqué au sol et libère une onde qui vous ralentit. À mi-vie, elle invoque l'écho du Dragon ou du Cerf et vous attire vers elle avant d'exploser	Anchored in its pond, it spins crystals that fire in bursts, slams down on a circle marked on the ground and releases a wave that slows you. At half health, it summons the echo of the Dragon or the Stag and pulls you in before exploding
 
 ## Légende des touches : consigne des pierres runiques (2026-12-06) ----
-790	Maintenir pour changer la portée	Hold to change the range
+793	Maintenir pour changer la portée	Hold to change the range
 
 ## Alerte avant l'arrivée d'un boss (2026-12-06) ----
-791	BOSS EN APPROCHE !	BOSS INCOMING!
-792	Le boss arrive dans {0} s	The boss arrives in {0} s
+794	BOSS EN APPROCHE !	BOSS INCOMING!
+795	Le boss arrive dans {0} s	The boss arrives in {0} s
 
 ## Premier lancement : bienvenue sans choix de langue (2026-12-06) ----
-793	Aether Storm Survivor est un jeu de survie : affrontez des hordes de monstres, renforcez votre héros et survivez.	Aether Storm Survivor is a survival game: fight hordes of monsters, strengthen your hero and survive.
+796	Aether Storm Survivor est un jeu de survie : affrontez des hordes de monstres, renforcez votre héros et survivez.	Aether Storm Survivor is a survival game: fight hordes of monsters, strengthen your hero and survive.
 
 ## Paramètres : visée manuelle retirée, descriptions raccourcies (2026-12-06) ----
-794	Pause et retours de combat	Pause and combat feedback
-795	Taille des nombres de dégâts, infligés comme subis.	Size of damage numbers, dealt and taken.
-796	Rappel des touches de jeu, à gauche de l'écran.	Key reminder on the left of the screen.
-797	Adapte les touches au type de votre clavier	Matches the keys to your keyboard type
-798	Ignore les petits mouvements involontaires du stick.	Ignores small, unintended stick movements.
-799	Fait vibrer la manette lors des moments forts.	Makes the controller vibrate at key moments.
+797	Pause et retours de combat	Pause and combat feedback
+798	Taille des nombres de dégâts, infligés comme subis.	Size of damage numbers, dealt and taken.
+799	Rappel des touches de jeu, à gauche de l'écran.	Key reminder on the left of the screen.
+800	Adapte les touches au type de votre clavier	Matches the keys to your keyboard type
+801	Ignore les petits mouvements involontaires du stick.	Ignores small, unintended stick movements.
+802	Fait vibrer la manette lors des moments forts.	Makes the controller vibrate at key moments.
 
 ## Grimoire : fiches des boss (2026-12-07) ----
-800	Boss n°{0} · arrive à {1} en mode Classique	Boss #{0} · arrives at {1} in Classic mode
-801	Rapide et agressif, il ne vous lâche pas	Fast and aggressive, it never lets you go
-802	Il tire sans arrêt et vous saute dessus	It shoots nonstop and jumps at you
-803	Elle reste près de sa mare et attaque tout autour d'elle	It stays near its pond and attacks all around it
-804	Venin	Venom
-805	Il crache du venin dans toutes les directions	It spits venom in every direction
-806	Charge	Charge
-807	Il prend son élan puis fonce droit sur vous	It builds up speed, then charges straight at you
-808	Morsure	Bite
-809	Sa gueule claque sur quiconque s'approche trop près	Its jaws snap at anyone who gets too close
-810	Spirale	Spiral
-811	Il tire une double spirale de spores	It shoots a double spiral of spores
-812	Bond	Leap
-813	Il saute et vous retombe dessus	It jumps and lands on you
-814	De près, il cesse de tirer pour vous mordre	Up close, it stops shooting to bite you
-815	Furie	Fury
-816	À la moitié de sa vie, il tire et saute plus souvent	At half health, it shoots and jumps more often
-817	Cristaux	Crystals
-818	Ses cristaux tournent autour d'elle et vous tirent dessus	Its crystals circle around it and shoot at you
-819	Frappe	Strike
-820	Elle se redresse puis s'abat devant elle	It rears up, then slams down in front of it
-821	Onde	Wave
-822	Une vague sort de sa mare et vous ralentit	A wave comes out of its pond and slows you
-823	Poursuite	Pursuit
-824	Si vous vous éloignez trop, elle vous rejoint	If you get too far away, it comes after you
-825	Écho	Echo
-826	À la moitié de sa vie, elle invoque l'écho du Dragon ou du Cerf	At half health, it summons the echo of the Dragon or the Stag
-827	Implosion	Implosion
-828	Quand elle est affaiblie, elle vous attire vers elle puis explose	When weakened, it pulls you in, then explodes
-829	Esquivez sa charge sur le côté : en ligne droite, il vous rattrape	Dodge its charge to the side: in a straight line, it catches you
-830	Bougez quand il saute : l'atterrissage fait mal	Keep moving when it jumps: the landing hurts
-831	Pendant l'Implosion, le Dash vous empêche d'être attiré	During the Implosion, Dashing keeps you from being pulled in
-832	{0} : {1}	{0}: {1}
-833	Conseil : {0}	Tip: {0}
+803	Boss n°{0} · arrive à {1} en mode Classique	Boss #{0} · arrives at {1} in Classic mode
+804	Rapide et agressif, il ne vous lâche pas	Fast and aggressive, it never lets you go
+805	Il tire sans arrêt et vous saute dessus	It shoots nonstop and jumps at you
+806	Elle reste près de sa mare et attaque tout autour d'elle	It stays near its pond and attacks all around it
+807	Venin	Venom
+808	Il crache du venin dans toutes les directions	It spits venom in every direction
+809	Charge	Charge
+810	Il prend son élan puis fonce droit sur vous	It builds up speed, then charges straight at you
+811	Morsure	Bite
+812	Sa gueule claque sur quiconque s'approche trop près	Its jaws snap at anyone who gets too close
+813	Spirale	Spiral
+814	Il tire une double spirale de spores	It shoots a double spiral of spores
+815	Bond	Leap
+816	Il saute et vous retombe dessus	It jumps and lands on you
+817	De près, il cesse de tirer pour vous mordre	Up close, it stops shooting to bite you
+818	Furie	Fury
+819	À la moitié de sa vie, il tire et saute plus souvent	At half health, it shoots and jumps more often
+820	Cristaux	Crystals
+821	Ses cristaux tournent autour d'elle et vous tirent dessus	Its crystals circle around it and shoot at you
+822	Frappe	Strike
+823	Elle se redresse puis s'abat devant elle	It rears up, then slams down in front of it
+824	Onde	Wave
+825	Une vague sort de sa mare et vous ralentit	A wave comes out of its pond and slows you
+826	Poursuite	Pursuit
+827	Si vous vous éloignez trop, elle vous rejoint	If you get too far away, it comes after you
+828	Écho	Echo
+829	À la moitié de sa vie, elle invoque l'écho du Dragon ou du Cerf	At half health, it summons the echo of the Dragon or the Stag
+830	Implosion	Implosion
+831	Quand elle est affaiblie, elle vous attire vers elle puis explose	When weakened, it pulls you in, then explodes
+832	Esquivez sa charge sur le côté : en ligne droite, il vous rattrape	Dodge its charge to the side: in a straight line, it catches you
+833	Bougez quand il saute : l'atterrissage fait mal	Keep moving when it jumps: the landing hurts
+834	Pendant l'Implosion, le Dash vous empêche d'être attiré	During the Implosion, Dashing keeps you from being pulled in
+835	{0} : {1}	{0}: {1}
+836	Conseil : {0}	Tip: {0}
 
 ## Progression entre héros : réduction de maître, victoires du milieu, rattrapage d'or (2026-12-07) ----
-834	Prix réduit de {0} % : {1} a déjà débloqué ce palier dans sa branche	{0}% off: {1} has already unlocked this tier in their branch
-835	{0} et {1}	{0} and {1}
-836	avec n'importe quel héros	with any hero
-837	Bonus de rattrapage : +{0} % d'or	Catch-up bonus: +{0}% gold
-838	Prix réduit de {0} % : {1} ont déjà débloqué ce palier dans leur branche	{0}% off: {1} have already unlocked this tier in their branches
+837	Prix réduit de {0} % : {1} a déjà débloqué ce palier dans sa branche	{0}% off: {1} has already unlocked this tier in their branch
+838	{0} et {1}	{0} and {1}
+839	avec n'importe quel héros	with any hero
+840	Bonus de rattrapage : +{0} % d'or	Catch-up bonus: +{0}% gold
+841	Prix réduit de {0} % : {1} ont déjà débloqué ce palier dans leur branche	{0}% off: {1} have already unlocked this tier in their branches
+842	NOUVEAU !	NEW!
+
+## Grimoire : fiches en deux colonnes, textes de bestiaire (2026-12-20) ----
+843	Tout récupérer	Claim all
+844	Prédateur des cieux	Predator of the skies
+845	Gardien de la forêt	Guardian of the forest
+846	Origine de la corruption	Origin of the corruption
+847	Ce grand dragon se nourrit de mana et s'installe là où il est le plus concentré. Il chasse seul et ne laisse aucune proie quitter son territoire.	This great dragon feeds on mana and settles wherever it is most concentrated. It hunts alone and lets no prey leave its territory.
+848	Ce cerf veille sur la forêt depuis des siècles. La corruption l'a rendu agressif : il attaque désormais tous ceux qui s'en approchent.	This stag has watched over the forest for centuries. The corruption has made it aggressive: it now attacks anyone who comes near.
+849	Cette source de mana alimentait autrefois toute la région. Une fois corrompue, elle a pris vie sous la forme d'un lotus géant, et le mal s'est répandu avec ses eaux.	This mana spring once fed the whole region. Once corrupted, it came to life as a giant lotus, and the blight spread with its waters.
+850	Projette une salve de venin tout autour de lui.	Fires a volley of venom all around itself.
+851	Prend de l'élan, puis fonce en ligne droite sur sa cible.	Builds momentum, then charges straight at its target.
+852	Tire sans interruption des spores en spirale.	Fires a constant spiral of spores.
+853	Saute, puis retombe à l'endroit où se trouvait sa cible.	Leaps, then lands where its target was standing.
+854	Affaibli, se déplace plus vite, puis tire et bondit plus souvent.	When weakened, moves faster, then shoots and leaps more often.
+855	Les cristaux qui l'entourent tirent plusieurs salves sur sa cible.	The crystals around it fire several volleys at its target.
+856	Se redresse, puis s'abat sur la position de sa cible.	Rears up, then slams down on its target's position.
+857	Déclenche une vague qui ralentit fortement sa cible.	Releases a wave that heavily slows its target.
+858	Déplace sa mare pour rattraper une cible trop éloignée.	Moves its pond to catch up with a distant target.
+859	Affaiblie, invoque l'écho du Dragon ou du Cerf.	When weakened, summons the echo of the Dragon or the Stag.
+860	Affaiblie, attire sa cible vers elle, puis explose.	When weakened, pulls its target in, then explodes.
+861	Sa charge suit une ligne droite. Esquivez-la par le côté.	Its charge follows a straight line. Dodge it to the side.
+862	Il retombe là où vous étiez. Restez en mouvement.	It lands where you were standing. Keep moving.
+863	Le Dash annule l'attraction de l'Implosion. Gardez-le en réserve.	Dashing cancels the pull of the Implosion. Keep it ready.
+864	Tous les héros	All heroes
+865	Fusion	Fusion
+866	Carte	Card
+867	Sort exclusif	Exclusive spell
+868	Attaques	Attacks
+869	Conseil	Tip
+870	Niveaux	Levels
+871	{0} niveaux, l'effet se cumule à chaque prise.	{0} levels. The effect stacks with each pick.
+872	Combinaison	Combination
+873	Les deux cartes doivent être au niveau maximum.	Both cards must be at max level.
+
+## Grimoire : attaques des boss réécrites sans répétitions (2026-12-20) ----
+874	Prend de l'élan, puis fonce sur le héros.	Builds momentum, then charges at the hero.
+875	Bondit et s'écrase lourdement sur le héros.	Leaps and crashes down hard on the hero.
+876	À mi-vie, accélère. Sous 30 % de vie, tire et bondit plus souvent.	At half health, speeds up. Below 30% health, shoots and leaps more often.
+877	Les cristaux qui l'entourent tirent plusieurs salves.	The crystals around it fire several volleys.
+878	Se dresse de toute sa hauteur, puis frappe le sol à l'endroit visé.	Rises to its full height, then strikes the ground at the targeted spot.
+879	Libère une vague qui ralentit fortement.	Releases a wave that slows heavily.
+880	Déplace sa mare quand on s'en éloigne trop.	Moves its pond when you stray too far.
+881	À partir de la mi-vie, invoque l'écho du Dragon ou du Cerf.	From half health on, summons the echo of the Dragon or the Stag.
+882	Dans cette même phase, aspire le héros vers son cœur avant d'exploser.	In the same phase, pulls the hero toward its heart before exploding.
+
+## Grimoire : attaques des boss avec un sujet, sans « mi-vie » (2026-12-20) ----
+883	Le dragon projette une salve de venin tout autour de lui.	The dragon spits a volley of venom all around itself.
+884	Il prend de l'élan, puis fonce sur le héros.	It builds momentum, then charges at the hero.
+885	Le cerf tire sans interruption des spores en spirale.	The stag fires a constant spiral of spores.
+886	Il bondit et retombe lourdement sur le héros.	It leaps and crashes down hard on the hero.
+887	À la moitié de sa vie, il accélère. Sous 30 % de vie, il tire et bondit plus souvent.	At half health, it speeds up. Below 30% health, it shoots and leaps more often.
+888	Les cristaux qui entourent la Source tirent plusieurs salves.	The crystals around the Source fire several volleys.
+889	Elle se dresse de toute sa hauteur, puis frappe le sol à l'endroit visé.	It rises to its full height, then strikes the ground at the targeted spot.
+890	Une vague part de la mare et ralentit fortement le héros.	A wave spreads from the pond and heavily slows the hero.
+891	Si le héros s'éloigne trop, elle déplace sa mare pour le rattraper.	If the hero strays too far, it moves its pond to catch up.
+892	À la moitié de sa vie, elle invoque l'écho du Dragon ou du Cerf.	At half health, it summons the echo of the Dragon or the Stag.
+893	Dès lors, elle peut aussi attirer le héros vers son cœur avant d'exploser.	From then on, it can also pull the hero toward its heart before exploding.
+
+## Double Tir renommé Tir multiple (2026-12-20) ----
+894	Tir multiple	Multishot
+895	Débloque le Tir multiple : votre tir de base tire deux fois	Unlocks Multishot: your basic attack fires twice
+896	Déluge : votre tir de base devient un jet continu	Deluge: your basic attack becomes a continuous stream
+897	Votre tir de base tire plusieurs fois de suite, jusqu'à devenir un jet continu	Your basic attack fires several times in a row, until it becomes a continuous stream
+898	À partir de là, elle peut aussi attirer le héros vers son cœur avant d'exploser.	From then on, it can also pull the hero toward its heart before exploding.
+899	La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.	The Corrupted Source can also pull the hero toward its heart before exploding.

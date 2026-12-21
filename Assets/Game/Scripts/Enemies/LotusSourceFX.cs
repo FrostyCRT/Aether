@@ -101,8 +101,12 @@ public class LotusSourceFX : MonoBehaviour
             _mpb.SetFloat(PhaseId, _phase);
             _mpb.SetFloat(RippleStrengthId, 0.35f + 0.4f * Mathf.Max(_charge, _implode));
             // AJOUTÉ (2026-11-27) - l'eau s'arrête aux murs de l'arène (le décor d'arbres est au-delà des murs)
-            _mpb.SetVector(ZoneMinId, new Vector4(MapBoundaryUtils.HasBoundX ? MapBoundaryUtils.MinX : -1e5f, MapBoundaryUtils.HasBoundZ ? MapBoundaryUtils.MinZ : -1e5f, 0f, 0f));
-            _mpb.SetVector(ZoneMaxId, new Vector4(MapBoundaryUtils.HasBoundX ? MapBoundaryUtils.MaxX : 1e5f, MapBoundaryUtils.HasBoundZ ? MapBoundaryUtils.MaxZ : 1e5f, 0f, 0f));
+            // MODIFIÉ (2026-12-19, retour utilisateur : « la mare du boss 3 suit le mur invisible, ça fait un décalage pas logique avec le
+            // mur ») - l'eau va jusqu'au bord VISIBLE du rempart (MapRampart.VisibleEdge au-delà du mur invisible), coins arrondis compris
+            // (rayon dans z). Le joueur, lui, reste arrêté au mur invisible.
+            float e = GameModes.UsesDifficultyTier ? MapRampart.VisibleEdge : 0f, cr = MapBoundaryUtils.CornerRadius > 0f ? MapBoundaryUtils.CornerRadius + e : 0f;
+            _mpb.SetVector(ZoneMinId, new Vector4(MapBoundaryUtils.HasBoundX ? MapBoundaryUtils.MinX - e : -1e5f, MapBoundaryUtils.HasBoundZ ? MapBoundaryUtils.MinZ - e : -1e5f, cr, 0f));
+            _mpb.SetVector(ZoneMaxId, new Vector4(MapBoundaryUtils.HasBoundX ? MapBoundaryUtils.MaxX + e : 1e5f, MapBoundaryUtils.HasBoundZ ? MapBoundaryUtils.MaxZ + e : 1e5f, 0f, 0f));
             if (_corruptAnchor != null && _pond != null)
             {
                 // uv du bassin : x = x local, y = z local du bassin (le quad est couché de 90° autour de X)
@@ -118,7 +122,7 @@ public class LotusSourceFX : MonoBehaviour
             {
                 if (_pads[i] == null) continue;
                 Vector3 pw = _pads[i].position;   // feuille hors de l'arène (au-delà des murs) : masquée
-                bool inZone = pw.x > MapBoundaryUtils.MinX + 0.6f && pw.x < MapBoundaryUtils.MaxX - 0.6f && pw.z > MapBoundaryUtils.MinZ + 0.6f && pw.z < MapBoundaryUtils.MaxZ - 0.6f;
+                bool inZone = MapBoundaryUtils.DistanceToWall(pw) + (GameModes.UsesDifficultyTier ? MapRampart.VisibleEdge : 0f) > 0.6f;   // MODIFIÉ (2026-12-19) : bord visible
                 if (_pads[i].gameObject.activeSelf != inZone) _pads[i].gameObject.SetActive(inZone);
                 float ph = i * 1.7f + Time.time * 0.6f;
                 _pads[i].localPosition = _padBase[i] + new Vector3(Mathf.Sin(ph) * 0.03f, Mathf.Sin(ph * 1.3f) * 0.004f, Mathf.Cos(ph * 0.8f) * 0.03f);

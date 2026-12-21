@@ -291,7 +291,7 @@ public class EnemyProjectile : MonoBehaviour
 
             // AJOUTE - nœud capstone Gardien "Bouclier de Mana" : si le joueur n'est
             // pas déjà invincible et qu'une charge de bouclier est disponible, le
-            // projectile est absorbé (0 dégât) et alimente le Cristal.
+            // projectile est absorbé (0 dégât) (plus de bonus de Cristal depuis le 2026-12-19).
             other.TryGetComponent(out ManaShield shield);
             if (shield != null && shield.TryAbsorb(transform.position))
             {

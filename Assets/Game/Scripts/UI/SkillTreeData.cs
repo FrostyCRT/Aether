@@ -176,7 +176,7 @@ public static class SkillTreeData
         {
             displayName = "Récupération",
             // CORRIGÉ (2026-10-25) - le Bouclier de Mana passe aussi par CrystalSystem.AbsorbProjectile, donc soigne aussi.
-            description = "Chaque projectile absorbé, par le dash ou par le Bouclier de Mana, restaure des PV.",
+            description = "Chaque projectile absorbé par le dash restaure des PV.",
             isUnique = false,
             level1Desc = "+15 PV par absorption",
             level2Desc = "+35 PV par absorption",
@@ -221,7 +221,7 @@ public static class SkillTreeData
             displayName = "Bouclier de Mana",
             // CORRIGÉ (2026-10-25) - l'ancien texte décrivait une version abandonnée (1 projectile toutes les 8 s). Valeurs
             // réelles : ManaShield._maxCharges / _rechargeInterval / _breakLockoutDuration.
-            description = "Bulle de 2 charges qui bloque les projectiles ennemis et les absorbe comme le dash. Recharge : 1 charge toutes les 3 secondes, bloquée 4 secondes si la bulle est brisée.",
+            description = "Bulle qui bloque tous les projectiles ennemis pendant 2,5 secondes. Recharge : 8 secondes après sa disparition.",
             isUnique = true,
             costLevel1 = 120000,
             prerequisites = new[] { "secondWind", "armor" },

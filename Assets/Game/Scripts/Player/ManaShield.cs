@@ -4,9 +4,8 @@ using UnityEngine;
 //
 // Barrière rechargeable à charges. Chaque projectile ennemi qui toucherait le
 // joueur (hors i-frames de dash) consomme 1 charge et voit ses dégâts TOTALEMENT
-// annulés, puis alimente le Cristal exactement comme une absorption au dash
-// (Nova + progression de la jauge + soin Récupération éventuel) — la défense
-// devient une ressource offensive, cohérent avec l'identité du Cristal.
+// annulés. (Jusqu'au 2026-12-19 il alimentait aussi le Cristal comme une absorption
+// au dash - Nova + jauge + soin : retiré, trop fort.)
 //
 // Recharge 1 charge toutes les _rechargeInterval secondes, jusqu'à _maxCharges.
 // Si les charges tombent à 0, la recharge est verrouillée _breakLockoutDuration
@@ -23,11 +22,14 @@ using UnityEngine;
 public class ManaShield : MonoBehaviour
 {
     [Header("Charges")]
-    [SerializeField] private int _maxCharges = 2;   // MODIFIÉ (2026-12-09, équilibrage) - 3 -> 2 : la bulle protège désormais toute sa durée
+    // MODIFIÉ (2026-12-19, retour utilisateur : « le temps que le premier bouclier se recharge, le bouclier vient de se casser,
+    // donc au final le deuxième n'est jamais utilisé ») - 1 SEULE charge, recharge de 8 s qui ne démarre qu'à la disparition
+    // de la bulle, plus de verrou de casse (avant : 2 charges, 1 toutes les 3 s, verrou 4 s). Valeurs aussi dans les prefabs.
+    [SerializeField] private int _maxCharges = 1;   // était 3 puis 2 (2026-12-09)
     [Tooltip("Temps pour regagner 1 charge (hors verrou de casse).")]
-    [SerializeField] private float _rechargeInterval = 3f;
+    [SerializeField] private float _rechargeInterval = 8f;
     [Tooltip("Durée pendant laquelle la recharge est bloquée après que les charges soient tombées à 0.")]
-    [SerializeField] private float _breakLockoutDuration = 4f;
+    [SerializeField] private float _breakLockoutDuration = 0f;
 
     [Header("Bulle (visuel procédural, aucun asset requis)")]
     // MODIFIE (2026-09-16) - vert plutôt que le cyan #2DD4CF d'origine (retour
@@ -130,7 +132,7 @@ public class ManaShield : MonoBehaviour
                 PushHUD(); // le verrou vient de sauter : le HUD repasse en couleur normale
             }
         }
-        else if (_charges < _maxCharges)
+        else if (_charges < _maxCharges && _hitFlash <= 0f)   // la recharge démarre quand la bulle a disparu
         {
             _rechargeTimer += dt;
             if (_rechargeTimer >= _rechargeInterval)
@@ -139,6 +141,14 @@ public class ManaShield : MonoBehaviour
                 _charges++;
                 PushHUD();
             }
+        }
+
+        // horloge de recharge dans le HUD (2026-12-19) : progression du verrou, sinon de la prochaine charge
+        if (GameUI.Instance != null)
+        {
+            float progress = _lockoutTimer > 0f ? 1f - _lockoutTimer / _breakLockoutDuration
+                           : _charges < _maxCharges ? _rechargeTimer / _rechargeInterval : 0f;
+            GameUI.Instance.UpdateManaShieldRecharge(progress);
         }
 
         if (_hitFlash > 0f)
@@ -173,11 +183,9 @@ public class ManaShield : MonoBehaviour
             _hitDir = local.sqrMagnitude > 1e-4f ? local.normalized : Vector3.forward;
         }
 
-        // Défense -> ressource : même traitement qu'une absorption au dash
-        // (déclenche la Nova, fait progresser la jauge de Cristal, applique le
-        // soin Récupération si le nœud Gardien correspondant est pris).
-        if (_crystal != null)
-            _crystal.AbsorbProjectile();
+        // MODIFIÉ (2026-12-19, liste « Test et Remarques », bloc 4 : « trop fort quand il absorbe les projectiles ») - la bulle
+        // PROTÈGE seulement : plus de Nova, de jauge de Cristal ni de soin Récupération par tir arrêté (avant : chaque tir arrêté
+        // pendant les 2,5 s de bulle comptait comme une absorption au dash ; textes de l'arbre mis à jour dans les 11 langues).
 
         PushHUD();
         return true;
@@ -187,7 +195,7 @@ public class ManaShield : MonoBehaviour
     {
         _charges--;
         _hitFlash = 1f;
-        if (_charges == 0)
+        if (_charges == 0 && _breakLockoutDuration > 0f)
         {
             _lockoutTimer = _breakLockoutDuration;
             ExpandingRingVFX.Spawn(

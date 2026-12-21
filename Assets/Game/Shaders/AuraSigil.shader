@@ -41,6 +41,15 @@ Shader "Aether/AuraSigil"
 
             float2 Rot(float2 p, float a) { float s = sin(a), c = cos(a); return float2(c * p.x - s * p.y, s * p.x + c * p.y); }
 
+            // AJOUTÉ (2026-12-19, retour : « dans la spirale, on voit des petites imperfections, c'est pas lisse ») - trait
+            // anticrénelé : jamais plus fin qu'~1,3 pixel (px = taille d'un pixel dans l'unité de x, mesurée AVANT frac),
+            // l'intensité baisse d'autant => plus de traits en pointillés qui scintillent quand le tourbillon tourne.
+            float AABand(float x, float c, float w, float px)
+            {
+                float ww = max(w, px * 1.3);
+                return AetherBand(x, c, ww) * (w / ww);
+            }
+
             half4 frag(V i) : SV_Target
             {
                 float r = length(i.uv);
@@ -76,20 +85,24 @@ Shader "Aether/AuraSigil"
                 float warp = AetherNoise(dirw * 1.3 + float2(rn * 1.6, t * 0.05)) * 0.7 + AetherNoise(dirw * 2.6 + float2(rn * 3.0, 4.0)) * 0.3 - 0.5;
                 float u = rn * 11.0 + warp * 1.5;   // pas de terme d'angle : la couture à ±180° se verrait (indice de voie)
                 float lane = floor(u);
+                float pxU = fwidth(u);
                 float seg = AetherFbm(dirw * (2.2 + AetherHash(float2(lane, 1.0)) * 1.6) + float2(lane * 1.37, 0.0));
-                float strokes = AetherBand(frac(u), 0.5, 0.035 + 0.05 * seg) * smoothstep(0.42 + 0.12 * AetherHash(float2(lane, 5.0)), 0.66, seg)
-                                * (0.55 + 0.45 * AetherHash(float2(lane, 9.0)))
-                                * smoothstep(0.06, 0.28, rn) * smoothstep(1.0, 0.92, rn);
+                // extrémités en fondu long (avant : coupure sèche => bouts de traits isolés), pas de traits au cœur
+                // (minuscules cercles qui crénelaient autour de Kael)
+                float th = 0.40 + 0.10 * AetherHash(float2(lane, 5.0));
+                float strokes = AABand(frac(u), 0.5, 0.04 + 0.045 * seg, pxU) * smoothstep(th, th + 0.30, seg)
+                                * (0.60 + 0.40 * AetherHash(float2(lane, 9.0)))
+                                * smoothstep(0.16, 0.42, rn) * smoothstep(1.0, 0.92, rn);
                 // quelques longues traînées plus larges et plus claires (les « coups de pinceau » de l'illustration)
                 float u2 = rn * 3.4 + (a / 6.2831853) * 2.0 + 0.12 * sin(a * 2.0 + t * 0.3);   // spirale lisse, sans cassure
                 float seg2 = AetherFbm(dirw * 1.4 + float2(rn * 2.0 + 11.0, 0.0));
-                float sweeps = AetherBand(frac(u2), 0.5, 0.07) * smoothstep(0.48, 0.70, seg2)
+                float sweeps = AABand(frac(u2), 0.5, 0.07, fwidth(u2)) * smoothstep(0.45, 0.75, seg2)
                                * smoothstep(0.20, 0.45, rn) * smoothstep(0.98, 0.82, rn);
 
                 // ---- liseré lumineux au rayon des dégâts, légèrement ondulé (trait d'aquarelle)
                 float d = (rn - 1.0) * rimM;                    // mètres jusqu'au bord des dégâts
                 float wob = (AetherNoise(dirw * 3.0 + t * 0.15) - 0.5) * 0.10;
-                float rimCore = AetherBand(d + wob, 0.0, 0.065);
+                float rimCore = AABand(d + wob, 0.0, 0.065, fwidth(d));
                 float rimGlow = exp(-abs(d + wob) / 0.32);
                 float rim2 = AetherBand(d - wob * 1.6, -0.24, 0.035) * smoothstep(0.35, 0.60, AetherNoise(dirw * 5.0 - t * 0.2 + 4.0));
 
@@ -119,7 +132,8 @@ Shader "Aether/AuraSigil"
                 half3 c = col;
                 float alpha = aIn;
                 // brume
-                float fogA = fog * (0.22 + 0.10 * fogN) + fogEdge * 0.14 + fogIn * 0.5;
+                // ALLÉGÉ (2026-12-19, retour : « la brume dans l'aura est trop forte/épaisse ») - environ deux fois moins dense
+                float fogA = fog * (0.10 + 0.05 * fogN) + fogEdge * 0.07 + fogIn * 0.28;
                 c = lerp(c, fogCol, saturate(fogA / max(alpha + fogA, 1e-3)));
                 c = lerp(c, _Deep.rgb * 0.9, fogEdge * 0.6);
                 alpha = alpha + fogA * (1.0 - alpha);

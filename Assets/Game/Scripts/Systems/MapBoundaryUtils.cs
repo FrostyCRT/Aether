@@ -14,6 +14,10 @@ public static class MapBoundaryUtils
     public static float MinZ { get; private set; } = float.NegativeInfinity;
     public static float MaxZ { get; private set; } = float.PositiveInfinity;
 
+    // AJOUTÉ (2026-12-19, retour utilisateur : « arrondir les bords dans la difficulté apocalyptique, là c'est un angle droit trop
+    // brut ») - rayon des coins de la boîte (0 = angle droit). Seule la boîte Apocalyptique en a un (DifficultyTiers.CornerRadius).
+    public static float CornerRadius { get; private set; }
+
     public static bool HasBoundX => !float.IsInfinity(MinX) || !float.IsInfinity(MaxX);
     public static bool HasBoundZ => !float.IsInfinity(MinZ) || !float.IsInfinity(MaxZ);
 
@@ -29,11 +33,13 @@ public static class MapBoundaryUtils
         if (GameModes.IsTitans)
         {
             SetBounds(-55f, 55f, -55f, 55f);
+            CornerRadius = 0f;
             return;
         }
 
         DifficultyTiers.GetBounds(DifficultyTiers.Current, out float minX, out float maxX, out float minZ, out float maxZ);
         SetBounds(minX, maxX, minZ, maxZ);
+        CornerRadius = DifficultyTiers.CornerRadius(DifficultyTiers.Current);
     }
 
     private static void SetBounds(float minX, float maxX, float minZ, float maxZ)
@@ -44,10 +50,42 @@ public static class MapBoundaryUtils
         MaxZ = maxZ;
     }
 
-    public static Vector3 ClampToZone(Vector3 position)
+    // MODIFIÉ (2026-12-19) - inset : marge gardée à l'intérieur des murs (0 = pile sur le mur) ; coins arrondis (CornerRadius) :
+    // dans un coin, le point est ramené sur l'arc de cercle au lieu de l'angle droit.
+    public static Vector3 ClampToZone(Vector3 position, float inset = 0f)
     {
-        position.x = Mathf.Clamp(position.x, MinX, MaxX);
-        position.z = Mathf.Clamp(position.z, MinZ, MaxZ);
+        float minX = MinX + inset, maxX = MaxX - inset, minZ = MinZ + inset, maxZ = MaxZ - inset;
+        position.x = Mathf.Clamp(position.x, minX, maxX);
+        position.z = Mathf.Clamp(position.z, minZ, maxZ);
+        float r = CornerRadius - inset;
+        if (CornerRadius > 0f && r > 0.01f)
+        {
+            // centre de l'arc du coin le plus proche
+            float cx = Mathf.Clamp(position.x, minX + r, maxX - r);
+            float cz = Mathf.Clamp(position.z, minZ + r, maxZ - r);
+            float dx = position.x - cx, dz = position.z - cz;
+            float d2 = dx * dx + dz * dz;
+            if (d2 > r * r)
+            {
+                float k = r / Mathf.Sqrt(d2);
+                position.x = cx + dx * k;
+                position.z = cz + dz * k;
+            }
+        }
         return position;
+    }
+
+    // Distance (signée) au mur : > 0 à l'intérieur, < 0 dehors (coins arrondis compris). Infini sans mur.
+    public static float DistanceToWall(Vector3 p)
+    {
+        float dx = Mathf.Min(p.x - MinX, MaxX - p.x);
+        float dz = Mathf.Min(p.z - MinZ, MaxZ - p.z);
+        float r = CornerRadius;
+        if (r > 0f && dx < r && dz < r)
+        {
+            float ex = r - dx, ez = r - dz;
+            return r - Mathf.Sqrt(ex * ex + ez * ez);
+        }
+        return Mathf.Min(dx, dz);
     }
 }

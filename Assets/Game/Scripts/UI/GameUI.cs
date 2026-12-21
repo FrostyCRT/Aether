@@ -4290,6 +4290,7 @@ public class GameUI : MonoBehaviour
 
     public void UpdateManaShield(int charges, int maxCharges, bool locked)
     {
+        _manaShieldCharges = charges; _manaShieldLocked = locked;
         if (_manaShieldPips == null) return;
 
         for (int i = 0; i < _manaShieldPips.Length; i++)
@@ -4305,6 +4306,51 @@ public class GameUI : MonoBehaviour
                 _manaShieldPips[i].color = _emptyTierColor;
             else
                 _manaShieldPips[i].color = locked ? _manaShieldLockedColor : _manaShieldFilledColor;
+        }
+    }
+
+    // AJOUTÉ (2026-12-19, liste « Test et Remarques », bloc 4) - recharge du bouclier en « horloge », comme le Clone de Lyra :
+    // le pion qui se recharge (le premier vide) se remplit en secteur depuis le haut, dans le sens des aiguilles d'une montre.
+    // Pendant le verrou de casse : même horloge, couleur « verrouillé ». Taille des pions inchangée (image enfant étirée).
+    private Image[] _manaShieldClocks;
+    private int _manaShieldCharges;
+    private bool _manaShieldLocked;
+
+    public void UpdateManaShieldRecharge(float progress)
+    {
+        if (_manaShieldPips == null) return;
+        if (_manaShieldClocks == null || _manaShieldClocks.Length != _manaShieldPips.Length)
+            _manaShieldClocks = new Image[_manaShieldPips.Length];
+        for (int i = 0; i < _manaShieldPips.Length; i++)
+        {
+            Image pip = _manaShieldPips[i];
+            if (pip == null) continue;
+            bool show = i == _manaShieldCharges && progress > 0f && progress < 1f && pip.gameObject.activeSelf;
+            Image clock = _manaShieldClocks[i];
+            if (clock == null)
+            {
+                if (!show) continue;
+                var go = new GameObject("RechargeClock", typeof(RectTransform), typeof(Image));
+                var rt = (RectTransform)go.transform;
+                rt.SetParent(pip.transform, false);
+                rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+                rt.offsetMin = rt.offsetMax = Vector2.zero;
+                clock = go.GetComponent<Image>();
+                clock.raycastTarget = false;
+                clock.type = Image.Type.Filled;
+                clock.fillMethod = Image.FillMethod.Radial360;
+                clock.fillOrigin = (int)Image.Origin360.Top;
+                clock.fillClockwise = true;
+                _manaShieldClocks[i] = clock;
+            }
+            if (clock.enabled != show) clock.enabled = show;
+            if (!show) continue;
+            clock.sprite = pip.sprite;
+            clock.preserveAspect = pip.preserveAspect;
+            Color c = _manaShieldLocked ? _manaShieldLockedColor : _manaShieldFilledColor;
+            c.a *= 0.8f;
+            clock.color = c;
+            clock.fillAmount = progress;
         }
     }
 

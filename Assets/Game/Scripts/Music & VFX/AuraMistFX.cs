@@ -7,7 +7,7 @@ using UnityEngine;
 // espace local, elles suivent donc la zone sans laisser de traînée derrière Kael.
 public class AuraMistFX : MonoBehaviour
 {
-    public static readonly Color WispColor = new Color(0.38f, 0.74f, 0.54f, 0.42f);   // ADOUCI 2026-12-08 (0,72 -> 0,42)
+    public static readonly Color WispColor = new Color(0.38f, 0.74f, 0.54f, 0.26f);   // ADOUCI 2026-12-08 (0,72 -> 0,42), puis 2026-12-19 (0,42 -> 0,26 : « brume trop épaisse »)
     public static readonly Color MoteColor = new Color(1f, 0.97f, 0.72f, 0.95f);
 
     private static Material _wispMaterial, _moteMaterial;

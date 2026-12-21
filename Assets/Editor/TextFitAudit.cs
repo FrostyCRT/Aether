@@ -36,7 +36,7 @@ public static class TextFitAudit
         IssueCount = 0; _shots = 0;
         Running = true;
         Status = "start";
-        _routine = scenario == "game" ? GameRoutine() : MenuRoutine();
+        _routine = scenario == "game" ? GameRoutine() : scenario == "grimoire" ? GrimoireRoutine() : MenuRoutine();
         EditorApplication.update -= Tick;
         EditorApplication.update += Tick;
     }
@@ -175,6 +175,33 @@ public static class TextFitAudit
         }
         data.lastRun = prevRun;
         data.tutorialPages = prevPages; data.tutorialHints = prevHints;
+        SetLang(0);
+    }
+
+    // Grimoire (2026-12-20) : les 20 fiches dans chaque langue.
+    private static IEnumerator GrimoireRoutine()
+    {
+        GrimoireUI gr = Object.FindFirstObjectByType<GrimoireUI>(FindObjectsInactive.Include);
+        if (gr == null) { Status = "pas de GrimoireUI"; yield break; }
+        foreach (int l in Langs)
+        {
+            Status = "grimoire " + LangCodes[l];
+            SetLang(l);
+            yield return 0.6f;
+            gr.Open();
+            yield return 0.8f;
+            Transform win = GameObject.Find("GrimoireWindow").transform;
+            var tiles = new List<Button>();
+            foreach (Button b in win.GetComponentsInChildren<Button>()) if (b.name == "Frame") tiles.Add(b);
+            for (int i = 0; i < tiles.Count; i++)
+            {
+                tiles[i].onClick.Invoke();
+                yield return 0.3f;
+                Scan(LangCodes[l], "grimoire/" + i, win);
+            }
+            gr.SendMessage("Close", true, SendMessageOptions.DontRequireReceiver);
+            yield return 0.4f;
+        }
         SetLang(0);
     }
 

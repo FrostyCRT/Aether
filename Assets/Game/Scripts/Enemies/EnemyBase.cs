@@ -109,7 +109,20 @@ public class EnemyBase : MonoBehaviour
     //     n'importe quel shader, jamais de mot-clé optionnel à activer), en écrivant les DEUX noms de propriété
     //     à chaque frame (celui qui n'existe pas sur le shader du matériau est silencieusement ignoré, sans
     //     erreur - sans risque à laisser les deux).
-    private const float HitFlashDuration = 0.12f;
+    //
+    // MODIFIÉ (2026-12-19, liste « Test et Remarques », bloc 3 : « petites animations fluides [...] des centaines d'ennemis
+    // touchés en permanence, il faut pas que ce soit trop abusé ») - méthode des jeux du genre (Vampire Survivors, Halls of
+    // Torment, Brotato) : un flash BLANC bref (légère teinte de l'arme) qui recouvre le modèle, plus lisible que l'ancien
+    // éclaircissement de la couleur (peu visible sur les textures sombres). Ennemis VAT : valeur _HitFlash PAR INSTANCE du
+    // shader Aether/VATLit (l'ennemi reste dans le regroupement GPU ; l'ancien _BaseColor l'en sortait pour toujours dès le
+    // 1er coup). Cadence limitée : au plus un flash toutes les HitFlashMinInterval s par ennemi -> un ennemi touché en continu
+    // CLIGNOTE doucement au lieu de rester blanc, et une foule touchée ne devient pas un écran blanc.
+    private const float HitFlashDuration = 0.1f;
+    private const float HitFlashMinInterval = 0.2f;
+    private const float HitFlashStrength = 0.62f;
+    private static readonly int HitFlashID = Shader.PropertyToID("_HitFlash");
+    private bool _hitFlashVat;
+    private float _hitFlashNextAllowed;
     private static readonly int BaseColorID = Shader.PropertyToID("_BaseColor");
     private static readonly int GltfBaseColorID = Shader.PropertyToID("baseColorFactor");
     private Renderer _hitFlashRenderer;
@@ -122,6 +135,11 @@ public class EnemyBase : MonoBehaviour
 
     private Renderer FindVisibleRenderer()
     {
+        // 2026-12-19 : ennemis VAT d'abord (le modèle réellement affiché), puis un SkinnedMeshRenderer ACTIF.
+        VATAnimatedRenderer vat = GetComponentInChildren<VATAnimatedRenderer>();
+        if (vat != null && vat.TryGetComponent(out Renderer vatRenderer) && vatRenderer.enabled) return vatRenderer;
+        foreach (SkinnedMeshRenderer s in GetComponentsInChildren<SkinnedMeshRenderer>())
+            if (s.enabled) return s;
         SkinnedMeshRenderer skinned = GetComponentInChildren<SkinnedMeshRenderer>();
         if (skinned != null) return skinned;
 
@@ -140,8 +158,15 @@ public class EnemyBase : MonoBehaviour
     private void TriggerHitFlash(Color color)
     {
         if (SuppressHitFlash || _hitFlashUnavailable) return;
-        if (_hitFlashRenderer == null) _hitFlashRenderer = FindVisibleRenderer();
-        if (_hitFlashRenderer == null) { _hitFlashUnavailable = true; return; }
+        if (_hitFlashRenderer == null)
+        {
+            _hitFlashRenderer = FindVisibleRenderer();
+            if (_hitFlashRenderer == null) { _hitFlashUnavailable = true; return; }
+            Material m = _hitFlashRenderer.sharedMaterial;
+            _hitFlashVat = m != null && m.shader != null && m.shader.name == "Aether/VATLit";
+        }
+        if (Time.time < _hitFlashNextAllowed) return;
+        _hitFlashNextAllowed = Time.time + HitFlashMinInterval;
         _hitFlashColor = color;
         _hitFlashTimer = HitFlashDuration;
     }
@@ -154,6 +179,15 @@ public class EnemyBase : MonoBehaviour
     // surenchère. Redescendu à ×2,2, nettement visible sans éblouir.
     private void SetHitFlashIntensity(float p)
     {
+        if (_hitFlashVat)
+        {
+            Color w = Color.Lerp(new Color(1f, 0.98f, 0.94f), _hitFlashColor, 0.25f);
+            if (_hitFlashPropBlock == null) _hitFlashPropBlock = new MaterialPropertyBlock();
+            _hitFlashRenderer.GetPropertyBlock(_hitFlashPropBlock);
+            _hitFlashPropBlock.SetVector(HitFlashID, new Vector4(w.r, w.g, w.b, p * HitFlashStrength));
+            _hitFlashRenderer.SetPropertyBlock(_hitFlashPropBlock);
+            return;
+        }
         Color hue = Color.Lerp(Color.white, _hitFlashColor, p * 0.7f);
         Color c = hue * Mathf.Lerp(1f, 2.2f, p);
         c.a = 1f;
@@ -170,7 +204,7 @@ public class EnemyBase : MonoBehaviour
 
         _hitFlashTimer -= Time.deltaTime;
         float t = Mathf.Clamp01(_hitFlashTimer / HitFlashDuration);
-        SetHitFlashIntensity(t * t);
+        SetHitFlashIntensity(t * t * (3f - 2f * t));   // monte d'un coup, s'éteint en douceur
 
         if (_hitFlashTimer <= 0f) SetHitFlashIntensity(0f);
     }
@@ -286,6 +320,7 @@ public class EnemyBase : MonoBehaviour
         // un coup) ne doit pas repartir avec une teinte encore allumée sur sa prochaine vie.
         if (_hitFlashTimer > 0f && _hitFlashRenderer != null) SetHitFlashIntensity(0f);
         _hitFlashTimer = 0f;
+        _hitFlashNextAllowed = 0f;
         _knockbackVelocity = Vector3.zero;
         _shoveTime = -1f;
 

@@ -311,7 +311,7 @@
 295| Vitalidade
 296| Aumenta seus pontos de vida máximos.
 297| Recuperação
-298| Cada projétil absorvido pelo dash ou pelo Escudo de Mana restaura PV.
+298| Cada projétil absorvido pelo dash restaura PV.
 299| +15 PV por absorção
 300| +35 PV por absorção
 301| +55 PV por absorção
@@ -320,7 +320,7 @@
 304| Armadura
 305| Reduz o dano recebido de todos os inimigos.
 306| Escudo de Mana
-307| Uma bolha de 2 cargas bloqueia os projéteis inimigos e os absorve como o dash. Recarga: 1 carga a cada 3 segundos, pausada por 4 segundos se a bolha se romper.
+307| Uma bolha bloqueia todos os projéteis inimigos por 2,5 segundos. Recarga: 8 segundos depois que ela some.
 308| Impulso Nova
 309| Se a Nova disparada por uma absorção matar pelo menos um inimigo, a recarga do dash zera na hora.
 310| Dash Aprimorado
@@ -416,7 +416,7 @@
 396| Desbloqueia a Queimadura: os inimigos atingidos queimam por um tempo
 397| Desbloqueia a Aura de Mana: equipa o feitiço exclusivo de Kael
 398| +{0}% de raio
-399| Lentidão aumentada para {0}%
+399| Os inimigos dentro da aura ficam {0}% mais lentos
 400| Desbloqueia as Adagas: equipa o feitiço exclusivo de Lyra
 401| Uma lâmina a mais em cada rajada
 402| Perfura mais {0} inimigos
@@ -742,142 +742,203 @@
 701| Pular o tutorial
 702| BEM-VINDO
 703| Começar
-704| PERSONAGENS
-705| HERÓIS
-706| PARTIDA
-707| GRIMÓRIO
-708| As habilidades são bônus permanentes comprados com o ouro ganho nas partidas.
-709| TREINO
-710| Uma partida de treino guiada apresenta os controles. Também é possível começar uma partida direto, sem ajuda.
-711| Treino
-712| Pular
-713| PRIMEIRA PARTIDA CONCLUÍDA
-714| O ouro acumulado basta para comprar uma primeira habilidade.
-715| A primeira habilidade custa {0} de ouro, você tem {1}. Continue jogando para conseguir.
-716| Entendi
-717| MOVIMENTO
-718| NOVO NÍVEL
-719| Escolha uma carta: um novo feitiço, a melhoria de um feitiço ou um bônus como dano, cadência ou cura.
-720| CHEFE
-721| VIDA
-722| Sua saúde. Se chegar a 0, a partida termina.
-723| EXPERIÊNCIA
-724| Pegue as gemas soltas pelos monstros para subir de nível.
-725| AÇÕES
-726| Dash ({0}) e Suprema ({1}).
-727| Concluir
-728| INÍCIO
-729| Selecione primeiro um personagem
-730| Aether Storm Survivor é um jogo de sobrevivência: enfrente hordas de monstros, fortaleça o seu herói e sobreviva. Escolha o seu idioma para começar.
-731| Nenhum herói está selecionado. Abra a aba Personagens para escolher um.
-732| Cada herói tem o seu próprio estilo de combate e árvore de habilidades. Selecione Aether para começar.
-733| Cada herói tem o seu próprio estilo de combate e árvore de habilidades. Os outros heróis são desbloqueados com o progresso.
-734| Escolha um modo de jogo e uma dificuldade e comece com Jogar. Dificuldades maiores são desbloqueadas com o progresso.
-735| O Grimório registra as suas descobertas. Cada nova descoberta rende uma recompensa.
-736| A Reputação oferece bônus permanentes comprados com seus fragmentos.
-737| TIRO AUTOMÁTICO
-738| Um inimigo se aproxima. Seu herói mira e atira automaticamente: concentre-se em se mover para manter a distância.
-739| Inimigos derrotados soltam gemas de experiência. Passe por cima delas para pegá-las.
-740| Derrote inimigos e pegue as gemas deles até encher a barra de experiência.
-741| Mantenha a direção do projétil pressionada e faça um dash através dele ({0}). O dash deixa você invencível: o projétil é absorvido, aciona uma Nova que fere os inimigos próximos e carrega o Cristal da suprema.
-742| DASH OFENSIVO
-743| O dash não é apenas uma forma de se mover: também é um ataque. Absorver um projétil causa dano com a Nova e carrega a suprema, mas um dash mal cronometrado deixa você exposto.
-744| ABSORÇÃO
-745| Absorva os projéteis dos goblins com o dash para encher o Cristal da suprema.
-746| O Cristal está carregado: {0} aciona a Suprema. Ela fere todos os inimigos, os deixa mais lentos e atrai todas as gemas do chão.
-747| TREINAMENTO CONCLUÍDO
-748| Você já conhece o essencial. As partidas de verdade esperam por você.
-749| Pular o treinamento
-750| Mova-se com {0}.
-751| UM FRAGMENTO APARECE!
-752| Vá buscá-lo para desencadear o Eclipse.
-753| ECLIPSE
-754| Seu dano aumenta, mas o número de inimigos também.
-755| O DIA AMANHECE
-756| Fragmentos do eclipse: +{0}
-757| Eclipse
-758| +{0} fragmentos ganhos
-759| Compradas com ouro
+704| Continuar
+705| IDIOMA
+706| Escolha seu idioma
+707| PERSONAGENS
+708| HERÓIS
+709| PARTIDA
+710| GRIMÓRIO
+711| As habilidades são bônus permanentes comprados com o ouro ganho nas partidas.
+712| TREINO
+713| Uma partida de treino guiada apresenta os controles. Também é possível começar uma partida direto, sem ajuda.
+714| Treino
+715| Pular
+716| PRIMEIRA PARTIDA CONCLUÍDA
+717| O ouro acumulado basta para comprar uma primeira habilidade.
+718| A primeira habilidade custa {0} de ouro, você tem {1}. Continue jogando para conseguir.
+719| Entendi
+720| MOVIMENTO
+721| NOVO NÍVEL
+722| Escolha uma carta: um novo feitiço, a melhoria de um feitiço ou um bônus como dano, cadência ou cura.
+723| CHEFE
+724| VIDA
+725| Sua saúde. Se chegar a 0, a partida termina.
+726| EXPERIÊNCIA
+727| Pegue as gemas soltas pelos monstros para subir de nível.
+728| AÇÕES
+729| Dash ({0}) e Suprema ({1}).
+730| Concluir
+731| INÍCIO
+732| Selecione primeiro um personagem
+733| Aether Storm Survivor é um jogo de sobrevivência: enfrente hordas de monstros, fortaleça o seu herói e sobreviva. Escolha o seu idioma para começar.
+734| Nenhum herói está selecionado. Abra a aba Personagens para escolher um.
+735| Cada herói tem o seu próprio estilo de combate e árvore de habilidades. Selecione Aether para começar.
+736| Cada herói tem o seu próprio estilo de combate e árvore de habilidades. Os outros heróis são desbloqueados com o progresso.
+737| Escolha um modo de jogo e uma dificuldade e comece com Jogar. Dificuldades maiores são desbloqueadas com o progresso.
+738| O Grimório registra as suas descobertas. Cada nova descoberta rende uma recompensa.
+739| A Reputação oferece bônus permanentes comprados com seus fragmentos.
+740| TIRO AUTOMÁTICO
+741| Um inimigo se aproxima. Seu herói mira e atira automaticamente: concentre-se em se mover para manter a distância.
+742| Inimigos derrotados soltam gemas de experiência. Passe por cima delas para pegá-las.
+743| Derrote inimigos e pegue as gemas deles até encher a barra de experiência.
+744| Mantenha a direção do projétil pressionada e faça um dash através dele ({0}). O dash deixa você invencível: o projétil é absorvido, aciona uma Nova que fere os inimigos próximos e carrega o Cristal da suprema.
+745| DASH OFENSIVO
+746| O dash não é apenas uma forma de se mover: também é um ataque. Absorver um projétil causa dano com a Nova e carrega a suprema, mas um dash mal cronometrado deixa você exposto.
+747| ABSORÇÃO
+748| Absorva os projéteis dos goblins com o dash para encher o Cristal da suprema.
+749| O Cristal está carregado: {0} aciona a Suprema. Ela fere todos os inimigos, os deixa mais lentos e atrai todas as gemas do chão.
+750| TREINAMENTO CONCLUÍDO
+751| Você já conhece o essencial. As partidas de verdade esperam por você.
+752| Pular o treinamento
+753| Mova-se com {0}.
+754| UM FRAGMENTO APARECE!
+755| Vá buscá-lo para desencadear o Eclipse.
+756| ECLIPSE
+757| Seu dano aumenta, mas o número de inimigos também.
+758| O DIA AMANHECE
+759| Fragmentos do eclipse: +{0}
+760| Eclipse
+761| +{0} fragmentos ganhos
+762| Compradas com ouro
 
 ## Gobelin doré, Tempête de cristaux (2026-11-22)
-760| GOBLIN DOURADO!
-761| Pegue-o antes que ele fuja!
-762| TARDE DEMAIS!
-763| O goblin dourado fugiu.
-764| GOBLIN DOURADO CAPTURADO!
-765| Goblin dourado capturado! {0}
-766| Goblin dourado
-767| TEMPESTADE DE CRISTAIS
-768| Desvie dos selos no chão e atraia os inimigos para eles!
-769| A TEMPESTADE SE ACALMA
-770| Inimigos esmagados: {0}
-771| Coletar
-772| Recompensa
-773| Pronta para coletar
-774| Coletada
-775| A descobrir
-776| Escolha esta carta uma vez para descobri-la
-777| Obtenha esta fusão uma vez para descobri-la
-778| Derrote este chefe uma vez para descobri-lo
-779| Aparece aos {0} no modo Clássico
-780| Tiro Triplo
-781| Dilúvio
-782| Seu ataque básico dispara duas vezes seguidas
-783| Seu ataque básico dispara três vezes seguidas
-784| Seu ataque básico vira um jato contínuo
-785| Desafio + Goblin Dourado: {0}
-786| DIFICULDADE
+763| GOBLIN DOURADO!
+764| Pegue-o antes que ele fuja!
+765| TARDE DEMAIS!
+766| O goblin dourado fugiu.
+767| GOBLIN DOURADO CAPTURADO!
+768| Goblin dourado capturado! {0}
+769| Goblin dourado
+770| TEMPESTADE DE CRISTAIS
+771| Desvie dos selos no chão e atraia os inimigos para eles!
+772| A TEMPESTADE SE ACALMA
+773| Inimigos esmagados: {0}
+774| Coletar
+775| Recompensa
+776| Pronta para coletar
+777| Coletada
+778| A descobrir
+779| Escolha esta carta uma vez para descobri-la
+780| Obtenha esta fusão uma vez para descobri-la
+781| Derrote este chefe uma vez para descobri-lo
+782| Aparece aos {0} no modo Clássico
+783| Tiro Triplo
+784| Dilúvio
+785| Seu ataque básico dispara duas vezes seguidas
+786| Seu ataque básico dispara três vezes seguidas
+787| Seu ataque básico vira um jato contínuo
+788| Desafio + Goblin Dourado: {0}
+789| DIFICULDADE
 
 ## Grimoire : ce que fait chaque boss en jeu (2026-12-05)
-787| Ele persegue você cuspindo rajadas de veneno em todas as direções. Antes de investir, marca a trajetória no chão e depois avança em linha reta. Se você ficar perto da boca dele, ele morde
-788| Dispara sem parar uma espiral dupla de projéteis e salta em você: a zona de pouso aparece no chão. De perto, para de atirar para morder você. Com metade da vida, fica mais rápido e depois se enfurece: espiral mais rápida e saltos mais frequentes
-789| Ancorada em seu lago, faz girar cristais que disparam em rajadas, desaba sobre um círculo marcado no chão e libera uma onda que deixa você mais lento. Com metade da vida, invoca o eco do Dragão ou do Cervo e puxa você para perto antes de explodir
-790| Segure para mudar o alcance
-791| CHEFE A CAMINHO!
-792| O chefe chega em {0} s
-793| Aether Storm Survivor é um jogo de sobrevivência: enfrente hordas de monstros, fortaleça o seu herói e sobreviva.
-794| Pausa e respostas de combate
-795| Tamanho dos números de dano, causado e recebido.
-796| Lembrete das teclas à esquerda da tela.
-797| Ajusta as teclas ao tipo do seu teclado
-798| Ignora pequenos movimentos involuntários do analógico.
-799| Faz o controle vibrar nos momentos intensos.
-800| Chefe n.º {0} · chega aos {1} no modo Clássico
-801| Rápido e agressivo, ele não larga você
-802| Atira sem parar e pula em você
-803| Fica perto do seu lago e ataca tudo ao redor
-804| Veneno
-805| Cospe veneno em todas as direções
-806| Investida
-807| Toma impulso e depois avança direto em você
-808| Mordida
-809| Suas mandíbulas abocanham quem chegar perto demais
-810| Espiral
-811| Atira uma espiral dupla de esporos
-812| Salto
-813| Pula e cai em cima de você
-814| De perto, para de atirar para morder você
-815| Fúria
-816| Com metade da vida, atira e pula com mais frequência
-817| Cristais
-818| Seus cristais giram ao redor dela e atiram em você
-819| Golpe
-820| Ela se ergue e depois golpeia o chão à sua frente
-821| Onda
-822| Uma onda sai do lago e deixa você mais lento
-823| Perseguição
-824| Se você se afastar demais, ela vem atrás de você
-825| Eco
-826| Com metade da vida, invoca o eco do Dragão ou do Cervo
-827| Implosão
-828| Enfraquecida, ela puxa você e depois explode
-829| Desvie da investida para o lado: em linha reta, ele alcança você
-830| Continue se movendo quando ele pular: a queda machuca
-831| Durante a Implosão, o Dash impede que você seja puxado
-832| {0}: {1}
-833| Dica: {0}
-834| Preço {0}% menor: {1} já desbloqueou este nível no seu ramo
-835| {0} e {1}
-836| com qualquer herói
-837| Bônus de recuperação: +{0}% de ouro
-838| Preço {0}% menor: {1} já desbloquearam este nível nos seus ramos
+790| Ele persegue você cuspindo rajadas de veneno em todas as direções. Antes de investir, marca a trajetória no chão e depois avança em linha reta. Se você ficar perto da boca dele, ele morde
+791| Dispara sem parar uma espiral dupla de projéteis e salta em você: a zona de pouso aparece no chão. De perto, para de atirar para morder você. Com metade da vida, fica mais rápido e depois se enfurece: espiral mais rápida e saltos mais frequentes
+792| Ancorada em seu lago, faz girar cristais que disparam em rajadas, desaba sobre um círculo marcado no chão e libera uma onda que deixa você mais lento. Com metade da vida, invoca o eco do Dragão ou do Cervo e puxa você para perto antes de explodir
+793| Segure para mudar o alcance
+794| CHEFE A CAMINHO!
+795| O chefe chega em {0} s
+796| Aether Storm Survivor é um jogo de sobrevivência: enfrente hordas de monstros, fortaleça o seu herói e sobreviva.
+797| Pausa e respostas de combate
+798| Tamanho dos números de dano, causado e recebido.
+799| Lembrete das teclas à esquerda da tela.
+800| Ajusta as teclas ao tipo do seu teclado
+801| Ignora pequenos movimentos involuntários do analógico.
+802| Faz o controle vibrar nos momentos intensos.
+803| Chefe n.º {0} · chega aos {1} no modo Clássico
+804| Rápido e agressivo, ele não larga você
+805| Atira sem parar e pula em você
+806| Fica perto do seu lago e ataca tudo ao redor
+807| Veneno
+808| Cospe veneno em todas as direções
+809| Investida
+810| Toma impulso e depois avança direto em você
+811| Mordida
+812| Suas mandíbulas abocanham quem chegar perto demais
+813| Espiral
+814| Atira uma espiral dupla de esporos
+815| Salto
+816| Pula e cai em cima de você
+817| De perto, para de atirar para morder você
+818| Fúria
+819| Com metade da vida, atira e pula com mais frequência
+820| Cristais
+821| Seus cristais giram ao redor dela e atiram em você
+822| Golpe
+823| Ela se ergue e depois golpeia o chão à sua frente
+824| Onda
+825| Uma onda sai do lago e deixa você mais lento
+826| Perseguição
+827| Se você se afastar demais, ela vem atrás de você
+828| Eco
+829| Com metade da vida, invoca o eco do Dragão ou do Cervo
+830| Implosão
+831| Enfraquecida, ela puxa você e depois explode
+832| Desvie da investida para o lado: em linha reta, ele alcança você
+833| Continue se movendo quando ele pular: a queda machuca
+834| Durante a Implosão, o Dash impede que você seja puxado
+835| {0}: {1}
+836| Dica: {0}
+837| Preço {0}% menor: {1} já desbloqueou este nível no seu ramo
+838| {0} e {1}
+839| com qualquer herói
+840| Bônus de recuperação: +{0}% de ouro
+841| Preço {0}% menor: {1} já desbloquearam este nível nos seus ramos
+842| NOVO!
+843| Coletar tudo
+844| Predador dos céus
+845| Guardião da floresta
+846| Origem da corrupção
+847| Este grande dragão se alimenta de mana e se instala onde ela é mais concentrada. Caça sozinho e não deixa nenhuma presa sair do seu território.
+848| Este cervo protege a floresta há séculos. A corrupção o tornou agressivo: agora ele ataca todos que se aproximam.
+849| Esta fonte de mana abastecia toda a região. Depois de corrompida, ganhou vida na forma de um lótus gigante, e o mal se espalhou com suas águas.
+850| Dispara uma rajada de veneno ao seu redor.
+851| Toma impulso e investe em linha reta contra o alvo.
+852| Dispara esporos em espiral sem parar.
+853| Salta e cai onde o alvo estava.
+854| Enfraquecido, fica mais rápido e depois atira e salta com mais frequência.
+855| Os cristais ao seu redor disparam várias rajadas contra o alvo.
+856| Ergue-se e desaba sobre a posição do alvo.
+857| Libera uma onda que deixa o alvo muito lento.
+858| Move seu lago para alcançar um alvo distante.
+859| Enfraquecida, invoca o eco do Dragão ou do Cervo.
+860| Enfraquecida, puxa o alvo para perto e depois explode.
+861| A investida segue em linha reta. Desvie para o lado.
+862| Ele cai onde você estava. Continue em movimento.
+863| O Dash anula a atração da Implosão. Guarde-o.
+864| Todos os heróis
+865| Fusão
+866| Carta
+867| Feitiço exclusivo
+868| Ataques
+869| Dica
+870| Níveis
+871| {0} níveis. O efeito se acumula a cada escolha.
+872| Combinação
+873| As duas cartas precisam estar no nível máximo.
+874| Toma impulso e investe contra o herói.
+875| Salta e despenca com todo o peso sobre o herói.
+876| Com metade da vida, fica mais rápido. Abaixo de 30% da vida, atira e salta com mais frequência.
+877| Os cristais ao seu redor disparam várias rajadas.
+878| Ergue-se em toda a sua altura e golpeia o chão no ponto visado.
+879| Libera uma onda que deixa muito lento.
+880| Move seu lago quando você se afasta demais.
+881| A partir de metade da vida, invoca o eco do Dragão ou do Cervo.
+882| Na mesma fase, puxa o herói para o seu coração antes de explodir.
+883| O dragão dispara uma rajada de veneno ao seu redor.
+884| Ele toma impulso e investe contra o herói.
+885| O cervo dispara esporos em espiral sem parar.
+886| Ele salta e despenca com todo o peso sobre o herói.
+887| Com metade da vida, fica mais rápido. Abaixo de 30% da vida, atira e salta com mais frequência.
+888| Os cristais ao redor da Fonte disparam várias rajadas.
+889| A Fonte se ergue em toda a sua altura e golpeia o chão no ponto visado.
+890| Uma onda sai do lago e deixa o herói muito lento.
+891| Se o herói se afastar demais, ela move o lago para alcançá-lo.
+892| Com metade da vida, ela invoca o eco do Dragão ou do Cervo.
+893| A partir daí, ela também pode puxar o herói para o seu coração antes de explodir.
+894| Tiro Múltiplo
+895| Desbloqueia o Tiro Múltiplo: seu ataque básico dispara duas vezes
+896| Dilúvio: seu ataque básico vira um jato contínuo
+897| Seu ataque básico dispara várias vezes seguidas, até virar um jato contínuo
+898| A partir daí, ela também pode puxar o herói para o seu coração antes de explodir.
+899| A Fonte Corrompida também pode puxar o herói para o seu coração antes de explodir.

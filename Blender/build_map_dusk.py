@@ -2,10 +2,10 @@
 
 Identité (arène du menu « crépuscule ») : temple en ruine, arbres d'automne, pierre chaude. Aucun rouge (réservé aux zones à esquiver),
 aucune lueur. Pièces : murets bas (bord du tunnel), colonnes, arche brisée, gravats, arbres, buissons.
-Lancer dans Blender (MCP) :  exec(open(r'C:/Users/jules/My project/Aether/Blender/build_map_dusk.py', encoding='utf-8').read())
+Lancer dans Blender (MCP) :  exec(open(r'C:/Users/jules/My project/Aether Storm Survivor/Blender/build_map_dusk.py', encoding='utf-8').read())
 """
 import sys, importlib, math
-sys.path.insert(0, r"C:/Users/jules/My project/Aether/Blender")
+sys.path.insert(0, r"C:/Users/jules/My project/Aether Storm Survivor/Blender")
 import map_kit
 importlib.reload(map_kit)
 from map_kit import *

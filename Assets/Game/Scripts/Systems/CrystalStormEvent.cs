@@ -67,7 +67,11 @@ public class CrystalStormEvent : MonoBehaviour
     private void Update()
     {
         GameManager gm = GameManager.Instance;
-        if (gm == null || _phase == Phase.Done) return;
+        // CORRIGÉ (2026-12-19, liste « Test et Remarques », bloc 3 : « des zones au sol avec des petits cristaux violets »
+        // encore visibles au boss 3) - à la fin NORMALE de la tempête (Classique : une seule, puis Done), les dernières frappes
+        // en cours n'étaient plus jamais mises à jour (sortie immédiate ici) : sceaux, météorites et éclats restaient figés au
+        // sol jusqu'à la fin de la partie. On les laisse finir leur animation, puis plus rien.
+        if (gm == null || (_phase == Phase.Done && _strikes.Count == 0)) return;
 
         if (gm.IsGameOver)
         {

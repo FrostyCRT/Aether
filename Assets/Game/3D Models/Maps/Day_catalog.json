@@ -1,0 +1,313 @@
+{
+ "palette": {
+  "Dy_StoneLow": {
+   "color": "#5A5444",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_StoneMid": {
+   "color": "#7E7662",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_StoneTop": {
+   "color": "#9F967D",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_MossLow": {
+   "color": "#4C6530",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_MossMid": {
+   "color": "#62813A",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_MossTop": {
+   "color": "#7C9E47",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_LeafLow": {
+   "color": "#3C5726",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_LeafMid": {
+   "color": "#517531",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_LeafTop": {
+   "color": "#678F3D",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_PetalWhite": {
+   "color": "#F1EDDF",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_PetalYellow": {
+   "color": "#EEC54A",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_PetalLilac": {
+   "color": "#B7A0DF",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_Heart": {
+   "color": "#E3A43A",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_CapLow": {
+   "color": "#7A5636",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_CapMid": {
+   "color": "#B98B5C",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_CapTop": {
+   "color": "#E2C59A",
+   "emission": null,
+   "strength": 0.0
+  },
+  "Dy_Stem": {
+   "color": "#E4DAC2",
+   "emission": null,
+   "strength": 0.0
+  }
+ },
+ "pieces": {
+  "Day_Slabs_A": {
+   "kit": "Day",
+   "min": [
+    -0.983,
+    -0.663,
+    -0.095
+   ],
+   "max": [
+    1.023,
+    0.662,
+    0.096
+   ],
+   "mats": [
+    "Dy_StoneLow",
+    "Dy_StoneMid",
+    "Dy_StoneTop",
+    "Dy_MossLow",
+    "Dy_MossMid",
+    "Dy_MossTop"
+   ],
+   "tris": 492
+  },
+  "Day_Slabs_B": {
+   "kit": "Day",
+   "min": [
+    -1.69,
+    -0.681,
+    -0.091
+   ],
+   "max": [
+    1.635,
+    0.96,
+    0.087
+   ],
+   "mats": [
+    "Dy_StoneLow",
+    "Dy_StoneMid",
+    "Dy_StoneTop",
+    "Dy_MossLow",
+    "Dy_MossMid",
+    "Dy_MossTop"
+   ],
+   "tris": 876
+  },
+  "Day_Slabs_C": {
+   "kit": "Day",
+   "min": [
+    -0.743,
+    -1.341,
+    -0.092
+   ],
+   "max": [
+    0.575,
+    1.427,
+    0.097
+   ],
+   "mats": [
+    "Dy_StoneLow",
+    "Dy_StoneMid",
+    "Dy_StoneTop",
+    "Dy_MossLow",
+    "Dy_MossMid",
+    "Dy_MossTop"
+   ],
+   "tris": 728
+  },
+  "Day_Stones_A": {
+   "kit": "Day",
+   "min": [
+    -0.56,
+    -0.603,
+    -0.042
+   ],
+   "max": [
+    0.91,
+    0.837,
+    0.099
+   ],
+   "mats": [
+    "Dy_StoneLow",
+    "Dy_StoneMid",
+    "Dy_StoneTop",
+    "Dy_MossLow",
+    "Dy_MossMid",
+    "Dy_MossTop"
+   ],
+   "tris": 440
+  },
+  "Day_Stones_B": {
+   "kit": "Day",
+   "min": [
+    -1.08,
+    -1.072,
+    -0.045
+   ],
+   "max": [
+    1.24,
+    1.301,
+    0.101
+   ],
+   "mats": [
+    "Dy_StoneLow",
+    "Dy_StoneMid",
+    "Dy_StoneTop",
+    "Dy_MossLow",
+    "Dy_MossMid",
+    "Dy_MossTop"
+   ],
+   "tris": 720
+  },
+  "Day_Flowers_A": {
+   "kit": "Day",
+   "min": [
+    -0.664,
+    -0.702,
+    -0.006
+   ],
+   "max": [
+    0.599,
+    0.657,
+    0.092
+   ],
+   "mats": [
+    "Dy_LeafLow",
+    "Dy_LeafMid",
+    "Dy_LeafTop",
+    "Dy_PetalYellow",
+    "Dy_Heart",
+    "Dy_PetalWhite"
+   ],
+   "tris": 2880
+  },
+  "Day_Flowers_B": {
+   "kit": "Day",
+   "min": [
+    -0.555,
+    -0.508,
+    -0.006
+   ],
+   "max": [
+    0.689,
+    0.698,
+    0.093
+   ],
+   "mats": [
+    "Dy_LeafLow",
+    "Dy_LeafMid",
+    "Dy_LeafTop",
+    "Dy_PetalWhite",
+    "Dy_Heart",
+    "Dy_PetalLilac"
+   ],
+   "tris": 2480
+  },
+  "Day_Flowers_C": {
+   "kit": "Day",
+   "min": [
+    -0.864,
+    -0.825,
+    -0.006
+   ],
+   "max": [
+    0.949,
+    0.855,
+    0.093
+   ],
+   "mats": [
+    "Dy_LeafLow",
+    "Dy_LeafMid",
+    "Dy_LeafTop",
+    "Dy_PetalLilac",
+    "Dy_Heart",
+    "Dy_PetalWhite",
+    "Dy_PetalYellow"
+   ],
+   "tris": 3680
+  },
+  "Day_MushRing": {
+   "kit": "Day",
+   "min": [
+    -0.855,
+    -0.891,
+    -0.013
+   ],
+   "max": [
+    0.87,
+    0.921,
+    0.148
+   ],
+   "mats": [
+    "Dy_Stem",
+    "Dy_CapLow",
+    "Dy_CapMid",
+    "Dy_CapTop",
+    "Dy_MossLow",
+    "Dy_MossMid",
+    "Dy_MossTop"
+   ],
+   "tris": 600
+  },
+  "Day_StoneCircle": {
+   "kit": "Day",
+   "min": [
+    -1.575,
+    -1.562,
+    -0.094
+   ],
+   "max": [
+    1.574,
+    1.559,
+    0.085
+   ],
+   "mats": [
+    "Dy_StoneLow",
+    "Dy_StoneMid",
+    "Dy_StoneTop",
+    "Dy_MossLow",
+    "Dy_MossMid",
+    "Dy_MossTop"
+   ],
+   "tris": 1716
+  }
+ }
+}

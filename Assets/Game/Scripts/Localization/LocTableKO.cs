@@ -123,11 +123,11 @@ public static class LocTableKO
         { "Un projectile sur 4 de votre tir de base explose à l'impact et inflige tous ses dégâts aux ennemis proches.", "기본 공격의 탄환 4발 중 1발이 명중 시 폭발해 주변의 적에게 전체 피해를 줍니다．" },
         { "Dégâts Cristal", "크리스탈 피해" }, { "Augmente les dégâts de l'ultime et de la Nova.", "궁극기와 노바의 피해가 증가합니다．" }, { "Surpuissance", "오버파워" },
         { "Après l'Ultime, vos dégâts sont doublés pendant 8 secondes.", "궁극기 사용 후 8초 동안 피해가 두 배가 됩니다．" }, { "Vitalité", "활력" },
-        { "Augmente vos points de vie maximum.", "최대 HP가 증가합니다．" }, { "Récupération", "회복" }, { "Chaque projectile absorbé, par le dash ou par le Bouclier de Mana, restaure des PV.", "대시나 마나 보호막으로 탄환을 흡수할 때마다 HP가 회복됩니다．" },
+        { "Augmente vos points de vie maximum.", "최대 HP가 증가합니다．" }, { "Récupération", "회복" }, { "Chaque projectile absorbé par le dash restaure des PV.", "대시로 탄환을 흡수할 때마다 HP가 회복됩니다．" },
         { "+15 PV par absorption", "흡수할 때마다 HP +15" }, { "+35 PV par absorption", "흡수할 때마다 HP +35" }, { "+55 PV par absorption", "흡수할 때마다 HP +55" },
         { "Second Souffle", "기사회생" }, { "Une fois par partie, vous survivez à un coup fatal avec 1 PV, puis vous devenez invincible pendant 3 secondes.", "한 판에 한 번， 치명적인 공격을 HP 1로 버티고 이후 3초 동안 무적이 됩니다．" },
         { "Armure", "방어구" }, { "Réduit les dégâts reçus de tous les ennemis.", "모든 적에게서 받는 피해가 감소합니다．" }, { "Bouclier de Mana", "마나 보호막" },
-        { "Bulle de 2 charges qui bloque les projectiles ennemis et les absorbe comme le dash. Recharge : 1 charge toutes les 3 secondes, bloquée 4 secondes si la bulle est brisée.", "2회 충전된 보호막이 적의 탄환을 막고 대시처럼 흡수합니다． 충전： 3초마다 1회， 보호막이 깨지면 4초 동안 중단．" },
+        { "Bulle qui bloque tous les projectiles ennemis pendant 2,5 secondes. Recharge : 8 secondes après sa disparition.", "보호막이 2.5초 동안 적의 탄환을 모두 막습니다． 충전： 사라진 뒤 8초．" },
         { "Impulsion Nova", "노바 충격" }, { "Si la Nova déclenchée par une absorption tue au moins un ennemi, le temps de recharge du dash est immédiatement réinitialisé.", "흡수로 발동한 노바가 적을 한 마리라도 처치하면 대시 재사용 대기시간이 즉시 초기화됩니다．" },
         { "Dash Amélioré", "대시 강화" }, { "Réduit le temps de recharge du dash. Votre dash blesse aussi les ennemis qu'il traverse : 150 / 250 / 400 dégâts selon le niveau.", "대시 재사용 대기시간이 줄어듭니다． 대시로 지나간 적에게도 피해를 줍니다： 레벨에 따라 150 / 250 / 400 피해．" },
         { "Maîtrise du Cristal", "크리스탈 숙련" }, { "Réduit de 1 le nombre de charges de Nova nécessaires pour obtenir l'Ultime (6 à 5).", "궁극기에 필요한 충전 횟수가 줄어듭니다．" },
@@ -172,7 +172,7 @@ public static class LocTableKO
         { "Débloque Boule de feu : équipe le sort exclusif d'Aether", "파이어볼 해금： Aether의 전용 마법" }, { "Le rayon d'explosion est 2 fois plus grand", "폭발 범위가 2배로 커집니다" },
         { "+{0}% dégâts", "피해 +{0}%" }, { "Débloque la Brûlure : les ennemis touchés brûlent sur la durée", "화상 해금： 맞은 적이 한동안 불탑니다" },
         { "Débloque l'Aura de mana : équipe le sort exclusif de Kael", "마나 오라 해금： Kael의 전용 마법" }, { "+{0}% rayon", "범위 +{0}%" },
-        { "Ralentissement porté à {0}%", "둔화 {0}%로 강화" }, { "Débloque les Dagues : équipe le sort exclusif de Lyra", "단검 해금： Lyra의 전용 마법" },
+        { "Les ennemis dans l'aura sont ralentis de {0}%", "오라 안의 적이 {0}% 느려집니다" }, { "Débloque les Dagues : équipe le sort exclusif de Lyra", "단검 해금： Lyra의 전용 마법" },
         { "Une lame de plus dans chaque salve", "연속 투척마다 칼날 1개 추가" }, { "+{0} ennemis perforés en plus", "관통하는 적 수 +{0}" },
         { "+{0} ennemi perforé en plus", "관통하는 적 수 +{0}" }, { "Débloque un orbe de cristal qui rebondit dans l'arène", "경기장을 튕겨 다니는 수정 구슬을 해제합니다" },
         { "+{0}% de vitesse", "속도 +{0}%" }, { "+1 orbe supplémentaire", "구슬 +1" },
@@ -300,8 +300,9 @@ public static class LocTableKO
 
         // ======================================================== didacticiel (2026-11-16, refonte 2) ----
         { "le stick gauche", "왼쪽 스틱" }, { "le curseur de la manette", "게임패드 커서" }, { "Suivant", "다음" }, { "Confirmer ?", "확인할까요？" },
-        { "Passer le didacticiel", "튜토리얼 건너뛰기" }, { "BIENVENUE", "환영합니다" }, { "Commencer", "시작" }, { "Continuer", "계속" }, { "LANGUE", "언어" }, { "Choisissez votre langue", "언어를 선택하세요" }, { "PERSONNAGES", "캐릭터" },
-        { "HÉROS", "영웅" }, { "PARTIE", "판" }, { "GRIMOIRE", "마도서" }, { "Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie.", "스킬은 판에서 얻은 골드로 구매하는 영구 보너스입니다．" },
+        { "Passer le didacticiel", "튜토리얼 건너뛰기" }, { "BIENVENUE", "환영합니다" }, { "Commencer", "시작" }, { "Continuer", "계속" },
+        { "LANGUE", "언어" }, { "Choisissez votre langue", "언어를 선택하세요" }, { "PERSONNAGES", "캐릭터" }, { "HÉROS", "영웅" }, { "PARTIE", "판" },
+        { "GRIMOIRE", "마도서" }, { "Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie.", "스킬은 판에서 얻은 골드로 구매하는 영구 보너스입니다．" },
         { "ENTRAÎNEMENT", "연습" }, { "Une partie d'entraînement guidée présente les commandes. Vous pouvez aussi lancer directement une partie sans assistance.", "안내가 있는 연습 판에서 조작법을 소개합니다． 도움 없이 바로 판을 시작할 수도 있습니다．" },
         { "Entraînement", "연습" }, { "Passer", "건너뛰기" }, { "PREMIÈRE PARTIE TERMINÉE", "첫 판 완료" }, { "L'Or accumulé suffit pour acheter une première compétence.", "모은 골드로 첫 스킬을 살 수 있습니다．" },
         { "La première compétence coûte {0} Or, vous en avez {1}. Continuez à jouer pour l'obtenir.", "첫 스킬은 {0} 골드이고 현재 {1} 골드가 있습니다． 계속 플레이해서 모으세요．" },
@@ -381,5 +382,45 @@ public static class LocTableKO
         { "Prix réduit de {0} % : {1} a déjà débloqué ce palier dans sa branche", "가격 {0}% 할인： 이 단계를 자신의 갈래에서 이미 해금한 영웅： {1}" },
         { "{0} et {1}", "{0}, {1}" }, { "avec n'importe quel héros", "캐릭터： 아무나" }, { "Bonus de rattrapage : +{0} % d'or", "따라잡기 보너스： 골드 +{0}%" },
         { "Prix réduit de {0} % : {1} ont déjà débloqué ce palier dans leur branche", "가격 {0}% 할인： 이 단계를 각자의 갈래에서 이미 해금한 영웅： {1}" },
+        { "NOUVEAU !", "신규！" },
+
+        // ======================================================== Grimoire : fiches en deux colonnes, textes de bestiaire (2026-12-20) ----
+        { "Tout récupérer", "모두 받기" }, { "Prédateur des cieux", "하늘의 포식자" }, { "Gardien de la forêt", "숲의 수호자" }, { "Origine de la corruption", "타락의 시작" },
+        { "Ce grand dragon se nourrit de mana et s'installe là où il est le plus concentré. Il chasse seul et ne laisse aucune proie quitter son territoire.", "마나를 먹고 살며， 마나가 가장 짙은 곳에 자리를 잡는 거대한 용． 홀로 사냥하며 영역에 들어온 먹잇감을 놓아주지 않는다．" },
+        { "Ce cerf veille sur la forêt depuis des siècles. La corruption l'a rendu agressif : il attaque désormais tous ceux qui s'en approchent.", "수백 년 동안 숲을 지켜 온 수사슴． 타락으로 사나워져 이제는 숲에 다가오는 모두를 공격한다．" },
+        { "Cette source de mana alimentait autrefois toute la région. Une fois corrompue, elle a pris vie sous la forme d'un lotus géant, et le mal s'est répandu avec ses eaux.", "한때 이 지역 전체를 적시던 마나의 샘． 타락한 뒤 거대한 연꽃의 모습으로 깨어났고， 재앙은 그 물을 따라 퍼져 나갔다．" },
+        { "Projette une salve de venin tout autour de lui.", "주변 전체에 독액을 일제히 뿜는다．" }, { "Prend de l'élan, puis fonce en ligne droite sur sa cible.", "힘을 모은 뒤 목표를 향해 일직선으로 돌진한다．" },
+        { "Tire sans interruption des spores en spirale.", "포자를 나선형으로 끊임없이 쏜다．" }, { "Saute, puis retombe à l'endroit où se trouvait sa cible.", "뛰어올라 목표가 서 있던 자리에 내려찍는다．" },
+        { "Affaibli, se déplace plus vite, puis tire et bondit plus souvent.", "약해지면 더 빨리 움직이고， 이후 더 자주 쏘고 뛰어오른다．" }, { "Les cristaux qui l'entourent tirent plusieurs salves sur sa cible.", "주위의 수정이 목표를 향해 여러 차례 일제 사격한다．" },
+        { "Se redresse, puis s'abat sur la position de sa cible.", "몸을 일으킨 뒤 목표의 위치를 내리친다．" }, { "Déclenche une vague qui ralentit fortement sa cible.", "파동을 일으켜 목표를 크게 느려지게 한다．" },
+        { "Déplace sa mare pour rattraper une cible trop éloignée.", "연못째 이동해 멀어진 목표를 따라잡는다．" }, { "Affaiblie, invoque l'écho du Dragon ou du Cerf.", "약해지면 마나 드래곤이나 고대의 수사슴의 잔영을 불러낸다．" },
+        { "Affaiblie, attire sa cible vers elle, puis explose.", "약해지면 목표를 끌어당긴 뒤 폭발한다．" }, { "Sa charge suit une ligne droite. Esquivez-la par le côté.", "돌진은 일직선입니다． 옆으로 피하세요．" },
+        { "Il retombe là où vous étiez. Restez en mouvement.", "서 있던 자리에 떨어집니다． 계속 움직이세요．" }, { "Le Dash annule l'attraction de l'Implosion. Gardez-le en réserve.", "대시 중에는 내파에 끌려가지 않습니다． 아껴 두세요．" },
+        { "Tous les héros", "모든 영웅" }, { "Fusion", "융합" }, { "Carte", "카드" }, { "Sort exclusif", "전용 마법" }, { "Attaques", "공격" },
+        { "Conseil", "팁" }, { "Niveaux", "레벨" }, { "{0} niveaux, l'effet se cumule à chaque prise.", "총 {0}레벨． 선택할 때마다 효과가 중첩된다．" },
+        { "Combinaison", "조합" }, { "Les deux cartes doivent être au niveau maximum.", "두 카드 모두 최대 레벨이어야 한다．" },
+
+        // ======================================================== Grimoire : attaques des boss réécrites sans répétitions (2026-12-20) ----
+        { "Prend de l'élan, puis fonce sur le héros.", "힘을 모은 뒤 영웅에게 돌진한다．" }, { "Bondit et s'écrase lourdement sur le héros.", "뛰어올라 영웅 위로 육중하게 떨어진다．" },
+        { "À mi-vie, accélère. Sous 30 % de vie, tire et bondit plus souvent.", "체력이 절반이 되면 빨라진다． 30% 아래로 떨어지면 더 자주 쏘고 뛰어오른다．" },
+        { "Les cristaux qui l'entourent tirent plusieurs salves.", "주위의 수정이 여러 차례 일제 사격한다．" }, { "Se dresse de toute sa hauteur, puis frappe le sol à l'endroit visé.", "몸을 한껏 일으킨 뒤 노린 지점을 내리친다．" },
+        { "Libère une vague qui ralentit fortement.", "크게 느려지게 하는 파동을 일으킨다．" }, { "Déplace sa mare quand on s'en éloigne trop.", "너무 멀어지면 연못째 이동해 온다．" },
+        { "À partir de la mi-vie, invoque l'écho du Dragon ou du Cerf.", "체력이 절반 이하가 되면 마나 드래곤이나 고대의 수사슴의 잔영을 불러낸다．" },
+        { "Dans cette même phase, aspire le héros vers son cœur avant d'exploser.", "같은 단계에서 영웅을 중심으로 끌어당긴 뒤 폭발한다．" },
+
+        // ======================================================== Grimoire : attaques des boss avec un sujet, sans « mi-vie » (2026-12-20) ----
+        { "Le dragon projette une salve de venin tout autour de lui.", "드래곤은 주변 전체에 독액을 일제히 뿜는다．" }, { "Il prend de l'élan, puis fonce sur le héros.", "힘을 모은 뒤 영웅에게 돌진한다．" },
+        { "Le cerf tire sans interruption des spores en spirale.", "수사슴은 포자를 나선형으로 끊임없이 쏜다．" }, { "Il bondit et retombe lourdement sur le héros.", "뛰어올라 영웅 위로 육중하게 떨어진다．" },
+        { "À la moitié de sa vie, il accélère. Sous 30 % de vie, il tire et bondit plus souvent.", "체력이 절반이 되면 빨라진다． 30% 아래로 떨어지면 더 자주 쏘고 뛰어오른다．" },
+        { "Les cristaux qui entourent la Source tirent plusieurs salves.", "근원을 둘러싼 수정이 여러 차례 일제 사격한다．" }, { "Elle se dresse de toute sa hauteur, puis frappe le sol à l'endroit visé.", "몸을 한껏 일으킨 뒤 노린 지점을 내리친다．" },
+        { "Une vague part de la mare et ralentit fortement le héros.", "연못에서 파동이 퍼져 영웅을 크게 느려지게 한다．" }, { "Si le héros s'éloigne trop, elle déplace sa mare pour le rattraper.", "영웅이 너무 멀어지면 연못째 이동해 따라온다．" },
+        { "À la moitié de sa vie, elle invoque l'écho du Dragon ou du Cerf.", "체력이 절반이 되면 마나 드래곤이나 고대의 수사슴의 잔영을 불러낸다．" },
+        { "Dès lors, elle peut aussi attirer le héros vers son cœur avant d'exploser.", "그때부터 영웅을 중심으로 끌어당긴 뒤 폭발하기도 한다．" },
+
+        // ======================================================== Double Tir renommé Tir multiple (2026-12-20) ----
+        { "Tir multiple", "멀티샷" }, { "Débloque le Tir multiple : votre tir de base tire deux fois", "멀티샷을 해금합니다． 기본 공격이 두 번 발사됩니다" },
+        { "Déluge : votre tir de base devient un jet continu", "대홍수： 기본 공격이 끊임없는 물줄기가 됩니다" }, { "Votre tir de base tire plusieurs fois de suite, jusqu'à devenir un jet continu", "기본 공격이 여러 번 연속으로 발사되다가 끊임없는 물줄기가 됩니다" },
+        { "À partir de là, elle peut aussi attirer le héros vers son cœur avant d'exploser.", "그때부터 영웅을 중심으로 끌어당긴 뒤 폭발하기도 한다．" },
+        { "La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.", "타락한 근원은 영웅을 중심으로 끌어당긴 뒤 폭발하기도 한다．" },
     };
 }

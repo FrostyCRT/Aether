@@ -9,6 +9,11 @@
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "Assets/Game/Shaders/Include/VATCommon.hlsl"
+
+// AJOUTÉ (2026-12-19, liste « Test et Remarques », bloc 6 : « pendant l'Éclipse on ne voit pas bien les ennemis ») -
+// ennemis plus clairs pendant l'Éclipse, piloté par des valeurs GLOBALES (NightOfShards : 0 hors Éclipse).
+float _EclipseRim;
+half4 _EclipseRimColor;
 #if defined(LOD_FADE_CROSSFADE)
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
 #endif
@@ -263,6 +268,13 @@ void LitPassFragment(
     InitializeBakedGIData(input, inputData);
 
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
+    if (_EclipseRim > 0.001)
+    {
+        // pas de contour par fresnel : vu de dessus (et avec les normales des VAT) tout le corps s'allumait en blanc.
+        // Simple éclaircissement qui garde les couleurs, plus une très légère lueur froide.
+        color.rgb = color.rgb * (1.0h + 0.45h * _EclipseRim) + _EclipseRimColor.rgb * (0.035h * _EclipseRim);
+    }
+    color.rgb = ApplyVatHitFlash(color.rgb);
     color.rgb = MixFog(color.rgb, inputData.fogCoord);
     color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));
     color = ApplyVatDeathFade(color);

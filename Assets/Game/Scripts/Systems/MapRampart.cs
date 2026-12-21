@@ -30,7 +30,18 @@ public class MapRampart : MonoBehaviour
         public Vector3 origin, u, n;   // origine, sens de marche, normale sortante (vers l'extérieur du jeu)
         public float length, outer;    // longueur à couvrir, profondeur maximale du décor
         public Quaternion rot;
+        // AJOUTÉ (2026-12-19, coins arrondis de la boîte) - tronçon en ARC de cercle : centre, rayon (au mur invisible), angles de
+        // début/fin en degrés (repère x/z). La longueur se mesure à la profondeur de chaque couche (rayon + d).
+        public bool arc;
+        public Vector3 center;
+        public float radius, a0, a1;
     }
+
+    // Bord visible du rempart, au-delà du mur invisible (muret / rochers bas) : la mare du boss 3 s'arrête là (LotusSourceFX),
+    // pas au mur invisible, sinon on voit une coupure nette entre l'eau et les pierres.
+    public const float VisibleEdge = 2.0f;
+
+    private static float Len(Line l, float d) { return l.arc ? (l.radius + d) * Mathf.Abs(l.a1 - l.a0) * Mathf.Deg2Rad : l.length; }
 
     private const float ChunkWidth = 30f;
     private const float TunnelOuter = 16f;
@@ -58,7 +69,11 @@ public class MapRampart : MonoBehaviour
     {
         if (!GameModes.UsesDifficultyTier) return;
         DifficultyTier tier = DifficultyTiers.Current;
-        if (tier == DifficultyTier.Moderate) return;   // carte infinie : pas de mur, pas de rempart
+        if (tier == DifficultyTier.Moderate)   // carte infinie : pas de mur, pas de rempart
+        {
+            new GameObject("MapGroundDetails").AddComponent<MapGroundDetails>();   // AJOUTÉ (2026-12-19) : détails à ras du sol
+            return;
+        }
         new GameObject("MapRampart").AddComponent<MapRampart>().Init(tier);
     }
 
@@ -159,11 +174,62 @@ public class MapRampart : MonoBehaviour
 
         var chunk = new Chunk { root = new GameObject("Box").transform };
         chunk.root.SetParent(transform, false);
-        const float corner = 16f;   // N et S dépassent des coins pour remplir les angles
-        MakeSide(chunk, new Vector3(x0 - corner, 0f, z1), Vector3.forward, (x1 - x0) + corner * 2f, BoxOuterSide, 1);
-        MakeSide(chunk, new Vector3(x1 + corner, 0f, z0), Vector3.back, (x1 - x0) + corner * 2f, BoxOuterSide, 2);
-        MakeSide(chunk, new Vector3(x1, 0f, z1 + 1f), Vector3.right, (z1 - z0) + 2f, BoxOuterEastWest, 3);
-        MakeSide(chunk, new Vector3(x0, 0f, z0 - 1f), Vector3.left, (z1 - z0) + 2f, BoxOuterEastWest, 4);
+        // MODIFIÉ (2026-12-19, retour utilisateur : « arrondir les bords, là c'est un angle droit trop brut ») - 4 côtés droits raccourcis
+        // du rayon des coins + 4 arcs de cercle (avant : N et S dépassaient de 16 m pour remplir les angles droits).
+        float r = Mathf.Max(0.5f, MapBoundaryUtils.CornerRadius);
+        MakeSide(chunk, new Vector3(x0 + r, 0f, z1), Vector3.forward, (x1 - x0) - 2f * r, BoxOuterSide, 1);
+        MakeSide(chunk, new Vector3(x1 - r, 0f, z0), Vector3.back, (x1 - x0) - 2f * r, BoxOuterSide, 2);
+        MakeSide(chunk, new Vector3(x1, 0f, z1 - r), Vector3.right, (z1 - z0) - 2f * r, BoxOuterEastWest, 3);
+        MakeSide(chunk, new Vector3(x0, 0f, z0 + r), Vector3.left, (z1 - z0) - 2f * r, BoxOuterEastWest, 4);
+        MakeArc(chunk, new Vector3(x1 - r, 0f, z1 - r), r, 90f, 0f, 5);      // nord-est
+        MakeArc(chunk, new Vector3(x1 - r, 0f, z0 + r), r, 0f, -90f, 6);     // sud-est
+        MakeArc(chunk, new Vector3(x0 + r, 0f, z0 + r), r, -90f, -180f, 7);  // sud-ouest
+        MakeArc(chunk, new Vector3(x0 + r, 0f, z1 - r), r, 180f, 90f, 8);    // nord-ouest
+        // sol extérieur des coins : entre l'arc et l'angle des bandes droites
+        AddCornerFan(new Vector3(x1 - r, 0f, z1 - r), r + StripNear, 90f, 0f, new Vector3(x1 + StripNear, 0f, z1 + StripNear));
+        AddCornerFan(new Vector3(x1 - r, 0f, z0 + r), r + StripNear, 0f, -90f, new Vector3(x1 + StripNear, 0f, z0 - StripNear));
+        AddCornerFan(new Vector3(x0 + r, 0f, z0 + r), r + StripNear, -90f, -180f, new Vector3(x0 - StripNear, 0f, z0 - StripNear));
+        AddCornerFan(new Vector3(x0 + r, 0f, z1 - r), r + StripNear, 180f, 90f, new Vector3(x0 - StripNear, 0f, z1 + StripNear));
+    }
+
+    private void MakeArc(Chunk chunk, Vector3 center, float radius, float a0, float a1, int salt)
+    {
+        _rng = new System.Random(unchecked(salt * 19349663 ^ 7919));
+        var line = new Line { arc = true, center = center, radius = radius, a0 = a0, a1 = a1, outer = BoxOuterEastWest };
+        Generate(chunk, line);
+    }
+
+    private static Vector3 Dir(float deg) { float a = deg * Mathf.Deg2Rad; return new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); }
+
+    private void AddCornerFan(Vector3 center, float radius, float a0, float a1, Vector3 corner)
+    {
+        if (_stripMaterial == null) return;
+        const int seg = 16;
+        var verts = new Vector3[seg + 2];
+        var uv = new Vector2[seg + 2];
+        var nrm = new Vector3[seg + 2];
+        verts[0] = new Vector3(corner.x, StripY, corner.z);
+        for (int i = 0; i <= seg; i++)
+        {
+            Vector3 p = center + Dir(Mathf.Lerp(a0, a1, i / (float)seg)) * radius;
+            verts[i + 1] = new Vector3(p.x, StripY, p.z);
+        }
+        var tris = new List<int>();
+        for (int i = 0; i < seg; i++)
+        {
+            Vector3 a = verts[0], b = verts[i + 1], c = verts[i + 2];
+            float cy = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z);   // face visible du dessus (sens horaire)
+            if (cy > 0f) tris.AddRange(new[] { 0, i + 1, i + 2 }); else tris.AddRange(new[] { 0, i + 2, i + 1 });
+        }
+        for (int i = 0; i < verts.Length; i++) { uv[i] = new Vector2(verts[i].x, verts[i].z) / GroundTile; nrm[i] = Vector3.up; }
+        var mesh = new Mesh { name = "OutsideGroundCorner", vertices = verts, uv = uv, normals = nrm, triangles = tris.ToArray() };
+        mesh.RecalculateBounds();
+        var go = new GameObject("OutsideGroundCorner");
+        go.transform.SetParent(transform, false);
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var mr = go.AddComponent<MeshRenderer>();
+        mr.sharedMaterial = _stripMaterial;
+        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
     }
 
     private void MakeSide(Chunk chunk, Vector3 origin, Vector3 n, float length, float outer, int salt)
@@ -226,12 +292,12 @@ public class MapRampart : MonoBehaviour
     // Suite de pièces bout à bout (léger recouvrement) : le bord continu.
     private void Continuous(Chunk chunk, Line line, string[] names, float d, float overlap)
     {
-        float s = 0f;
-        while (s < line.length)
+        float s = 0f, len = Len(line, d);
+        while (s < len)
         {
             PieceInfo info = Info(names[_rng.Next(names.Length)]);
             if (info == null) return;
-            Put(chunk, line, info, s + info.length * 0.5f - 0.1f, d + R(-0.12f, 0.12f), 1f, 3f);
+            Put(chunk, line, info, s + info.length * 0.5f - 0.1f, d + R(-0.12f, 0.12f), 1f, 3f, d);
             s += info.length - overlap;
         }
     }
@@ -239,21 +305,35 @@ public class MapRampart : MonoBehaviour
     // Pièces espacées au hasard (écart min-max) dans une bande de profondeur.
     private void Scatter(Chunk chunk, Line line, string[] names, float dMin, float dMax, float gapMin, float gapMax, float scaleMin, float scaleMax, float yaw = 180f)
     {
-        float s = R(0f, gapMax * 0.6f);
-        while (s < line.length)
+        float s = R(0f, gapMax * 0.6f), dRef = (dMin + dMax) * 0.5f, len = Len(line, dRef);
+        while (s < len)
         {
             PieceInfo info = Info(names[_rng.Next(names.Length)]);
             if (info == null) return;
-            Put(chunk, line, info, s, R(dMin, dMax), R(scaleMin, scaleMax), yaw);
+            Put(chunk, line, info, s, R(dMin, dMax), R(scaleMin, scaleMax), yaw, dRef);
             s += R(gapMin, gapMax);
         }
     }
 
-    private void Put(Chunk chunk, Line line, PieceInfo info, float s, float d, float scale, float yawJitter)
+    // dRef : profondeur de la couche (pour un arc, s est une longueur mesurée sur le cercle de rayon radius + dRef)
+    private void Put(Chunk chunk, Line line, PieceInfo info, float s, float d, float scale, float yawJitter, float dRef)
     {
-        Vector3 pos = line.origin + line.u * s + line.n * d;
+        Vector3 pos;
+        Quaternion baseRot;
+        if (line.arc)
+        {
+            float len = Len(line, dRef);
+            Vector3 n = Dir(Mathf.Lerp(line.a0, line.a1, len > 0f ? s / len : 0f));
+            pos = line.center + n * (line.radius + d);
+            baseRot = Quaternion.LookRotation(n, Vector3.up);
+        }
+        else
+        {
+            pos = line.origin + line.u * s + line.n * d;
+            baseRot = line.rot;
+        }
         pos.y = 0f;
-        Quaternion rot = line.rot * Quaternion.Euler(0f, R(-yawJitter, yawJitter), 0f);
+        Quaternion rot = baseRot * Quaternion.Euler(0f, R(-yawJitter, yawJitter), 0f);
         GameObject go = Take(info.prefab);
         go.transform.SetParent(chunk.root, false);
         go.transform.SetPositionAndRotation(pos, rot);

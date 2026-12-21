@@ -80,6 +80,7 @@ public class NightOfShards : MonoBehaviour
     {
         Instance = this;
         GameModes.NightActive = false;
+        Shader.SetGlobalFloat(EclipseRimID, 0f);   // valeur globale : ne jamais hériter d'une partie précédente
     }
 
     private void OnDestroy()
@@ -200,11 +201,7 @@ public class NightOfShards : MonoBehaviour
     private const float WallInset = 4f;
     private static Vector3 ClampInsideWalls(Vector3 p)
     {
-        if (!float.IsInfinity(MapBoundaryUtils.MinX)) p.x = Mathf.Max(p.x, MapBoundaryUtils.MinX + WallInset);
-        if (!float.IsInfinity(MapBoundaryUtils.MaxX)) p.x = Mathf.Min(p.x, MapBoundaryUtils.MaxX - WallInset);
-        if (!float.IsInfinity(MapBoundaryUtils.MinZ)) p.z = Mathf.Max(p.z, MapBoundaryUtils.MinZ + WallInset);
-        if (!float.IsInfinity(MapBoundaryUtils.MaxZ)) p.z = Mathf.Min(p.z, MapBoundaryUtils.MaxZ - WallInset);
-        return p;
+        return MapBoundaryUtils.ClampToZone(p, WallInset);   // MODIFIÉ (2026-12-19) : coins arrondis compris
     }
 
     private void BuildShard(Vector3 pos)
@@ -488,28 +485,42 @@ public class NightOfShards : MonoBehaviour
         if (_sun != null) { _sun.color = _sunColor; _sun.intensity = _sunIntensity; }
         RenderSettings.ambientIntensity = _ambientIntensity;
         RenderSettings.reflectionIntensity = _reflectionIntensity;
+        Shader.SetGlobalFloat(EclipseRimID, 0f);
         _lightingCaptured = false;
         _k = 0f;
     }
 
+    // AJOUTÉ (2026-12-19, liste « Test et Remarques », bloc 6, choix de l'utilisateur) - en Apocalyptique la carte est DÉJÀ
+    // de nuit : l'Éclipse n'assombrit plus, elle passe en « nuit magique » (lumière lavande, bords de l'écran légèrement
+    // lumineux). Dans tous les paliers, contour clair sur les ennemis (shader Aether/VATLit, valeurs globales).
+    private static bool MagicNight => GameModes.IsClassic && DifficultyTiers.Current == DifficultyTier.Apocalyptic;
+    private static readonly int EclipseRimID = Shader.PropertyToID("_EclipseRim");
+    private static readonly int EclipseRimColorID = Shader.PropertyToID("_EclipseRimColor");
+    private static readonly Color EclipseRimColor = new Color(0.62f, 0.78f, 1f, 1f);
+    private static readonly Color MagicLavender = new Color(0.66f, 0.56f, 1f);
+
     private void ApplyNight(float k)
     {
         _k = k;
+        bool magic = MagicNight;
         if (_sun != null)
         {
-            _sun.color = Color.Lerp(_sunColor, new Color(0.42f, 0.52f, 1f), k);
-            _sun.intensity = Mathf.Lerp(_sunIntensity, _sunIntensity * 0.55f, k);
+            _sun.color = Color.Lerp(_sunColor, magic ? MagicLavender : new Color(0.42f, 0.52f, 1f), k);
+            _sun.intensity = Mathf.Lerp(_sunIntensity, _sunIntensity * (magic ? 1.1f : 0.55f), k);
         }
-        RenderSettings.ambientIntensity = Mathf.Lerp(_ambientIntensity, _ambientIntensity * 0.65f, k);
-        RenderSettings.reflectionIntensity = Mathf.Lerp(_reflectionIntensity, _reflectionIntensity * 0.6f, k);
+        RenderSettings.ambientIntensity = Mathf.Lerp(_ambientIntensity, _ambientIntensity * (magic ? 1.1f : 0.65f), k);
+        RenderSettings.reflectionIntensity = Mathf.Lerp(_reflectionIntensity, _reflectionIntensity * (magic ? 1f : 0.6f), k);
+        Shader.SetGlobalFloat(EclipseRimID, 0.85f * k);
+        Shader.SetGlobalColor(EclipseRimColorID, EclipseRimColor);
         // l'ambiance venant du ciel est recalculée par Unity ; pendant les fondus seulement, et pas à chaque frame
         if ((k > 0f && k < 1f) && Time.unscaledTime >= _nextEnvUpdate)
         {
             _nextEnvUpdate = Time.unscaledTime + 0.5f;
             DynamicGI.UpdateEnvironment();
         }
-        if (_overlayImage != null) _overlayImage.color = new Color(0.02f, 0.05f, 0.22f, k);
-        if (_playerLight != null) _playerLight.intensity = 4f * k;
+        if (_overlayImage != null)
+            _overlayImage.color = magic ? new Color(0.62f, 0.5f, 1f, 0.32f * k) : new Color(0.02f, 0.05f, 0.22f, k);
+        if (_playerLight != null) _playerLight.intensity = (magic ? 2.5f : 4f) * k;
     }
 
     // Voile bleu nuit avec bords plus sombres, sous tout le HUD (ordre de tri très bas) : indépendant du moteur de lumière,

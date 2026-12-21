@@ -2,10 +2,10 @@
 
 Identité (arène du menu « nuit ») : terre désolée, faille d'énergie, cristaux, arbres morts. Les cristaux ne poussent QU'ICI, hors de la zone
 jouable, par grappes rares au pied des falaises (pas au sol, pas de lueur diffuse). Aucun rouge.
-Lancer dans Blender (MCP) :  exec(open(r'C:/Users/jules/My project/Aether/Blender/build_map_night.py', encoding='utf-8').read())
+Lancer dans Blender (MCP) :  exec(open(r'C:/Users/jules/My project/Aether Storm Survivor/Blender/build_map_night.py', encoding='utf-8').read())
 """
 import sys, importlib, math
-sys.path.insert(0, r"C:/Users/jules/My project/Aether/Blender")
+sys.path.insert(0, r"C:/Users/jules/My project/Aether Storm Survivor/Blender")
 import map_kit
 importlib.reload(map_kit)
 from map_kit import *

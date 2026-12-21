@@ -662,11 +662,7 @@ public class GoldenGoblinEvent : MonoBehaviour
     // Garde un point à WallInset m des murs (Violent : couloir, Apocalyptique : boîte ; Modéré : aucun mur).
     public static Vector3 KeepInside(Vector3 p)
     {
-        if (!float.IsInfinity(MapBoundaryUtils.MinX)) p.x = Mathf.Max(p.x, MapBoundaryUtils.MinX + WallInset);
-        if (!float.IsInfinity(MapBoundaryUtils.MaxX)) p.x = Mathf.Min(p.x, MapBoundaryUtils.MaxX - WallInset);
-        if (!float.IsInfinity(MapBoundaryUtils.MinZ)) p.z = Mathf.Max(p.z, MapBoundaryUtils.MinZ + WallInset);
-        if (!float.IsInfinity(MapBoundaryUtils.MaxZ)) p.z = Mathf.Min(p.z, MapBoundaryUtils.MaxZ - WallInset);
-        return p;
+        return MapBoundaryUtils.ClampToZone(p, WallInset);   // MODIFIÉ (2026-12-19) : coins arrondis compris
     }
 
     // Détour des murs pour la fuite : repousse vers l'intérieur à l'approche d'un mur, et fait longer le mur du côté qui
@@ -679,6 +675,19 @@ public class GoldenGoblinEvent : MonoBehaviour
         if (!float.IsInfinity(MapBoundaryUtils.MaxX)) push.x -= Mathf.Clamp01(1f - (MapBoundaryUtils.MaxX - WallInset - pos.x) / range);
         if (!float.IsInfinity(MapBoundaryUtils.MinZ)) push.z += Mathf.Clamp01(1f - (pos.z - MapBoundaryUtils.MinZ - WallInset) / range);
         if (!float.IsInfinity(MapBoundaryUtils.MaxZ)) push.z -= Mathf.Clamp01(1f - (MapBoundaryUtils.MaxZ - WallInset - pos.z) / range);
+        // AJOUTÉ (2026-12-19) - coin arrondi : poussée vers le centre de l'arc quand on s'approche de la courbe
+        float r = MapBoundaryUtils.CornerRadius;
+        if (r > 0f)
+        {
+            float cx = Mathf.Clamp(pos.x, MapBoundaryUtils.MinX + r, MapBoundaryUtils.MaxX - r);
+            float cz = Mathf.Clamp(pos.z, MapBoundaryUtils.MinZ + r, MapBoundaryUtils.MaxZ - r);
+            if (cx != pos.x && cz != pos.z)   // dans un coin : vers le centre de l'arc
+            {
+                Vector3 toC = new Vector3(cx - pos.x, 0f, cz - pos.z);
+                float wall = MapBoundaryUtils.DistanceToWall(pos) - WallInset;
+                push += toC.normalized * Mathf.Clamp01(1f - wall / range);
+            }
+        }
         float m = push.magnitude;
         if (m < 0.001f) return Vector3.zero;
         Vector3 tangent = new Vector3(-push.z, 0f, push.x) / m;

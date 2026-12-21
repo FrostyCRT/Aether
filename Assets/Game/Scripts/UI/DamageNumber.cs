@@ -116,16 +116,19 @@ public class DamageNumber : MonoBehaviour
         _popTimer = 0f;
     }
 
+    // MODIFIÉ (2026-12-19, liste « Test et Remarques », bloc 2) : temps RÉEL. En pause (panneau de niveau ouvert après un
+    // Ultime qui a tué beaucoup d'ennemis), les nombres restaient figés autour du héros « comme si c'était buggé » ; ils
+    // finissent maintenant leur animation derrière le menu.
     private void Update()
     {
-        _timer += Time.deltaTime;
-        _age += Time.deltaTime;
+        _timer += Time.unscaledDeltaTime;
+        _age += Time.unscaledDeltaTime;
         // Montée limitée à la durée de vie d'un nombre simple (même hauteur qu'avant), puis le nombre fusionné reste en place.
-        if (_age <= _lifetime) transform.position += Vector3.up * _moveSpeed * Time.deltaTime;
+        if (_age <= _lifetime) transform.position += Vector3.up * _moveSpeed * Time.unscaledDeltaTime;
 
         if (_bumpTimer >= 0f)
         {
-            _bumpTimer += Time.deltaTime;
+            _bumpTimer += Time.unscaledDeltaTime;
             float b = Mathf.Clamp01(_bumpTimer / BumpDuration);
             transform.localScale = Vector3.one * (1f + 0.15f * Mathf.Sin(b * Mathf.PI));
             if (_bumpTimer >= BumpDuration) _bumpTimer = -1f;
@@ -140,7 +143,7 @@ public class DamageNumber : MonoBehaviour
 
         if (_popTimer >= 0f)
         {
-            _popTimer += Time.deltaTime;
+            _popTimer += Time.unscaledDeltaTime;
             float p = Mathf.Clamp01(_popTimer / PopDuration);
             transform.localScale = Vector3.one * FXSprites.EaseOutBack(p, 1.8f);
             if (_popTimer >= PopDuration) _popTimer = -1f;

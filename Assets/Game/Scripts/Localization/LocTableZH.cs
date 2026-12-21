@@ -117,11 +117,11 @@ public static class LocTableZH
         { "Un projectile sur 4 de votre tir de base explose à l'impact et inflige tous ses dégâts aux ennemis proches.", "普通攻击每 4 发投射物中有 1 发会在命中时爆炸，对附近的敌人造成全额伤害。" },
         { "Dégâts Cristal", "水晶伤害" }, { "Augmente les dégâts de l'ultime et de la Nova.", "提升大招和新星的伤害。" }, { "Surpuissance", "力量过载" },
         { "Après l'Ultime, vos dégâts sont doublés pendant 8 secondes.", "释放大招后，你的伤害翻倍，持续 8 秒。" }, { "Vitalité", "活力" },
-        { "Augmente vos points de vie maximum.", "提升生命值上限。" }, { "Récupération", "回复" }, { "Chaque projectile absorbé, par le dash ou par le Bouclier de Mana, restaure des PV.", "冲刺或法力护盾每吸收一个投射物，都会恢复生命值。" },
+        { "Augmente vos points de vie maximum.", "提升生命值上限。" }, { "Récupération", "回复" }, { "Chaque projectile absorbé par le dash restaure des PV.", "冲刺每吸收一个投射物，都会恢复生命值。" },
         { "+15 PV par absorption", "每次吸收 +15 生命值" }, { "+35 PV par absorption", "每次吸收 +35 生命值" }, { "+55 PV par absorption", "每次吸收 +55 生命值" },
         { "Second Souffle", "绝处逢生" }, { "Une fois par partie, vous survivez à un coup fatal avec 1 PV, puis vous devenez invincible pendant 3 secondes.", "每局一次，受到致命一击时以 1 点生命值存活，随后 3 秒内无敌。" },
         { "Armure", "护甲" }, { "Réduit les dégâts reçus de tous les ennemis.", "减少所有敌人对你造成的伤害。" }, { "Bouclier de Mana", "法力护盾" },
-        { "Bulle de 2 charges qui bloque les projectiles ennemis et les absorbe comme le dash. Recharge : 1 charge toutes les 3 secondes, bloquée 4 secondes si la bulle est brisée.", "拥有 2 层充能的护盾泡会格挡敌方投射物，并像冲刺一样将其吸收。充能：每 3 秒恢复 1 层，护盾泡破碎后暂停 4 秒。" },
+        { "Bulle qui bloque tous les projectiles ennemis pendant 2,5 secondes. Recharge : 8 secondes après sa disparition.", "护盾泡会在 2.5 秒内格挡所有敌方投射物。充能：消失后 8 秒。" },
         { "Impulsion Nova", "新星脉冲" }, { "Si la Nova déclenchée par une absorption tue au moins un ennemi, le temps de recharge du dash est immédiatement réinitialisé.", "如果吸收触发的新星消灭了至少一名敌人，冲刺冷却会立即重置。" },
         { "Dash Amélioré", "强化冲刺" }, { "Réduit le temps de recharge du dash. Votre dash blesse aussi les ennemis qu'il traverse : 150 / 250 / 400 dégâts selon le niveau.", "缩短冲刺的冷却时间。冲刺还会伤害穿过的敌人：根据等级造成 150 / 250 / 400 点伤害。" },
         { "Maîtrise du Cristal", "水晶精通" }, { "Réduit de 1 le nombre de charges de Nova nécessaires pour obtenir l'Ultime (6 à 5).", "减少释放大招所需的充能次数。" },
@@ -165,7 +165,7 @@ public static class LocTableZH
         { "Débloque Boule de feu : équipe le sort exclusif d'Aether", "解锁火球：Aether 的专属法术" }, { "Le rayon d'explosion est 2 fois plus grand", "爆炸范围扩大至 2 倍" },
         { "+{0}% dégâts", "伤害 +{0}%" }, { "Débloque la Brûlure : les ennemis touchés brûlent sur la durée", "解锁灼烧：被击中的敌人会持续燃烧" },
         { "Débloque l'Aura de mana : équipe le sort exclusif de Kael", "解锁法力光环：Kael 的专属法术" }, { "+{0}% rayon", "范围 +{0}%" },
-        { "Ralentissement porté à {0}%", "减速提升至 {0}%" }, { "Débloque les Dagues : équipe le sort exclusif de Lyra", "解锁匕首：Lyra 的专属法术" },
+        { "Les ennemis dans l'aura sont ralentis de {0}%", "光环内的敌人减速 {0}%" }, { "Débloque les Dagues : équipe le sort exclusif de Lyra", "解锁匕首：Lyra 的专属法术" },
         { "Une lame de plus dans chaque salve", "每轮齐射多一把利刃" }, { "+{0} ennemis perforés en plus", "额外穿透 {0} 名敌人" }, { "+{0} ennemi perforé en plus", "额外穿透 {0} 名敌人" },
         { "Débloque un orbe de cristal qui rebondit dans l'arène", "解锁一颗在竞技场中弹跳的水晶宝珠" }, { "+{0}% de vitesse", "速度 +{0}%" },
         { "+1 orbe supplémentaire", "+1 颗宝珠" },
@@ -286,8 +286,9 @@ public static class LocTableZH
 
         // ======================================================== didacticiel (2026-11-16, refonte 2) ----
         { "le stick gauche", "左摇杆" }, { "le curseur de la manette", "手柄光标" }, { "Suivant", "下一步" }, { "Confirmer ?", "确认？" },
-        { "Passer le didacticiel", "跳过教程" }, { "BIENVENUE", "欢迎" }, { "Commencer", "开始" }, { "Continuer", "继续" }, { "LANGUE", "语言" }, { "Choisissez votre langue", "请选择你的语言" }, { "PERSONNAGES", "角色" }, { "HÉROS", "英雄" },
-        { "PARTIE", "对局" }, { "GRIMOIRE", "魔典" }, { "Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie.", "技能是永久加成，用对局中赚到的金币购买。" },
+        { "Passer le didacticiel", "跳过教程" }, { "BIENVENUE", "欢迎" }, { "Commencer", "开始" }, { "Continuer", "继续" }, { "LANGUE", "语言" },
+        { "Choisissez votre langue", "请选择你的语言" }, { "PERSONNAGES", "角色" }, { "HÉROS", "英雄" }, { "PARTIE", "对局" }, { "GRIMOIRE", "魔典" },
+        { "Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie.", "技能是永久加成，用对局中赚到的金币购买。" },
         { "ENTRAÎNEMENT", "训练" }, { "Une partie d'entraînement guidée présente les commandes. Vous pouvez aussi lancer directement une partie sans assistance.", "带引导的训练对局会介绍操作方式。你也可以不带辅助，直接开始一局。" },
         { "Entraînement", "训练" }, { "Passer", "跳过" }, { "PREMIÈRE PARTIE TERMINÉE", "首局完成" }, { "L'Or accumulé suffit pour acheter une première compétence.", "累积的金币足够购买第一个技能。" },
         { "La première compétence coûte {0} Or, vous en avez {1}. Continuez à jouer pour l'obtenir.", "第一个技能需要 {0} 金币，你现有 {1}。继续游戏来攒够金币。" },
@@ -364,5 +365,43 @@ public static class LocTableZH
         // ======================================================== Progression entre héros : réduction de maître, victoires du milieu, rattrapage d'or (2026-12-07) ----
         { "Prix réduit de {0} % : {1} a déjà débloqué ce palier dans sa branche", "价格降低 {0}%：{1} 已在其分支中解锁此等级" }, { "{0} et {1}", "{0} 和 {1}" },
         { "avec n'importe quel héros", "任意英雄均可" }, { "Bonus de rattrapage : +{0} % d'or", "追赶加成：金币 +{0}%" }, { "Prix réduit de {0} % : {1} ont déjà débloqué ce palier dans leur branche", "价格降低 {0}%：{1} 已在各自分支中解锁此等级" },
+        { "NOUVEAU !", "新！" },
+
+        // ======================================================== Grimoire : fiches en deux colonnes, textes de bestiaire (2026-12-20) ----
+        { "Tout récupérer", "全部领取" }, { "Prédateur des cieux", "天空掠食者" }, { "Gardien de la forêt", "森林守护者" }, { "Origine de la corruption", "腐化的源头" },
+        { "Ce grand dragon se nourrit de mana et s'installe là où il est le plus concentré. Il chasse seul et ne laisse aucune proie quitter son territoire.", "这头巨龙以法力为食，栖息在法力最浓郁的地方。它独自狩猎，从不让猎物离开自己的领地。" },
+        { "Ce cerf veille sur la forêt depuis des siècles. La corruption l'a rendu agressif : il attaque désormais tous ceux qui s'en approchent.", "这头神鹿守护森林已有数百年。腐化使它变得狂暴，如今它会攻击所有靠近的人。" },
+        { "Cette source de mana alimentait autrefois toute la région. Une fois corrompue, elle a pris vie sous la forme d'un lotus géant, et le mal s'est répandu avec ses eaux.", "这处法力之泉曾滋养整片大地。被腐化后，它化作一朵巨大的莲花活了过来，灾祸也随泉水四处蔓延。" },
+        { "Projette une salve de venin tout autour de lui.", "向四周喷射一轮毒液。" }, { "Prend de l'élan, puis fonce en ligne droite sur sa cible.", "蓄力后沿直线冲向目标。" },
+        { "Tire sans interruption des spores en spirale.", "不断射出螺旋状的孢子。" }, { "Saute, puis retombe à l'endroit où se trouvait sa cible.", "跃起后落在目标原先所在的位置。" },
+        { "Affaibli, se déplace plus vite, puis tire et bondit plus souvent.", "虚弱时移动更快，随后射击和跳跃也更加频繁。" }, { "Les cristaux qui l'entourent tirent plusieurs salves sur sa cible.", "环绕四周的水晶向目标连射数轮。" },
+        { "Se redresse, puis s'abat sur la position de sa cible.", "抬起身躯，然后砸向目标所在的位置。" }, { "Déclenche une vague qui ralentit fortement sa cible.", "释放一道波浪，使目标大幅减速。" },
+        { "Déplace sa mare pour rattraper une cible trop éloignée.", "移动水池，追上距离过远的目标。" }, { "Affaiblie, invoque l'écho du Dragon ou du Cerf.", "虚弱时，召唤法力巨龙或远古神鹿的回响。" },
+        { "Affaiblie, attire sa cible vers elle, puis explose.", "虚弱时，将目标吸向自己，然后爆炸。" }, { "Sa charge suit une ligne droite. Esquivez-la par le côté.", "它的冲锋是一条直线，向侧面躲开即可。" },
+        { "Il retombe là où vous étiez. Restez en mouvement.", "它会落在你原先的位置，保持移动。" }, { "Le Dash annule l'attraction de l'Implosion. Gardez-le en réserve.", "冲刺可抵消内爆的吸力，记得留着。" },
+        { "Tous les héros", "所有英雄" }, { "Fusion", "融合" }, { "Carte", "卡牌" }, { "Sort exclusif", "专属法术" }, { "Attaques", "攻击" },
+        { "Conseil", "提示" }, { "Niveaux", "等级" }, { "{0} niveaux, l'effet se cumule à chaque prise.", "共 {0} 级，每次选择效果叠加。" },
+        { "Combinaison", "组合" }, { "Les deux cartes doivent être au niveau maximum.", "两张卡牌都必须达到满级。" },
+
+        // ======================================================== Grimoire : attaques des boss réécrites sans répétitions (2026-12-20) ----
+        { "Prend de l'élan, puis fonce sur le héros.", "蓄力后冲向英雄。" }, { "Bondit et s'écrase lourdement sur le héros.", "跃起后重重砸向英雄。" },
+        { "À mi-vie, accélère. Sous 30 % de vie, tire et bondit plus souvent.", "生命降到一半时加速；低于 30% 时，射击和跳跃更加频繁。" }, { "Les cristaux qui l'entourent tirent plusieurs salves.", "环绕四周的水晶连射数轮。" },
+        { "Se dresse de toute sa hauteur, puis frappe le sol à l'endroit visé.", "挺起全身，然后砸向瞄准的位置。" }, { "Libère une vague qui ralentit fortement.", "释放一道使人大幅减速的波浪。" },
+        { "Déplace sa mare quand on s'en éloigne trop.", "距离太远时，它会移动水池追来。" }, { "À partir de la mi-vie, invoque l'écho du Dragon ou du Cerf.", "生命降到一半后，召唤法力巨龙或远古神鹿的回响。" },
+        { "Dans cette même phase, aspire le héros vers son cœur avant d'exploser.", "同一阶段中，它会把英雄吸向核心，随后爆炸。" },
+
+        // ======================================================== Grimoire : attaques des boss avec un sujet, sans « mi-vie » (2026-12-20) ----
+        { "Le dragon projette une salve de venin tout autour de lui.", "巨龙向四周喷射一轮毒液。" }, { "Il prend de l'élan, puis fonce sur le héros.", "它蓄力后冲向英雄。" },
+        { "Le cerf tire sans interruption des spores en spirale.", "神鹿不断射出螺旋状的孢子。" }, { "Il bondit et retombe lourdement sur le héros.", "它跃起后重重砸向英雄。" },
+        { "À la moitié de sa vie, il accélère. Sous 30 % de vie, il tire et bondit plus souvent.", "生命降到一半时，它会加速；低于 30% 时，射击和跳跃更加频繁。" },
+        { "Les cristaux qui entourent la Source tirent plusieurs salves.", "环绕腐化之源的水晶连射数轮。" }, { "Elle se dresse de toute sa hauteur, puis frappe le sol à l'endroit visé.", "它挺起全身，然后砸向瞄准的位置。" },
+        { "Une vague part de la mare et ralentit fortement le héros.", "水池中涌出一道波浪，使英雄大幅减速。" }, { "Si le héros s'éloigne trop, elle déplace sa mare pour le rattraper.", "英雄离得太远时，它会移动水池追上去。" },
+        { "À la moitié de sa vie, elle invoque l'écho du Dragon ou du Cerf.", "生命降到一半时，它会召唤法力巨龙或远古神鹿的回响。" }, { "Dès lors, elle peut aussi attirer le héros vers son cœur avant d'exploser.", "从此时起，它还会把英雄吸向核心，随后爆炸。" },
+
+        // ======================================================== Double Tir renommé Tir multiple (2026-12-20) ----
+        { "Tir multiple", "多重射击" }, { "Débloque le Tir multiple : votre tir de base tire deux fois", "解锁多重射击：普通攻击会连续发射两次" },
+        { "Déluge : votre tir de base devient un jet continu", "洪流：普通攻击化作源源不断的激流" }, { "Votre tir de base tire plusieurs fois de suite, jusqu'à devenir un jet continu", "普通攻击会连续发射多次，最终化作源源不断的激流" },
+        { "À partir de là, elle peut aussi attirer le héros vers son cœur avant d'exploser.", "从这时起，它还会把英雄吸向核心，随后爆炸。" },
+        { "La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.", "腐化之源还会把英雄吸向核心，随后爆炸。" },
     };
 }

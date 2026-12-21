@@ -54,6 +54,7 @@ Shader "Aether/VATLit"
         [NoScaleOffset] _VatNormalTex("VAT Normal", 2D) = "black" {}
         _VatFrame("VAT Frame (par instance)", Float) = 0
         _VatFrameNext("VAT Frame suivante (par instance)", Float) = 0
+        _HitFlash("Flash d'impact (par instance, rgb + force)", Vector) = (1,1,1,0)
     }
 
     SubShader

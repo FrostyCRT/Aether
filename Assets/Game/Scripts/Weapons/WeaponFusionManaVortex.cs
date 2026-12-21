@@ -31,7 +31,7 @@ public class WeaponFusionManaVortex : MonoBehaviour
 {
     [Header("Couronne (héritée des Orbitaux, A/E)")]
     [SerializeField] private float _crownRadius = 6.5f;   // = rayon de base de l'Aura et distance des flaques de Boue
-    [SerializeField] private float _minCrownRadius = 3f;
+    [SerializeField] private float _minCrownRadius = 5f;   // MODIFIÉ (2026-12-19, retour : « le minimum c'est trop fort ») - était 3
     [SerializeField] private float _maxCrownRadius = 10f;
     [SerializeField] private float _rangeChangeSpeed = 2.5f;
     [SerializeField] private float _spinSpeed = 70f;      // degrés par seconde
@@ -96,8 +96,11 @@ public class WeaponFusionManaVortex : MonoBehaviour
         // tir de base et Nova coupés, mêmes vagues pour les 2 essais : Aura + Orbitaux maxés = 973 PV retirés/s.
         // Premier jet (x1,4 / x3 / x1,8) = 3 580 PV/s, soit x3,7 : au-delà des autres fusions (x2,2 à x2,9).
         // x1 / x2,2 / x1,3 = 2 979 PV/s (x3,1), encore haut. Retenu : x0,85 / x1,9 / x1,1.
-        _rimDamage = inheritedOrbitalDamage * 0.85f;
-        _fieldDps = inheritedFieldDps * 1.9f;
+        // MODIFIÉ (2026-12-19, retour utilisateur : « la plupart des dégâts centrés sur les extrémités, là où sont les cristaux,
+        // mais toujours une aura au centre ») - anneau x0,85 -> x1,6, champ x1,9 -> x0,9 (puissance totale mesurée avant/après,
+        // voir NOTES.md).
+        _rimDamage = inheritedOrbitalDamage * 1.6f;
+        _fieldDps = inheritedFieldDps * 0.9f;
         _laserDamage = inheritedOrbitalDamage * 1.1f;
         _slowMultiplier = Mathf.Clamp(inheritedSlow, 0.3f, 1f);
         _crystalCount = Mathf.Clamp(Mathf.Max(_crystalCount, inheritedOrbitalCount + 1), 3, _maxCrystalCount);

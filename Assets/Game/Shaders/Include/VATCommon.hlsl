@@ -35,7 +35,17 @@ UNITY_INSTANCING_BUFFER_START(VatPerInstance)
     UNITY_DEFINE_INSTANCED_PROP(float, _VatFrame)
     UNITY_DEFINE_INSTANCED_PROP(float, _VatFrameNext)
     UNITY_DEFINE_INSTANCED_PROP(float, _Dissolve)
+    UNITY_DEFINE_INSTANCED_PROP(float4, _HitFlash)
 UNITY_INSTANCING_BUFFER_END(VatPerInstance)
+
+// AJOUTÉ (2026-12-19, liste « Test et Remarques », bloc 3) - flash d'impact d'un ennemi touché (EnemyBase.TriggerHitFlash) :
+// rgb = teinte (blanc légèrement coloré par l'arme), a = force. Par instance comme _VatFrame : un ennemi qui flashe reste
+// dans le regroupement GPU (l'ancien flash passait par _BaseColor, non déclaré par instance, et le sortait du lot).
+half3 ApplyVatHitFlash(half3 rgb)
+{
+    float4 f = UNITY_ACCESS_INSTANCED_PROP(VatPerInstance, _HitFlash);
+    return lerp(rgb, f.rgb, saturate(f.a));
+}
 
 // AJOUTÉ (2026-11-14, retour utilisateur : « quand les ennemis meurent [...] ils dépopent juste, on peut faire une fondue
 // rapide ? ») - fondu de la copie laissée par un ennemi mort (EnemyDeathDissolve) : _Dissolve 0 -> 1 en ~0,35 s.

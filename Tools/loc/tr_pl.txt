@@ -313,7 +313,7 @@
 295| Witalność
 296| Zwiększa twoje maksymalne punkty życia.
 297| Odnowa
-298| Każdy pocisk pochłonięty zrywem lub Tarczą many przywraca PŻ.
+298| Każdy pocisk pochłonięty zrywem przywraca PŻ.
 299| +15 PŻ za pochłonięcie
 300| +35 PŻ za pochłonięcie
 301| +55 PŻ za pochłonięcie
@@ -322,7 +322,7 @@
 304| Pancerz
 305| Zmniejsza obrażenia otrzymywane od wszystkich wrogów.
 306| Tarcza many
-307| Bańka z 2 ładunkami blokuje wrogie pociski i pochłania je jak zryw. Odnawianie: 1 ładunek co 3 sekundy, wstrzymane na 4 sekundy po pęknięciu bańki.
+307| Bańka blokuje wszystkie wrogie pociski przez 2,5 sekundy. Odnawianie: 8 sekund po jej zniknięciu.
 308| Impuls Novy
 309| Jeśli Nova wywołana pochłonięciem zabije choć jednego wroga, czas odnowienia zrywu natychmiast się zeruje.
 310| Ulepszony zryw
@@ -418,7 +418,7 @@
 396| Odblokowuje podpalenie: trafieni wrogowie płoną jeszcze przez chwilę
 397| Odblokowuje Aurę many: wyposaża w unikalne zaklęcie Kaela
 398| +{0}% promienia
-399| Spowolnienie zwiększone do {0}%
+399| Wrogowie w aurze są spowolnieni o {0}%
 400| Odblokowuje Sztylety: wyposaża w unikalne zaklęcie Lyry
 401| Jedno ostrze więcej w każdej salwie
 402| Przebija o {0} wrogów więcej
@@ -750,142 +750,203 @@
 701| Pomiń samouczek
 702| WITAJ
 703| Zaczynamy
-704| POSTACIE
-705| BOHATEROWIE
-706| ROZGRYWKA
-707| GRIMUAR
-708| Umiejętności to stałe bonusy kupowane za złoto zdobyte w rozgrywkach.
-709| TRENING
-710| Prowadzona rozgrywka treningowa przedstawia sterowanie. Możesz też od razu zacząć rozgrywkę bez pomocy.
-711| Trening
-712| Pomiń
-713| PIERWSZA ROZGRYWKA UKOŃCZONA
-714| Zgromadzone złoto wystarczy na pierwszą umiejętność.
-715| Pierwsza umiejętność kosztuje {0} złota, masz {1}. Graj dalej, aby ją zdobyć.
-716| Jasne
-717| RUCH
-718| NOWY POZIOM
-719| Wybierz kartę: nowe zaklęcie, ulepszenie zaklęcia lub premię, np. obrażenia, szybkostrzelność albo leczenie.
-720| BOSS
-721| ZDROWIE
-722| Twoje zdrowie. Jeśli spadnie do 0, rozgrywka się kończy.
-723| DOŚWIADCZENIE
-724| Zbieraj kryształy zostawiane przez potwory, aby awansować.
-725| AKCJE
-726| Dash ({0}) i Supermoc ({1}).
-727| Zakończ
-728| START
-729| Najpierw wybierz postać
-730| Aether Storm Survivor to gra o przetrwaniu: walcz z hordami potworów, wzmacniaj bohatera i przeżyj. Wybierz język, aby zacząć.
-731| Nie wybrano żadnego bohatera. Otwórz zakładkę Postacie, aby go wybrać.
-732| Każdy bohater ma własny styl walki i własne drzewko umiejętności. Wybierz Aethera, aby zacząć.
-733| Każdy bohater ma własny styl walki i własne drzewko umiejętności. Pozostali bohaterowie odblokowują się z postępem.
-734| Wybierz tryb gry i poziom trudności, a potem zacznij przyciskiem Graj. Wyższe poziomy trudności odblokowują się z postępem.
-735| Grimuar zapisuje twoje odkrycia. Każde nowe odkrycie przynosi nagrodę.
-736| Reputacja daje stałe bonusy kupowane za odłamki.
-737| AUTOMATYCZNY OGIEŃ
-738| Zbliża się wróg. Twój bohater celuje i strzela automatycznie: skup się na ruchu, aby utrzymać dystans.
-739| Pokonani wrogowie zostawiają kryształy doświadczenia. Przejdź po nich, aby je zebrać.
-740| Pokonuj wrogów i zbieraj ich kryształy, aż pasek doświadczenia się zapełni.
-741| Przytrzymaj kierunek w stronę pocisku i wykonaj dash przez niego ({0}). Dash czyni cię niezwyciężonym: pocisk zostaje pochłonięty, wyzwala Novę raniącą pobliskich wrogów i ładuje Kryształ supermocy.
-742| OFENSYWNY DASH
-743| Dash to nie tylko sposób na poruszanie się: to także atak. Pochłonięty pocisk zadaje obrażenia Novą i ładuje supermoc, ale źle wymierzony dash zostawia cię bez ochrony.
-744| POCHŁANIANIE
-745| Pochłaniaj pociski goblinów dashem, aby napełnić Kryształ supermocy.
-746| Kryształ jest naładowany: {0} uruchamia Supermoc. Rani wszystkich wrogów, spowalnia ich i przyciąga wszystkie kryształy z ziemi.
-747| TRENING UKOŃCZONY
-748| Znasz już podstawy. Prawdziwe rozgrywki czekają.
-749| Pomiń trening
-750| Poruszaj się za pomocą {0}.
-751| POJAWIA SIĘ ODŁAMEK!
-752| Zbierz go, aby wywołać Zaćmienie.
-753| ZAĆMIENIE
-754| Twoje obrażenia rosną, ale liczba wrogów też.
-755| ŚWIT
-756| Odłamki zaćmienia: +{0}
-757| Zaćmienie
-758| +{0} odłamków zdobyto
-759| Kupowane za złoto
+704| Dalej
+705| JĘZYK
+706| Wybierz swój język
+707| POSTACIE
+708| BOHATEROWIE
+709| ROZGRYWKA
+710| GRIMUAR
+711| Umiejętności to stałe bonusy kupowane za złoto zdobyte w rozgrywkach.
+712| TRENING
+713| Prowadzona rozgrywka treningowa przedstawia sterowanie. Możesz też od razu zacząć rozgrywkę bez pomocy.
+714| Trening
+715| Pomiń
+716| PIERWSZA ROZGRYWKA UKOŃCZONA
+717| Zgromadzone złoto wystarczy na pierwszą umiejętność.
+718| Pierwsza umiejętność kosztuje {0} złota, masz {1}. Graj dalej, aby ją zdobyć.
+719| Jasne
+720| RUCH
+721| NOWY POZIOM
+722| Wybierz kartę: nowe zaklęcie, ulepszenie zaklęcia lub premię, np. obrażenia, szybkostrzelność albo leczenie.
+723| BOSS
+724| ZDROWIE
+725| Twoje zdrowie. Jeśli spadnie do 0, rozgrywka się kończy.
+726| DOŚWIADCZENIE
+727| Zbieraj kryształy zostawiane przez potwory, aby awansować.
+728| AKCJE
+729| Dash ({0}) i Supermoc ({1}).
+730| Zakończ
+731| START
+732| Najpierw wybierz postać
+733| Aether Storm Survivor to gra o przetrwaniu: walcz z hordami potworów, wzmacniaj bohatera i przeżyj. Wybierz język, aby zacząć.
+734| Nie wybrano żadnego bohatera. Otwórz zakładkę Postacie, aby go wybrać.
+735| Każdy bohater ma własny styl walki i własne drzewko umiejętności. Wybierz Aethera, aby zacząć.
+736| Każdy bohater ma własny styl walki i własne drzewko umiejętności. Pozostali bohaterowie odblokowują się z postępem.
+737| Wybierz tryb gry i poziom trudności, a potem zacznij przyciskiem Graj. Wyższe poziomy trudności odblokowują się z postępem.
+738| Grimuar zapisuje twoje odkrycia. Każde nowe odkrycie przynosi nagrodę.
+739| Reputacja daje stałe bonusy kupowane za odłamki.
+740| AUTOMATYCZNY OGIEŃ
+741| Zbliża się wróg. Twój bohater celuje i strzela automatycznie: skup się na ruchu, aby utrzymać dystans.
+742| Pokonani wrogowie zostawiają kryształy doświadczenia. Przejdź po nich, aby je zebrać.
+743| Pokonuj wrogów i zbieraj ich kryształy, aż pasek doświadczenia się zapełni.
+744| Przytrzymaj kierunek w stronę pocisku i wykonaj dash przez niego ({0}). Dash czyni cię niezwyciężonym: pocisk zostaje pochłonięty, wyzwala Novę raniącą pobliskich wrogów i ładuje Kryształ supermocy.
+745| OFENSYWNY DASH
+746| Dash to nie tylko sposób na poruszanie się: to także atak. Pochłonięty pocisk zadaje obrażenia Novą i ładuje supermoc, ale źle wymierzony dash zostawia cię bez ochrony.
+747| POCHŁANIANIE
+748| Pochłaniaj pociski goblinów dashem, aby napełnić Kryształ supermocy.
+749| Kryształ jest naładowany: {0} uruchamia Supermoc. Rani wszystkich wrogów, spowalnia ich i przyciąga wszystkie kryształy z ziemi.
+750| TRENING UKOŃCZONY
+751| Znasz już podstawy. Prawdziwe rozgrywki czekają.
+752| Pomiń trening
+753| Poruszaj się za pomocą {0}.
+754| POJAWIA SIĘ ODŁAMEK!
+755| Zbierz go, aby wywołać Zaćmienie.
+756| ZAĆMIENIE
+757| Twoje obrażenia rosną, ale liczba wrogów też.
+758| ŚWIT
+759| Odłamki zaćmienia: +{0}
+760| Zaćmienie
+761| +{0} odłamków zdobyto
+762| Kupowane za złoto
 
 ## Gobelin doré, Tempête de cristaux (2026-11-22)
-760| ZŁOTY GOBLIN!
-761| Złap go, zanim ucieknie!
-762| ZA PÓŹNO!
-763| Złoty goblin uciekł.
-764| ZŁOTY GOBLIN ZŁAPANY!
-765| Złoty goblin złapany! {0}
-766| Złoty goblin
-767| KRYSZTAŁOWA BURZA
-768| Unikaj pieczęci na ziemi i zwabiaj na nie wrogów!
-769| BURZA CICHNIE
-770| Zmiażdżeni wrogowie: {0}
-771| Odbierz
-772| Nagroda
-773| Do odebrania
-774| Odebrano
-775| Do odkrycia
-776| Wybierz tę kartę raz, aby ją odkryć
-777| Zdobądź tę fuzję raz, aby ją odkryć
-778| Pokonaj tego bossa raz, aby go odkryć
-779| Pojawia się w {0} w trybie klasycznym
-780| Potrójny strzał
-781| Potop
-782| Twój podstawowy atak strzela dwa razy z rzędu
-783| Twój podstawowy atak strzela trzy razy z rzędu
-784| Twój podstawowy atak staje się ciągłym strumieniem
-785| Wyzwanie + Złoty Goblin: {0}
-786| POZIOM TRUDNOŚCI
+763| ZŁOTY GOBLIN!
+764| Złap go, zanim ucieknie!
+765| ZA PÓŹNO!
+766| Złoty goblin uciekł.
+767| ZŁOTY GOBLIN ZŁAPANY!
+768| Złoty goblin złapany! {0}
+769| Złoty goblin
+770| KRYSZTAŁOWA BURZA
+771| Unikaj pieczęci na ziemi i zwabiaj na nie wrogów!
+772| BURZA CICHNIE
+773| Zmiażdżeni wrogowie: {0}
+774| Odbierz
+775| Nagroda
+776| Do odebrania
+777| Odebrano
+778| Do odkrycia
+779| Wybierz tę kartę raz, aby ją odkryć
+780| Zdobądź tę fuzję raz, aby ją odkryć
+781| Pokonaj tego bossa raz, aby go odkryć
+782| Pojawia się w {0} w trybie klasycznym
+783| Potrójny strzał
+784| Potop
+785| Twój podstawowy atak strzela dwa razy z rzędu
+786| Twój podstawowy atak strzela trzy razy z rzędu
+787| Twój podstawowy atak staje się ciągłym strumieniem
+788| Wyzwanie + Złoty Goblin: {0}
+789| POZIOM TRUDNOŚCI
 
 ## Grimoire : ce que fait chaque boss en jeu (2026-12-05)
-787| Ściga cię, plując salwami jadu we wszystkie strony. Przed szarżą zaznacza swój tor na ziemi, a potem pędzi prosto przed siebie. Jeśli zostaniesz blisko jego paszczy, ugryzie cię
-788| Bez przerwy wystrzeliwuje podwójną spiralę pocisków i skacze na ciebie: miejsce lądowania widać na ziemi. Z bliska przestaje strzelać i gryzie. Przy połowie zdrowia przyspiesza, a potem wpada w szał: szybsza spirala i częstsze skoki
-789| Zakotwiczone w swoim stawie, obraca kryształy strzelające seriami, uderza w okrąg zaznaczony na ziemi i wypuszcza falę, która cię spowalnia. Przy połowie zdrowia przyzywa echo Smoka lub Jelenia i przyciąga cię do siebie, zanim wybuchnie
-790| Przytrzymaj, aby zmienić zasięg
-791| NADCHODZI BOSS!
-792| Boss nadejdzie za {0} s
-793| Aether Storm Survivor to gra o przetrwaniu: walcz z hordami potworów, wzmacniaj bohatera i przeżyj.
-794| Pauza i reakcje w walce
-795| Rozmiar liczb obrażeń, zadanych i otrzymanych.
-796| Ściągawka klawiszy po lewej stronie ekranu.
-797| Dopasowuje klawisze do rodzaju klawiatury
-798| Ignoruje drobne, mimowolne ruchy gałki.
-799| Pad wibruje w najważniejszych momentach.
-800| Boss nr {0} · pojawia się w {1} w trybie klasycznym
-801| Szybki i agresywny, nie daje ci spokoju
-802| Strzela bez przerwy i skacze na ciebie
-803| Trzyma się swojego stawu i atakuje wszystko wokół
-804| Jad
-805| Pluje jadem we wszystkich kierunkach
-806| Szarża
-807| Bierze rozbieg, a potem szarżuje prosto na ciebie
-808| Ugryzienie
-809| Jego szczęki kłapią na każdego, kto podejdzie zbyt blisko
-810| Spirala
-811| Wystrzeliwuje podwójną spiralę zarodników
-812| Skok
-813| Skacze i spada prosto na ciebie
-814| Z bliska przestaje strzelać, żeby cię ugryźć
-815| Furia
-816| Przy połowie zdrowia strzela i skacze częściej
-817| Kryształy
-818| Jej kryształy krążą wokół niej i strzelają do ciebie
-819| Uderzenie
-820| Unosi się, a potem uderza przed sobą
-821| Fala
-822| Ze stawu wychodzi fala, która cię spowalnia
-823| Pościg
-824| Jeśli oddalisz się za bardzo, idzie za tobą
-825| Echo
-826| Przy połowie zdrowia przyzywa echo Smoka lub Jelenia
-827| Implozja
-828| Osłabiona przyciąga cię do siebie, a potem wybucha
-829| Unikaj szarży w bok: po prostej on cię dogoni
-830| Ruszaj się, gdy skacze: lądowanie boli
-831| Podczas Implozji Zryw chroni przed przyciągnięciem
-832| {0}: {1}
-833| Wskazówka: {0}
-834| Cena niższa o {0}%: ten poziom odblokowano już w gałęzi postaci {1}
-835| {0} i {1}
-836| postać: dowolna
-837| Premia za nadrabianie: +{0}% złota
-838| Cena niższa o {0}%: ten poziom odblokowano już w gałęziach postaci {1}
+790| Ściga cię, plując salwami jadu we wszystkie strony. Przed szarżą zaznacza swój tor na ziemi, a potem pędzi prosto przed siebie. Jeśli zostaniesz blisko jego paszczy, ugryzie cię
+791| Bez przerwy wystrzeliwuje podwójną spiralę pocisków i skacze na ciebie: miejsce lądowania widać na ziemi. Z bliska przestaje strzelać i gryzie. Przy połowie zdrowia przyspiesza, a potem wpada w szał: szybsza spirala i częstsze skoki
+792| Zakotwiczone w swoim stawie, obraca kryształy strzelające seriami, uderza w okrąg zaznaczony na ziemi i wypuszcza falę, która cię spowalnia. Przy połowie zdrowia przyzywa echo Smoka lub Jelenia i przyciąga cię do siebie, zanim wybuchnie
+793| Przytrzymaj, aby zmienić zasięg
+794| NADCHODZI BOSS!
+795| Boss nadejdzie za {0} s
+796| Aether Storm Survivor to gra o przetrwaniu: walcz z hordami potworów, wzmacniaj bohatera i przeżyj.
+797| Pauza i reakcje w walce
+798| Rozmiar liczb obrażeń, zadanych i otrzymanych.
+799| Ściągawka klawiszy po lewej stronie ekranu.
+800| Dopasowuje klawisze do rodzaju klawiatury
+801| Ignoruje drobne, mimowolne ruchy gałki.
+802| Pad wibruje w najważniejszych momentach.
+803| Boss nr {0} · pojawia się w {1} w trybie klasycznym
+804| Szybki i agresywny, nie daje ci spokoju
+805| Strzela bez przerwy i skacze na ciebie
+806| Trzyma się swojego stawu i atakuje wszystko wokół
+807| Jad
+808| Pluje jadem we wszystkich kierunkach
+809| Szarża
+810| Bierze rozbieg, a potem szarżuje prosto na ciebie
+811| Ugryzienie
+812| Jego szczęki kłapią na każdego, kto podejdzie zbyt blisko
+813| Spirala
+814| Wystrzeliwuje podwójną spiralę zarodników
+815| Skok
+816| Skacze i spada prosto na ciebie
+817| Z bliska przestaje strzelać, żeby cię ugryźć
+818| Furia
+819| Przy połowie zdrowia strzela i skacze częściej
+820| Kryształy
+821| Jej kryształy krążą wokół niej i strzelają do ciebie
+822| Uderzenie
+823| Unosi się, a potem uderza przed sobą
+824| Fala
+825| Ze stawu wychodzi fala, która cię spowalnia
+826| Pościg
+827| Jeśli oddalisz się za bardzo, idzie za tobą
+828| Echo
+829| Przy połowie zdrowia przyzywa echo Smoka lub Jelenia
+830| Implozja
+831| Osłabiona przyciąga cię do siebie, a potem wybucha
+832| Unikaj szarży w bok: po prostej on cię dogoni
+833| Ruszaj się, gdy skacze: lądowanie boli
+834| Podczas Implozji Zryw chroni przed przyciągnięciem
+835| {0}: {1}
+836| Wskazówka: {0}
+837| Cena niższa o {0}%: ten poziom odblokowano już w gałęzi postaci {1}
+838| {0} i {1}
+839| postać: dowolna
+840| Premia za nadrabianie: +{0}% złota
+841| Cena niższa o {0}%: ten poziom odblokowano już w gałęziach postaci {1}
+842| NOWOŚĆ!
+843| Odbierz wszystko
+844| Drapieżca przestworzy
+845| Strażnik lasu
+846| Początek skażenia
+847| Ten wielki smok żywi się maną i osiedla się tam, gdzie jest jej najwięcej. Poluje samotnie i nie wypuszcza żadnej ofiary ze swojego terytorium.
+848| Ten jeleń od wieków czuwa nad lasem. Skażenie uczyniło go agresywnym: teraz atakuje każdego, kto się zbliży.
+849| To źródło many zasilało niegdyś całą krainę. Skażone, ożyło w postaci olbrzymiego lotosu, a zło rozlało się wraz z jego wodami.
+850| Wystrzeliwuje salwę jadu we wszystkie strony.
+851| Bierze rozpęd, a potem szarżuje na cel po linii prostej.
+852| Bez przerwy wystrzeliwuje zarodniki po spirali.
+853| Skacze i ląduje tam, gdzie stał cel.
+854| Osłabiony porusza się szybciej, a potem częściej strzela i skacze.
+855| Otaczające je kryształy wystrzeliwują w cel kilka salw.
+856| Unosi się, a potem uderza w miejsce, gdzie stoi cel.
+857| Wyzwala falę, która mocno spowalnia cel.
+858| Przesuwa swój staw, by dogonić oddalony cel.
+859| Osłabione przyzywa echo Smoka lub Jelenia.
+860| Osłabione przyciąga cel do siebie, a potem wybucha.
+861| Szarżuje po linii prostej. Uskocz w bok.
+862| Ląduje tam, gdzie stoisz. Bądź w ciągłym ruchu.
+863| Zryw przerywa przyciąganie Implozji. Miej go w zapasie.
+864| Wszyscy bohaterowie
+865| Fuzja
+866| Karta
+867| Unikalne zaklęcie
+868| Ataki
+869| Wskazówka
+870| Poziomy
+871| Poziomy: {0}. Efekt kumuluje się przy każdym wyborze.
+872| Połączenie
+873| Obie karty muszą być na maksymalnym poziomie.
+874| Bierze rozpęd, a potem szarżuje na bohatera.
+875| Skacze i z impetem spada na bohatera.
+876| Przy połowie zdrowia przyspiesza. Poniżej 30% zdrowia częściej strzela i skacze.
+877| Otaczające je kryształy wystrzeliwują kilka salw.
+878| Unosi się na całą wysokość, a potem uderza w wybrane miejsce.
+879| Wyzwala falę, która mocno spowalnia.
+880| Przesuwa swój staw, gdy oddalisz się za bardzo.
+881| Od połowy zdrowia przyzywa echo Smoka lub Jelenia.
+882| W tej samej fazie wciąga bohatera do swojego serca, po czym wybucha.
+883| Smok wystrzeliwuje salwę jadu we wszystkie strony.
+884| Bierze rozpęd, a potem szarżuje na bohatera.
+885| Jeleń bez przerwy wystrzeliwuje zarodniki po spirali.
+886| Skacze i z impetem spada na bohatera.
+887| Przy połowie zdrowia przyspiesza. Poniżej 30% zdrowia częściej strzela i skacze.
+888| Kryształy otaczające Źródło wystrzeliwują kilka salw.
+889| Źródło unosi się na całą wysokość, a potem uderza w wybrane miejsce.
+890| Od stawu rozchodzi się fala, która mocno spowalnia bohatera.
+891| Gdy bohater oddali się za bardzo, Źródło przesuwa swój staw, by go dogonić.
+892| Przy połowie zdrowia przyzywa echo Smoka lub Jelenia.
+893| Od tej chwili może też wciągnąć bohatera do swojego serca, po czym wybucha.
+894| Wielostrzał
+895| Odblokowuje Wielostrzał: twój podstawowy atak strzela dwa razy
+896| Potop: twój podstawowy atak staje się ciągłym strumieniem
+897| Twój podstawowy atak strzela kilka razy z rzędu, aż stanie się ciągłym strumieniem
+898| Od tego momentu może też przyciągnąć bohatera do swojego serca, zanim wybuchnie.
+899| Skażone Źródło może też przyciągnąć bohatera do swojego serca, zanim wybuchnie.

@@ -58,6 +58,11 @@ Shader "Aether/SourcePond"
                 float inside = 1.0 - smoothstep(edge - 0.004, edge + 0.004, r);
                 // l'eau s'arrête aux murs de l'arène (le décor est au-delà) : coupe nette + rive le long du mur
                 float wall = min(min(i.positionWS.x - _ZoneMin.x, _ZoneMax.x - i.positionWS.x), min(i.positionWS.z - _ZoneMin.y, _ZoneMax.y - i.positionWS.z));
+                // AJOUTÉ (2026-12-19) - coins arrondis de la boîte (rayon dans _ZoneMin.z, 0 = angle droit)
+                float2 cc = clamp(i.positionWS.xz, _ZoneMin.xy + _ZoneMin.z, _ZoneMax.xy - _ZoneMin.z);
+                float2 ce = i.positionWS.xz - cc;
+                float inCorner = step(0.0001, _ZoneMin.z) * step(0.0001, abs(ce.x)) * step(0.0001, abs(ce.y));
+                wall = lerp(wall, _ZoneMin.z - length(ce), inCorner);
                 inside *= step(0.0, wall);
                 if (inside <= 0.001) discard;
                 float k = saturate(r / edge);

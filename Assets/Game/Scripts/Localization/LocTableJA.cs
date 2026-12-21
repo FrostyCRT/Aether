@@ -120,11 +120,11 @@ public static class LocTableJA
         { "Un projectile sur 4 de votre tir de base explose à l'impact et inflige tous ses dégâts aux ennemis proches.", "通常攻撃の弾は4発に1発が着弾時に爆発し、周りの敵に全ダメージを与える。" },
         { "Dégâts Cristal", "クリスタルダメージ" }, { "Augmente les dégâts de l'ultime et de la Nova.", "必殺技とノヴァのダメージを上げる。" }, { "Surpuissance", "オーバーパワー" },
         { "Après l'Ultime, vos dégâts sont doublés pendant 8 secondes.", "必殺技を使ったあと、8秒間ダメージが2倍になる。" }, { "Vitalité", "生命力" },
-        { "Augmente vos points de vie maximum.", "最大HPを上げる。" }, { "Récupération", "回復" }, { "Chaque projectile absorbé, par le dash ou par le Bouclier de Mana, restaure des PV.", "ダッシュかマナシールドで弾を吸収するたびにHPが回復する。" },
+        { "Augmente vos points de vie maximum.", "最大HPを上げる。" }, { "Récupération", "回復" }, { "Chaque projectile absorbé par le dash restaure des PV.", "ダッシュで弾を吸収するたびにHPが回復する。" },
         { "+15 PV par absorption", "吸収ごとにHP+15" }, { "+35 PV par absorption", "吸収ごとにHP+35" }, { "+55 PV par absorption", "吸収ごとにHP+55" },
         { "Second Souffle", "起死回生" }, { "Une fois par partie, vous survivez à un coup fatal avec 1 PV, puis vous devenez invincible pendant 3 secondes.", "1プレイに1回、致命的な一撃をHP1で耐え、その後3秒間無敵になる。" },
         { "Armure", "アーマー" }, { "Réduit les dégâts reçus de tous les ennemis.", "すべての敵から受けるダメージを減らす。" }, { "Bouclier de Mana", "マナシールド" },
-        { "Bulle de 2 charges qui bloque les projectiles ennemis et les absorbe comme le dash. Recharge : 1 charge toutes les 3 secondes, bloquée 4 secondes si la bulle est brisée.", "2チャージのバリアが敵の弾を防ぎ、ダッシュと同じように吸収する。回復：3秒ごとに1チャージ、バリアが割れると4秒間停止。" },
+        { "Bulle qui bloque tous les projectiles ennemis pendant 2,5 secondes. Recharge : 8 secondes après sa disparition.", "バリアが2.5秒間、敵の弾をすべて防ぐ。回復：消えてから8秒。" },
         { "Impulsion Nova", "ノヴァインパルス" }, { "Si la Nova déclenchée par une absorption tue au moins un ennemi, le temps de recharge du dash est immédiatement réinitialisé.", "吸収で発動したノヴァが敵を1体でも倒すと、ダッシュのクールダウンが即座にリセットされる。" },
         { "Dash Amélioré", "ダッシュ強化" }, { "Réduit le temps de recharge du dash. Votre dash blesse aussi les ennemis qu'il traverse : 150 / 250 / 400 dégâts selon le niveau.", "ダッシュのクールダウンを短くする。ダッシュで通り抜けた敵にもダメージを与える：レベルに応じて150 / 250 / 400ダメージ。" },
         { "Maîtrise du Cristal", "クリスタル熟練" }, { "Réduit de 1 le nombre de charges de Nova nécessaires pour obtenir l'Ultime (6 à 5).", "必殺技に必要なチャージ数を減らす。" },
@@ -169,7 +169,7 @@ public static class LocTableJA
         { "Débloque Boule de feu : équipe le sort exclusif d'Aether", "ファイアボールを解放：Aetherの専用魔法" }, { "Le rayon d'explosion est 2 fois plus grand", "爆発範囲が2倍になる" },
         { "+{0}% dégâts", "ダメージ+{0}%" }, { "Débloque la Brûlure : les ennemis touchés brûlent sur la durée", "炎上を解放：当たった敵がしばらく燃え続ける" },
         { "Débloque l'Aura de mana : équipe le sort exclusif de Kael", "マナのオーラを解放：Kaelの専用魔法" }, { "+{0}% rayon", "範囲+{0}%" },
-        { "Ralentissement porté à {0}%", "減速が{0}%に上昇" }, { "Débloque les Dagues : équipe le sort exclusif de Lyra", "ダガーを解放：Lyraの専用魔法" },
+        { "Les ennemis dans l'aura sont ralentis de {0}%", "オーラ内の敵の移動速度が{0}%低下" }, { "Débloque les Dagues : équipe le sort exclusif de Lyra", "ダガーを解放：Lyraの専用魔法" },
         { "Une lame de plus dans chaque salve", "一斉投擲ごとに刃が1本増える" }, { "+{0} ennemis perforés en plus", "貫通する敵の数+{0}" },
         { "+{0} ennemi perforé en plus", "貫通する敵の数+{0}" }, { "Débloque un orbe de cristal qui rebondit dans l'arène", "アリーナを跳ね回るクリスタルオーブを解放" },
         { "+{0}% de vitesse", "速度 +{0}%" }, { "+1 orbe supplémentaire", "オーブ +1" },
@@ -295,8 +295,9 @@ public static class LocTableJA
 
         // ======================================================== didacticiel (2026-11-16, refonte 2) ----
         { "le stick gauche", "左スティック" }, { "le curseur de la manette", "ゲームパッドのカーソル" }, { "Suivant", "次へ" }, { "Confirmer ?", "確認？" },
-        { "Passer le didacticiel", "チュートリアルをスキップ" }, { "BIENVENUE", "ようこそ" }, { "Commencer", "開始" }, { "Continuer", "続ける" }, { "LANGUE", "言語" }, { "Choisissez votre langue", "言語を選択してください" }, { "PERSONNAGES", "キャラクター" },
-        { "HÉROS", "ヒーロー" }, { "PARTIE", "戦闘" }, { "GRIMOIRE", "魔導書" }, { "Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie.", "スキルは、戦闘で稼いだゴールドで買う永続ボーナスです。" },
+        { "Passer le didacticiel", "チュートリアルをスキップ" }, { "BIENVENUE", "ようこそ" }, { "Commencer", "開始" }, { "Continuer", "続ける" },
+        { "LANGUE", "言語" }, { "Choisissez votre langue", "言語を選択してください" }, { "PERSONNAGES", "キャラクター" }, { "HÉROS", "ヒーロー" },
+        { "PARTIE", "戦闘" }, { "GRIMOIRE", "魔導書" }, { "Les compétences sont des bonus permanents qui s'achètent avec l'Or gagné en partie.", "スキルは、戦闘で稼いだゴールドで買う永続ボーナスです。" },
         { "ENTRAÎNEMENT", "練習" }, { "Une partie d'entraînement guidée présente les commandes. Vous pouvez aussi lancer directement une partie sans assistance.", "ガイド付きの練習戦闘で操作を紹介します。補助なしで直接戦闘を始めることもできます。" },
         { "Entraînement", "練習" }, { "Passer", "スキップ" }, { "PREMIÈRE PARTIE TERMINÉE", "初戦闘完了" }, { "L'Or accumulé suffit pour acheter une première compétence.", "貯まったゴールドで、最初のスキルを買えます。" },
         { "La première compétence coûte {0} Or, vous en avez {1}. Continuez à jouer pour l'obtenir.", "最初のスキルは{0}ゴールドで、現在{1}あります。プレイを続けて貯めましょう。" },
@@ -375,5 +376,43 @@ public static class LocTableJA
         // ======================================================== Progression entre héros : réduction de maître, victoires du milieu, rattrapage d'or (2026-12-07) ----
         { "Prix réduit de {0} % : {1} a déjà débloqué ce palier dans sa branche", "価格{0}%オフ：{1}が自分の系統でこの段階を解放済み" }, { "{0} et {1}", "{0}と{1}" },
         { "avec n'importe quel héros", "どのヒーローでも可" }, { "Bonus de rattrapage : +{0} % d'or", "追い上げボーナス：ゴールド +{0}%" }, { "Prix réduit de {0} % : {1} ont déjà débloqué ce palier dans leur branche", "価格{0}%オフ：{1}がそれぞれの系統でこの段階を解放済み" },
+        { "NOUVEAU !", "新登場！" },
+
+        // ======================================================== Grimoire : fiches en deux colonnes, textes de bestiaire (2026-12-20) ----
+        { "Tout récupérer", "すべて受け取る" }, { "Prédateur des cieux", "空の捕食者" }, { "Gardien de la forêt", "森の守護者" }, { "Origine de la corruption", "穢れの元凶" },
+        { "Ce grand dragon se nourrit de mana et s'installe là où il est le plus concentré. Il chasse seul et ne laisse aucune proie quitter son territoire.", "マナを糧とし、マナが最も濃い場所に棲みつく巨大な竜。単独で狩りをし、縄張りに入った獲物を決して逃がさない。" },
+        { "Ce cerf veille sur la forêt depuis des siècles. La corruption l'a rendu agressif : il attaque désormais tous ceux qui s'en approchent.", "何世紀も森を見守ってきた大鹿。穢れによって凶暴になり、今では森に近づく者すべてに襲いかかる。" },
+        { "Cette source de mana alimentait autrefois toute la région. Une fois corrompue, elle a pris vie sous la forme d'un lotus géant, et le mal s'est répandu avec ses eaux.", "かつてこの地一帯を潤していたマナの泉。穢れに侵されて巨大な蓮の姿で目覚め、災いはその水とともに広がった。" },
+        { "Projette une salve de venin tout autour de lui.", "周囲に毒液を一斉に放つ。" }, { "Prend de l'élan, puis fonce en ligne droite sur sa cible.", "勢いをつけ、標的へ一直線に突進する。" },
+        { "Tire sans interruption des spores en spirale.", "胞子をらせん状に放ち続ける。" }, { "Saute, puis retombe à l'endroit où se trouvait sa cible.", "跳び上がり、標的がいた場所に着地する。" },
+        { "Affaibli, se déplace plus vite, puis tire et bondit plus souvent.", "弱ると動きが速くなり、やがて射撃と跳躍の回数も増える。" }, { "Les cristaux qui l'entourent tirent plusieurs salves sur sa cible.", "周囲のクリスタルが標的へ何度も一斉射撃を行う。" },
+        { "Se redresse, puis s'abat sur la position de sa cible.", "身を起こし、標的のいる場所へ叩きつける。" }, { "Déclenche une vague qui ralentit fortement sa cible.", "波を放ち、標的の動きを大きく鈍らせる。" },
+        { "Déplace sa mare pour rattraper une cible trop éloignée.", "池ごと移動し、離れた標的を追う。" }, { "Affaiblie, invoque l'écho du Dragon ou du Cerf.", "弱ると、マナドラゴンか古の大鹿の残響を呼び出す。" },
+        { "Affaiblie, attire sa cible vers elle, puis explose.", "弱ると、標的を引き寄せてから爆発する。" }, { "Sa charge suit une ligne droite. Esquivez-la par le côté.", "突進は一直線。横へかわしましょう。" },
+        { "Il retombe là où vous étiez. Restez en mouvement.", "元いた場所に着地します。動き続けましょう。" }, { "Le Dash annule l'attraction de l'Implosion. Gardez-le en réserve.", "ダッシュ中は内爆に引き寄せられません。温存しましょう。" },
+        { "Tous les héros", "全ヒーロー" }, { "Fusion", "融合" }, { "Carte", "カード" }, { "Sort exclusif", "専用魔法" }, { "Attaques", "攻撃" },
+        { "Conseil", "ヒント" }, { "Niveaux", "レベル" }, { "{0} niveaux, l'effet se cumule à chaque prise.", "全{0}レベル。選ぶたびに効果が重なる。" },
+        { "Combinaison", "組み合わせ" }, { "Les deux cartes doivent être au niveau maximum.", "両方のカードが最大レベルである必要がある。" },
+
+        // ======================================================== Grimoire : attaques des boss réécrites sans répétitions (2026-12-20) ----
+        { "Prend de l'élan, puis fonce sur le héros.", "勢いをつけ、ヒーローへ突進する。" }, { "Bondit et s'écrase lourdement sur le héros.", "跳び上がり、ヒーローの上へ激しく落下する。" },
+        { "À mi-vie, accélère. Sous 30 % de vie, tire et bondit plus souvent.", "体力が半分になると加速する。30%を下回ると、射撃と跳躍が増える。" }, { "Les cristaux qui l'entourent tirent plusieurs salves.", "周囲のクリスタルが何度も一斉射撃を行う。" },
+        { "Se dresse de toute sa hauteur, puis frappe le sol à l'endroit visé.", "全身を起こし、狙った地点に叩きつける。" }, { "Libère une vague qui ralentit fortement.", "動きを大きく鈍らせる波を放つ。" },
+        { "Déplace sa mare quand on s'en éloigne trop.", "離れすぎると、池ごと移動してくる。" }, { "À partir de la mi-vie, invoque l'écho du Dragon ou du Cerf.", "体力が半分を切ると、マナドラゴンか古の大鹿の残響を呼び出す。" },
+        { "Dans cette même phase, aspire le héros vers son cœur avant d'exploser.", "同じ段階で、ヒーローを中心へ引き寄せてから爆発する。" },
+
+        // ======================================================== Grimoire : attaques des boss avec un sujet, sans « mi-vie » (2026-12-20) ----
+        { "Le dragon projette une salve de venin tout autour de lui.", "竜は周囲に毒液を一斉に放つ。" }, { "Il prend de l'élan, puis fonce sur le héros.", "勢いをつけ、ヒーローへ突進する。" },
+        { "Le cerf tire sans interruption des spores en spirale.", "大鹿は胞子をらせん状に放ち続ける。" }, { "Il bondit et retombe lourdement sur le héros.", "跳び上がり、ヒーローの上へ激しく落下する。" },
+        { "À la moitié de sa vie, il accélère. Sous 30 % de vie, il tire et bondit plus souvent.", "体力が半分になると加速する。30%を下回ると、射撃と跳躍が増える。" },
+        { "Les cristaux qui entourent la Source tirent plusieurs salves.", "源泉を囲むクリスタルが何度も一斉射撃を行う。" }, { "Elle se dresse de toute sa hauteur, puis frappe le sol à l'endroit visé.", "全身を起こし、狙った地点に叩きつける。" },
+        { "Une vague part de la mare et ralentit fortement le héros.", "池から波が広がり、ヒーローの動きを大きく鈍らせる。" }, { "Si le héros s'éloigne trop, elle déplace sa mare pour le rattraper.", "ヒーローが離れすぎると、池ごと移動して追ってくる。" },
+        { "À la moitié de sa vie, elle invoque l'écho du Dragon ou du Cerf.", "体力が半分になると、マナドラゴンか古の大鹿の残響を呼び出す。" }, { "Dès lors, elle peut aussi attirer le héros vers son cœur avant d'exploser.", "それ以降は、ヒーローを中心へ引き寄せてから爆発することもある。" },
+
+        // ======================================================== Double Tir renommé Tir multiple (2026-12-20) ----
+        { "Tir multiple", "マルチショット" }, { "Débloque le Tir multiple : votre tir de base tire deux fois", "マルチショットを解放する。通常攻撃が2回発射される" },
+        { "Déluge : votre tir de base devient un jet continu", "大洪水：通常攻撃が途切れない奔流になる" }, { "Votre tir de base tire plusieurs fois de suite, jusqu'à devenir un jet continu", "通常攻撃が何度も連続で発射され、やがて途切れない奔流になる" },
+        { "À partir de là, elle peut aussi attirer le héros vers son cœur avant d'exploser.", "そこからは、ヒーローを中心へ引き寄せてから爆発することもある。" },
+        { "La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.", "穢れし源泉は、ヒーローを中心へ引き寄せてから爆発することもある。" },
     };
 }

@@ -67,17 +67,50 @@ public class UpgradeUI : MonoBehaviour
         TextBalancer.FitToLines(t, NormalDescMaxLines, maxSize, DescMinSize, balance: false);
     }
 
+    // MODIFIÉ (2026-12-19, liste « Test et Remarques », bloc 7 : « la description est toute petite [carte Aura niveau 3], et ça
+    // influe aussi sur la taille des 2 autres cartes ») - la taille commune ne descend plus sous NormalDescFloor : une
+    // description trop longue pour 2 lignes à cette taille passe sur 3 lignes (place libre au-dessus de l'icône) au lieu de
+    // rapetisser les 3 cartes. Les autres restent sur 2 lignes, à la même taille.
+    private const float NormalDescFloor = 24f;
+    private const int NormalDescMaxLinesLong = 3;
+
+    // AJOUTÉ (2026-12-19, demande utilisateur) - étiquette « NOUVEAU ! » sur les cartes jamais prises dans la partie (niveau 0),
+    // voir NewCardBadge. Créée à la demande, affichée par PlayIntro une fois la carte arrivée.
+    private NewCardBadge[] _newBadges;
+    private bool[] _isNewCard;
+
+    private void PrepareNewBadges(List<UpgradeData> upgrades)
+    {
+        if (_newBadges == null || _newBadges.Length != _cards.Length) { _newBadges = new NewCardBadge[_cards.Length]; _isNewCard = new bool[_cards.Length]; }
+        for (int i = 0; i < _cards.Length; i++)
+        {
+            // pas sur les fusions : leur grand titre « FUSION » occupe déjà le haut de la carte
+            _isNewCard[i] = i < upgrades.Count && upgrades[i] != null && upgrades[i].upgradeType != UpgradeType.Fusion
+                            && upgrades[i].GetCurrentLevel() == 0;
+            if (_isNewCard[i] && _newBadges[i] == null)
+            {
+                GameObject root = _cards[i].cardRoot != null ? _cards[i].cardRoot : (_cards[i].chooseButton != null ? _cards[i].chooseButton.gameObject : null);
+                if (root != null) _newBadges[i] = NewCardBadge.Create((RectTransform)root.transform, _cards[i].nameText);
+            }
+            if (_newBadges[i] != null) { _newBadges[i].Hide(); _newBadges[i].transform.SetAsLastSibling(); }
+        }
+    }
+
     private void UniformNormalDescriptionSize(List<UpgradeData> upgrades)
     {
         _normalDescSize = NormalDescMaxSize;
         for (int i = 0; i < _cards.Length && i < upgrades.Count; i++)
             if (upgrades[i].upgradeType != UpgradeType.Fusion && _cards[i].descriptionText != null)
                 _normalDescSize = Mathf.Min(_normalDescSize, _cards[i].descriptionText.fontSize);
+        _normalDescSize = Mathf.Max(_normalDescSize, NormalDescFloor);
         for (int i = 0; i < _cards.Length && i < upgrades.Count; i++)
         {
-            if (upgrades[i].upgradeType == UpgradeType.Fusion || _cards[i].descriptionText == null) continue;
-            _cards[i].descriptionText.fontSize = _normalDescSize;
-            _cards[i].descriptionText.ForceMeshUpdate(true);
+            TextMeshProUGUI t = _cards[i].descriptionText;
+            if (upgrades[i].upgradeType == UpgradeType.Fusion || t == null) continue;
+            t.fontSize = _normalDescSize;
+            t.ForceMeshUpdate(true);
+            if (t.textInfo.lineCount > NormalDescMaxLines)
+                TextBalancer.FitToLines(t, NormalDescMaxLinesLong, _normalDescSize, DescMinSize, balance: false);
         }
     }
 
@@ -419,7 +452,7 @@ public class UpgradeUI : MonoBehaviour
                 string sources = isFusionCard ? upgrades[i].FusionSourcesLabel() : "";
                 _cards[i].nameText.text = isFusionCard
                     ? Loc.T("FUSION") + $"\n<size=85%>{upgrades[i].Name}</size>" + (sources.Length > 0 ? $"\n<size=62%><color=#{FusionSourcesHex}>{sources}</color></size>" : "")
-                    : upgrades[i].CardTitle;   // palier PROPOSÉ (Double Tir / Triple Tir / Déluge)
+                    : upgrades[i].CardTitle;   // = Name (Tir multiple : un seul nom pour ses 3 paliers depuis le 2026-12-20)
                 _cards[i].descriptionText.text = upgrades[i].GetDynamicDescription();
 
                 // CORRIGE (2026-10-11, retour utilisateur avec capture : "le grand vide en bas", "même écart entre
@@ -545,6 +578,7 @@ public class UpgradeUI : MonoBehaviour
         }
 
         UniformNormalDescriptionSize(upgrades);
+        PrepareNewBadges(upgrades);
 
         // AJOUTÉ (2026-10-01) - lance la transition d'arrivée maintenant que les cartes sont configurées et
         // activées (voir StartIntro : si le panel n'est pas encore actif, elle démarre dans OnEnable).
@@ -848,7 +882,12 @@ public class UpgradeUI : MonoBehaviour
         if (s.descriptionText != null)
         {
             s.descriptionText.text = upgrade.GetDynamicDescription();
-            FitNormalDescription(s.descriptionText, _normalDescSize);   // descriptionText n'est renseigné que pour les cartes normales
+            // descriptionText n'est renseigné que pour les cartes normales ; même règle que UniformNormalDescriptionSize
+            TextMeshProUGUI t = s.descriptionText;
+            t.horizontalAlignment = HorizontalAlignmentOptions.Center;
+            TextBalancer.FitToLines(t, NormalDescMaxLines, _normalDescSize, _normalDescSize, balance: false);
+            if (t.textInfo.lineCount > NormalDescMaxLines)
+                TextBalancer.FitToLines(t, NormalDescMaxLinesLong, _normalDescSize, DescMinSize, balance: false);
         }
         if (s.backgroundImage != null) s.backgroundImage.sprite = GetParchmentFor(upgrade);
         if (s.spinDots && s.card != null) UpdateTierDots(s.cardIndex, s.card, upgrade);
@@ -1009,6 +1048,10 @@ public class UpgradeUI : MonoBehaviour
 
             float cardDelay = _cardFirstDelay + shown * _cardStagger;
             AddIntroTarget((RectTransform)target.transform, cardDelay, _cardDuration, _cardStartScale, _cardSlideOffset);
+            if (_isNewCard != null && i < _isNewCard.Length && _isNewCard[i] && _newBadges[i] != null)
+                _newBadges[i].Show(cardDelay + Mathf.Max(_cardDuration, _iconSpinEnabled ? _iconSpinDuration : 0f) + 0.08f,
+                                    _currentCardUpgrades != null && i < _currentCardUpgrades.Count && _currentCardUpgrades[i] != null
+                                    ? _currentCardUpgrades[i].Branch : UpgradeBranch.Universal);
 
             // "Roulette" : CETTE carte défile sur d'autres upgrades avant de se figer sur la vraie (déjà affectée
             // par DisplayUpgrades() avant que StartIntro() ne soit appelée - _currentCardUpgrades[i] donne

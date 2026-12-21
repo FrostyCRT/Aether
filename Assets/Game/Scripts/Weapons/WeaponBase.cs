@@ -15,8 +15,8 @@ public class WeaponBase : MonoBehaviour
     //  1 = Double Tir : 2 gouttes à la suite (écart _burstDelay), sur la même ligne ;
     //  2 = Triple Tir : 3 gouttes à la suite ;
     //  3 = DÉLUGE : jet continu, une goutte toutes les _delugeInterval secondes, chacune visant l'ennemi le plus proche
-    //      (une cible tuée ne fait pas perdre les gouttes suivantes). La Cadence (arbre + cartes) N'ACCÉLÈRE PAS le Déluge
-    //      (choix de l'utilisateur : sinon trop fort) ; aux paliers 1-2 elle raccourcit l'attente entre deux salves,
+    //      (une cible tuée ne fait pas perdre les gouttes suivantes). Depuis le 2026-12-20 (demande utilisateur), les cartes
+    //      Cadence + accélèrent aussi le Déluge (+20 % de gouttes par carte) ; la Cadence de l'arbre, elle, ne l'accélère pas ; aux paliers 1-2 elle raccourcit l'attente entre deux salves,
     //      jamais l'écart entre les gouttes d'une même salve.
     // Le tir reste linéaire (pas d'éventail : c'est la signature des dagues de Lyra).
     [Header("Paliers (carte Double Tir)")]
@@ -88,12 +88,13 @@ public class WeaponBase : MonoBehaviour
 
         if (_shotLevel >= MaxShotLevel)
         {
-            // Déluge : cadence fixe, indépendante de la Cadence ; rattrape au plus 2 gouttes après une image lente.
-            _delugeTimer = Mathf.Min(_delugeTimer + Time.deltaTime, _delugeInterval * 2f);
-            while (_delugeTimer >= _delugeInterval)
+            // Déluge : accéléré par les cartes Cadence + (2026-12-20) ; rattrape au plus 2 gouttes après une image lente.
+            float interval = _delugeInterval / (1f + _upgradeFireRateModifier);
+            _delugeTimer = Mathf.Min(_delugeTimer + Time.deltaTime, interval * 2f);
+            while (_delugeTimer >= interval)
             {
-                if (!TryGetFireDirection(out Vector3 dir)) { _delugeTimer = _delugeInterval; break; }   // rien à viser : prêt dès qu'une cible arrive
-                _delugeTimer -= _delugeInterval;
+                if (!TryGetFireDirection(out Vector3 dir)) { _delugeTimer = interval; break; }   // rien à viser : prêt dès qu'une cible arrive
+                _delugeTimer -= interval;
                 FireProjectile(dir, true, _flightY);
             }
             return;

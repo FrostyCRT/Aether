@@ -78,6 +78,12 @@ public static class DifficultyTiers
     // les 2 axes (boîte plus resserrée).
     // RÉDUIT ENCORE (2026-10-19, retour utilisateur : "raccourci encore un peu la range entre chaque côté pour les
     // murs invisible") - Violent Z=±15 -> ±12, Apocalyptique ±25 -> ±22 sur les 2 axes.
+    // AJOUTÉ (2026-12-19) - rayon des coins arrondis de la carte (voir MapBoundaryUtils.CornerRadius) : boîte Apocalyptique seulement.
+    public static float CornerRadius(DifficultyTier tier)
+    {
+        return tier == DifficultyTier.Apocalyptic ? 9f : 0f;
+    }
+
     public static void GetBounds(DifficultyTier tier, out float minX, out float maxX, out float minZ, out float maxZ)
     {
         switch (tier)
@@ -85,8 +91,8 @@ public static class DifficultyTiers
             case DifficultyTier.Violent:
                 minX = float.NegativeInfinity;
                 maxX = float.PositiveInfinity;
-                minZ = -12f;
-                maxZ = 12f;
+                minZ = -11f;   // RÉDUIT (2026-12-19, retour utilisateur : « raccourcis légèrement la map Violent en hauteur ») ±12 -> ±11
+                maxZ = 11f;
                 break;
             case DifficultyTier.Apocalyptic:
                 minX = -22f;

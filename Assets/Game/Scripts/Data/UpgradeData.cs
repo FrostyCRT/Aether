@@ -100,8 +100,18 @@ public class UpgradeData : ScriptableObject
 
     public string GetDynamicDescription()
     {
-        int nextLevel = Mathf.Min(GetCurrentLevel() + 1, TotalAllowedPicks);
+        if (upgradeType == UpgradeType.DoubleShot) return DoubleShotDescription(CurrentShotLevel() + 1);
+        return PickDescription(Mathf.Min(GetCurrentLevel() + 1, TotalAllowedPicks));
+    }
 
+    // Carte Tir multiple (ex-Double Tir, renommée le 2026-12-20) : texte du palier PROPOSÉ (le second tir part 0,1 s après le premier).
+    private static string DoubleShotDescription(int shotLevel) =>
+        shotLevel <= 1 ? Loc.T("Débloque le Tir multiple : votre tir de base tire deux fois") : ShotLevelText(shotLevel);
+
+    // Ce que donne la prise n° nextLevel (1 = déblocage pour les sorts à débloquer). Séparé de GetDynamicDescription le
+    // 2026-12-20 pour que le Grimoire puisse lister tous les niveaux, sans partie en cours.
+    private string PickDescription(int nextLevel)
+    {
         switch (upgradeType)
         {
             case UpgradeType.Fireball:
@@ -149,17 +159,34 @@ public class UpgradeData : ScriptableObject
                     : Loc.F("Augmente vos PV max de {0}% et en restaure {1}%", PercentOf(HealMaxHealthBonus), PercentOf(value));
 
             case UpgradeType.DoubleShot:
-                // CORRIGÉ (2026-10-25) - le second tir n'est pas simultané : il part _doubleShotDelay (0,1 s) après le premier.
-                // MODIFIÉ (2026-11-25) - 3 paliers : texte du palier PROPOSÉ.
-                {
-                    int next = CurrentShotLevel() + 1;
-                    return next <= 1 ? Loc.T("Débloque le Double Tir : votre tir de base tire deux fois") : ShotLevelText(next);
-                }
+                return ShotLevelText(nextLevel);
 
             default:
                 return Description;
         }
     }
+
+    // AJOUTÉ (2026-12-20, refonte du Grimoire) - les niveaux d'une carte : « NIV 1 », ce qu'il apporte. Les niveaux qui se
+    // suivent avec le même effet sont réunis (« NIV 1-3 »). Le déblocage n'est pas un niveau : il n'est pas listé.
+    public System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, string>> LevelList()
+    {
+        var list = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, string>>();
+        int from = 1;
+        for (int level = 1; level <= _maxLevel; level++)
+        {
+            string text = PickDescription(_requiresUnlockPick ? level + 1 : level);
+            string next = level < _maxLevel ? PickDescription(_requiresUnlockPick ? level + 2 : level + 1) : null;
+            if (text == next) continue;
+            string range = from == level ? level.ToString() : from + "-" + level;
+            list.Add(new System.Collections.Generic.KeyValuePair<string, string>(Loc.F("NIV {0}", range), text));
+            from = level + 1;
+        }
+        return list;
+    }
+
+    // Effet d'une carte à bonus cumulé (Dégâts +, Cadence +, Soin) : le même à chaque prise.
+    public bool IsStackingBonus => upgradeType == UpgradeType.Damage || upgradeType == UpgradeType.FireRate || upgradeType == UpgradeType.Heal;
+    public string StackingEffect => PickDescription(1);
 
     // MODIFIE - refonte complete de l'identite de Fireball : palier 1 = rayon
     // d'explosion (plus une "chance d'explosion", qui est desormais garantie a
@@ -186,6 +213,7 @@ public class UpgradeData : ScriptableObject
     // VALEUR elle-même est conçue pour toujours représenter un doublement exact depuis cette base, même registre
     // que "Débloque la Brûlure" juste en dessous (effet décrit en mots, pas en chiffre).
     private const float FireballBaseFragmentRadius = 2.25f;
+    private const int AuraBaseSlowPercent = 15;   // WeaponAura._slowMultiplier 0,85
 
     // Carte Soin (2026-10-27) : PV max gagnés à chaque pick, en fraction des PV max de départ (5 picks = +75 %).
     // MODIFIÉ (2026-10-28) - 0,25 -> 0,15 (retour utilisateur), le soin devenant complet.
@@ -237,8 +265,8 @@ public class UpgradeData : ScriptableObject
                 {
                     GameObject player = GetActivePlayer();
                     WeaponAura aura = player != null ? player.GetComponent<WeaponAura>() : null;
-                    if (aura == null) return Description;
-                    return Loc.F("Ralentissement porté à {0}%", aura.SlowPercentAfter(v));
+                    if (aura == null) return Loc.F("Les ennemis dans l'aura sont ralentis de {0}%", AuraBaseSlowPercent + PercentOf(v));   // au menu (Grimoire)
+                    return Loc.F("Les ennemis dans l'aura sont ralentis de {0}%", aura.SlowPercentAfter(v));
                 }
             default: return Description;
         }
@@ -362,15 +390,12 @@ public class UpgradeData : ScriptableObject
 
     // AJOUTÉ (2026-10-14) - textes à AFFICHER dans la langue courante (voir Loc). upgradeName / description restent les
     // valeurs françaises de l'asset (clés de traduction).
-    public string Name => upgradeType == UpgradeType.DoubleShot ? ShotLevelName(CurrentShotLevel()) : Loc.T(upgradeName);
+    public string Name => Loc.T(upgradeName);
     public string Description => Loc.T(description);
 
     // AJOUTÉ (2026-11-25, refonte du tir de base en 3 paliers, voir WeaponBase) - Double Tir / Triple Tir / Déluge.
     // Name = palier ACTUEL (menu Pause, écrans de fin) ; CardTitle = palier PROPOSÉ (cartes de montée de niveau).
-    public string CardTitle => upgradeType == UpgradeType.DoubleShot ? ShotLevelName(CurrentShotLevel() + 1) : Name;
-
-    private static string ShotLevelName(int level) =>
-        level >= WeaponBase.MaxShotLevel ? Loc.T("Déluge") : level == 2 ? Loc.T("Triple Tir") : Loc.T("Double Tir");
+    public string CardTitle => Name;   // (2026-12-20) un seul nom « Tir multiple » pour tous les paliers ; le palier se lit dans le texte
 
     private int CurrentShotLevel()
     {
@@ -380,7 +405,7 @@ public class UpgradeData : ScriptableObject
     }
 
     private static string ShotLevelText(int level) =>
-        level >= WeaponBase.MaxShotLevel ? Loc.T("Votre tir de base devient un jet continu")
+        level >= WeaponBase.MaxShotLevel ? Loc.T("Déluge : votre tir de base devient un jet continu")
         : level == 2 ? Loc.T("Votre tir de base tire trois fois de suite")
         : Loc.T("Votre tir de base tire deux fois de suite");
 
@@ -392,12 +417,12 @@ public class UpgradeData : ScriptableObject
         return identity != null && identity.Type == expectedType;
     }
 
-    // Au moins un sort de tir accéléré par la Cadence (mêmes armes que Apply/FireRate ; le tir de base sauf au Déluge).
+    // Au moins un sort de tir accéléré par la Cadence (mêmes armes que Apply/FireRate ; Déluge compris depuis le 2026-12-20).
     private static bool AnyWeaponUsesFireRate(GameObject player)
     {
         bool On(Behaviour b) => b != null && b.enabled;
         WeaponBase w = player.GetComponent<WeaponBase>();
-        if (On(w) && !w.IsDelugeActive) return true;
+        if (On(w)) return true;
         return On(player.GetComponent<WeaponFireball>()) || On(player.GetComponent<WeaponShurikenBarrage>())
             || On(player.GetComponent<WeaponFusionRicochetBlades>()) || On(player.GetComponent<WeaponLightningChain>());
     }
@@ -430,8 +455,8 @@ public class UpgradeData : ScriptableObject
                 return !IsMaxed();
 
             case UpgradeType.FireRate:
-                // AJOUTÉ (2026-11-25) - le Déluge ignore la Cadence : si aucun autre sort de tir n'en profite, la carte
-                // serait morte -> pas proposée.
+                // MODIFIÉ (2026-12-20, demande utilisateur) - le Déluge profite aussi de la Cadence : la carte reste proposée
+                // jusqu'à ses 5 niveaux (avant : retirée au Déluge si aucun autre sort de tir n'en profitait).
                 return !IsMaxed() && AnyWeaponUsesFireRate(player);
 
             // CORRIGE - la verification GetComponent<WeaponX>() != null avait ete

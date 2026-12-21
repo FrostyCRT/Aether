@@ -66,8 +66,13 @@ public class HealthSystem : MonoBehaviour
     // coup reçu. Null si le composant n'est pas sur le prefab → no-op.
     private PlayerBuffs _playerBuffs;
 
+    // AJOUTÉ (2026-12-19, bloc 3) - retours visuels du soin et des dégâts reçus (voir PlayerFeedbackFX).
+    private PlayerFeedbackFX _feedback;
+
     private void Awake()
     {
+        _feedback = GetComponent<PlayerFeedbackFX>();
+        if (_feedback == null) _feedback = gameObject.AddComponent<PlayerFeedbackFX>();
         // AJOUTÉ (2026-10-18, diagnostic complet - audit §2.14) - même garde que PlayerController.Awake() : lancer
         // la scène Game directement depuis l'éditeur (sans passer par MainMenu) laissait Instance à null ici.
         if (MetaProgressionManager.Instance != null)
@@ -115,7 +120,9 @@ public class HealthSystem : MonoBehaviour
             if (_regenTimer >= 1f)
             {
                 _regenTimer = 0f;
+                float before = _currentHealth;
                 _currentHealth = Mathf.Min(_currentHealth + _regenPerSecond, _maxHealth);
+                if (_feedback != null) _feedback.Healed((_currentHealth - before) / Mathf.Max(1f, _maxHealth), true);
 
                 if (GameUI.Instance != null)
                     GameUI.Instance.UpdateHPBar(_currentHealth, _maxHealth);
@@ -222,6 +229,7 @@ public class HealthSystem : MonoBehaviour
             // flashent déjà à l'impact. Intensité proportionnelle à la part des PV max perdue dans CE coup.
             GameUI.Instance.FlashDamageVignette(damage / Mathf.Max(1f, _maxHealth));
         }
+        if (_feedback != null && damage > 0f) _feedback.Hurt(damage / Mathf.Max(1f, _maxHealth));
 
         // AJOUTÉ (2026-10-28, session manette) - vibration proportionnelle à la part des PV perdue ; longue secousse au
         // coup fatal.
@@ -321,6 +329,7 @@ public class HealthSystem : MonoBehaviour
         float gain = _startMaxHealth * percent;
         _maxHealth += gain;
         _currentHealth = Mathf.Min(_currentHealth + gain, _maxHealth);
+        if (_feedback != null) _feedback.Healed(gain / Mathf.Max(1f, _maxHealth), false);
 
         if (GameUI.Instance != null)
             GameUI.Instance.UpdateHPBar(_currentHealth, _maxHealth);
@@ -331,8 +340,10 @@ public class HealthSystem : MonoBehaviour
         // AJOUTÉ (2026-10-01) - pas de soin sur un joueur déjà mort.
         if (_isDead) return;
 
+        float before = _currentHealth;
         _currentHealth += _maxHealth * percent;
         _currentHealth = Mathf.Min(_currentHealth, _maxHealth);
+        if (_feedback != null) _feedback.Healed((_currentHealth - before) / Mathf.Max(1f, _maxHealth), false);
 
         if (GameUI.Instance != null)
             GameUI.Instance.UpdateHPBar(_currentHealth, _maxHealth);
@@ -345,7 +356,9 @@ public class HealthSystem : MonoBehaviour
     {
         if (_isDead || amount <= 0f || _currentHealth <= 0f) return;
 
+        float before = _currentHealth;
         _currentHealth = Mathf.Min(_currentHealth + amount, _maxHealth);
+        if (_feedback != null) _feedback.Healed((_currentHealth - before) / Mathf.Max(1f, _maxHealth), false);
 
         if (GameUI.Instance != null)
             GameUI.Instance.UpdateHPBar(_currentHealth, _maxHealth);

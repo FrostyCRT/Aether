@@ -83,7 +83,7 @@ public class XPGemCollectFX : MonoBehaviour
 
     private void Update()
     {
-        _t += Time.deltaTime;
+        _t += Time.unscaledDeltaTime;
         float q = Mathf.Clamp01(_t / Duration);
         float inv = 1f - q;
 
@@ -97,7 +97,7 @@ public class XPGemCollectFX : MonoBehaviour
         {
             Spark sp = _sparks[i];
             Vector3 local = sp.sr.transform.localPosition;
-            local += sp.vel * Time.deltaTime * (0.5f + 0.5f * inv);
+            local += sp.vel * Time.unscaledDeltaTime * (0.5f + 0.5f * inv);
             sp.sr.transform.localPosition = local;
             if (_cam != null) sp.sr.transform.rotation = _cam.rotation;
             float sparkScale = sp.size * (0.4f + 0.6f * inv) / Mathf.Max(0.01f, sp.sr.sprite.bounds.size.x);

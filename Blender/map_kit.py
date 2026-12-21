@@ -9,7 +9,7 @@ bake_space_transform) vers Assets/Game/3D Models/Maps/<kit>/<pièce>.fbx + catal
 import bpy, bmesh, math, random, json, os
 from mathutils import Vector, Matrix, Euler, noise
 
-ROOT = r"C:/Users/jules/My project/Aether/Assets/Game/3D Models/Maps"
+ROOT = r"C:/Users/jules/My project/Aether Storm Survivor/Assets/Game/3D Models/Maps"
 
 PALETTE = {}          # nom -> {"color": "#rrggbb", "emission": "#rrggbb" | None, "strength": float}
 CATALOG = {}          # nom de pièce -> {"kit", "min", "max", "mats"}

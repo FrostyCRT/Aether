@@ -104,7 +104,9 @@ public class EnemyShooter : EnemyBase
         bool inFiringStance = !isMoving;
 
         if (_state == ShooterState.Flee)
-            desiredDirection = (-toTarget + separationForce).normalized;
+            // CORRIGÉ (2026-12-19, retour utilisateur : « le gobelin qui recule quand on est à côté de lui peut reculer hors de la map ») -
+            // la fuite longe maintenant les murs (même détour que le gobelin doré) au lieu de les traverser.
+            desiredDirection = (-toTarget + separationForce + GoldenGoblinEvent.WallAvoidance(transform.position, -toTarget)).normalized;
         else if (_state == ShooterState.Chase)
             desiredDirection = (toTarget + separationForce).normalized;
         else if (_fireTimer >= 1f / _fireRate && !TutorialHoldFire)
@@ -131,7 +133,11 @@ public class EnemyShooter : EnemyBase
             bodyForward.y = 0f;
             float alignment = Vector3.Dot(bodyForward.normalized, moveDirection);
             float speedFactor = Mathf.Clamp01(alignment / Mathf.Cos(MaxFacingOffsetDegrees * Mathf.Deg2Rad));
-            transform.position += moveDirection * MoveSpeed * _speedMultiplier * speedFactor * Time.deltaTime;
+            Vector3 nextPos = transform.position + moveDirection * MoveSpeed * _speedMultiplier * speedFactor * Time.deltaTime;
+            // en fuite, jamais au-delà du mur invisible (un gobelin qui arrive de l'extérieur n'est pas téléporté : seule la fuite est bornée)
+            if (_state == ShooterState.Flee && MapBoundaryUtils.DistanceToWall(transform.position) > 0f)
+                nextPos = MapBoundaryUtils.ClampToZone(nextPos, 0.5f);
+            transform.position = nextPos;
         }
 
         if (_shooterAnimatorController != null)

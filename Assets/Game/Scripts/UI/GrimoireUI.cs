@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // AJOUTÉ (2026-11-15, chantier Grimoire - emplacement choisi par l'utilisateur : « icône de livre en bas à gauche de
@@ -21,6 +20,10 @@ using UnityEngine.UI;
 //  - croix de fermeture animée comme celle de la fiche d'un nœud de l'arbre (CloseButtonHover : disque rouge + grossissement) ;
 //  - couleurs « nuit arcane » (choix de l'utilisateur, pour sortir du duo marron/doré omniprésent) : fond bleu nuit violacé,
 //    rubriques lavande, primes et boutons en bleu éclat ; l'or ne reste que pour le titre et le cadre en laiton.
+//
+// REFONTE (2026-12-20, demande utilisateur : textes plus professionnels, moins de vide) : deux colonnes. À gauche la collection
+// (cartes, fusions, boss en grand), à droite la fiche de l'entrée choisie, toujours visible (voir « fiche » plus bas). La petite
+// fiche qui s'ouvrait par-dessus est supprimée ; le bouton « Récupérer » est dans la fiche, « Tout récupérer » en haut à gauche.
 public class GrimoireUI : MonoBehaviour
 {
     [SerializeField] private TMP_FontAsset _titleFont;   // Bangers (titres)
@@ -32,53 +35,55 @@ public class GrimoireUI : MonoBehaviour
     [SerializeField] private string[] _bossNames = { "Le Dragon de Mana", "Le Cerf Ancestral", "La Source Corrompue" };
 
     private const float ButtonSize = 56f, Margin = 14f;
-    private static readonly Vector2 WindowSize = new Vector2(1600f, 960f);
+    private static readonly Vector2 WindowSize = new Vector2(1760f, 972f);
     private static readonly string[] BossTimes = { "5:00", "10:00", "15:00" };
-    // MODIFIÉ (2026-12-07, demande utilisateur : « revoir les descriptions de boss dans le grimoire ») - le paragraphe unique
-    // (2026-12-05) devient une fiche structurée : à côté du portrait, son arrivée et une phrase qui le résume ; sous le portrait,
-    // sur toute la largeur, une ligne par attaque (nom en or) puis un conseil. Contenu vérifié dans BossBase / BossDeer /
-    // BossCorruptedSource (et leurs prefabs) : ajouts de la poursuite de la Source et de l'Implosion, esquivable au Dash.
-    // Clés traduites : LocTableEN « Grimoire : fiches des boss ».
-    private static readonly string[] BossSummary =
+    // RÉÉCRIT (2026-12-20, retour utilisateur : descriptions pas professionnelles, tonalité) - ton d'un bestiaire : troisième
+    // personne, présent, phrases sobres et concrètes (retour du 2026-12-07 toujours valable : pas de morsure, pas de vocabulaire
+    // « trop IA »). Une note sur la créature, ses attaques, puis un conseil : seul le conseil s'adresse au joueur. Contenu vérifié
+    // dans BossBase / BossDeer / BossCorruptedSource.
+    private static readonly string[] BossRoles = { "Prédateur des cieux", "Gardien de la forêt", "Origine de la corruption" };
+    private static readonly string[] BossLore =
     {
-        "Rapide et agressif, il ne vous lâche pas",
-        "Il tire sans arrêt et vous saute dessus",
-        "Elle reste près de sa mare et attaque tout autour d'elle",
+        "Ce grand dragon se nourrit de mana et s'installe là où il est le plus concentré. Il chasse seul et ne laisse aucune proie quitter son territoire.",
+        "Ce cerf veille sur la forêt depuis des siècles. La corruption l'a rendu agressif : il attaque désormais tous ceux qui s'en approchent.",
+        "Cette source de mana alimentait autrefois toute la région. Une fois corrompue, elle a pris vie sous la forme d'un lotus géant, et le mal s'est répandu avec ses eaux.",
     };
     private static readonly string[][] BossAttacks =
     {
         new[]
         {
-            "Venin", "Il crache du venin dans toutes les directions",
-            "Charge", "Il prend son élan puis fonce droit sur vous",
+            "Venin", "Le dragon projette une salve de venin tout autour de lui.",
+            "Charge", "Il prend de l'élan, puis fonce sur le héros.",
         },
         new[]
         {
-            "Spirale", "Il tire une double spirale de spores",
-            "Bond", "Il saute et vous retombe dessus",
-            "Furie", "À la moitié de sa vie, il tire et saute plus souvent",
+            "Spirale", "Le cerf tire sans interruption des spores en spirale.",
+            "Bond", "Il bondit et retombe lourdement sur le héros.",
+            "Furie", "À la moitié de sa vie, il accélère. Sous 30 % de vie, il tire et bondit plus souvent.",
         },
         new[]
         {
-            "Cristaux", "Ses cristaux tournent autour d'elle et vous tirent dessus",
-            "Frappe", "Elle se redresse puis s'abat devant elle",
-            "Onde", "Une vague sort de sa mare et vous ralentit",
-            "Poursuite", "Si vous vous éloignez trop, elle vous rejoint",
-            "Écho", "À la moitié de sa vie, elle invoque l'écho du Dragon ou du Cerf",
-            "Implosion", "Quand elle est affaiblie, elle vous attire vers elle puis explose",
+            "Cristaux", "Les cristaux qui entourent la Source tirent plusieurs salves.",
+            "Frappe", "Elle se dresse de toute sa hauteur, puis frappe le sol à l'endroit visé.",
+            "Onde", "Une vague part de la mare et ralentit fortement le héros.",
+            "Poursuite", "Si le héros s'éloigne trop, elle déplace sa mare pour le rattraper.",
+            "Écho", "À la moitié de sa vie, elle invoque l'écho du Dragon ou du Cerf.",
+            "Implosion", "La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.",
         },
     };
     private static readonly string[] BossTip =
     {
-        "Esquivez sa charge sur le côté : en ligne droite, il vous rattrape",
-        "Bougez quand il saute : l'atterrissage fait mal",
-        "Pendant l'Implosion, le Dash vous empêche d'être attiré",
+        "Sa charge suit une ligne droite. Esquivez-la par le côté.",
+        "Il retombe là où vous étiez. Restez en mouvement.",
+        "Le Dash annule l'attraction de l'Implosion. Gardez-le en réserve.",
     };
-    private const float BossAttacksGap = 12f;   // entre le portrait et la liste des attaques
+    private static readonly Color[] BossTints = { new Color(0.16f, 0.62f, 0.68f), new Color(0.22f, 0.42f, 0.95f), new Color(0.85f, 0.28f, 0.55f) };
 
     // palette « nuit arcane »
     private static readonly Color Night = new Color(0.068f, 0.062f, 0.118f, 1f);
     private static readonly Color NightRaised = new Color(0.125f, 0.112f, 0.215f, 1f);
+    private static readonly Color PageBack = new Color(0.092f, 0.083f, 0.160f, 1f);
+    private static readonly Color PageDark = new Color(0.055f, 0.050f, 0.100f, 1f);
     private static readonly Color Gold = new Color(1f, 0.82f, 0.36f, 1f);
     private static readonly Color Lavender = new Color(0.76f, 0.72f, 0.98f, 1f);
     private static readonly Color TextColor = new Color(0.93f, 0.91f, 0.98f, 1f);
@@ -104,28 +109,21 @@ public class GrimoireUI : MonoBehaviour
     private int _badgeCount = -1;
     private TextMeshProUGUI _accessLabel;   // libellé du bouton d'accès, réécrit au changement de langue
 
-    // fiche d'une entrée (ouverte au clic)
-    private RectTransform _detail;
-    private CanvasGroup _detailGroup;
-    private Image _detailIcon, _detailFrame;
-    private TextMeshProUGUI _detailName, _detailText, _detailReward, _detailStatus, _detailAttacks;
-    private Tile _shown;
-    private float _detailAlpha, _detailTarget;
-    private Tile _pendingTile;   // changement d'entrée : la fiche s'efface, puis la nouvelle apparaît (voir ShowDetail / TickDetail)
-    private float _detailH = DetailH;
-    private readonly List<KeyValuePair<RectTransform, float>> _detailBottom = new List<KeyValuePair<RectTransform, float>>();
-    private float _detailTextW, _detailTextH;
+    private RectTransform _page;
+    private GameObject _claimAll;
+    private Tile _shown;   // entrée affichée à droite
 
     private class Tile
     {
-        public string id, name, description, hint;
-        public int eclats;
-        public string details;   // boss : liste des attaques et conseil, affichés sous le portrait (vide pour les autres)
+        public string id, name, hint;
+        public int eclats, boss = -1;      // boss : 0 à 2, -1 pour une carte ou une fusion
+        public UpgradeData upgrade;        // carte ou fusion
+        public Color tint;                 // halo derrière l'illustration
         public Sprite sprite;
-        public RectTransform cell;
-        public Image icon, frame, ring;
-        public TextMeshProUGUI label, prime;
-        public GameObject claim;
+        public Image icon, frame, halo;
+        public Image[] ring;               // anneau (médaille) ou les 4 bords (boss)
+        public TextMeshProUGUI label;
+        public GameObject dot;             // point bleu : prime à récupérer
         public bool discovered, claimed;
     }
 
@@ -154,7 +152,9 @@ public class GrimoireUI : MonoBehaviour
         if (_window == null) return;
         Destroy(_window);
         _window = null;
-        _detail = null;
+        _content = null;
+        _contentGroup = null;
+        _shown = null;
         _tiles.Clear();
         if (IsOpen) { IsOpen = false; Open(); }
     }
@@ -165,9 +165,10 @@ public class GrimoireUI : MonoBehaviour
         if (!IsOpen) return;
         if (GameInput.BackDown())
         {
-            if (DetailOpen) HideDetail(); else { Close(instant: false); return; }
+            Close(instant: false);
+            return;
         }
-        TickDetail();
+        TickPage();
         PulseClaimable();
     }
 
@@ -296,7 +297,9 @@ public class GrimoireUI : MonoBehaviour
         if (IsOpen) return;
         if (_window == null) BuildWindow();
         Refresh();
-        HideDetailNow();
+        Tile entry = EntryToOpen();
+        _shown = null;   // la fiche est toujours réécrite à l'ouverture
+        Select(entry);
         IsOpen = true;
         _window.transform.SetAsLastSibling();
         _window.SetActive(true);
@@ -335,6 +338,9 @@ public class GrimoireUI : MonoBehaviour
 
     private TMP_FontAsset TitleFont => _titleFont != null ? _titleFont : GameFonts.Body;
 
+    // Colonnes de la fenêtre : la collection à gauche, la fiche de l'entrée choisie à droite.
+    private const float LeftX = 56f, LeftW = 790f, PageX = 890f, PageW = 814f, PageTop = -128f, PageH = 800f;
+
     private void BuildWindow()
     {
         _window = new GameObject("GrimoireWindow", typeof(RectTransform), typeof(CanvasGroup));
@@ -356,34 +362,37 @@ public class GrimoireUI : MonoBehaviour
         ButtonHoverFX.Exclude(dimBtn);
 
         Image panel = NewImage("Panel", wrt, null, Night);
-        panel.raycastTarget = true;   // un clic dans la fenêtre ne la ferme pas...
-        var panelClick = panel.gameObject.AddComponent<EventTrigger>();   // ...mais ferme la fiche ouverte (clic hors des entrées)
-        var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
-        click.callback.AddListener(_ => HideDetail());
-        panelClick.triggers.Add(click);
+        panel.raycastTarget = true;   // un clic dans la fenêtre ne la ferme pas
         _panel = panel.rectTransform;
         _panel.anchorMin = _panel.anchorMax = _panel.pivot = new Vector2(0.5f, 0.5f);
         _panel.sizeDelta = WindowSize;
+        _panel.anchoredPosition = new Vector2(0f, -20f);   // sous la barre d'onglets du menu
 
-        // profondeur : halo violet très doux derrière le titre, et un autre, bleuté, en bas
+        // profondeur : halo violet très doux derrière le titre
         Image glowTop = NewImage("GlowTop", _panel, TreeSprites.Glow, new Color(0.45f, 0.32f, 0.85f, 0.22f));
-        Place(glowTop.rectTransform, WindowSize.x * 0.5f - 600f, -6f, 1200f, 300f);   // à l'intérieur de la fenêtre (pas de masque)
-        Image glowBottom = NewImage("GlowBottom", _panel, TreeSprites.Glow, new Color(0.25f, 0.45f, 0.95f, 0.10f));
-        Place(glowBottom.rectTransform, WindowSize.x * 0.5f - 700f, -WindowSize.y + 386f, 1400f, 380f);
+        Place(glowTop.rectTransform, WindowSize.x * 0.5f - 640f, -6f, 1280f, 260f);   // à l'intérieur de la fenêtre (pas de masque)
+
+        // fiche (fond) avant le cadre, pour que le cadre reste au-dessus
+        Image page = NewImage("Page", _panel, null, PageBack);
+        _page = page.rectTransform;
+        Place(_page, PageX, PageTop, PageW, PageH);
+        AddBorder(_page, new Color(0.58f, 0.52f, 0.92f, 0.28f), 2f);
+
         _panel.gameObject.AddComponent<BrassFrameBorder>();   // même cadre laiton que le menu Pause (l'or reste sur le cadre)
 
-        float w = WindowSize.x, y = -30f;
-        TextMeshProUGUI title = NewText("Title", _panel, TitleFont, 62f, Gold, TextAlignmentOptions.Center);
-        Place(title.rectTransform, 0f, y, w, 70f);
+        TextMeshProUGUI title = NewText("Title", _panel, TitleFont, 58f, Gold, TextAlignmentOptions.Center);
+        Place(title.rectTransform, 0f, -12f, WindowSize.x, 62f);
         title.text = Loc.T("Grimoire");
-        y -= 66f;
         _progress = NewText("Progress", _panel, GameFonts.Body, 21f, Lavender, TextAlignmentOptions.Center);
-        Place(_progress.rectTransform, 0f, y, w, 30f);
-        y -= 52f;
+        Place(_progress.rectTransform, 0f, -84f, WindowSize.x, 28f);
 
         BuildCloseButton();
 
-        // trois rangées
+        // « Tout récupérer » : visible quand au moins deux primes attendent
+        _claimAll = MakeClaimButton(_panel, "ClaimAll", Loc.T("Tout récupérer"), 210f, 42f, ClaimAllRewards);
+        Place((RectTransform)_claimAll.transform, LeftX, -40f, 210f, 42f);
+
+        // collection
         var cards = new List<UpgradeData>();
         var fusions = new List<UpgradeData>();
         if (_upgrades != null)
@@ -393,30 +402,29 @@ public class GrimoireUI : MonoBehaviour
                 if (u.upgradeType == UpgradeType.Fusion) fusions.Add(u); else cards.Add(u);
             }
 
-        const float pad = 56f;
-        y = Section(Loc.T("Cartes"), y, pad);
-        y = Row(cards.Count, 122f, 14f, 96f, y, i => UpgradeTile(cards[i])) - 16f;
-        y = Section(Loc.T("Fusions"), y, pad);
-        y = Row(fusions.Count, 186f, 34f, 108f, y, i => UpgradeTile(fusions[i])) - 16f;
-        y = Section(Loc.T("Boss"), y, pad);
-        Row(3, 250f, 70f, 132f, y, BossTile);
+        // Même écart au-dessus des médailles (filet -> médaille) et en dessous (bas du nom -> filet suivant).
+        float y = PageTop;
+        y = Section(Loc.T("Cartes"), y);
+        y = Row(cards.Count, 96f, LabelOneLine, y, i => UpgradeTile(cards[i]));
+        y = Section(Loc.T("Fusions"), NextSection(y));
+        y = Row(fusions.Count, 96f, LabelTwoLines, y, i => UpgradeTile(fusions[i]));
+        y = Section(Loc.T("Boss"), NextSection(y));
+        BossRow(y, PageTop - PageH);
 
-        BuildDetail();
         _window.SetActive(false);
     }
 
     // Croix de fermeture : même bouton que la fiche d'un nœud de l'arbre (NodeDetailPanel/CloseButton : disque violet sombre,
     // X Bangers lavande), avec la même animation (CloseButtonHover : le disque passe au rouge et le bouton grossit).
-    private void BuildCloseButton() => MakeCloseButton(_panel, 46f, new Vector2(-48f, -48f), () => Close(instant: false));
-
-    private void MakeCloseButton(RectTransform parent, float size, Vector2 offsetFromTopRight, UnityEngine.Events.UnityAction action)
+    private void BuildCloseButton()
     {
+        const float size = 46f;
         var close = new GameObject("Close", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
         var crt = (RectTransform)close.transform;
-        crt.SetParent(parent, false);
+        crt.SetParent(_panel, false);
         crt.anchorMin = crt.anchorMax = new Vector2(1f, 1f);
         crt.pivot = new Vector2(0.5f, 0.5f);
-        crt.anchoredPosition = offsetFromTopRight;
+        crt.anchoredPosition = new Vector2(-58f, -58f);
         crt.sizeDelta = new Vector2(size, size);
         Image cback = close.GetComponent<Image>();
         cback.sprite = HudSprites.Disc;
@@ -428,7 +436,7 @@ public class GrimoireUI : MonoBehaviour
         cx.text = "X";
         var btn = close.GetComponent<Button>();
         btn.transition = Selectable.Transition.None;   // la couleur est animée par CloseButtonHover
-        btn.onClick.AddListener(action);
+        btn.onClick.AddListener(() => Close(instant: false));
         close.AddComponent<CloseButtonHover>();       // lit la couleur de repos du disque et de la croix à son Awake
     }
 
@@ -440,24 +448,12 @@ public class GrimoireUI : MonoBehaviour
         if (string.IsNullOrEmpty(s)) return s;
         s = s.TrimEnd();
         char last = s[s.Length - 1];
-        if (".!?…。！？".IndexOf(last) >= 0) return s;
+        if (".!?…。！？．".IndexOf(last) >= 0) return s;
         bool cjk = Loc.Current == GameLanguage.ChineseSimplified || Loc.Current == GameLanguage.Japanese;
         return s + (cjk ? "。" : ".");
     }
 
-    // CORRIGÉ (2026-12-05, retour utilisateur : « bug de trad sur certains textes, notamment le grimoire ») - les deux sorts
-    // de la fusion sont cherchés dans la liste du Grimoire (pas de LevelUpManager au menu : la ligne commençait par « : »),
-    // et le deux-points suit la typographie de la langue (espace insécable avant en français, deux-points pleine chasse en
-    // chinois/japonais, collé ailleurs).
-    private string FusionLine(UpgradeData u)
-    {
-        string sources = u.FusionSourcesLabel(_upgrades);
-        if (string.IsNullOrEmpty(sources)) return u.Description;
-        bool cjk = Loc.Current == GameLanguage.ChineseSimplified || Loc.Current == GameLanguage.Japanese;
-        string colon = Loc.IsFrench ? " : " : cjk ? "：" : ": ";
-        return sources + colon + u.Description;
-    }
-
+    // ---- collection (colonne de gauche) -----------------------------------------------------------------------------------
     private Tile UpgradeTile(UpgradeData u)
     {
         bool fusion = u.upgradeType == UpgradeType.Fusion;
@@ -466,151 +462,200 @@ public class GrimoireUI : MonoBehaviour
             id = Grimoire.UpgradeId(u),
             name = u.Name,
             sprite = u.icon,
+            upgrade = u,
+            tint = BranchTint(u.Branch),
             eclats = Grimoire.UpgradeEclats(u),
-            description = Sentence(fusion ? FusionLine(u) : u.Description),
             hint = Sentence(fusion ? Loc.T("Obtenez cette fusion une première fois pour la découvrir")
                                    : Loc.T("Choisissez cette carte une première fois pour la découvrir")),
         };
     }
 
-    private Tile BossTile(int i)
+    private Tile BossTile(int i) => new Tile
     {
-        string name = Loc.T(i < _bossNames.Length ? _bossNames[i] : "Boss");
-        return new Tile
-        {
-            id = Grimoire.BossId(i + 1),
-            name = name,
-            sprite = _bossPortraits != null && i < _bossPortraits.Length ? _bossPortraits[i] : null,
-            eclats = Grimoire.BossEclats,
-            description = BossHeader(i),
-            details = BossDetails(i),
-            hint = Sentence(Loc.T("Battez ce boss une première fois pour le découvrir")),
-        };
-    }
+        id = Grimoire.BossId(i + 1),
+        name = Loc.T(i < _bossNames.Length ? _bossNames[i] : "Boss"),
+        sprite = _bossPortraits != null && i < _bossPortraits.Length ? _bossPortraits[i] : null,
+        boss = i,
+        tint = BossTints[i],
+        eclats = Grimoire.BossEclats,
+        hint = Sentence(Loc.T("Battez ce boss une première fois pour le découvrir")),
+    };
 
-    // À côté du portrait : arrivée (discrète) puis la phrase qui résume le boss.
-    private static string BossHeader(int i)
+    private static Color BranchTint(UpgradeBranch b)
     {
-        i = Mathf.Clamp(i, 0, 2);
-        string arrival = Loc.F("Boss n°{0} · arrive à {1} en mode Classique", i + 1, BossTimes[i]);
-        return $"<size=85%><color=#{ColorUtility.ToHtmlStringRGBA(Muted)}>{arrival}</color></size>\n" + Sentence(Loc.T(BossSummary[i]));
-    }
-
-    // Sous le portrait : une ligne par attaque (« • Nom : ce qu'elle fait. », retrait sous le nom si la ligne se replie), puis
-    // le conseil en lavande. Après les deux-points, minuscule (sauf en allemand : la phrase garde sa majuscule).
-    private static string BossDetails(int i)
-    {
-        i = Mathf.Clamp(i, 0, 2);
-        string gold = ColorUtility.ToHtmlStringRGB(Gold);
-        var sb = new System.Text.StringBuilder();
-        string[] attacks = BossAttacks[i];
-        for (int a = 0; a + 1 < attacks.Length; a += 2)
+        switch (b)
         {
-            string name = $"<color=#{gold}>{Loc.T(attacks[a])}</color>";
-            string what = Sentence(Loc.T(attacks[a + 1]));
-            if (Loc.Current != GameLanguage.German && what.Length > 0 && char.IsUpper(what[0]))
-                what = char.ToLowerInvariant(what[0]) + what.Substring(1);
-            sb.Append("•<indent=0.9em>").Append(Loc.F("{0} : {1}", name, what)).Append("</indent>\n");
+            case UpgradeBranch.Aether: return new Color(0.95f, 0.36f, 0.22f);
+            case UpgradeBranch.Kael: return new Color(0.20f, 0.80f, 0.48f);
+            case UpgradeBranch.Lyra: return new Color(0.36f, 0.50f, 1f);
+            default: return new Color(0.55f, 0.42f, 1f);
         }
-        sb.Append($"<line-height=40%>\n</line-height><color=#{ColorUtility.ToHtmlStringRGB(Lavender)}><i>")
-          .Append(Loc.F("Conseil : {0}", Sentence(Loc.T(BossTip[i])))).Append("</i></color>");
-        return sb.ToString();
     }
 
-    private float Section(string label, float y, float pad)
+    // Écart entre le filet d'une rubrique et ce qu'il sépare, identique au-dessus et en dessous.
+    private const float SectionGap = 26f, RuleMid = 16f;   // RuleMid : du haut du titre au milieu du filet
+    private const float LabelOneLine = 19f, LabelTwoLines = 37f, LabelDrop = 10f;   // hauteur réelle des noms, écart médaille -> nom
+    private float Section(string label, float y) { SectionIn(_panel, label, LeftX, y, LeftW, 28f); return y - RuleMid - SectionGap; }
+    private static float NextSection(float labelBottom) => labelBottom - SectionGap + RuleMid;
+
+    // Titre de rubrique suivi d'un filet sur la même ligne (pas de ligne vide entre le titre et son contenu).
+    private float SectionIn(RectTransform parent, string label, float x, float y, float width, float size)
     {
-        TextMeshProUGUI t = NewText("Section", _panel, TitleFont, 30f, Lavender, TextAlignmentOptions.MidlineLeft);
-        Place(t.rectTransform, pad, y, 600f, 36f);
+        TextMeshProUGUI t = NewText("Section", parent, TitleFont, size, Lavender, TextAlignmentOptions.MidlineLeft);
+        Place(t.rectTransform, x, y, width, size + 4f);
         t.text = label;
-        Image rule = NewImage("Rule", _panel, OrnamentSprites.Rule(fadeEnds: true), new Color(0.58f, 0.52f, 0.92f, 0.42f));
-        Place(rule.rectTransform, pad, y - 38f, WindowSize.x - pad * 2f, 6f);
-        return y - 58f;
+        float used = t.GetPreferredValues(label).x + 14f;
+        Image rule = NewImage("Rule", parent, OrnamentSprites.Rule(fadeEnds: true), new Color(0.58f, 0.52f, 0.92f, 0.42f));
+        Place(rule.rectTransform, x + used, y - size * 0.5f + 1f, width - used, 5f);
+        return y - size - 4f;
     }
 
-    // Rangée centrée de n vignettes : icône (iconSize), nom, puis la ligne du bouton « Récupérer ».
-    private const float LabelH = 26f, ClaimH = 34f;
     // marge de l'icône dans son cadre rond, par côté (2026-11-22, retour utilisateur : certaines icônes dépassaient du cadre ;
     // 0,1 -> 0,17 : l'icône occupe 66 % du cadre au lieu de 80 %)
     private const float IconInset = 0.17f;
+    private const int PerRow = 6;
 
-    private float Row(int n, float tileWidth, float gap, float iconSize, float y, System.Func<int, Tile> make)
+    // Vignettes par rangées de 6 (la dernière rangée est centrée) : médaille, puis nom dessous.
+    private float Row(int n, float s, float labelH, float y, System.Func<int, Tile> make)
     {
-        float total = n * tileWidth + (n - 1) * gap;
-        float x0 = (WindowSize.x - total) * 0.5f;
-        float s = Mathf.Min(iconSize, tileWidth);
-        float cellH = s + 8f + LabelH + 8f + ClaimH;
+        const float pitch = LeftW / PerRow;
+        float rowH = s + LabelDrop + labelH + 18f;
+        float lastH = 0f;   // hauteur réelle des noms de la dernière rangée (une ou deux lignes selon la langue)
+        int lastRow = (n - 1) / PerRow;
         for (int i = 0; i < n; i++)
         {
+            int row = i / PerRow, inRow = Mathf.Min(PerRow, n - row * PerRow);
+            float x = LeftX + (LeftW - inRow * pitch) * 0.5f + (i - row * PerRow) * pitch;
             Tile tile = make(i);
-            float x = x0 + i * (tileWidth + gap);
-            var cell = new GameObject("Entry", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<RectTransform>();
-            cell.SetParent(_panel, false);
-            Place(cell, x, y, tileWidth, s + 8f + LabelH);   // zone cliquable : icône + nom (le bouton Récupérer a la sienne)
-            tile.cell = cell;
-            Image cellBack = cell.GetComponent<Image>();
-            cellBack.color = new Color(0f, 0f, 0f, 0f);
-            // CHANGÉ (2026-11-22, retour utilisateur) - la fiche s'ouvre au CLIC (plus au survol) : chaque entrée est un bouton ;
-            // le léger grossissement au survol (x1,06) vient de ButtonHoverFX et laisse de l'air avec les voisines.
-            // MODIFIÉ (2026-12-12, retour utilisateur) - seule la MÉDAILLE est cliquable (plus toute la case) : le bouton est sur
-            // le disque, la case et le nom ne captent plus la souris ; le grossissement au survol ne touche que la médaille.
-            cellBack.raycastTarget = false;
+            RectTransform cell = NewCell(x, y - row * rowH, pitch, s + LabelDrop + labelH);
 
             tile.frame = NewImage("Frame", cell, HudSprites.Disc, NightRaised);
-            Place(tile.frame.rectTransform, (tileWidth - s) * 0.5f, 0f, s, s);
-            // pivot au centre (position inchangée) : le grossissement au survol part du milieu du disque, il ne le décale plus
-            tile.frame.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            tile.frame.rectTransform.anchoredPosition += new Vector2(s * 0.5f, -s * 0.5f);
-            var entryBtn = tile.frame.gameObject.AddComponent<Button>();
-            entryBtn.transition = Selectable.Transition.None;
-            entryBtn.targetGraphic = tile.frame;
-            tile.frame.raycastTarget = true;   // NewImage les désactive toutes : sans ça, plus aucun clic
-            entryBtn.onClick.AddListener(() => ToggleDetail(tile));
-            tile.ring = NewImage("Ring", tile.frame.rectTransform, HudSprites.RingFlat, new Color(0.58f, 0.52f, 0.92f, 0.45f));
-            Stretch(tile.ring.rectTransform, -2f);
+            Place(tile.frame.rectTransform, (pitch - s) * 0.5f, 0f, s, s);
+            tile.halo = NewImage("Halo", tile.frame.rectTransform, HudSprites.RingFlat, Color.clear);
+            Stretch(tile.halo.rectTransform, -7f);
+            Image ring = NewImage("Ring", tile.frame.rectTransform, HudSprites.RingFlat, Color.white);
+            Stretch(ring.rectTransform, -2f);
+            tile.ring = new[] { ring };
             tile.icon = NewImage("Icon", tile.frame.rectTransform, tile.sprite, Color.white);
             Stretch(tile.icon.rectTransform, s * IconInset);
-            tile.icon.preserveAspect = true;
 
-            tile.prime = NewText("Prime", tile.frame.rectTransform, GameFonts.Body, Mathf.Clamp(s * 0.2f, 18f, 30f), EclatText, TextAlignmentOptions.Center);
-            Stretch(tile.prime.rectTransform, 0f);
-            tile.prime.fontStyle = FontStyles.Bold;
-
-            // centré : un nom réduit par la taille auto reste au milieu de sa ligne, comme les autres (retour 2026-11-15)
-            tile.label = NewText("Name", cell, GameFonts.Body, 17f, TextColor, TextAlignmentOptions.Center);
-            Place(tile.label.rectTransform, -8f, -s - 8f, tileWidth + 16f, LabelH);
-            tile.label.enableAutoSizing = true; tile.label.fontSizeMax = 17f; tile.label.fontSizeMin = 11f;
-            tile.label.raycastTarget = false;
-
-            tile.claim = BuildClaimButton(tile, x + tileWidth * 0.5f, y - s - 8f - LabelH - 8f, Mathf.Min(tileWidth - 6f, 150f));
-            _tiles.Add(tile);
+            tile.label = NewText("Name", cell, GameFonts.Body, labelH > 30f ? 16.5f : 15.5f, TextColor, TextAlignmentOptions.Top);
+            Place(tile.label.rectTransform, 5f, -s - LabelDrop, pitch - 10f, labelH);
+            if (labelH > 30f) { tile.label.textWrappingMode = TextWrappingModes.Normal; tile.label.lineSpacing = -12f; }
+            tile.label.overflowMode = TextOverflowModes.Overflow;
+            // deux lignes seulement si le nom peut être coupé et ne tient pas sur une (un mot seul est rétréci, pas coupé)
+            bool breakable = tile.name.Trim().Contains(" ") || System.Linq.Enumerable.Any(tile.name, c => c >= 0x2E80);   // chinois/japonais : coupure entre caractères
+            bool twoLines = labelH > 30f && breakable && tile.label.GetPreferredValues(tile.name).x > pitch - 10f;
+            if (row == lastRow) lastH = Mathf.Max(lastH, twoLines ? LabelTwoLines : tile.label.GetPreferredValues(tile.name).y);   // une ligne : hauteur réelle (les polices CJK descendent plus bas)
+            FinishTile(tile, new Vector2(s * 0.5f - 13f, s * 0.5f - 13f));
         }
-        return y - cellH;
+        int rows = Mathf.CeilToInt(n / (float)PerRow);
+        return y - (rows - 1) * rowH - s - LabelDrop - Mathf.Min(labelH, lastH);   // bas des noms de la dernière rangée
     }
 
-    private GameObject BuildClaimButton(Tile tile, float centerX, float top, float width)
+    // Boss : trois tableaux larges, sur toute la largeur et jusqu'au bas de la colonne.
+    private void BossRow(float y, float bottom)
     {
-        var go = new GameObject("Claim", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+        const float gap = 22f, labelH = 30f;
+        float w = (LeftW - gap * 2f) / 3f, h = y - bottom - labelH - 4f;
+        for (int i = 0; i < 3; i++)
+        {
+            Tile tile = BossTile(i);
+            RectTransform cell = NewCell(LeftX + i * (w + gap), y, w, h + labelH + 4f);
+            tile.frame = NewImage("Frame", cell, null, NightRaised);
+            Place(tile.frame.rectTransform, 0f, 0f, w, h);
+            tile.halo = NewImage("Halo", tile.frame.rectTransform, TreeSprites.Glow, Color.clear);
+            Stretch(tile.halo.rectTransform, 2f);
+            tile.icon = NewImage("Icon", tile.frame.rectTransform, tile.sprite, Color.white);
+            Stretch(tile.icon.rectTransform, 12f);
+            tile.ring = AddBorder(tile.frame.rectTransform, Color.white, 2f);
+            tile.label = NewText("Name", cell, GameFonts.Body, 18f, TextColor, TextAlignmentOptions.Center);
+            Place(tile.label.rectTransform, 0f, -h - 4f, w, labelH);
+            FinishTile(tile, new Vector2(w * 0.5f - 18f, h * 0.5f - 18f));
+        }
+    }
+
+    private RectTransform NewCell(float x, float y, float w, float h)
+    {
+        var cell = new GameObject("Entry", typeof(RectTransform)).GetComponent<RectTransform>();
+        cell.SetParent(_panel, false);
+        Place(cell, x, y, w, h);
+        return cell;
+    }
+
+    // Partie commune des vignettes : le cadre est le bouton (2026-12-12 : seule la médaille est cliquable ; le grossissement au
+    // survol vient de ButtonHoverFX), point bleu quand une prime attend.
+    private void FinishTile(Tile tile, Vector2 dotPos)
+    {
+        // pivot au centre (position inchangée) : le grossissement au survol part du milieu, il ne décale pas la vignette
+        RectTransform f = tile.frame.rectTransform;
+        Vector2 size = f.sizeDelta;
+        f.pivot = new Vector2(0.5f, 0.5f);
+        f.anchoredPosition += new Vector2(size.x * 0.5f, -size.y * 0.5f);
+        var btn = tile.frame.gameObject.AddComponent<Button>();
+        btn.transition = Selectable.Transition.None;
+        btn.targetGraphic = tile.frame;
+        tile.frame.raycastTarget = true;   // NewImage les désactive toutes : sans ça, plus aucun clic
+        btn.onClick.AddListener(() => Select(tile));
+        tile.icon.preserveAspect = true;
+        float max = tile.label.fontSize;
+        tile.label.enableAutoSizing = true; tile.label.fontSizeMax = max; tile.label.fontSizeMin = 11f;
+
+        Image dot = NewImage("Reward", f, HudSprites.Disc, ClaimBlue);
+        dot.rectTransform.anchoredPosition = dotPos;
+        dot.rectTransform.sizeDelta = new Vector2(26f, 26f);
+        Image dotRing = NewImage("Ring", dot.rectTransform, HudSprites.Ring, new Color(1f, 1f, 1f, 0.9f));
+        Stretch(dotRing.rectTransform, 0f);
+        if (_eclatIcon != null)
+        {
+            Image ic = NewImage("Eclat", dot.rectTransform, _eclatIcon, Color.white);
+            ic.preserveAspect = true;
+            Stretch(ic.rectTransform, 5f);
+        }
+        tile.dot = dot.gameObject;
+        _tiles.Add(tile);
+    }
+
+    // Filet fin sur les quatre bords d'un rectangle (bas, haut, gauche, droite).
+    private static Image[] AddBorder(RectTransform rt, Color color, float thick)
+    {
+        var from = new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(1f, 0f) };
+        var to = new[] { new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(1f, 1f) };
+        var edges = new Image[4];
+        for (int i = 0; i < 4; i++)
+        {
+            edges[i] = NewImage("Edge", rt, null, color);
+            RectTransform r = edges[i].rectTransform;
+            r.anchorMin = from[i];
+            r.anchorMax = to[i];
+            r.pivot = from[i];
+            r.anchoredPosition = Vector2.zero;
+            r.sizeDelta = i < 2 ? new Vector2(0f, thick) : new Vector2(thick, 0f);
+        }
+        return edges;
+    }
+
+    private GameObject MakeClaimButton(RectTransform parent, string name, string text, float width, float height, UnityEngine.Events.UnityAction action)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
         var rt = (RectTransform)go.transform;
-        rt.SetParent(_panel, false);
-        rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
-        rt.pivot = new Vector2(0.5f, 1f);
-        rt.anchoredPosition = new Vector2(centerX, top);
-        rt.sizeDelta = new Vector2(width, ClaimH);
+        rt.SetParent(parent, false);
+        rt.sizeDelta = new Vector2(width, height);
         Image back = go.GetComponent<Image>();
         back.sprite = HudSprites.Pill;
         back.type = Image.Type.Sliced;
         back.color = ClaimBlue;
-        TextMeshProUGUI label = NewText("Label", rt, TitleFont, 21f, Color.white, TextAlignmentOptions.Center);
+        TextMeshProUGUI label = NewText("Label", rt, TitleFont, 25f, Color.white, TextAlignmentOptions.Center);
         Stretch(label.rectTransform, 0f);
-        label.margin = new Vector4(8f, 0f, 8f, 0f);
-        label.enableAutoSizing = true; label.fontSizeMax = 21f; label.fontSizeMin = 13f;
-        label.text = Loc.T("Récupérer");
+        label.margin = new Vector4(12f, 0f, 12f, 0f);
+        label.enableAutoSizing = true; label.fontSizeMax = 25f; label.fontSizeMin = 13f;
+        label.text = text;
         var btn = go.GetComponent<Button>();
         var cb = btn.colors;
         cb.normalColor = Color.white; cb.highlightedColor = new Color(1.18f, 1.18f, 1.18f, 1f); cb.pressedColor = new Color(0.82f, 0.82f, 0.9f, 1f);
         cb.selectedColor = Color.white; cb.colorMultiplier = 1.25f; cb.fadeDuration = 0.08f;
         btn.colors = cb;
-        btn.onClick.AddListener(() => Claim(tile));
+        btn.onClick.AddListener(action);
         return go;
     }
 
@@ -621,8 +666,14 @@ public class GrimoireUI : MonoBehaviour
         if (meta == null || !meta.ClaimDiscovery(tile.id, tile.eclats)) return;
         _badgeCheck = 0f;
         Refresh();
-        if (_shown == tile && _pendingTile == null) FillDetail(tile);
+        if (_shown == tile) FillPage(tile);
         StartCoroutine(ClaimFX(tile));
+    }
+
+    private void ClaimAllRewards()
+    {
+        foreach (Tile t in _tiles)
+            if (t.discovered && !t.claimed) Claim(t);
     }
 
     // « +50 » et l'icône d'éclat montent depuis l'entrée en s'effaçant ; l'icône de l'entrée fait un petit bond.
@@ -668,209 +719,279 @@ public class GrimoireUI : MonoBehaviour
         if (go != null) Destroy(go);
     }
 
-    // Les entrées dont la prime attend : anneau bleu qui respire.
+    // Les entrées dont la prime attend : cadre bleu qui respire.
     private void PulseClaimable()
     {
         float k = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3f);
         Color c = Color.Lerp(new Color(0.40f, 0.68f, 1f, 0.55f), new Color(0.62f, 0.86f, 1f, 1f), k);
         foreach (Tile t in _tiles)
-            if (t.discovered && !t.claimed) t.ring.color = c;
+            if (t.discovered && !t.claimed && t != _shown) SetRing(t, c);
     }
 
-    // ---- fiche de survol --------------------------------------------------------------------------------------------------
-    private const float DetailW = 620f, DetailH = 250f, DetailIcon = 150f;
+    private static void SetRing(Tile t, Color c) { foreach (Image e in t.ring) e.color = c; }
 
-    private void BuildDetail()
+    // ---- fiche (colonne de droite) ----------------------------------------------------------------------------------------
+    // REFONTE (2026-12-20, retour utilisateur : descriptions pas professionnelles, ton à revoir, trop d'effets de vide) - d'après
+    // les bestiaires de Monster Hunter (une note sur la créature, puis ses attaques, puis un conseil pratique, sans mélanger) et
+    // de Vampire Survivors (données courtes, toujours les mêmes rubriques dans le même ordre). La fiche ne s'ouvre plus par-dessus
+    // la collection : elle occupe la moitié droite, toujours remplie par l'entrée choisie. L'illustration prend toute la hauteur
+    // laissée libre par le texte : une fiche courte a une grande image, une fiche longue une plus petite, jamais de trou.
+    private const float Pad = 40f, FooterH = 80f, ArtMin = 100f, ArtMax = 540f;
+    private RectTransform _content;
+    private CanvasGroup _contentGroup;
+    private float _contentAlpha;
+
+    private void Select(Tile tile)
     {
-        var go = new GameObject("Detail", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
-        _detail = (RectTransform)go.transform;
-        _detail.SetParent(_panel, false);
-        Place(_detail, 0f, 0f, DetailW, DetailH);
-        Image back = go.GetComponent<Image>();
-        back.color = new Color(0.10f, 0.09f, 0.17f, 1f);
-        back.raycastTarget = true;   // fiche ouverte : un clic dessus ne passe pas aux entrées de dessous
-        _detailGroup = go.GetComponent<CanvasGroup>();
-        go.AddComponent<BrassFrameBorder>();
-        MakeCloseButton(_detail, 34f, new Vector2(-26f, -26f), HideDetail);
-
-        const float p = 22f;
-        _detailFrame = NewImage("Frame", _detail, HudSprites.Disc, NightRaised);
-        Place(_detailFrame.rectTransform, p, -p, DetailIcon, DetailIcon);
-        Image ring = NewImage("Ring", _detailFrame.rectTransform, HudSprites.RingFlat, new Color(0.58f, 0.52f, 0.92f, 0.5f));
-        Stretch(ring.rectTransform, -2f);
-        _detailIcon = NewImage("Icon", _detailFrame.rectTransform, null, Color.white);
-        Stretch(_detailIcon.rectTransform, DetailIcon * IconInset);
-        _detailIcon.preserveAspect = true;
-
-        float tx = p + DetailIcon + 22f, tw = DetailW - tx - p - 34f;   // 34 : place de la croix
-        _detailName = NewText("Name", _detail, TitleFont, 32f, Gold, TextAlignmentOptions.TopLeft);
-        Place(_detailName.rectTransform, tx, -p + 2f, tw, 40f);
-        _detailName.enableAutoSizing = true; _detailName.fontSizeMax = 32f; _detailName.fontSizeMin = 20f;
-        _detailText = NewText("Description", _detail, GameFonts.Body, 19f, TextColor, TextAlignmentOptions.TopLeft);
-        _detailTextW = tw; _detailTextH = DetailIcon - 46f + 4f;
-        Place(_detailText.rectTransform, tx, -p - 46f, _detailTextW, _detailTextH);
-        _detailText.textWrappingMode = TextWrappingModes.Normal;
-        _detailText.enableAutoSizing = true; _detailText.fontSizeMax = 19f; _detailText.fontSizeMin = 13f;
-
-        // bas : récompense
-        float by = -p - DetailIcon - 12f;
-        Image rule = NewImage("Rule", _detail, OrnamentSprites.Rule(fadeEnds: true), new Color(0.58f, 0.52f, 0.92f, 0.4f));
-        Place(rule.rectTransform, p, by, DetailW - p * 2f, 5f);
-        by -= 12f;
-        TextMeshProUGUI label = NewText("RewardLabel", _detail, GameFonts.Body, 18f, Muted, TextAlignmentOptions.MidlineLeft);
-        Place(label.rectTransform, p, by, 200f, 40f);
-        label.text = Loc.T("Récompense");
-        float lx = p + label.GetPreferredValues(label.text).x + 14f;
-        if (_eclatIcon != null)
-        {
-            Image ic = NewImage("Eclat", _detail, _eclatIcon, Color.white);
-            ic.preserveAspect = true;
-            Place(ic.rectTransform, lx + 11f, by - 4f, 32f, 32f);   // presque collée au « + » (retour utilisateur)
-            lx += 38f;
-        }
-        _detailReward = NewText("Reward", _detail, TitleFont, 30f, EclatText, TextAlignmentOptions.MidlineLeft);
-        Place(_detailReward.rectTransform, lx, by, 160f, 40f);
-        _detailStatus = NewText("Status", _detail, GameFonts.Body, 18f, EclatText, TextAlignmentOptions.MidlineRight);
-        Place(_detailStatus.rectTransform, DetailW - p - 300f, by, 300f, 40f);
-        _detailStatus.fontStyle = FontStyles.Bold;
-        _detailBottom.Clear();
-        foreach (Transform c in _detail)
-        {
-            var rt = (RectTransform)c;
-            if (rt.anchoredPosition.y <= -p - DetailIcon - 12f + 0.5f)   // sous l'icône : ligne, récompense, statut
-                _detailBottom.Add(new KeyValuePair<RectTransform, float>(rt, rt.anchoredPosition.y));
-        }
-
-        // Boss : attaques et conseil, sous le portrait et sur toute la largeur de la fiche (hors _detailBottom : ne bouge pas).
-        _detailAttacks = NewText("Attacks", _detail, GameFonts.Body, 18f, TextColor, TextAlignmentOptions.TopLeft);
-        Place(_detailAttacks.rectTransform, p, -p - DetailIcon - BossAttacksGap, DetailW - p * 2f, 10f);
-        _detailAttacks.textWrappingMode = TextWrappingModes.Normal;
-        _detailAttacks.lineSpacing = 4f;
-        _detailAttacks.gameObject.SetActive(false);
-
-        HideDetailNow();
-    }
-
-    // Clic sur une entrée : ouvre sa fiche ; un 2e clic sur la même la referme ; un clic sur une autre entrée la remplace.
-    // Fermeture aussi par la croix de la fiche, un clic ailleurs dans la fenêtre, ou Échap / B (qui ferme d'abord la fiche).
-    private void ToggleDetail(Tile tile)
-    {
-        if (_shown == tile && (_detailTarget > 0f || _pendingTile != null)) HideDetail();
-        else ShowDetail(tile);
-    }
-
-    private void TickDetail()
-    {
-        if (_detail == null) return;
-        // Changement d'entrée : l'ancienne fiche s'efface vite (0,09 s), puis la nouvelle prend sa place et apparaît (0,14 s).
-        // Un clic sur une 3e entrée pendant ce temps remplace simplement l'entrée en attente : pas d'à-coup, pas d'empilement.
-        float speed = _pendingTile != null ? 1f / 0.09f : 1f / 0.14f;
-        _detailAlpha = Mathf.MoveTowards(_detailAlpha, _detailTarget, Time.unscaledDeltaTime * speed);
-        if (_pendingTile != null && _detailAlpha <= 0.001f)
-        {
-            Tile next = _pendingTile;
-            _pendingTile = null;
-            _detailAlpha = 0f;
-            FillDetail(next);
-            PositionDetail(next);
-            _detailTarget = 1f;
-        }
-        _detailGroup.alpha = _detailAlpha;
-        float s = Mathf.Lerp(0.97f, 1f, _detailAlpha);
-        _detail.localScale = new Vector3(s, s, 1f);
-        if (_detailAlpha <= 0f && _detailTarget <= 0f && _detail.gameObject.activeSelf) _detail.gameObject.SetActive(false);
-    }
-
-    private bool DetailOpen => _detail != null && (_detailTarget > 0f || _pendingTile != null);
-
-    private void HideDetail()
-    {
-        _shown = null;
-        _pendingTile = null;
-        _detailTarget = 0f;
-        if (_detailGroup != null) _detailGroup.blocksRaycasts = false;   // les entrées redeviennent cliquables tout de suite
-    }
-
-    private void HideDetailNow()
-    {
-        HideDetail();
-        _detailAlpha = 0f;
-        if (_detailGroup != null) _detailGroup.alpha = 0f;
-        if (_detail != null) _detail.gameObject.SetActive(false);
-    }
-
-    private void ShowDetail(Tile tile)
-    {
-        if (_detail == null || tile == null) return;
-        // Une fiche est déjà visible (ou en train de l'être) pour une autre entrée : fondu de sortie, puis la nouvelle (TickDetail).
-        if (_shown != null && _shown != tile && _detail.gameObject.activeSelf && _detailAlpha > 0.02f)
-        {
-            _shown = tile;
-            _pendingTile = tile;
-            _detailTarget = 0f;
-            _detailGroup.blocksRaycasts = true;
-            return;
-        }
+        if (tile == null || _shown == tile) return;
         _shown = tile;
-        _pendingTile = null;
-        FillDetail(tile);
-        PositionDetail(tile);
-        _detail.gameObject.SetActive(true);
-        _detail.SetAsLastSibling();
-        _detailGroup.blocksRaycasts = true;
-        _detailTarget = 1f;
+        RefreshRings();
+        _contentAlpha = 0f;
+        FillPage(tile);
     }
 
-    private void FillDetail(Tile tile)
+    private void TickPage()
+    {
+        if (_contentGroup == null || _contentAlpha >= 1f) return;
+        _contentAlpha = Mathf.MoveTowards(_contentAlpha, 1f, Time.unscaledDeltaTime / 0.16f);
+        _contentGroup.alpha = _contentAlpha;
+    }
+
+    private void FillPage(Tile tile)
+    {
+        if (_content != null) { _content.gameObject.SetActive(false); Destroy(_content.gameObject); }
+        var go = new GameObject("Content", typeof(RectTransform), typeof(CanvasGroup));
+        _content = (RectTransform)go.transform;
+        _content.SetParent(_page, false);
+        Stretch(_content, 0f);
+        _contentGroup = go.GetComponent<CanvasGroup>();
+        _contentGroup.alpha = _contentAlpha;
+
+        // le texte d'abord (sa hauteur décide de celle de l'illustration)
+        var body = new GameObject("Body", typeof(RectTransform)).GetComponent<RectTransform>();
+        body.SetParent(_content, false);
+        Place(body, Pad, 0f, PageW - Pad * 2f, 10f);
+        float textH = -FillBody(tile, body);
+        float free = PageH - FooterH - textH - 22f;
+        float art = Mathf.Clamp(free, ArtMin, ArtMax);
+        body.anchoredPosition = new Vector2(Pad, -art - 22f - Mathf.Max(0f, free - art) * 0.35f);
+
+        FillArt(tile, art);
+        FillFooter(tile);
+    }
+
+    private void FillArt(Tile tile, float height)
     {
         bool found = tile.discovered;
-        _detailIcon.sprite = tile.sprite;
-        _detailIcon.enabled = tile.sprite != null;
-        _detailIcon.color = found ? Color.white : Locked;
-        _detailName.text = found ? tile.name : "???";
-        _detailName.color = found ? Gold : Muted;
-        _detailText.text = found ? tile.description : tile.hint;
-        bool hasDetails = found && !string.IsNullOrEmpty(tile.details);
-        _detailAttacks.gameObject.SetActive(hasDetails);
-        float extra = 0f;
-        if (hasDetails)
+        Image back = NewImage("Art", _content, null, PageDark);
+        Place(back.rectTransform, 2f, -2f, PageW - 4f, height - 2f);
+        back.gameObject.AddComponent<RectMask2D>();   // le halo déborde de l'image : coupé net au bord
+        Color tint = found ? tile.tint : new Color(0.35f, 0.33f, 0.5f);
+        Image glow = NewImage("Glow", back.rectTransform, TreeSprites.Glow, new Color(tint.r, tint.g, tint.b, found ? 0.50f : 0.22f));
+        glow.rectTransform.sizeDelta = new Vector2(PageW * 1.15f, height * 1.7f);
+        if (tile.sprite != null)
         {
-            _detailAttacks.text = tile.details;
-            float w = _detailAttacks.rectTransform.sizeDelta.x;
-            float h = Mathf.Ceil(_detailAttacks.GetPreferredValues(tile.details, w, 0f).y);
-            _detailAttacks.rectTransform.sizeDelta = new Vector2(w, h);
-            extra = BossAttacksGap + h + 6f;
+            Image icon = NewImage("Picture", back.rectTransform, tile.sprite, found ? Color.white : Locked);
+            icon.preserveAspect = true;
+            Stretch(icon.rectTransform, tile.boss >= 0 ? 12f : 22f);
         }
-        SetDetailExtra(extra);
-        _detailText.color = found ? TextColor : Muted;
-        _detailReward.text = "+" + tile.eclats;
-        _detailReward.color = tile.claimed ? Muted : EclatText;
-        if (!found) { _detailStatus.text = Loc.T("À découvrir"); _detailStatus.color = Muted; }
-        else if (!tile.claimed) { _detailStatus.text = Loc.T("À récupérer"); _detailStatus.color = EclatText; }
-        else { _detailStatus.text = Loc.T("Récupérée"); _detailStatus.color = Muted; }
+        Image rule = NewImage("Rule", _content, OrnamentSprites.Rule(fadeEnds: false), new Color(0.58f, 0.52f, 0.92f, 0.45f));
+        Place(rule.rectTransform, 0f, -height + 2f, PageW, 5f);
     }
 
-    // Fiche plus haute (boss) : la liste des attaques s'insère sous le portrait, la ligne de récompense descend d'autant.
-    private void SetDetailExtra(float extra)
+    // Écrit la fiche de haut en bas dans « body » ; renvoie la position du bas (négative).
+    private float FillBody(Tile tile, RectTransform body)
     {
-        _detailH = DetailH + extra;
-        _detail.sizeDelta = new Vector2(DetailW, _detailH);
-        foreach (var kv in _detailBottom)
-            kv.Key.anchoredPosition = new Vector2(kv.Key.anchoredPosition.x, kv.Value - extra);
+        float w = PageW - Pad * 2f;
+        bool found = tile.discovered;
+        TextMeshProUGUI name = NewText("Name", body, TitleFont, 42f, found ? Gold : Muted, TextAlignmentOptions.MidlineLeft);
+        Place(name.rectTransform, 0f, 0f, w, 46f);
+        name.enableAutoSizing = true; name.fontSizeMax = 42f; name.fontSizeMin = 24f;
+        name.text = found ? tile.name : "???";
+        float y = -54f;
+        y = Paragraph(body, Category(tile), 19f, Lavender, 0f, y, w) - 14f;
+        if (!found) return Paragraph(body, tile.hint, 21f, TextColor, 0f, y, w) - 14f;
+        if (tile.boss >= 0) return FillBoss(tile.boss, body, y, w);
+        return tile.upgrade.upgradeType == UpgradeType.Fusion ? FillFusion(tile.upgrade, body, y, w) : FillCard(tile.upgrade, body, y, w);
     }
 
-    // Au-dessus de l'entrée s'il y a la place, sinon en dessous ; toujours à l'intérieur de la fenêtre.
-    private void PositionDetail(Tile tile)
+    private static string Category(Tile tile)
     {
-        const float edge = 18f, gap = 14f;
-        Vector2 cellPos = tile.cell.anchoredPosition;   // coin haut-gauche dans le panneau (y négatif vers le bas)
-        float cellW = tile.cell.sizeDelta.x;
-        float cellBottom = cellPos.y - tile.cell.sizeDelta.y - ClaimH - 8f;
-        float x = Mathf.Clamp(cellPos.x + cellW * 0.5f - DetailW * 0.5f, edge, WindowSize.x - DetailW - edge);
-        float above = cellPos.y + gap + _detailH;   // haut de la fiche si elle est posée au-dessus
-        float y = above <= -edge ? above : cellBottom - gap;
-        y = Mathf.Clamp(y, -WindowSize.y + _detailH + edge, -edge);
-        _detail.anchoredPosition = new Vector2(x, y);
+        const string dot = "  ·  ";
+        if (tile.boss >= 0)
+        {
+            string arrival = Loc.F("Apparaît à {0} en mode Classique", BossTimes[tile.boss]);
+            return tile.discovered ? Loc.T(BossRoles[tile.boss]) + dot + arrival : arrival;
+        }
+        UpgradeBranch b = tile.upgrade.Branch;
+        string hero = b == UpgradeBranch.Universal ? Loc.T("Tous les héros") : b.ToString();   // noms des héros : identiques partout
+        if (tile.upgrade.upgradeType == UpgradeType.Fusion) return Loc.T("Fusion") + dot + hero;
+        return (b == UpgradeBranch.Universal ? Loc.T("Carte") : Loc.T("Sort exclusif")) + dot + hero;
+    }
+
+    private float FillBoss(int i, RectTransform body, float y, float w)
+    {
+        y = Paragraph(body, Loc.T(BossLore[i]), 21f, TextColor, 0f, y, w) - 20f;
+        y = SectionIn(body, Loc.T("Attaques"), 0f, y, w, 24f) - 10f;
+        string[] a = BossAttacks[i];
+        var rows = new List<KeyValuePair<string, string>>();
+        for (int k = 0; k + 1 < a.Length; k += 2) rows.Add(new KeyValuePair<string, string>(Loc.T(a[k]), Loc.T(a[k + 1])));
+        y = Table(body, rows, y, w) - 12f;
+
+        // conseil : encadré, filet lavande à gauche
+        Image box = NewImage("Tip", body, null, NightRaised);
+        Image bar = NewImage("Bar", box.rectTransform, null, Lavender);
+        string head = "<color=#" + ColorUtility.ToHtmlStringRGB(Lavender) + "><b>" + Loc.T("Conseil") + "</b></color>   ";
+        float bottom = Paragraph(body, head + Loc.T(BossTip[i]), 19f, TextColor, 22f, y - 13f, w - 40f) - 13f;
+        Place(box.rectTransform, 0f, y, w, y - bottom);
+        Place(bar.rectTransform, 0f, 0f, 4f, y - bottom);
+        return bottom - 14f;
+    }
+
+    private float FillCard(UpgradeData u, RectTransform body, float y, float w)
+    {
+        if (u.IsStackingBonus)
+        {
+            y = Paragraph(body, Sentence(u.StackingEffect), 21f, TextColor, 0f, y, w) - 10f;
+            return Paragraph(body, Loc.F("{0} niveaux, l'effet se cumule à chaque prise.", u.MaxLevel), 19f, Muted, 0f, y, w) - 14f;
+        }
+        y = Paragraph(body, Sentence(u.Description), 21f, TextColor, 0f, y, w) - 20f;
+        y = SectionIn(body, Loc.T("Niveaux"), 0f, y, w, 24f) - 10f;
+        var rows = new List<KeyValuePair<string, string>>();
+        foreach (KeyValuePair<string, string> l in u.LevelList()) rows.Add(new KeyValuePair<string, string>(l.Key, Sentence(l.Value)));
+        y = Table(body, rows, y, w) - 12f;
+
+        // fusions possibles : icône et nom de la fusion (masqués tant qu'elle n'est pas découverte), avec quelle carte
+        var mine = new List<UpgradeData>();
+        foreach (UpgradeData f in _upgrades)
+            if (f != null && f.upgradeType == UpgradeType.Fusion && (f.FusionSource1 == u.upgradeType || f.FusionSource2 == u.upgradeType)) mine.Add(f);
+        if (mine.Count == 0) return y - 8f;
+        y = SectionIn(body, Loc.T("Fusions"), 0f, y, w, 24f) - 12f;
+        foreach (UpgradeData f in mine)
+        {
+            bool known = Grimoire.IsDiscovered(Data, Grimoire.UpgradeId(f));
+            UpgradeData partner = FindCard(f.FusionSource1 == u.upgradeType ? f.FusionSource2 : f.FusionSource1);
+            Medal(body, f.icon, 0f, y, 44f, known);
+            TextMeshProUGUI t = NewText("Fusion", body, GameFonts.Body, 18f, TextColor, TextAlignmentOptions.MidlineLeft);
+            Place(t.rectTransform, 58f, y, w - 58f, 44f);
+            t.enableAutoSizing = true; t.fontSizeMax = 18f; t.fontSizeMin = 12f;
+            t.text = "<color=#" + ColorUtility.ToHtmlStringRGB(known ? Gold : Muted) + "><b>" + (known ? f.Name : "???") + "</b></color>   "
+                     + (partner != null ? "+  " + partner.Name : "");
+            y -= 54f;
+        }
+        return y - 8f;
+    }
+
+    private float FillFusion(UpgradeData u, RectTransform body, float y, float w)
+    {
+        y = Paragraph(body, Sentence(u.Description), 21f, TextColor, 0f, y, w) - 20f;
+        y = SectionIn(body, Loc.T("Combinaison"), 0f, y, w, 24f) - 14f;
+        const float s = 84f, col = 220f;
+        UpgradeData[] src = { FindCard(u.FusionSource1), FindCard(u.FusionSource2) };
+        float x0 = w * 0.5f - col - 20f;
+        for (int i = 0; i < 2; i++)
+        {
+            if (src[i] == null) continue;
+            float x = x0 + i * (col + 40f);
+            Medal(body, src[i].icon, x + (col - s) * 0.5f, y, s, true);
+            TextMeshProUGUI t = NewText("Source", body, GameFonts.Body, 19f, TextColor, TextAlignmentOptions.Center);
+            Place(t.rectTransform, x, y - s - 4f, col, 28f);
+            t.enableAutoSizing = true; t.fontSizeMax = 19f; t.fontSizeMin = 12f;
+            t.text = src[i].Name;
+        }
+        TextMeshProUGUI plus = NewText("Plus", body, TitleFont, 46f, Gold, TextAlignmentOptions.Center);
+        Place(plus.rectTransform, w * 0.5f - 30f, y - 14f, 60f, 56f);
+        plus.text = "+";
+        y -= s + 46f;
+        TextMeshProUGUI need = NewText("Condition", body, GameFonts.Body, 18f, Muted, TextAlignmentOptions.Center);
+        Place(need.rectTransform, 0f, y, w, 26f);
+        need.enableAutoSizing = true; need.fontSizeMax = 18f; need.fontSizeMin = 12f;
+        need.text = Loc.T("Les deux cartes doivent être au niveau maximum.");
+        return y - 26f - 14f;
+    }
+
+    private UpgradeData FindCard(UpgradeType type)
+    {
+        foreach (UpgradeData u in _upgrades) if (u != null && u.upgradeType == type) return u;
+        return null;
+    }
+
+    private static void Medal(RectTransform parent, Sprite sprite, float x, float y, float s, bool known)
+    {
+        Image disc = NewImage("Medal", parent, HudSprites.Disc, NightRaised);
+        Place(disc.rectTransform, x, y, s, s);
+        Image ring = NewImage("Ring", disc.rectTransform, HudSprites.RingFlat, new Color(0.58f, 0.52f, 0.92f, 0.5f));
+        Stretch(ring.rectTransform, -1f);
+        Image icon = NewImage("Icon", disc.rectTransform, sprite, known ? Color.white : Locked);
+        Stretch(icon.rectTransform, s * IconInset);
+        icon.preserveAspect = true;
+    }
+
+    // Tableau à deux colonnes : intitulé en or, texte à droite. La 1re colonne s'adapte à l'intitulé le plus long.
+    private static float Table(RectTransform body, List<KeyValuePair<string, string>> rows, float y, float w)
+    {
+        const float size = 19.5f;
+        float col = 60f;
+        var heads = new List<TextMeshProUGUI>();
+        foreach (KeyValuePair<string, string> r in rows)
+        {
+            TextMeshProUGUI head = NewText("Head", body, GameFonts.Body, size, Gold, TextAlignmentOptions.TopLeft);
+            head.fontStyle = FontStyles.Bold;
+            head.text = r.Key;
+            col = Mathf.Max(col, head.GetPreferredValues(r.Key).x + 2f);
+            heads.Add(head);
+        }
+        col = Mathf.Min(col, w * 0.34f) + 18f;
+        for (int i = 0; i < rows.Count; i++)
+        {
+            Place(heads[i].rectTransform, 0f, y, col - 12f, 28f);
+            heads[i].enableAutoSizing = true; heads[i].fontSizeMax = size; heads[i].fontSizeMin = 11f;
+            y = Paragraph(body, rows[i].Value, size, TextColor, col, y, w - col) - 9f;
+        }
+        return y;
+    }
+
+    private static float Paragraph(RectTransform parent, string text, float size, Color color, float x, float y, float w)
+    {
+        TextMeshProUGUI t = NewText("Text", parent, GameFonts.Body, size, color, TextAlignmentOptions.TopLeft);
+        t.textWrappingMode = TextWrappingModes.Normal;
+        t.text = text;
+        float h = Mathf.Ceil(t.GetPreferredValues(text, w, 0f).y);
+        Place(t.rectTransform, x, y, w, h);
+        return y - h;
+    }
+
+    // Bas de la fiche : la prime, et le bouton pour la récupérer (ou l'état).
+    private void FillFooter(Tile tile)
+    {
+        Image back = NewImage("Footer", _content, null, PageDark);
+        Place(back.rectTransform, 2f, -PageH + FooterH, PageW - 4f, FooterH - 2f);
+        RectTransform f = back.rectTransform;
+        TextMeshProUGUI label = NewText("RewardLabel", f, GameFonts.Body, 19f, Muted, TextAlignmentOptions.MidlineLeft);
+        Place(label.rectTransform, Pad, -19f, 220f, 40f);
+        label.text = Loc.T("Récompense");
+        float x = Pad + label.GetPreferredValues(label.text).x + 16f;
+        if (_eclatIcon != null)
+        {
+            Image ic = NewImage("Eclat", f, _eclatIcon, Color.white);
+            ic.preserveAspect = true;
+            Place(ic.rectTransform, x, -22f, 34f, 34f);
+            x += 38f;
+        }
+        TextMeshProUGUI amount = NewText("Reward", f, TitleFont, 32f, tile.claimed ? Muted : EclatText, TextAlignmentOptions.MidlineLeft);
+        Place(amount.rectTransform, x, -19f, 160f, 40f);
+        amount.text = "+" + tile.eclats;
+
+        if (tile.discovered && !tile.claimed)
+        {
+            GameObject b = MakeClaimButton(f, "Claim", Loc.T("Récupérer"), 200f, 44f, () => Claim(tile));
+            Place((RectTransform)b.transform, PageW - Pad - 204f, -17f, 200f, 44f);
+            return;
+        }
+        TextMeshProUGUI status = NewText("Status", f, GameFonts.Body, 19f, Muted, TextAlignmentOptions.MidlineRight);
+        Place(status.rectTransform, PageW - Pad - 304f, -19f, 300f, 40f);
+        status.fontStyle = FontStyles.Bold;
+        status.text = tile.discovered ? Loc.T("Récupérée") : Loc.T("À découvrir");
     }
 
     private static SaveData Data => MetaProgressionManager.Instance != null ? MetaProgressionManager.Instance.Data : null;
@@ -879,24 +1000,46 @@ public class GrimoireUI : MonoBehaviour
     {
         SaveData data = Data;
         MetaProgressionManager meta = MetaProgressionManager.Instance;
-        int found = 0, eclats = 0;
+        int found = 0, eclats = 0, waiting = 0;
         foreach (Tile t in _tiles)
         {
             t.discovered = Grimoire.IsDiscovered(data, t.id);
             t.claimed = t.discovered && meta != null && meta.IsDiscoveryClaimed(t.id);
             if (t.discovered) found++;
             if (t.claimed) eclats += t.eclats;
+            if (t.discovered && !t.claimed) waiting++;
             t.icon.enabled = t.sprite != null;
             t.icon.color = t.discovered ? Color.white : Locked;   // silhouette sombre tant qu'elle n'est pas découverte
             t.label.text = t.discovered ? t.name : "???";
             t.label.color = t.discovered ? TextColor : Muted;
-            t.prime.text = t.discovered ? "" : "+" + t.eclats;
             t.frame.color = t.discovered ? NightRaised : new Color(0.085f, 0.078f, 0.15f, 1f);
-            t.ring.color = t.discovered ? new Color(0.58f, 0.52f, 0.92f, 0.45f) : new Color(0.58f, 0.52f, 0.92f, 0.18f);
-            t.claim.SetActive(t.discovered && !t.claimed);
+            t.dot.SetActive(t.discovered && !t.claimed);
         }
+        RefreshRings();
+        _claimAll.SetActive(waiting >= 2);
         _progress.text = Loc.F("{0} / {1} découvertes", found, _tiles.Count) + "   ·   "
                          + Loc.F("{0} éclats gagnés", eclats);
+    }
+
+    // Entrée choisie : cadre doré et halo ; les autres : violet discret.
+    private void RefreshRings()
+    {
+        foreach (Tile t in _tiles)
+        {
+            bool on = t == _shown;
+            SetRing(t, on ? Gold : new Color(0.58f, 0.52f, 0.92f, t.discovered ? 0.45f : 0.18f));
+            if (t.boss >= 0) t.halo.color = new Color(t.tint.r, t.tint.g, t.tint.b, !t.discovered ? 0.08f : on ? 0.55f : 0.28f);
+            else t.halo.color = new Color(Gold.r, Gold.g, Gold.b, on ? 0.35f : 0f);
+        }
+    }
+
+    // À l'ouverture : la première prime qui attend, sinon la dernière entrée lue, sinon la première découverte.
+    private Tile EntryToOpen()
+    {
+        foreach (Tile t in _tiles) if (t.discovered && !t.claimed) return t;
+        if (_shown != null) return _shown;
+        foreach (Tile t in _tiles) if (t.discovered) return t;
+        return _tiles.Count > 0 ? _tiles[0] : null;
     }
 
     // ---- utilitaires -----------------------------------------------------------------------------------------------------

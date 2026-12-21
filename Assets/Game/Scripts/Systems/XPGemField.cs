@@ -15,8 +15,17 @@ using UnityEngine.Experimental.Rendering;
 //  - Popping : petit saut en arc depuis le point de mort jusqu'au sol, échelle en rebond (EaseOutBack) ;
 //  - Idle : flotte et respire, ramassée quand le joueur marche dessus (contact horizontal) ou aspirée par l'aimant ;
 //  - Attracted : accélère vers le joueur avec une traînée, éclate au contact (XPGemCollectFX) et crédite l'XP.
-// Les traînées d'aspiration sont des TrailRenderer réutilisés (MaxTrails à la fois : au-delà, une aspiration massive par
-// l'Ultime du Cristal vole sans traînée, invisible dans la nuée).
+// MODIFIÉ (2026-12-19, liste « Test et Remarques », bloc 2) :
+//  - traînée d'aspiration = petite comète douce dessinée par le champ lui-même (une couche de quads étirés, lueur radiale
+//    qui s'efface vers la queue) au lieu de 64 TrailRenderer : plus fluide, sans limite de 64, et elle suit la gemme même
+//    en pause (un TrailRenderer se fige quand le temps de jeu s'arrête) ;
+//  - EN PAUSE (panneau de niveau ouvert par un Ultime x2 au milieu de milliers de gemmes, retour « les xp viennent quand
+//    même même si c'est en pause ») : les gemmes déjà aspirées ou en train de sauter continuent en temps réel jusqu'au
+//    héros ; leur XP est mise de côté et créditée à la reprise (aucun passage de niveau derrière un menu) ;
+//  - gel signalé quand l'Ultime x2 aspire des dizaines de milliers de gemmes (mesuré : images jusqu'à 78 ms pour 20 000) :
+//    la couche posée est renvoyée à la carte graphique en UN envoi par image (avant : un par gemme aspirée), l'XP est
+//    créditée une fois par image (avant : une mise à jour de la barre par gemme) et au plus MaxCollectFxPerFrame éclats
+//    de ramassage par image (au-delà, invisibles dans la nuée, ils créaient des centaines d'objets d'un coup).
 //
 // MODIFIÉ (2026-11-25, retour utilisateur : « ce qui fait chuter les fps de moitié » - mesuré dans sa partie : 9 677
 // gemmes au sol à 5:50 dont 7 320 à l'écran, ~2 ms par image rien que pour elles, et ~1 000 de plus toutes les 45 s) -
@@ -47,7 +56,6 @@ public class XPGemField : MonoBehaviour
         public float phase, pulseMul, birth, speedBoost;   // birth : horloge des gemmes (_clock) à l'apparition
         public float key;            // ordre de profondeur (plus petit = plus loin), fixé quand la gemme entre dans la couche
         public int slot;             // place dans la couche des gemmes posées, -1 si elle n'y est pas
-        public int trail;            // index dans _trails, -1 si aucune
     }
 
     // Valeurs reprises de l'ancien XPGem.
@@ -65,7 +73,8 @@ public class XPGemField : MonoBehaviour
     private const float ContactRadiusXZSqr = 0.7f * 0.7f;
     private const float HalfWidth = 0.534f;
     private const float HalfHeight = 0.484f;
-    private const int MaxTrails = 64;
+    private const int MaxStreaks = 800;            // comètes dessinées au plus (à l'écran)
+    private const int MaxCollectFxPerFrame = 24;
 
     // Couche des gemmes posées : fréquence maximale des reconstructions (~0,4 ms pour 10 000 gemmes ; en attendant, les
     // gemmes fraîchement posées sont dessinées par la couche en mouvement, pour un coût négligeable), et compactage
@@ -223,8 +232,18 @@ public class XPGemField : MonoBehaviour
     private static readonly int IdUp = Shader.PropertyToID("_XPGemUp");
     private static readonly int IdClock = Shader.PropertyToID("_XPGemClock");
 
-    private TrailRenderer[] _trails;
-    private bool[] _trailBusy;
+    // Comètes des gemmes aspirées (voir l'en-tête).
+    private Mesh _streakMesh;
+    private Material _streakMat;
+    private readonly System.Collections.Generic.List<Vector3> _sv = new System.Collections.Generic.List<Vector3>();
+    private readonly System.Collections.Generic.List<Color32> _sc = new System.Collections.Generic.List<Color32>();
+    private readonly System.Collections.Generic.List<Vector2> _su = new System.Collections.Generic.List<Vector2>();
+    private readonly System.Collections.Generic.List<int> _st = new System.Collections.Generic.List<int>();
+
+    private float _frameXp;      // XP ramassée pendant l'image en cours (créditée une fois)
+    private float _bankedXp;     // XP ramassée pendant une pause, créditée à la reprise
+    private int _fxThisFrame;
+    private int _dirtyMin = int.MaxValue, _dirtyMax = -1;   // places de la couche posée à renvoyer (éteintes)
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => _instance = null;
@@ -242,27 +261,23 @@ public class XPGemField : MonoBehaviour
 
         // Sous les ennemis (qui restent à 0), comme les anciennes gemmes (-1 à -7). Les gemmes posées juste avant celles
         // en mouvement : une gemme qui saute ou qui est aspirée passe par-dessus celles du sol.
-        _settled = new GemLayer("XPGemsSettled", transform, _material, -2);
+        // Comètes entre les deux : sous les gemmes en mouvement, au-dessus de celles du sol.
+        _settled = new GemLayer("XPGemsSettled", transform, _material, -3);
         _moving = new GemLayer("XPGemsMoving", transform, _material, -1);
 
-        _trails = new TrailRenderer[MaxTrails];
-        _trailBusy = new bool[MaxTrails];
-        Material trailMat = new Material(Shader.Find("Sprites/Default"));
-        for (int i = 0; i < MaxTrails; i++)
-        {
-            TrailRenderer tr = new GameObject("XPGemTrail" + i).AddComponent<TrailRenderer>();
-            tr.transform.SetParent(transform, false);
-            tr.time = 0.14f;
-            tr.minVertexDistance = 0.04f;
-            tr.widthMultiplier = 0.18f;
-            tr.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
-            tr.sharedMaterial = trailMat;
-            tr.emitting = false;
-            tr.sortingOrder = 5;
-            tr.shadowCastingMode = ShadowCastingMode.Off;
-            tr.receiveShadows = false;
-            _trails[i] = tr;
-        }
+        _streakMesh = new Mesh { name = "XPGemStreaks" };
+        _streakMesh.MarkDynamic();
+        GameObject sgo = new GameObject("XPGemStreaks");
+        sgo.transform.SetParent(transform, false);
+        sgo.AddComponent<MeshFilter>().sharedMesh = _streakMesh;
+        MeshRenderer smr = sgo.AddComponent<MeshRenderer>();
+        // shader Aether/XPGemStreak (lueur calculée, additive) ; matériau dans Resources pour l'inclure dans la build
+        Material streakTemplate = Resources.Load<Material>("FX/M_XPGemStreak");
+        _streakMat = streakTemplate != null ? new Material(streakTemplate) : new Material(Shader.Find("Aether/XPGemStreak"));
+        smr.sharedMaterial = _streakMat;
+        smr.sortingOrder = -2;
+        smr.shadowCastingMode = ShadowCastingMode.Off;
+        smr.receiveShadows = false;
     }
 
     // Les 3 textures (256x256 chacune) côte à côte dans une seule : un seul matériau pour TOUTES les gemmes, quel que
@@ -337,8 +352,7 @@ public class XPGemField : MonoBehaviour
             pulseMul = Random.Range(0.7f, 1.4f),   // chaque gemme respire à son propre rythme, pas en choeur
             birth = _clock,
             speedBoost = 1f,
-            slot = -1,
-            trail = -1
+            slot = -1
         };
     }
 
@@ -351,7 +365,8 @@ public class XPGemField : MonoBehaviour
         for (int i = 0; i < _count; i++)
         {
             if (!all && (_gems[i].pos - center).sqrMagnitude > rangeSqr) continue;
-            BeginAttraction(ref _gems[i], 1f, fast ? 1.6f : 1f);
+            if (_gems[i].state != GemState.Popping) BeginAttraction(ref _gems[i], 1f, fast ? 1.6f : 1f);
+            else { _gems[i].state = GemState.Attracted; _gems[i].timer = AttractRampDuration; _gems[i].speedBoost = fast ? 1.6f : 1f; }
         }
     }
 
@@ -374,9 +389,9 @@ public class XPGemField : MonoBehaviour
     // leur XP, pour qu'aucun passage de niveau ne vienne interrompre une mesure.
     public void DebugClear()
     {
-        for (int i = 0; i < _count; i++)
-            if (_gems[i].trail >= 0) { _trails[_gems[i].trail].emitting = false; _trailBusy[_gems[i].trail] = false; }
         _count = 0;
+        _bankedXp = 0f;
+        _dirtyMin = int.MaxValue; _dirtyMax = -1;
         _slotCount = 0;
         _holes = 0;
         _pendingIdle = 0;
@@ -424,7 +439,8 @@ public class XPGemField : MonoBehaviour
 
     private void Update()
     {
-        if (GameManager.Instance != null && (GameManager.Instance.IsPaused || GameManager.Instance.IsGameOver)) return;
+        GameManager gm = GameManager.Instance;
+        if (gm != null && gm.IsGameOver) return;
         if (_player == null)
         {
             GameObject p = GameObject.FindWithTag("Player");
@@ -432,8 +448,16 @@ public class XPGemField : MonoBehaviour
             _player = p.transform;
         }
 
-        float dt = Time.deltaTime;
-        _clock += dt;
+        // En pause, seules les gemmes déjà en vol continuent (temps réel) ; les gemmes posées attendent la reprise.
+        bool paused = gm != null && gm.IsPaused;
+        float dt = paused ? Mathf.Min(Time.unscaledDeltaTime, 0.05f) : Time.deltaTime;
+        _fxThisFrame = 0;
+        _frameXp = 0f;
+        if (!paused)
+        {
+            _clock += dt;
+            if (_bankedXp > 0f) { _frameXp = _bankedXp; _bankedXp = 0f; }
+        }
         Vector3 player = _player.position;
         float magnet = XPGemSpawner.Instance != null ? XPGemSpawner.Instance.AttractionRadius : 0f;
         float magnetSqr = magnet * magnet;
@@ -462,11 +486,12 @@ public class XPGemField : MonoBehaviour
                 }
                 case GemState.Idle:
                 {
+                    if (paused) break;
                     // Ramassée en marchant dessus (contact horizontal, Y ignoré) - jamais pendant le saut d'apparition.
                     float dx = g.pos.x - player.x, dz = g.pos.z - player.z;
                     if (dx * dx + dz * dz <= ContactRadiusXZSqr)
                     {
-                        if (Collect(i)) return;
+                        Collect(i);
                         continue;
                     }
                     // Position logique = point d'atterrissage ; le flottement n'existe qu'au rendu (écart de hauteur
@@ -485,14 +510,20 @@ public class XPGemField : MonoBehaviour
                     float step = speed * dt;
                     if (sqrDist <= CollectDistSqr || step * step >= sqrDist)
                     {
-                        if (Collect(i)) return;
+                        Collect(i);
                         continue;
                     }
                     g.pos += offset * (step / Mathf.Sqrt(sqrDist));
-                    if (g.trail >= 0) _trails[g.trail].transform.position = g.pos;
                     break;
                 }
             }
+        }
+
+        if (_frameXp > 0f)
+        {
+            if (paused) _bankedXp += _frameXp;
+            else if (XPSystem.Instance != null) XPSystem.Instance.AddXP(_frameXp);   // plusieurs niveaux : mis en file
+            _frameXp = 0f;
         }
     }
 
@@ -507,35 +538,13 @@ public class XPGemField : MonoBehaviour
         g.state = GemState.Attracted;
         g.timer = AttractRampDuration * rampProgress;
         g.speedBoost = speedBoost;
-        if (g.trail >= 0) return;
-        for (int t = 0; t < MaxTrails; t++)
-        {
-            if (_trailBusy[t]) continue;
-            _trailBusy[t] = true;
-            g.trail = t;
-            TrailRenderer tr = _trails[t];
-            Color c = XPGem.ColorOf(g.type);
-            tr.startColor = FXSprites.A(c, 0.55f);
-            tr.endColor = FXSprites.A(c, 0f);
-            tr.transform.position = g.pos;
-            tr.Clear();
-            tr.emitting = true;
-            return;
-        }
     }
 
-    // Renvoie true si le ramassage a mis le jeu en pause (passage de niveau) : la simulation s'arrête pour cette image,
-    // comme les anciennes gemmes qui vérifiaient la pause avant tout ramassage (pas de ramassage en cascade derrière
-    // le panneau de niveau).
-    private bool Collect(int i)
+    // L'XP est ajoutée à la fin de l'image (Update) : un seul passage par XPSystem, les niveaux gagnés se mettent en file.
+    private void Collect(int i)
     {
         Gem g = _gems[i];
-        XPGemCollectFX.Play(g.pos, XPGem.ColorOf(g.type), XPGem.ScaleOf(g.type));
-        if (g.trail >= 0)
-        {
-            _trails[g.trail].emitting = false;
-            _trailBusy[g.trail] = false;
-        }
+        if (_fxThisFrame++ < MaxCollectFxPerFrame) XPGemCollectFX.Play(g.pos, XPGem.ColorOf(g.type), XPGem.ScaleOf(g.type));
         if (g.state == GemState.Idle) LeaveSettledLayer(ref g);
 
         // Retrait par échange avec la dernière gemme : sa place dans la couche posée pointe maintenant sur i.
@@ -546,8 +555,7 @@ public class XPGemField : MonoBehaviour
             if (_gems[i].slot >= 0) _slotGem[_gems[i].slot] = i;
         }
 
-        if (XPSystem.Instance != null) XPSystem.Instance.AddXP(g.xp);
-        return GameManager.Instance != null && GameManager.Instance.IsPaused;
+        _frameXp += g.xp;
     }
 
     // Une gemme posée quitte la couche (ramassée ou aspirée) : sa place devient un trou, éteint tout de suite à l'écran.
@@ -560,7 +568,8 @@ public class XPGemField : MonoBehaviour
         _holes++;
         GemVertex[] v = _settled.verts;
         for (int k = slot * 4; k < slot * 4 + 4; k++) v[k].anim.x = 0f;   // échelle 0 : quad sans surface
-        _settled.Upload(slot, 1);
+        if (slot < _dirtyMin) _dirtyMin = slot;   // renvoyé une seule fois en fin d'image (LateUpdate)
+        if (slot > _dirtyMax) _dirtyMax = slot;
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -585,9 +594,66 @@ public class XPGemField : MonoBehaviour
         else if ((_pendingIdle > 0 && Time.unscaledTime - _lastRebuild >= RebuildInterval)
                  || (_holes >= MinHolesForCompaction && _holes * 4 >= _slotCount))
             RebuildSettled(camFwd, false);
+        if (_dirtyMax >= 0)
+        {
+            _settled.Upload(_dirtyMin, _dirtyMax - _dirtyMin + 1);
+            _dirtyMin = int.MaxValue; _dirtyMax = -1;
+        }
 
         // 2. Couche des gemmes en mouvement : chaque image.
         RenderMoving(camT, camFwd);
+        // 3. Comètes des gemmes aspirées.
+        RenderStreaks(camT, camFwd);
+    }
+
+    // Une comète par gemme aspirée visible : quad étiré du centre de la gemme vers l'arrière (direction opposée au héros),
+    // longueur selon la vitesse, lueur douce (shader Aether/XPGemStreak) qui s'efface vers la queue.
+    private void RenderStreaks(Transform camT, Vector3 camFwd)
+    {
+        _sv.Clear(); _sc.Clear(); _su.Clear(); _st.Clear();
+        if (_player != null)
+        {
+            Vector3 camPos = camT.position, camRight = camT.right, camUp = camT.up;
+            float halfH = _camera.orthographicSize + 2f, halfW = _camera.orthographicSize * _camera.aspect + 2f;
+            Vector3 player = _player.position;
+            int n = 0;
+            for (int i = 0; i < _count && n < MaxStreaks; i++)
+            {
+                ref Gem g = ref _gems[i];
+                if (g.state != GemState.Attracted) continue;
+                Vector3 d = g.pos - camPos;
+                if (_camera.orthographic && (Mathf.Abs(Vector3.Dot(d, camRight)) > halfW || Mathf.Abs(Vector3.Dot(d, camUp)) > halfH)) continue;
+                Vector3 toPlayer = player - g.pos;
+                float dist = toPlayer.magnitude;
+                if (dist < 0.05f) continue;
+                Vector3 dir = toPlayer / dist;
+                float rampT = Mathf.Clamp01(g.timer / AttractRampDuration);
+                float speed = Mathf.Lerp(BaseMoveSpeed, MaxMoveSpeed, rampT * (2f - rampT)) * g.speedBoost;
+                float scale = XPGem.ScaleOf(g.type);
+                Vector3 center = g.pos + camUp * (HalfHeight * scale);
+                float len = Mathf.Min(Mathf.Clamp(speed * 0.12f, 0.8f, 2.4f) * Mathf.Lerp(0.8f, 1.1f, scale), dist + 0.5f);
+                Vector3 side = Vector3.Cross(dir, camFwd);
+                if (side.sqrMagnitude < 1e-4f) continue;
+                side = side.normalized * (0.26f * scale);
+                Vector3 head = center + dir * (0.18f * scale), tail = center - dir * len;
+                Color c = Color.Lerp(XPGem.ColorOf(g.type), Color.white, 0.25f);
+                Color32 ch = new Color(c.r, c.g, c.b, 0.75f), ct = new Color(c.r, c.g, c.b, 0f);
+                int v = _sv.Count;
+                _sv.Add(tail - side); _sv.Add(tail + side); _sv.Add(head + side); _sv.Add(head - side);
+                _sc.Add(ct); _sc.Add(ct); _sc.Add(ch); _sc.Add(ch);
+                // uv.x en travers, uv.y de la queue (0) à la tête (1) : profil calculé par le shader
+                _su.Add(new Vector2(0f, 0f)); _su.Add(new Vector2(1f, 0f)); _su.Add(new Vector2(1f, 1f)); _su.Add(new Vector2(0f, 1f));
+                _st.Add(v); _st.Add(v + 1); _st.Add(v + 2); _st.Add(v); _st.Add(v + 2); _st.Add(v + 3);
+                n++;
+            }
+        }
+        _streakMesh.Clear();
+        if (_sv.Count == 0) return;
+        _streakMesh.SetVertices(_sv);
+        _streakMesh.SetColors(_sc);
+        _streakMesh.SetUVs(0, _su);
+        _streakMesh.SetTriangles(_st, 0, false);
+        _streakMesh.bounds = new Bounds(camT.position, Vector3.one * 400f);
     }
 
     private static void Grow<T>(ref T[] array, int needed)
@@ -665,6 +731,7 @@ public class XPGemField : MonoBehaviour
         _slotCount = n;
         _holes = 0;
         _pendingIdle = 0;
+        _dirtyMin = int.MaxValue; _dirtyMax = -1;
         _settled.Upload(0, n);
         // Marge : taille des quads (~1 de haut) + flottement.
         _settled.SetDrawn(n, n > 0 ? new Bounds((min + max) * 0.5f, max - min + Vector3.one * 3f) : new Bounds(camFwd, Vector3.zero));
@@ -747,6 +814,8 @@ public class XPGemField : MonoBehaviour
         if (_instance == this) _instance = null;
         if (_settled != null) Destroy(_settled.mesh);
         if (_moving != null) Destroy(_moving.mesh);
+        if (_streakMesh != null) Destroy(_streakMesh);
+        if (_streakMat != null) Destroy(_streakMat);
         if (_material != null) Destroy(_material);
         if (_atlas != null && _atlas != Texture2D.whiteTexture) Destroy(_atlas);
     }
