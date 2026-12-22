@@ -86,7 +86,7 @@ public class MapRampart : MonoBehaviour
     // ---- tunnel (Violent) -----------------------------------------------------------------------------------------------------
     private void BuildTunnel()
     {
-        float zN = MapBoundaryUtils.MaxZ, zS = MapBoundaryUtils.MinZ;
+        float zN = MapBoundaryUtils.MapMaxZ, zS = MapBoundaryUtils.MapMinZ;
         AddShade(new List<Vector3> { new Vector3(-4000f, 0f, zN), new Vector3(4000f, 0f, zN) }, new List<Vector3> { Vector3.forward, Vector3.forward });
         AddShade(new List<Vector3> { new Vector3(-4000f, 0f, zS), new Vector3(4000f, 0f, zS) }, new List<Vector3> { Vector3.back, Vector3.back });
         GameObject p = GameObject.FindWithTag("Player");
@@ -130,8 +130,8 @@ public class MapRampart : MonoBehaviour
         {
             _rng = new System.Random(unchecked(index * 73856093 ^ side * 19349663 ^ ((int)_tier + 1) * 83492791));
             var line = new Line { length = ChunkWidth, outer = TunnelOuter };
-            if (side > 0) { line.origin = new Vector3(x0, 0f, MapBoundaryUtils.MaxZ); line.u = Vector3.right; line.n = Vector3.forward; }
-            else { line.origin = new Vector3(x0 + ChunkWidth, 0f, MapBoundaryUtils.MinZ); line.u = Vector3.left; line.n = Vector3.back; }
+            if (side > 0) { line.origin = new Vector3(x0, 0f, MapBoundaryUtils.MapMaxZ); line.u = Vector3.right; line.n = Vector3.forward; }
+            else { line.origin = new Vector3(x0 + ChunkWidth, 0f, MapBoundaryUtils.MapMinZ); line.u = Vector3.left; line.n = Vector3.back; }
             line.rot = Quaternion.LookRotation(line.n, Vector3.up);
             Generate(chunk, line);
         }
@@ -148,12 +148,12 @@ public class MapRampart : MonoBehaviour
     // ---- boîte (Apocalyptique) ------------------------------------------------------------------------------------------------
     private void BuildBox()
     {
-        float x0 = MapBoundaryUtils.MinX, x1 = MapBoundaryUtils.MaxX, z0 = MapBoundaryUtils.MinZ, z1 = MapBoundaryUtils.MaxZ;
+        float x0 = MapBoundaryUtils.MapMinX, x1 = MapBoundaryUtils.MapMaxX, z0 = MapBoundaryUtils.MapMinZ, z1 = MapBoundaryUtils.MapMaxZ;
         var chunk = new Chunk { root = new GameObject("Box").transform };
         chunk.root.SetParent(transform, false);
         // MODIFIÉ (2026-12-19, retour utilisateur : « arrondir les bords, là c'est un angle droit trop brut ») - 4 côtés droits raccourcis
         // du rayon des coins + 4 arcs de cercle (avant : N et S dépassaient de 16 m pour remplir les angles droits).
-        float r = Mathf.Max(0.5f, MapBoundaryUtils.CornerRadius);
+        float r = Mathf.Max(0.5f, MapBoundaryUtils.MapCornerRadius);
         MakeSide(chunk, new Vector3(x0 + r, 0f, z1), Vector3.forward, (x1 - x0) - 2f * r, BoxOuterSide, 1);
         MakeSide(chunk, new Vector3(x1 - r, 0f, z0), Vector3.back, (x1 - x0) - 2f * r, BoxOuterSide, 2);
         MakeSide(chunk, new Vector3(x1, 0f, z1 - r), Vector3.right, (z1 - z0) - 2f * r, BoxOuterEastWest, 3);

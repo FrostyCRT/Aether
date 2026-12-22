@@ -30,16 +30,45 @@ public static class MapBoundaryUtils
     // taille ne doit pas changer).
     public static void ResetForNewRun()
     {
+        ArenaActive = false;
         if (GameModes.IsTitans)
         {
             SetBounds(-55f, 55f, -55f, 55f);
             CornerRadius = 0f;
-            return;
         }
+        else
+        {
+            DifficultyTiers.GetBounds(DifficultyTiers.Current, out float minX, out float maxX, out float minZ, out float maxZ);
+            SetBounds(minX, maxX, minZ, maxZ);
+            CornerRadius = DifficultyTiers.CornerRadius(DifficultyTiers.Current);
+        }
+        MapMinX = MinX; MapMaxX = MaxX; MapMinZ = MinZ; MapMaxZ = MaxZ; MapCornerRadius = CornerRadius;
+    }
 
-        DifficultyTiers.GetBounds(DifficultyTiers.Current, out float minX, out float maxX, out float minZ, out float maxZ);
+    // AJOUTÉ (2026-12-22, arène de boss - voir BossArena) - pendant un combat de boss en Modéré / Violent, les bornes deviennent
+    // celles de l'arène (tout ce qui appelle ClampToZone / DistanceToWall - héros, boss, ennemis, événements - y est donc tenu) ;
+    // les bornes de la CARTE restent lisibles via Map* (décor au sol : ne doit pas dépendre de l'arène, sinon les cases de décor
+    // générées pendant le combat resteraient vides après). ResetForNewRun annule toujours l'arène (statiques : survivent à la scène).
+    public static bool ArenaActive { get; private set; }
+    public static float MapMinX { get; private set; } = float.NegativeInfinity;
+    public static float MapMaxX { get; private set; } = float.PositiveInfinity;
+    public static float MapMinZ { get; private set; } = float.NegativeInfinity;
+    public static float MapMaxZ { get; private set; } = float.PositiveInfinity;
+    public static float MapCornerRadius { get; private set; }
+
+    public static void SetArena(float minX, float maxX, float minZ, float maxZ, float cornerRadius)
+    {
+        ArenaActive = true;
         SetBounds(minX, maxX, minZ, maxZ);
-        CornerRadius = DifficultyTiers.CornerRadius(DifficultyTiers.Current);
+        CornerRadius = cornerRadius;
+    }
+
+    public static void ClearArena()
+    {
+        if (!ArenaActive) return;
+        ArenaActive = false;
+        SetBounds(MapMinX, MapMaxX, MapMinZ, MapMaxZ);
+        CornerRadius = MapCornerRadius;
     }
 
     private static void SetBounds(float minX, float maxX, float minZ, float maxZ)
@@ -76,11 +105,15 @@ public static class MapBoundaryUtils
     }
 
     // Distance (signée) au mur : > 0 à l'intérieur, < 0 dehors (coins arrondis compris). Infini sans mur.
-    public static float DistanceToWall(Vector3 p)
+    public static float DistanceToWall(Vector3 p) => DistanceToWall(p, MinX, MaxX, MinZ, MaxZ, CornerRadius);
+
+    // Même chose avec les bornes de la carte, arène ignorée (décor au sol).
+    public static float DistanceToMapWall(Vector3 p) => DistanceToWall(p, MapMinX, MapMaxX, MapMinZ, MapMaxZ, MapCornerRadius);
+
+    private static float DistanceToWall(Vector3 p, float minX, float maxX, float minZ, float maxZ, float r)
     {
-        float dx = Mathf.Min(p.x - MinX, MaxX - p.x);
-        float dz = Mathf.Min(p.z - MinZ, MaxZ - p.z);
-        float r = CornerRadius;
+        float dx = Mathf.Min(p.x - minX, maxX - p.x);
+        float dz = Mathf.Min(p.z - minZ, maxZ - p.z);
         if (r > 0f && dx < r && dz < r)
         {
             float ex = r - dx, ez = r - dz;

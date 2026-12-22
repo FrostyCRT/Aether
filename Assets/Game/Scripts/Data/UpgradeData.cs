@@ -417,6 +417,26 @@ public class UpgradeData : ScriptableObject
         return identity != null && identity.Type == expectedType;
     }
 
+    // AJOUTÉ (2026-12-22, carte Cadence +) - icônes des sorts de tir que le joueur possède et que Cadence + accélère (mêmes armes
+    // qu'AnyWeaponUsesFireRate) : tir de base (icône « Tir multiple »), Boule de feu, Couteaux, Foudre, Lames ricochets.
+    public static void FireRateSpellIcons(System.Collections.Generic.List<Sprite> into)
+    {
+        into.Clear();
+        GameObject player = GameObject.FindWithTag("Player");
+        if (player == null || LevelUpManager.Instance == null || LevelUpManager.Instance.AllUpgrades == null) return;
+        bool On(Behaviour b) => b != null && b.enabled;
+        void Add(System.Func<UpgradeData, bool> match)
+        {
+            foreach (UpgradeData u in LevelUpManager.Instance.AllUpgrades)
+                if (u != null && u.icon != null && match(u)) { if (!into.Contains(u.icon)) into.Add(u.icon); return; }
+        }
+        if (On(player.GetComponent<WeaponBase>())) Add(u => u.upgradeType == UpgradeType.DoubleShot);
+        if (On(player.GetComponent<WeaponFireball>())) Add(u => u.upgradeType == UpgradeType.Fireball);
+        if (On(player.GetComponent<WeaponShurikenBarrage>())) Add(u => u.upgradeType == UpgradeType.Knives);
+        if (On(player.GetComponent<WeaponLightningChain>())) Add(u => u.upgradeType == UpgradeType.Lightning);
+        if (On(player.GetComponent<WeaponFusionRicochetBlades>())) Add(u => u.upgradeType == UpgradeType.Fusion && u._fusionResultId == "RicochetBlades");
+    }
+
     // Au moins un sort de tir accéléré par la Cadence (mêmes armes que Apply/FireRate ; Déluge compris depuis le 2026-12-20).
     private static bool AnyWeaponUsesFireRate(GameObject player)
     {

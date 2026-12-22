@@ -147,7 +147,7 @@ public class MapGroundDetails : MonoBehaviour
         Vector3 center = new Vector3((sx + Lerp(rng, 0.18f, 0.82f)) * _slot, 0f, (sz - 0.5f + Lerp(rng, 0.18f, 0.82f)) * _slot);
         if (Mathf.FloorToInt(center.x / Cell) != cell.x || Mathf.FloorToInt(center.z / Cell) != cell.y) return;
         if (center.sqrMagnitude < 6f * 6f) return;   // rien sous le héros au départ
-        if (MapBoundaryUtils.DistanceToWall(center) < WallGap + 1f) return;
+        if (MapBoundaryUtils.DistanceToMapWall(center) < WallGap + 1f) return;
 
         string[] scene = Scenes[rng.Next(Scenes.Length)];
         int species = rng.Next(Species.Length), other = (species + 1 + rng.Next(Species.Length - 1)) % Species.Length;
@@ -178,7 +178,7 @@ public class MapGroundDetails : MonoBehaviour
                     float a = Lerp(rng, 0f, Mathf.PI * 2f), d = anchor.r + r + Lerp(rng, 0.05f, 0.45f);
                     p = anchor.p + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d);
                 }
-                bool ok = MapBoundaryUtils.DistanceToWall(p) > WallGap;
+                bool ok = MapBoundaryUtils.DistanceToMapWall(p) > WallGap;
                 foreach (var q in placed)
                     if ((q.p - p).sqrMagnitude < (q.r + r) * (q.r + r)) { ok = false; break; }
                 if (!ok) continue;

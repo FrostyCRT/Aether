@@ -619,8 +619,61 @@ public class UpgradeUI : MonoBehaviour
             card.unlockDot.rectTransform.localScale = Vector3.one;
     }
 
+    // AJOUTÉ (2026-12-22, idée de l'utilisateur : « sur la carte Cadence +, petites icônes des sorts sur lesquels elle agit ») -
+    // rangée d'icônes des sorts de tir que le joueur possède et que la carte accélère (UpgradeData.FireRateSpellIcons), au-dessus
+    // des pastilles. Suit aussi le défilement d'arrivée (appelée par UpdateTierDots à chaque étape) : visible seulement quand la
+    // carte montre Cadence +.
+    private const float SpellIconSize = 54f, SpellIconGap = 2f, SpellRowAbove = 62f;   // dessins des icônes très aérés : 54 pour qu'ils se lisent
+    private RectTransform[] _spellRows;
+    private readonly List<Sprite> _spellIconBuffer = new List<Sprite>();
+
+    private void UpdateSpellIcons(int index, UpgradeCard card, UpgradeData upgrade)
+    {
+        if (card.tierDotsContainer == null) return;
+        if (_spellRows == null || _spellRows.Length != _cards.Length) _spellRows = new RectTransform[_cards.Length];
+        RectTransform row = _spellRows[index];
+        bool show = upgrade != null && upgrade.upgradeType == UpgradeType.FireRate;
+        if (show) UpgradeData.FireRateSpellIcons(_spellIconBuffer); else _spellIconBuffer.Clear();
+        if (_spellIconBuffer.Count == 0) { if (row != null) row.gameObject.SetActive(false); return; }
+
+        RectTransform dots = (RectTransform)card.tierDotsContainer.transform;
+        if (row == null)
+        {
+            row = new GameObject("SpellIcons", typeof(RectTransform)).GetComponent<RectTransform>();
+            row.SetParent(dots.parent, false);
+            _spellRows[index] = row;
+        }
+        row.anchorMin = dots.anchorMin; row.anchorMax = dots.anchorMax; row.pivot = new Vector2(0.5f, 0.5f);
+        row.sizeDelta = new Vector2(dots.sizeDelta.x, SpellIconSize);
+        Vector2 dotsCenter = dots.anchoredPosition + new Vector2((0.5f - dots.pivot.x) * dots.sizeDelta.x, (0.5f - dots.pivot.y) * dots.sizeDelta.y);
+        row.anchoredPosition = dotsCenter + new Vector2(0f, SpellRowAbove);
+        row.gameObject.SetActive(true);
+
+        int n = _spellIconBuffer.Count;
+        float span = n * SpellIconSize + (n - 1) * SpellIconGap;
+        for (int k = 0; k < Mathf.Max(n, row.childCount); k++)
+        {
+            Image img;
+            if (k < row.childCount) img = row.GetChild(k).GetComponent<Image>();
+            else
+            {
+                img = new GameObject("Spell", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                img.rectTransform.SetParent(row, false);
+                img.raycastTarget = false;
+                img.preserveAspect = true;
+            }
+            bool on = k < n;
+            img.gameObject.SetActive(on);
+            if (!on) continue;
+            img.sprite = _spellIconBuffer[k];
+            img.rectTransform.sizeDelta = new Vector2(SpellIconSize, SpellIconSize);
+            img.rectTransform.anchoredPosition = new Vector2(-span * 0.5f + SpellIconSize * 0.5f + k * (SpellIconSize + SpellIconGap), 0f);
+        }
+    }
+
     private void UpdateTierDots(int index, UpgradeCard card, UpgradeData upgrade)
     {
+        UpdateSpellIcons(index, card, upgrade);
         bool requiresUnlockDot = upgrade.RequiresUnlockPick;
         bool wasUnlockedBeforePick = upgrade.IsUnlocked();
 

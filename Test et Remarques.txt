@@ -15,5 +15,3 @@ revoir les lueurs qui sortent des nœuds dans l'arbre de compétences.
 
 vérifier si les textes dans le HUD sont en Bold.
 
-
-

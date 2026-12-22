@@ -330,8 +330,8 @@ public class GroundPropScatterer : MonoBehaviour
                     float worldX = ix * _sampleStep + _sampleStep * 0.5f + jitterX;
                     float worldZ = iz * _sampleStep + _sampleStep * 0.5f + jitterZ;
 
-                    if (worldX <= MapBoundaryUtils.MinX || worldX >= MapBoundaryUtils.MaxX) continue;
-                    if (worldZ <= MapBoundaryUtils.MinZ || worldZ >= MapBoundaryUtils.MaxZ) continue;
+                    if (worldX <= MapBoundaryUtils.MapMinX || worldX >= MapBoundaryUtils.MapMaxX) continue;
+                    if (worldZ <= MapBoundaryUtils.MapMinZ || worldZ >= MapBoundaryUtils.MapMaxZ) continue;
 
                     bool accepted;
                     if (cat.useNoise)

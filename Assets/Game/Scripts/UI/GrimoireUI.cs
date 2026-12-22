@@ -303,8 +303,22 @@ public class GrimoireUI : MonoBehaviour
         IsOpen = true;
         _window.transform.SetAsLastSibling();
         _window.SetActive(true);
+        FitToScreen();
         if (_anim != null) StopCoroutine(_anim);
         _anim = StartCoroutine(Fade(true));
+    }
+
+    // AJOUTÉ (2026-12-22, vérification 21:9) - écran ultra-large : le canevas (référence 1920 x 1080) n'y fait que ~932 de haut et
+    // la fenêtre (995) dépassait en haut et en bas. Elle est réduite juste assez pour tenir avec 24 px de marge ; jamais agrandie.
+    private float _fit = 1f;
+    private void FitToScreen()
+    {
+        Canvas.ForceUpdateCanvases();
+        Rect r = ((RectTransform)_window.transform).rect;
+        _fit = 1f;
+        if (r.height > 1f && r.width > 1f)
+            _fit = Mathf.Min(1f, (r.height - 48f) / WindowSize.y, (r.width - 48f) / WindowSize.x);
+        _panel.localScale = new Vector3(_fit, _fit, 1f);
     }
 
     private void Close(bool instant)
@@ -327,11 +341,11 @@ public class GrimoireUI : MonoBehaviour
             float a = opening ? k : 1f - k;
             _windowGroup.alpha = a;
             float s = Mathf.Lerp(0.96f, 1f, opening ? 1f - (1f - k) * (1f - k) : 1f - k * 0.5f);
-            _panel.localScale = new Vector3(s, s, 1f);
+            _panel.localScale = new Vector3(s * _fit, s * _fit, 1f);
             yield return null;
         }
         _windowGroup.alpha = opening ? 1f : 0f;
-        _panel.localScale = Vector3.one;
+        _panel.localScale = new Vector3(_fit, _fit, 1f);
         if (!opening) _window.SetActive(false);
         _anim = null;
     }

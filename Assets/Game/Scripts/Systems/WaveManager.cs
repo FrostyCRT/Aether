@@ -420,6 +420,10 @@ public class WaveManager : MonoBehaviour
         _arrivalLocked = true;
         BossIntro.Begin(prefabBoss != null ? prefabBoss.RoarClip : null, prefabBoss != null ? prefabBoss.ArrivalFreeze : BossIntro.DefaultFreeze);
         ClearAllEnemies(puffs: true);
+        // AJOUTÉ (2026-12-22) - arène de boss (Modéré / Violent) : la terre se soulève autour du héros AVANT que le boss ne soit
+        // placé, pour qu'il apparaisse déjà dedans (SpawnBossNow le tient dans les bornes).
+        GameObject arenaPlayer = GameObject.FindWithTag("Player");
+        if (arenaPlayer != null) BossArena.Close(arenaPlayer.transform.position);
         SpawnBossNow(bossNumber);
 
         // MODIFIÉ (2026-12-05) - FreezeDuration relu à chaque image : le gel s'arrête dès la fin du cri du boss
@@ -660,6 +664,7 @@ public class WaveManager : MonoBehaviour
         }
 
         _bossAlive = false;
+        BossArena.Open();   // AJOUTÉ (2026-12-22) - les roches de l'arène retombent, la carte redevient libre
         // CORRIGÉ (2026-10-03) - trouvé en testant un boss tué très tôt après le chargement de la scène (avant que
         // Start() n'ait eu l'occasion de peupler _enemySpawner) : NullReferenceException ici. Même garde défensive
         // que les autres usages de _enemySpawner dans ce fichier (TitansStart, SetSpawnInterval...).

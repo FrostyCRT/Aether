@@ -51,9 +51,11 @@ de chaque section du jour).
 **Pas encore testé en partie réelle** : explosion du Clone de Lyra, zones agrandies du boss 3, Bulbes remplacés par de la
 mêlée quand l'écran est plein, portée de la fusion pierres runiques + foudre, Surpuissance avec un vrai Ultime, nouveaux
 anneaux du bouclier / portail / jaillissement du boss 3.
-**Reste** : cartes à retravailler ; **aucun bruitage** ; anciens modèles Archonte/serpent dans `3D Models/Boss3/` (ne les
-supprimer que sur demande) ; idée : mode coop à 2 joueurs.
-**Git** : dernier commit `74a0233` (2026-12-08) ; le travail depuis le 08/12 n'est pas encore commité.
+**Reste** : cartes à retravailler ; **aucun bruitage** ; idée : mode coop à 2 joueurs.
+**Git** : dernier commit `2b927a0` « Polish » ; l'arène de boss et le rangement du 2026-12-22 ne sont pas encore commités.
+**Rangement (2026-12-22)** : tout ce que le jeu n'utilisait plus est parti à la Corbeille Windows (anciens kits de carte
+Day/Battle/Road/Magic, anciens modèles Archonte/serpent, pack FlexUnit, images UI inutilisées, `.blend1`, scripts Blender
+abandonnés...). Gardé exprès : l'audio utilisé (Musiques, SFX) ; le pack inutilisé « 10 Fantasy Medieval Ambient Tracks » (638 Mo) a aussi été supprimé sur demande.
 - **Avant version publique** : `SaveSystem.FreshSaveOnNewBuild` à remettre à `false`.
 - MCP Unity : `unity-mcp` marche ; l'ancienne entrée `unity` (npx @unity/mcp-server) échoue : l'ignorer.
 

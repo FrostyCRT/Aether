@@ -108,6 +108,7 @@ public class EnemySpawner : MonoBehaviour
 
         _gameTimer += Time.deltaTime;
         _spawnTimer += Time.deltaTime;
+        UpdateCornerCamping(Time.deltaTime);
 
         // 1. Gestion du cycle de spawn
         if (_spawnTimer >= _spawnInterval)
@@ -268,7 +269,7 @@ public class EnemySpawner : MonoBehaviour
         bool isBulb = tag == "EnemyBulb";
         Vector3 spawnPos = isBulb
             ? FindFreeSpawnPosition(_bulbSpawnRadius, _bulbMinSeparation)
-            : FindFreeSpawnPosition(_spawnRadius, 1.5f);
+            : FindFreeSpawnPosition(Mathf.Lerp(_spawnRadius, CornerSpawnRadius, _cornerPressure), 1.5f);
         if (spawnPos == Vector3.zero) return;
         SpawnAt(tag, spawnPos, palier);
     }
@@ -422,11 +423,60 @@ public class EnemySpawner : MonoBehaviour
     private const float MinSpawnDistanceRatio = 0.8f;
     private const float ViolentMinSpawnDistanceRatio = 0.6f;
 
+    // AJOUTÉ (2026-12-22, retour utilisateur : « en Apocalyptique avec Aether, c'est très facile de gagner si on se met dans un
+    // angle et qu'on attend ») - mesuré au bot (même équipement, 8 min) : immobile dans un angle = 0 dégât subi pour autant
+    // d'ennemis tués qu'au centre (3 700 dégâts/min immobile au centre). Les ennemis n'arrivent que d'un quart de cercle et
+    // meurent en moyenne à 13 m. Un joueur qui RESTE dans un angle (les deux murs à moins de CornerZone) fait apparaître les
+    // ennemis de plus en plus près, le long des deux murs : ils arrivent plus vite et de deux côtés. Délai de grâce : passer
+    // par un angle ne change rien ; l'effet retombe vite dès qu'on en sort. Seulement sur une carte fermée des deux côtés
+    // (Apocalyptique) ; le tunnel du Violent n'a pas d'angle.
+    // ÉTENDU (même jour, mesure) - immobile contre un mur : 180 dégâts/min seulement (demi-cercle d'arrivée). Même règle, mais
+    // uniquement pour un joueur qui reste SUR PLACE près d'un mur (WallStillRadius pendant WallStillTime) : courir le long d'un
+    // mur ne déclenche rien. Effet réduit contre un mur (un mur ferme un demi-cercle, un angle trois quarts). Mesuré (dégâts/min,
+    // immobile contre un mur) : effet x1 = 7 600 (trop), x0,5 = 750 (encore un abri), x0,75 = 1 200-2 200, comme courir le long
+    // d'un mur (1 900) ou au centre (2 600). Angle immobile à plein effet : 3 400-3 750 (avant : 0).
+    private const float CornerZone = 9f;                    // m : les deux murs plus proches que ça = dans un angle
+    private const float WallZone = 6f;                      // m : mur plus proche que ça (et joueur immobile) = collé au mur
+    private const float WallStillRadius = 4f, WallStillTime = 2f;
+    private const float WallPressureMax = 0.75f;            // part de l'effet d'angle appliquée contre un mur
+    private const float CornerGrace = 3f, CornerRamp = 4f;  // s : délai avant l'effet, puis montée jusqu'au maximum
+    private const float CornerSpawnRadius = 12f;            // rayon d'apparition au maximum (normal : _spawnRadius)
+    private const float CornerMinSpawnDistanceRatio = 0.55f;
+    private float _cornerTime, _cornerPressure, _stillTime, _campStrength;
+    private Vector3 _stillAnchor;
+    public float CampingPressure => _cornerPressure;        // 0 = normal, 1 = effet maximal (tests)
+
+    private void UpdateCornerCamping(float dt)
+    {
+        float target = 0f;   // force visée : 1 dans un angle, WallPressureMax immobile contre un mur
+        if (_playerTransform != null && MapBoundaryUtils.HasBoundX && MapBoundaryUtils.HasBoundZ)
+        {
+            Vector3 p = _playerTransform.position; p.y = 0f;
+            float dx = Mathf.Min(p.x - MapBoundaryUtils.MinX, MapBoundaryUtils.MaxX - p.x);
+            float dz = Mathf.Min(p.z - MapBoundaryUtils.MinZ, MapBoundaryUtils.MaxZ - p.z);
+
+            if ((p - _stillAnchor).sqrMagnitude > WallStillRadius * WallStillRadius) { _stillAnchor = p; _stillTime = 0f; }
+            else _stillTime += dt;
+
+            if (dx < CornerZone && dz < CornerZone) target = 1f;
+            else if (Mathf.Min(dx, dz) < WallZone && _stillTime >= WallStillTime) target = WallPressureMax;
+        }
+        if (target > 0f)
+        {
+            // au début : force visée directement ; ensuite, passage mur <-> angle en douceur
+            _campStrength = _cornerTime <= 0f ? target : Mathf.MoveTowards(_campStrength, target, 0.5f * dt);
+            _cornerTime = Mathf.Min(_cornerTime + dt, CornerGrace + CornerRamp);
+        }
+        else _cornerTime = Mathf.Max(0f, Mathf.Min(_cornerTime, CornerGrace + CornerRamp) - 2f * dt);
+        _cornerPressure = Mathf.Clamp01((_cornerTime - CornerGrace) / CornerRamp) * _campStrength;
+    }
+
     private Vector3 KeepSpawnDistance(Vector3 candidate, float radius)
     {
         Vector3 clamped = MapBoundaryUtils.ClampToZone(candidate);
         Vector3 p = _playerTransform.position; p.y = 0f;
         float min = radius * (DifficultyTiers.Current == DifficultyTier.Violent ? ViolentMinSpawnDistanceRatio : MinSpawnDistanceRatio);
+        min = Mathf.Lerp(min, radius * CornerMinSpawnDistanceRatio, _cornerPressure);
         if (FlatDistance(clamped, p) >= min) return clamped;
 
         for (int axis = 0; axis < 2; axis++)   // 0 : on se déplace sur X (Z recollé gardé), 1 : sur Z (X recollé gardé)

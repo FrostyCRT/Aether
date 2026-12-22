@@ -609,7 +609,9 @@ public class BossBase : MonoBehaviour
                 _hasDealtChargeDamage = false;
 
                 _chargeStartPosition = transform.position;
-                _chargeEndPosition = MapBoundaryUtils.ClampToZone(transform.position + _chargeDirection * _chargeDistance);
+                // MODIFIÉ (2026-12-22, retour utilisateur : « tu ne le fais pas glisser, quand il arrive au bord, il s'arrête ») -
+                // plus ramené au mur ici (ça le faisait glisser le long) : il s'arrête net en route, voir plus bas
+                _chargeEndPosition = transform.position + _chargeDirection * _chargeDistance;
 
                 _fireTimer = 0f;
 
@@ -620,7 +622,12 @@ public class BossBase : MonoBehaviour
         if (_isCharging)
         {
             float progress = 1f - Mathf.Clamp01(_chargeDurationTimer / _chargeDuration);
-            transform.position = Vector3.Lerp(_chargeStartPosition, _chargeEndPosition, progress);
+            Vector3 next = Vector3.Lerp(_chargeStartPosition, _chargeEndPosition, progress);
+            bool blocked = (MapBoundaryUtils.ClampToZone(next) - next).sqrMagnitude > 0.0001f;
+            // au bord : arrêt net sur la limite (boss déjà hors limites : ramené comme avant)
+            if (blocked) next = (MapBoundaryUtils.ClampToZone(transform.position) - transform.position).sqrMagnitude < 0.0001f
+                ? LastInside(transform.position, next) : MapBoundaryUtils.ClampToZone(next);
+            transform.position = next;
             RotateTowards(_chargeDirection);
 
             if (!_hasDealtChargeDamage)
@@ -637,11 +644,24 @@ public class BossBase : MonoBehaviour
             }
 
             _chargeDurationTimer -= Time.deltaTime;
-            if (_chargeDurationTimer <= 0f)
+            if (_chargeDurationTimer <= 0f || blocked)
             {
                 StopCharge();
             }
         }
+    }
+
+    // point le plus loin de from vers to encore dans les limites (la ruée s'y arrête net)
+    private static Vector3 LastInside(Vector3 from, Vector3 to)
+    {
+        float lo = 0f, hi = 1f;
+        for (int i = 0; i < 12; i++)
+        {
+            float m = (lo + hi) * 0.5f;
+            Vector3 p = Vector3.Lerp(from, to, m);
+            if ((MapBoundaryUtils.ClampToZone(p) - p).sqrMagnitude < 0.0001f) lo = m; else hi = m;
+        }
+        return Vector3.Lerp(from, to, lo);
     }
 
     protected void RotateTowards(Vector3 direction)

@@ -17,7 +17,7 @@ public static class MapKitSetup
     {
         EnsureFolder(OutRoot + "/Mat");
         var mats = new Dictionary<string, Material>();
-        foreach (string kit in new[] { "Dusk", "Night", "Day" })   // Day : détails au sol de la carte Modéré (2026-12-19)
+        foreach (string kit in new[] { "Dusk", "Night" })   // MODIFIÉ (2026-12-22, rangement) : kit Day retiré (plus utilisé)
         {
             LoadPalette(kit, mats);
             EnsureFolder(OutRoot + "/" + kit);
@@ -101,7 +101,7 @@ public static class MapKitSetup
                     for (int i = 0; i < mats.Length; i++) mats[i] = m;
                     r.sharedMaterials = mats;
                     // à ras du sol : lu comme une partie du sol ; les rochers (Nature) ont une petite ombre qui les ancre
-                    r.shadowCastingMode = kit == "Nature" ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                    r.shadowCastingMode = kit == "Nature" || kit == "Arena" ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                     r.receiveShadows = true;
                 }
                 PrefabUtility.SaveAsPrefabAsset(inst, OutRoot + "/HQ/" + kit + "/" + piece + ".prefab");
@@ -110,7 +110,7 @@ public static class MapKitSetup
             }
         }
         // taches au sol sous les scènes (MapGroundDetails) : textures 2 x 2 variantes à bords fondus -> matériaux transparents
-        foreach (string patch in new[] { "Patch_Dirt", "Patch_Scorch" })
+        foreach (string patch in new[] { "Patch_Dirt" })   // MODIFIÉ (2026-12-22, rangement) : Patch_Scorch retiré (plus utilisé)
         {
         string tp = root + "/Patch/" + patch + ".png";
         Texture2D dirt = ImportTex(tp, false);

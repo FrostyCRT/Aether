@@ -550,6 +550,7 @@ public class EnemyBase : MonoBehaviour
         UpdateBehaviour(_currentTarget);
         KeepApart(beforeWalk);   // avant le recul et les poussées, qui ne doivent pas être freinés par les voisins
         UpdateKnockback();
+        StayInsideWalls(beforeWalk);
 
         OnEnemyUpdate();
 
@@ -631,6 +632,21 @@ public class EnemyBase : MonoBehaviour
         if (_knockbackVelocity.sqrMagnitude < 0.0001f) { _knockbackVelocity = Vector3.zero; return; }
         transform.position += _knockbackVelocity * Time.deltaTime;
         _knockbackVelocity = Vector3.MoveTowards(_knockbackVelocity, Vector3.zero, _knockbackVelocity.magnitude * KnockbackDamping * Time.deltaTime);
+    }
+
+    // AJOUTÉ (2026-12-22, retour utilisateur : « en Violent et Apocalyptique, quand il y a beaucoup d'ennemis, ils se contournent
+    // hors limite de la map ») - l'espacement entre ennemis (KeepApart), le recul et les poussées ne regardaient jamais les murs :
+    // dans une foule collée à un mur, ceux du bord étaient poussés dehors. Un ennemi qui était dans la zone au début de la frame y
+    // est ramené (même règle que la fuite du gobelin : un ennemi déjà dehors n'est pas téléporté, il revient en marchant).
+    // Tolérance de 0,5 m : un ennemi ramené pile sur l'arc d'un coin arrondi peut sortir d'un cheveu par arrondi de calcul ; sans
+    // marge, il passait pour « déjà dehors » et n'était plus retenu (mesuré : la foule glissait jusqu'à 8 m hors d'un coin).
+    private void StayInsideWalls(Vector3 beforeWalk)
+    {
+        if (!MapBoundaryUtils.HasBoundX && !MapBoundaryUtils.HasBoundZ) return;
+        if (MapBoundaryUtils.DistanceToWall(beforeWalk) < -0.5f) return;
+        Vector3 position = transform.position;
+        Vector3 clamped = MapBoundaryUtils.ClampToZone(position);
+        if (clamped.x != position.x || clamped.z != position.z) transform.position = clamped;
     }
 
     protected virtual void OnEnemyUpdate() { }
