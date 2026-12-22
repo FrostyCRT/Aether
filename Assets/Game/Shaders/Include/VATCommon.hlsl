@@ -44,7 +44,10 @@ UNITY_INSTANCING_BUFFER_END(VatPerInstance)
 half3 ApplyVatHitFlash(half3 rgb)
 {
     float4 f = UNITY_ACCESS_INSTANCED_PROP(VatPerInstance, _HitFlash);
-    return lerp(rgb, f.rgb, saturate(f.a));
+    // MODIFIÉ (2026-12-21, retour utilisateur : « un peu trop fort, pas beau quand il y a beaucoup d'ennemis ») - l'ennemi
+    // s'éclaire en gardant sa texture (avant : mélange vers le blanc = silhouette unie, effet fantôme).
+    float a = saturate(f.a);
+    return rgb * (1.0 + 0.7 * a) + f.rgb * (0.14 * a);
 }
 
 // AJOUTÉ (2026-11-14, retour utilisateur : « quand les ennemis meurent [...] ils dépopent juste, on peut faire une fondue

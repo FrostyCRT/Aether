@@ -13,23 +13,7 @@ Idée de temps mort dans le jeu. 'on peut se balader librement dans la map les e
 
 revoir les lueurs qui sortent des nœuds dans l'arbre de compétences.
 
+vérifier si les textes dans le HUD sont en Bold.
 
 
-Retravailler le sol de la map.
 
-retravailler le design de l'affichage du défi au lancement de la partie.
-
-refaire le logo au milieu 
-
-
-revoir feedback quand on touche un ennemi, et quand le player se heal auto avec régénération.
-
-rajouter un feedback quand on absorbe un projectile.
-
-faire spawn les messages 'Nouveau !' du level up panel un peu plus rapidement.
-
-Dans le pause panel, si on a pas encore une carte/sort, donc qu'il est grisé, si on clique dessus je pense que c'est mieux qu'on ne voit pas le pop up informatif du sort, donc si la carte est grisé on ne peut pas interagir avec.
-
-Le dragon dans le grimoire, son oeil est encore un peu trop bas, lève le un peu sur son visage.
-
-Je viens de trouver un bug, quand au début du jeu, dans l'arbre de compétence, on prend la compétence Concentration pour la première fois, et maintient le bouton Acheter, une fois acheter, le panel s'agrandit en hauteur, et il touche la limite de l'écran, tu peux essayer de reproduire le bug pour le corriger.

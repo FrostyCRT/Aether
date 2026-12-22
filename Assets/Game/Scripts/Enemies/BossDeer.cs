@@ -134,13 +134,26 @@ public class BossDeer : BossBase
         toAim.y = 0f;
         float range = _biteRange * (IsSummoned ? _summonedScaleFactor : 1f);
 
-        if (toAim.magnitude <= range + (_isBiting ? BiteKeepMargin : 0f))
+        // 2 morsures esquivées de suite (voir BossBase.BiteDodged) : pas de morsure tant que le saut n'est pas parti (3 s au plus)
+        if (_biteBlockedTimer > 0f)
         {
+            _biteBlockedTimer -= Time.deltaTime;
+            if (toAim.magnitude <= range) { RotateTowards(toAim); return; }
+        }
+        else if (toAim.magnitude <= range + (_isBiting ? BiteKeepMargin : 0f))
+        {
+            if (!_isBiting) ArmBite();
             _isBiting = true;
-            RotateTowards(AimTarget.position - transform.position);
+            RotateTowards(toAim);
+            float scale = IsSummoned ? _summonedScaleFactor : 1f;
+            StepAwayWhileBiting(toAim, BiteBodyRadius * scale, _moveSpeed * 0.6f * _speedMultiplier);
             return;
         }
-        if (_isBiting) _spiralPauseAfterBite = SpiralPauseAfterBite;   // fin de morsure : répit avant la spirale
+        if (_isBiting)
+        {
+            _spiralPauseAfterBite = SpiralPauseAfterBite;   // fin de morsure : répit avant la spirale
+            if (BiteDodged()) SwitchToJump();
+        }
         _isBiting = false;
 
         Vector3 direction = (AimTarget.position - transform.position).normalized;
@@ -162,6 +175,15 @@ public class BossDeer : BossBase
     private bool _running;
     private const float RunAbove = 5.0f, WalkBelow = 4.6f;            // m/s
     private const float WalkClipSpeed = 4.0f, RunClipSpeed = 5.6f;    // vitesses pour lesquelles les clips sont réglés
+
+    private float _biteBlockedTimer;
+    private void SwitchToJump()
+    {
+        _isBiting = false;
+        _spiralPauseAfterBite = SpiralPauseAfterBite;
+        _biteBlockedTimer = 3f;
+        _jumpTimer = Mathf.Max(_jumpTimer, _jumpCooldown);
+    }
 
     private bool IsInForbiddenJumpZone()
     {
@@ -238,6 +260,7 @@ public class BossDeer : BossBase
     private void StartJumpWindup()
     {
         _jumpState = JumpState.WindingUp;
+        _biteBlockedTimer = 0f;
         _jumpStateTimer = 0f;
         _jumpTakeoffPosition = transform.position;
         _jumpLandingPosition = MapBoundaryUtils.ClampToZone(AimTarget.position);
@@ -392,6 +415,8 @@ public class BossDeer : BossBase
         bool isMoving = !isJumping && !_isBiting && (AimTarget.position - transform.position).sqrMagnitude > 0.04f;
 
         _deerAnimator.SetBool("IsJumping", isJumping);
+        // 2026-12-21 : départ direct dans la morsure (le contrôleur passait d'abord par Idle : 0,25 s de retard)
+        if (_isBiting && !_deerAnimator.GetBool("IsBiting")) _deerAnimator.CrossFadeInFixedTime("Bite", 0.12f, 0, 0f);
         _deerAnimator.SetBool("IsBiting", _isBiting);
         _deerAnimator.SetBool("IsMoving", isMoving);
         _deerAnimator.SetBool("IsPhase2", _isPhase2);
@@ -409,28 +434,40 @@ public class BossDeer : BossBase
     private const float BiteImpactPhase = 0.52f;
     private const float BiteReachMargin = 0.5f;   // dégâts jusqu'à portée de morsure + cette marge, devant lui
     private const float BiteKeepMargin = 0.5f;
+    private const float BiteBodyRadius = 1.8f;    // héros sous le corps : touché dans tous les sens, et le cerf s'écarte
     private int _bitesDone;
 
-    protected override bool BodyContactMuted => _isBiting;
+    protected override bool BodyContactMuted => _isBiting || _biteBlockedTimer > 0f;   // pas de dégâts sans morsure visible
 
     private void HandleBiteImpact()
     {
         AnimatorStateInfo info = _deerAnimator.GetCurrentAnimatorStateInfo(0);
         if (_deerAnimator.IsInTransition(0) && _deerAnimator.GetNextAnimatorStateInfo(0).IsName("Bite"))
             info = _deerAnimator.GetNextAnimatorStateInfo(0);
+        UpdateBiteSpeed(_deerAnimator, _isBiting && info.IsName("Bite"), info, BiteImpactPhase);
         if (!info.IsName("Bite")) { _bitesDone = 0; return; }
 
         int reached = Mathf.FloorToInt(info.normalizedTime - BiteImpactPhase) + 1;
-        if (reached <= _bitesDone) return;
+        if (reached <= _bitesDone)
+        {
+            if (_isBiting && Mathf.FloorToInt(info.normalizedTime) >= _bitesDone) ArmBite();   // morsure suivante lancée
+            return;
+        }
         _bitesDone = reached;
         if (!_isBiting || _playerTransform == null) return;
 
         Vector3 flat = _playerTransform.position - transform.position;
         flat.y = 0f;
         if (flat.magnitude <= (_biteRange + BiteReachMargin) * (IsSummoned ? _summonedScaleFactor : 1f)
-            && Vector3.Dot(transform.forward, flat.normalized) > 0.3f   // la tête ne mord pas derrière lui
+            // la tête ne mord pas derrière lui, SAUF si le héros est sous son corps (2026-12-21, retour utilisateur : « à la même
+            // position que le boss, ses morsures ne font aucun dégât » : la direction y était nulle, donc jamais « devant »)
+            && (flat.magnitude <= BiteBodyRadius * (IsSummoned ? _summonedScaleFactor : 1f) || Vector3.Dot(transform.forward, flat.normalized) > 0.3f)
             && _playerTransform.TryGetComponent(out HealthSystem health))
+        {
+            BiteLanded();
             health.TryTakeContactDamage(_contactDamage * GameModes.EnemyDamageScale, _contactDamageCooldown * 0.8f, "boss");
+        }
+        else if (BiteDodged()) SwitchToJump();
     }
 
     private void OnDrawGizmos()

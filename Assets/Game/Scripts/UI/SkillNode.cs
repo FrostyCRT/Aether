@@ -73,7 +73,7 @@ public class SkillNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     private float _popStart = -10f;
     private float _appearTime;
     private SkillTreeBackground _background;
-    private float _haloFactor = 1f;
+    private float _haloFactor = 1f, _blurFactor = 1f;
     private Vector3 _haloPos = Vector3.positiveInfinity;   // position pour laquelle _haloFactor a été calculé
 
     private void Awake()
@@ -378,7 +378,7 @@ public class SkillNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         if (_background != null && a > 0f)
         {
             Vector3 pos = transform.position;
-            if (pos != _haloPos) { _haloPos = pos; _haloFactor = _background.HaloFactor(pos); }
+            if (pos != _haloPos) { _haloPos = pos; _haloFactor = _background.HaloFactor(pos); _blurFactor = _background.MaxedBlurFactor(pos); }
             a *= CurrentState == State.Maxed ? MaxedStrength : _haloFactor;
         }
 
@@ -403,7 +403,9 @@ public class SkillNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     // MODIFIÉ (2026-12-09, retour utilisateur : « certains nœuds brillent moins que d'autres alors qu'ils sont achetés
     // comme les autres ») - la puissance 6 éteignait presque le liseré des nœuds du bas (0,2 contre 1). Compensation douce
     // (0,75 à 1) pour la lueur large seulement ; le liseré doré, lui, est identique partout (RingStrength).
-    private float MaxedStrength => _background != null ? _haloFactor : 1f;
+    // MODIFIÉ (2026-12-21) - trait et partie floue séparés : le trait reste identique partout, le flou suit le décor (MaxedBlurFactor).
+    private float MaxedStrength => _background != null ? _blurFactor : 1f;
+    private Image _maxedTail;
     private const float RingStrength = 1f;
 
     private void UpdateMaxedRing(float t)
@@ -425,11 +427,24 @@ public class SkillNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
             _maxedRing = go.GetComponent<Image>();
             _maxedRing.sprite = TreeSprites.TightHalo;
             _maxedRing.raycastTarget = false;
+
+            var tail = new GameObject("MaxedTail", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            var tr = (RectTransform)tail.transform;
+            tr.SetParent(rt, false);
+            tr.anchorMin = Vector2.zero;
+            tr.anchorMax = Vector2.one;
+            tr.offsetMin = tr.offsetMax = Vector2.zero;
+            _maxedTail = tail.GetComponent<Image>();
+            _maxedTail.sprite = TreeSprites.TightHaloTail;
+            _maxedTail.raycastTarget = false;
         }
         _maxedRing.enabled = maxed;
+        _maxedTail.enabled = maxed;
         if (!maxed) return;
         Color gold = Color.Lerp(SkillTreeStyle.Gold, Color.white, 0.15f);
         gold.a = (0.68f + 0.06f * Mathf.Sin(t * 1.4f + _phase)) * RingStrength;
         _maxedRing.color = gold;
+        gold.a *= MaxedStrength;
+        _maxedTail.color = gold;
     }
 }

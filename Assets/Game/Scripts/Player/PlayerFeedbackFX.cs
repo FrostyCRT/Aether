@@ -5,7 +5,7 @@ using UnityEngine;
 // joueur, un peu comme l'effet de slow violet des flèches vers le bas ») - deux retours sur le héros, dans le style de
 // SlowIndicatorFX (sprites face caméra : lueur + contour sombre + forme claire, calque EnemyFX, toujours visibles) :
 //  - SOIN : des « + » verts apparaissent autour du héros et montent en s'effaçant, décalés dans le temps (2 à 5 selon le
-//    soin ; un seul, petit, pour la régénération) ;
+//    soin) ; rien pour la régénération automatique (2026-12-21) ;
 //  - DÉGÂTS REÇUS : un éclat chaud bref sur le héros (lueur qui gonfle et s'éteint) et quelques étincelles projetées,
 //    plus forts quand le coup retire une grande part des PV. Pas de rouge (réservé aux zones au sol) ni d'anneau (réservé
 //    aux télégraphes ennemis). La vignette d'écran (GameUI.FlashDamageVignette) reste en plus.
@@ -39,6 +39,21 @@ public class PlayerFeedbackFX : MonoBehaviour
     private Spark[] _sparkData = new Spark[SparkCount];
     private float _hurtAge = -1f, _hurtPower, _nextHurt;
 
+    // ABSORPTION au dash (2026-12-21, demande utilisateur) : le projectile éclate en éclats de mana bleus aspirés par le
+    // héros, qui s'illumine brièvement quand ils arrivent.
+    // MODIFIÉ (2026-12-21, « un peu trop fort ») : 4 éclats plus petits (2 si un autre tir vient d'être absorbé), lueur
+    // d'arrivée plus petite et plus douce.
+    private const int MoteCount = 24, MotesPerAbsorb = 4;
+    private const float MoteLife = 0.3f, PulseLife = 0.26f;
+    private float _lastAbsorb = -10f;
+    private static readonly Color ManaCore = new Color(0.88f, 0.98f, 1f, 1f);
+    private static readonly Color ManaBlue = new Color(0.1f, 0.75f, 1f, 1f);
+    private struct Mote { public float age, life, size; public Vector3 from, side; public bool on; }
+    private SpriteRenderer[] _mGlow, _mCore;
+    private Mote[] _motes = new Mote[MoteCount];
+    private SpriteRenderer _pulse;
+    private float _pulseAge = -1f;
+
     private void Awake()
     {
         _root = new GameObject("PlayerFeedbackFX");   // hors du héros : pas d'échelle du prefab
@@ -60,6 +75,16 @@ public class PlayerFeedbackFX : MonoBehaviour
             _sparks[i] = FXSprites.MakeRenderer(_root.transform, "HurtSpark", FXSprites.Glow(), 64, 0f);
             _sparks[i].enabled = false;
         }
+        _mGlow = new SpriteRenderer[MoteCount]; _mCore = new SpriteRenderer[MoteCount];
+        for (int i = 0; i < MoteCount; i++)
+        {
+            _mGlow[i] = FXSprites.MakeRenderer(_root.transform, "AbsorbGlow", FXSprites.Glow(), 65, 0f);
+            _mCore[i] = FXSprites.MakeRenderer(_root.transform, "AbsorbCore", FXSprites.Glow(), 66, 0f);
+            _mGlow[i].enabled = _mCore[i].enabled = false;
+        }
+        _pulse = FXSprites.MakeRenderer(_root.transform, "AbsorbPulse", FXSprites.Glow(), 63, 0f);
+        _pulse.enabled = false;
+        SetLayer(_mGlow); SetLayer(_mCore); SetLayer(_pulse);
         SetLayer(_hurtGlow);
         SetLayer(_sparks);
     }
@@ -97,7 +122,7 @@ public class PlayerFeedbackFX : MonoBehaviour
 
     // ------------------------------------------------------------------ API (HealthSystem)
 
-    // fraction : part des PV max rendue. regen : tic de régénération (un seul petit « + »).
+    // fraction : part des PV max rendue. regen : un seul petit « + » (soins rapprochés).
     public void Healed(float fraction, bool regen)
     {
         if (fraction <= 0f) return;
@@ -140,6 +165,64 @@ public class PlayerFeedbackFX : MonoBehaviour
         }
     }
 
+    // point : position du projectile absorbé (EnemyProjectile).
+    public void Absorbed(Vector3 point)
+    {
+        int made = 0, want = Time.unscaledTime - _lastAbsorb < 0.25f ? 2 : MotesPerAbsorb;
+        _lastAbsorb = Time.unscaledTime;
+        for (int i = 0; i < MoteCount && made < want; i++)
+        {
+            if (_motes[i].on) continue;
+            float a = (made + Random.Range(-0.3f, 0.3f)) / want * Mathf.PI * 2f;
+            Vector3 dir = new Vector3(Mathf.Cos(a), 0.25f, Mathf.Sin(a));
+            _motes[i] = new Mote
+            {
+                on = true, age = -made * 0.02f, life = MoteLife * Random.Range(0.85f, 1.2f), size = Random.Range(0.42f, 0.58f),
+                from = point, side = dir * Random.Range(1.3f, 2.1f)   // s'écarte d'abord du projectile, puis file vers le héros
+            };
+            made++;
+        }
+    }
+
+    private void UpdateAbsorb(float dt, Quaternion face, Vector3 toCam, Vector3 basePos)
+    {
+        Vector3 chest = basePos + Vector3.up * 0.4f;   // pivot du héros à hauteur de torse
+        for (int i = 0; i < MoteCount; i++)
+        {
+            ref Mote m = ref _motes[i];
+            if (!m.on) continue;
+            m.age += dt;
+            if (m.age >= m.life)
+            {
+                m.on = false; _mGlow[i].enabled = _mCore[i].enabled = false;
+                if (_pulseAge < 0f || _pulseAge > 0.12f) _pulseAge = 0f;
+                continue;
+            }
+            if (m.age < 0f) continue;
+            float t = m.age / m.life;
+            // courbe : départ -> écart -> héros (suit le héros pendant son dash)
+            Vector3 mid = m.from + m.side;
+            Vector3 pos = Vector3.Lerp(Vector3.Lerp(m.from, mid, t), Vector3.Lerp(mid, chest, t), t) + toCam * 0.8f;
+            float a = FXSprites.Smooth(t / 0.12f);
+            float s = m.size * (1f - 0.45f * t);
+            _mGlow[i].enabled = _mCore[i].enabled = true;
+            _mGlow[i].transform.SetPositionAndRotation(pos, face);
+            _mGlow[i].transform.localScale = Vector3.one * (s * 2f / 1.28f);
+            _mGlow[i].color = FXSprites.A(ManaBlue, a * 0.7f);
+            _mCore[i].transform.SetPositionAndRotation(pos + toCam * 0.02f, face);
+            _mCore[i].transform.localScale = Vector3.one * (s / 1.28f);
+            _mCore[i].color = FXSprites.A(ManaCore, a);
+        }
+        if (_pulseAge < 0f) return;
+        _pulseAge += dt;
+        float p = _pulseAge / PulseLife;
+        if (p >= 1f) { _pulseAge = -1f; _pulse.enabled = false; return; }
+        _pulse.enabled = true;
+        _pulse.transform.SetPositionAndRotation(chest + toCam * 0.6f, face);
+        _pulse.transform.localScale = Vector3.one * (Mathf.Lerp(1.3f, 2.3f, FXSprites.EaseOutQuad(p)) / 1.28f);
+        _pulse.color = FXSprites.A(Color.Lerp(ManaCore, ManaBlue, p * 1.5f), 0.55f * (1f - FXSprites.Smooth(p)));
+    }
+
     private int FreePlus()
     {
         for (int i = 0; i < PlusCount; i++) if (!_plus2[i].on) return i;
@@ -178,6 +261,8 @@ public class PlayerFeedbackFX : MonoBehaviour
             _pGlow[i].transform.localScale = Vector3.one * (s * 1.7f / 1.28f);   // Glow() mesure 1,28 m
             _pGlow[i].color = FXSprites.A(Green, a * 0.45f);
         }
+
+        UpdateAbsorb(dt, face, toCam, basePos);
 
         if (_hurtAge >= 0f)
         {

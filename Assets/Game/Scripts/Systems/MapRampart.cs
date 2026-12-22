@@ -9,8 +9,8 @@ using UnityEngine;
 //   couche 1 (d ~1,5-2) : muret / crête rocheuse CONTINU et bas (<1,6 m : au sud de la caméra il ne doit pas cacher le joueur) = le bord lisible ;
 //   couche 2 (d ~3-7)   : repères (colonnes, arche / falaises continues + cristaux) ;
 //   couche 3 (d ~8-20)  : arbres, flèches rocheuses, buissons.
-// Dessous, une bande de « sol extérieur » plus sombre (même texture, teinte baissée) : même là où le décor a des trous, l'extérieur se lit
-// comme hors-jeu. Pièces : Assets/Resources/Maps/<Dusk|Night>/*.prefab (Blender -> MapKitSetup). Aucun collider : le mur reste invisible.
+// Dessous, le même sol que dans la zone jouable (c'est le muret qui marque la limite, pas la couleur du sol) ; un ombrage en dégradé
+// commence DERRIÈRE le muret et s'assombrit vers le fond (2026-12-21, retour utilisateur : « on voit une vraie ligne tout autour »). Pièces : Assets/Resources/Maps/<Dusk|Night>/*.prefab (Blender -> MapKitSetup). Aucun collider : le mur reste invisible.
 // Tunnel infini en X : tronçons de 30 m chargés autour du joueur, contenu déterministe par tronçon (même graine = même décor au retour),
 // pièces recyclées via un petit pool. Boîte : tout est posé une fois au démarrage.
 public class MapRampart : MonoBehaviour
@@ -47,8 +47,7 @@ public class MapRampart : MonoBehaviour
     private const float TunnelOuter = 16f;
     private const float BoxOuterSide = 16f;
     private const float BoxOuterEastWest = 21f;
-    private const float StripNear = 0.8f, StripFar = 50f, StripY = 0.03f;
-    private const float GroundTile = 15f;   // taille d'une tuile de sol en mètres (tiling 20 sur 300 m : voir GameManager.ScaleGroundToZone)
+    private const float ShadeNear = 2.3f, ShadeFull = 11f, ShadeFar = 50f, ShadeY = 0.03f;   // ombrage : début (derrière le muret), plein, fin
 
     private Theme _theme;
     private bool _tunnel;
@@ -60,7 +59,6 @@ public class MapRampart : MonoBehaviour
     private readonly Dictionary<string, PieceInfo> _pieces = new Dictionary<string, PieceInfo>();
     private readonly Dictionary<int, Chunk> _chunks = new Dictionary<int, Chunk>();
     private readonly Dictionary<GameObject, Stack<GameObject>> _free = new Dictionary<GameObject, Stack<GameObject>>();
-    private Material _stripMaterial;
 
     // Vrai tant que BoundaryDecorationPlacer / InfiniteDecorStreamer (semis aléatoire d'arbres) sont désactivés au profit de ce système.
     public static readonly bool ReplacesRandomDecor = true;
@@ -69,11 +67,8 @@ public class MapRampart : MonoBehaviour
     {
         if (!GameModes.UsesDifficultyTier) return;
         DifficultyTier tier = DifficultyTiers.Current;
-        if (tier == DifficultyTier.Moderate)   // carte infinie : pas de mur, pas de rempart
-        {
-            new GameObject("MapGroundDetails").AddComponent<MapGroundDetails>();   // AJOUTÉ (2026-12-19) : détails à ras du sol
-            return;
-        }
+        new GameObject("MapGroundDetails").AddComponent<MapGroundDetails>();   // pierres et fleurs au sol, sur les 3 cartes (2026-12-21)
+        if (tier == DifficultyTier.Moderate) return;   // carte infinie : pas de mur, pas de rempart
         new GameObject("MapRampart").AddComponent<MapRampart>().Init(tier);
     }
 
@@ -84,19 +79,6 @@ public class MapRampart : MonoBehaviour
         _theme = _tunnel ? Theme.Dusk : Theme.Night;
         _kit = _theme == Theme.Dusk ? "Dusk" : "Night";
 
-        Material ground = Resources.Load<Material>(DifficultyTiers.GroundMaterialPath(tier));
-        if (ground != null)
-        {
-            _stripMaterial = new Material(ground);
-            _stripMaterial.mainTextureScale = Vector2.one;
-            _stripMaterial.mainTextureOffset = Vector2.zero;
-            _stripMaterial.SetTextureScale("_BaseMap", Vector2.one);
-            if (_stripMaterial.HasProperty("_DetailAlbedoMap")) _stripMaterial.SetTexture("_DetailAlbedoMap", null);
-            _stripMaterial.DisableKeyword("_DETAIL_MULX2");
-            // sol extérieur : même texture, plus sombre et un peu désaturé = « hors du jeu »
-            _stripMaterial.SetColor("_BaseColor", _theme == Theme.Dusk ? new Color(0.66f, 0.60f, 0.52f, 1f) : new Color(0.58f, 0.60f, 0.72f, 1f));
-        }
-
         if (_tunnel) BuildTunnel();
         else BuildBox();
     }
@@ -105,8 +87,8 @@ public class MapRampart : MonoBehaviour
     private void BuildTunnel()
     {
         float zN = MapBoundaryUtils.MaxZ, zS = MapBoundaryUtils.MinZ;
-        AddStrip(-4000f, 4000f, zN + StripNear, zN + StripFar);
-        AddStrip(-4000f, 4000f, zS - StripFar, zS - StripNear);
+        AddShade(new List<Vector3> { new Vector3(-4000f, 0f, zN), new Vector3(4000f, 0f, zN) }, new List<Vector3> { Vector3.forward, Vector3.forward });
+        AddShade(new List<Vector3> { new Vector3(-4000f, 0f, zS), new Vector3(4000f, 0f, zS) }, new List<Vector3> { Vector3.back, Vector3.back });
         GameObject p = GameObject.FindWithTag("Player");
         if (p != null) _player = p.transform;
         RefreshChunks(_player != null ? Mathf.FloorToInt(_player.position.x / ChunkWidth) : 0);
@@ -167,11 +149,6 @@ public class MapRampart : MonoBehaviour
     private void BuildBox()
     {
         float x0 = MapBoundaryUtils.MinX, x1 = MapBoundaryUtils.MaxX, z0 = MapBoundaryUtils.MinZ, z1 = MapBoundaryUtils.MaxZ;
-        AddStrip(x0 - StripFar, x1 + StripFar, z1 + StripNear, z1 + StripFar);   // nord
-        AddStrip(x0 - StripFar, x1 + StripFar, z0 - StripFar, z0 - StripNear);   // sud
-        AddStrip(x1 + StripNear, x1 + StripFar, z0 - StripNear, z1 + StripNear); // est
-        AddStrip(x0 - StripFar, x0 - StripNear, z0 - StripNear, z1 + StripNear); // ouest
-
         var chunk = new Chunk { root = new GameObject("Box").transform };
         chunk.root.SetParent(transform, false);
         // MODIFIÉ (2026-12-19, retour utilisateur : « arrondir les bords, là c'est un angle droit trop brut ») - 4 côtés droits raccourcis
@@ -185,11 +162,16 @@ public class MapRampart : MonoBehaviour
         MakeArc(chunk, new Vector3(x1 - r, 0f, z0 + r), r, 0f, -90f, 6);     // sud-est
         MakeArc(chunk, new Vector3(x0 + r, 0f, z0 + r), r, -90f, -180f, 7);  // sud-ouest
         MakeArc(chunk, new Vector3(x0 + r, 0f, z1 - r), r, 180f, 90f, 8);    // nord-ouest
-        // sol extérieur des coins : entre l'arc et l'angle des bandes droites
-        AddCornerFan(new Vector3(x1 - r, 0f, z1 - r), r + StripNear, 90f, 0f, new Vector3(x1 + StripNear, 0f, z1 + StripNear));
-        AddCornerFan(new Vector3(x1 - r, 0f, z0 + r), r + StripNear, 0f, -90f, new Vector3(x1 + StripNear, 0f, z0 - StripNear));
-        AddCornerFan(new Vector3(x0 + r, 0f, z0 + r), r + StripNear, -90f, -180f, new Vector3(x0 - StripNear, 0f, z0 - StripNear));
-        AddCornerFan(new Vector3(x0 + r, 0f, z1 - r), r + StripNear, 180f, 90f, new Vector3(x0 - StripNear, 0f, z1 + StripNear));
+        // ombrage hors limites : un seul anneau qui suit les 4 côtés et les 4 coins arrondis
+        var pts = new List<Vector3>();
+        var nrm = new List<Vector3>();
+        AddShadeCorner(pts, nrm, new Vector3(x1 - r, 0f, z1 - r), r, 90f, 0f);
+        AddShadeCorner(pts, nrm, new Vector3(x1 - r, 0f, z0 + r), r, 0f, -90f);
+        AddShadeCorner(pts, nrm, new Vector3(x0 + r, 0f, z0 + r), r, -90f, -180f);
+        AddShadeCorner(pts, nrm, new Vector3(x0 + r, 0f, z1 - r), r, 180f, 90f);
+        pts.Add(pts[0]);
+        nrm.Add(nrm[0]);
+        AddShade(pts, nrm);
     }
 
     private void MakeArc(Chunk chunk, Vector3 center, float radius, float a0, float a1, int salt)
@@ -201,37 +183,6 @@ public class MapRampart : MonoBehaviour
 
     private static Vector3 Dir(float deg) { float a = deg * Mathf.Deg2Rad; return new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); }
 
-    private void AddCornerFan(Vector3 center, float radius, float a0, float a1, Vector3 corner)
-    {
-        if (_stripMaterial == null) return;
-        const int seg = 16;
-        var verts = new Vector3[seg + 2];
-        var uv = new Vector2[seg + 2];
-        var nrm = new Vector3[seg + 2];
-        verts[0] = new Vector3(corner.x, StripY, corner.z);
-        for (int i = 0; i <= seg; i++)
-        {
-            Vector3 p = center + Dir(Mathf.Lerp(a0, a1, i / (float)seg)) * radius;
-            verts[i + 1] = new Vector3(p.x, StripY, p.z);
-        }
-        var tris = new List<int>();
-        for (int i = 0; i < seg; i++)
-        {
-            Vector3 a = verts[0], b = verts[i + 1], c = verts[i + 2];
-            float cy = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z);   // face visible du dessus (sens horaire)
-            if (cy > 0f) tris.AddRange(new[] { 0, i + 1, i + 2 }); else tris.AddRange(new[] { 0, i + 2, i + 1 });
-        }
-        for (int i = 0; i < verts.Length; i++) { uv[i] = new Vector2(verts[i].x, verts[i].z) / GroundTile; nrm[i] = Vector3.up; }
-        var mesh = new Mesh { name = "OutsideGroundCorner", vertices = verts, uv = uv, normals = nrm, triangles = tris.ToArray() };
-        mesh.RecalculateBounds();
-        var go = new GameObject("OutsideGroundCorner");
-        go.transform.SetParent(transform, false);
-        go.AddComponent<MeshFilter>().sharedMesh = mesh;
-        var mr = go.AddComponent<MeshRenderer>();
-        mr.sharedMaterial = _stripMaterial;
-        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-    }
-
     private void MakeSide(Chunk chunk, Vector3 origin, Vector3 n, float length, float outer, int salt)
     {
         _rng = new System.Random(unchecked(salt * 19349663 ^ 7919));
@@ -240,22 +191,55 @@ public class MapRampart : MonoBehaviour
         Generate(chunk, line);
     }
 
-    // ---- sol extérieur ------------------------------------------------------------------------------------------------------------
-    private void AddStrip(float xMin, float xMax, float zMin, float zMax)
+    // ---- ombrage hors limites -----------------------------------------------------------------------------------------------------
+    private static void AddShadeCorner(List<Vector3> pts, List<Vector3> nrm, Vector3 center, float radius, float a0, float a1)
     {
-        if (_stripMaterial == null) return;
-        var go = new GameObject("OutsideGround");
-        go.transform.SetParent(transform, false);
-        var mesh = new Mesh { name = "OutsideGroundQuad" };
-        mesh.vertices = new[] { new Vector3(xMin, StripY, zMin), new Vector3(xMin, StripY, zMax), new Vector3(xMax, StripY, zMax), new Vector3(xMax, StripY, zMin) };
-        mesh.uv = new[] { new Vector2(xMin, zMin) / GroundTile, new Vector2(xMin, zMax) / GroundTile, new Vector2(xMax, zMax) / GroundTile, new Vector2(xMax, zMin) / GroundTile };
-        mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
-        mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+        const int seg = 16;
+        for (int i = 0; i <= seg; i++)
+        {
+            Vector3 n = Dir(Mathf.Lerp(a0, a1, i / (float)seg));
+            pts.Add(center + n * radius);
+            nrm.Add(n);
+        }
+    }
+
+    // Voile sombre posé sur le sol, le long du mur (points + normales sortantes) : transparent derrière le muret, plein au fond.
+    private void AddShade(List<Vector3> pts, List<Vector3> nrm)
+    {
+        const int steps = 12;
+        Color tint = _theme == Theme.Dusk ? new Color(0.10f, 0.06f, 0.02f, 0.40f) : new Color(0.02f, 0.02f, 0.08f, 0.42f);
+        int cols = steps + 2;
+        var verts = new List<Vector3>();
+        var colors = new List<Color>();
+        var tris = new List<int>();
+        for (int i = 0; i < pts.Count; i++)
+            for (int k = 0; k < cols; k++)
+            {
+                float t = Mathf.Min(1f, k / (float)steps);
+                Vector3 p = pts[i] + nrm[i] * (k > steps ? ShadeFar : Mathf.Lerp(ShadeNear, ShadeFull, t));
+                p.y = ShadeY;
+                verts.Add(p);
+                colors.Add(new Color(tint.r, tint.g, tint.b, tint.a * Mathf.SmoothStep(0f, 1f, t)));
+            }
+        for (int i = 0; i + 1 < pts.Count; i++)
+            for (int k = 0; k + 1 < cols; k++)
+            {
+                int a = i * cols + k, b = a + cols;
+                tris.AddRange(new[] { a, a + 1, b, b, a + 1, b + 1 });
+            }
+        var mesh = new Mesh { name = "OutsideShade" };
+        mesh.SetVertices(verts);
+        mesh.SetColors(colors);
+        mesh.SetUVs(0, new Vector2[verts.Count]);
+        mesh.SetTriangles(tris, 0);
         mesh.RecalculateBounds();
+        var go = new GameObject("OutsideShade");
+        go.transform.SetParent(transform, false);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var mr = go.AddComponent<MeshRenderer>();
-        mr.sharedMaterial = _stripMaterial;
+        mr.sharedMaterial = new Material(Shader.Find("Sprites/Default")) { renderQueue = 2900 };   // couleurs par sommet, deux faces ; avant les effets
         mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        mr.receiveShadows = false;
     }
 
     // ---- composition des couches --------------------------------------------------------------------------------------------------

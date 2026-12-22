@@ -22,6 +22,7 @@ public class ManaWaveVFX : MonoBehaviour
     private bool _strong;
     private float _diameter;
     private float _width = 1f;
+    private float _gain = 1f, _sigil = 1f;
     private static readonly int WidthId = Shader.PropertyToID("_Width");
 
     // Quad à plat (XZ), côté 1, centré : partagé par les effets au sol.
@@ -36,7 +37,8 @@ public class ManaWaveVFX : MonoBehaviour
         return _quad;
     }
 
-    public static ManaWaveVFX Spawn(Vector3 position, float radius, bool strong = false, float width = 1f)
+    // gain : opacité globale ; sigil : force du sceau de runes central (Nova allégée depuis le 2026-12-21, voir CrystalSystem)
+    public static ManaWaveVFX Spawn(Vector3 position, float radius, bool strong = false, float width = 1f, float gain = 1f, float sigil = 1f)
     {
         ManaWaveVFX vfx = null;
         while (Free.Count > 0 && vfx == null) vfx = Free.Pop();   // les entrées détruites avec la scène sont ignorées
@@ -59,6 +61,8 @@ public class ManaWaveVFX : MonoBehaviour
         vfx.transform.localScale = new Vector3(vfx._diameter, 1f, vfx._diameter);
         vfx._strong = strong;
         vfx._width = width;
+        vfx._gain = gain;
+        vfx._sigil = sigil;
         vfx._front = 0f;
         vfx._fadeElapsed = -1f;
         vfx.Apply(1f);
@@ -82,8 +86,8 @@ public class ManaWaveVFX : MonoBehaviour
     {
         _renderer.GetPropertyBlock(_block);
         _block.SetFloat(FrontId, _front / 1.05f);
-        _block.SetFloat(FadeId, fade);
-        _block.SetFloat(SigilId, 1f);
+        _block.SetFloat(FadeId, fade * _gain);
+        _block.SetFloat(SigilId, _sigil);
         _block.SetFloat(StrongId, _strong ? 1f : 0f);
         _block.SetFloat(ScaleId, _diameter);
         _block.SetFloat(WidthId, _width);

@@ -128,6 +128,13 @@ public class DebugCheats : MonoBehaviour
             else Debug.LogWarning("[DebugCheats] Pas d'Éclipse dans cette partie (NightOfShards absent).");
         }
 
+        // AJOUTÉ (2026-12-21) - « ù » : fait apparaître un objet de soin au sol (viande et potion en alternance).
+        if (Input.inputString.IndexOf('ù') >= 0)
+        {
+            if (HealPickupEvent.Instance != null) HealPickupEvent.Instance.DebugSpawn();
+            else Debug.LogWarning("[DebugCheats] Pas d'objets de soin dans cette partie (HealPickupEvent absent).");
+        }
+
         // AJOUTÉ (2026-12-09, demande utilisateur) - « $ » : lance tout de suite la Tempête de cristaux (pluie de météores),
         // durée normale. Même lecture par caractère tapé que « ! ».
         if (Input.inputString.IndexOf('$') >= 0)

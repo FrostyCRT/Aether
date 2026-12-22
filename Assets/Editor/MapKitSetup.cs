@@ -70,6 +70,8 @@ public static class MapKitSetup
             {
                 string path = fbx.Replace('\\', '/');
                 string piece = Path.GetFileNameWithoutExtension(path);
+                // MapGroundDetails couche ces modèles sur le sol à l'exécution : le maillage doit être lisible, aussi en build
+                if ((kit == "Nature" || piece == "Mg_Flowers") && AssetImporter.GetAtPath(path) is ModelImporter mi && !mi.isReadable) { mi.isReadable = true; mi.SaveAndReimport(); }
                 Texture2D albedo = ImportTex(dir + "/" + piece + "_albedo.png", false);
                 Texture2D normal = ImportTex(dir + "/" + piece + "_normal.png", true);
                 string matPath = OutRoot + "/HQ/Mat/M_" + piece + ".mat";
@@ -98,7 +100,8 @@ public static class MapKitSetup
                     var mats = new Material[r.sharedMaterials.Length];
                     for (int i = 0; i < mats.Length; i++) mats[i] = m;
                     r.sharedMaterials = mats;
-                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;   // à ras du sol : lu comme une partie du sol
+                    // à ras du sol : lu comme une partie du sol ; les rochers (Nature) ont une petite ombre qui les ancre
+                    r.shadowCastingMode = kit == "Nature" ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                     r.receiveShadows = true;
                 }
                 PrefabUtility.SaveAsPrefabAsset(inst, OutRoot + "/HQ/" + kit + "/" + piece + ".prefab");

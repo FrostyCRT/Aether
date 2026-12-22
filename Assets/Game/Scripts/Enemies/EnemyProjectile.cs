@@ -278,10 +278,11 @@ public class EnemyProjectile : MonoBehaviour
                 {
                     other.TryGetComponent(out CrystalSystem crystal);
                     if (crystal != null) crystal.AbsorbProjectile();
+                    // AJOUTÉ (2026-12-21, demande utilisateur : « un feedback quand on absorbe un projectile »)
+                    if (other.TryGetComponent(out PlayerFeedbackFX fx)) fx.Absorbed(transform.position);
 
-                    // AJOUTÉ (2026-10-03) - absorption par le Dash/Cristal : jusqu'ici muette, comme tout impact de ce
-                    // projectile. Même bleu que le chiffre de dégâts "Projectile" (DamageNumberSpawner.ColorProjectile).
-                    ExpandingRingVFX.Spawn(transform.position, 0.9f, new Color(0f, 0.8f, 1f, 0.85f), 0.3f);
+                    // RETIRÉ (2026-12-21, « l'effet d'absorption est un peu trop fort ») - l'anneau bleu ajouté le 2026-10-03 :
+                    // il doublait les éclats de PlayerFeedbackFX et la Nova, et les anneaux sont réservés aux attaques ennemies.
 
                     _hasHit = true;
                     Despawn();

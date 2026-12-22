@@ -27,9 +27,16 @@ public static class TreeSprites
     {
         float r = Mathf.Sqrt(u * u + v * v);
         float line = (r - 0.755f) / 0.045f;
+        return Mathf.Exp(-line * line) * (1f - Smooth(0.94f, 1f, r));
+    });
+
+    // Débord lumineux du liseré, à part (2026-12-21) : sa force dépend du décor (SkillNode), pas celle du trait.
+    private static Sprite _tightHaloTail;
+    public static Sprite TightHaloTail => Get(ref _tightHaloTail, 192, 192, (u, v) =>
+    {
+        float r = Mathf.Sqrt(u * u + v * v);
         float outer = (r - 0.80f) / 0.11f;
-        float a = Mathf.Exp(-line * line) + (r > 0.755f ? 0.45f * Mathf.Exp(-outer * outer) : 0f);
-        return Mathf.Clamp01(a) * (1f - Smooth(0.94f, 1f, r));
+        return (r > 0.755f ? 0.45f * Mathf.Exp(-outer * outer) : 0f) * (1f - Smooth(0.94f, 1f, r));
     });
 
     public static Sprite Ring => Get(ref _ring, 128, 128, (u, v) =>

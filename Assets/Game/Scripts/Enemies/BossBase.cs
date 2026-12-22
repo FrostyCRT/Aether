@@ -116,6 +116,54 @@ public class BossBase : MonoBehaviour
     [SerializeField] protected float _dragonBiteRange = 4.4f;      // distance à plat, au prefab d'échelle 2,5
     private const float DragonPrefabScale = 2.5f;
     private const float DragonBiteImpactPhase = 0.52f;   // image 12 sur 22 du clip Bite : la gueule claque
+    // AJOUTÉ (2026-12-21, retour utilisateur : « réduire le délai d'attaque au corps à corps des boss, le joueur a largement le
+    // temps de partir ») - dragon et cerf : la préparation de la morsure est accélérée (claquement 0,3 s après le départ au
+    // lieu de 0,52 s) et le retour ralenti d'autant, donc toujours 1 morsure par seconde : mêmes dégâts par seconde.
+    private const float BiteWindupTime = 0.3f, BiteLoopTime = 1f;
+    private bool _biteSpeedSet;
+    protected void UpdateBiteSpeed(Animator animator, bool inBite, AnimatorStateInfo info, float impactPhase)
+    {
+        if (!inBite)
+        {
+            if (_biteSpeedSet) { animator.speed = 1f; _biteSpeedSet = false; }
+            return;
+        }
+        // l'état dure ~1 s à vitesse 1 : phase restante / temps voulu
+        float phase = Mathf.Repeat(info.normalizedTime, 1f);
+        animator.speed = phase < impactPhase ? impactPhase / BiteWindupTime : (1f - impactPhase) / (BiteLoopTime - BiteWindupTime);
+        _biteSpeedSet = true;
+    }
+
+    // AJOUTÉ (2026-12-21, accord utilisateur) - règle des 2 morsures esquivées (dragon et cerf). À la limite de la portée, un bon
+    // joueur sortait juste avant le claquement et recommençait sans fin : le boss ne tirait, ne chargeait et ne sautait plus.
+    // Après 2 morsures esquivées de suite, il enchaîne sur son autre attaque (charge / saut), avec son télégraphe habituel.
+    // Esquivée = le héros sort de portée avant le claquement, ou le claquement le rate. Une morsure sur le leurre ne compte pas.
+    private const int BiteDodgesBeforeSwitch = 2;
+    private const float BiteDodgeMemory = 8f;            // au-delà, 2 esquives ne sont plus « de suite »
+    private bool _biteArmed;                             // une morsure est en cours et n'a pas encore claqué
+    private int _biteDodges;
+    private float _lastBiteDodgeTime;
+    protected void ArmBite() { _biteArmed = AimTarget == _playerTransform; }
+    protected void BiteLanded() { _biteArmed = false; _biteDodges = 0; }
+    protected bool BiteDodged()   // vrai quand le boss doit changer d'attaque
+    {
+        if (!_biteArmed || AimTarget != _playerTransform) return false;
+        _biteArmed = false;
+        if (Time.time - _lastBiteDodgeTime > BiteDodgeMemory) _biteDodges = 0;
+        _lastBiteDodgeTime = Time.time;
+        if (++_biteDodges < BiteDodgesBeforeSwitch) return false;
+        _biteDodges = 0;
+        return true;
+    }
+
+    // Dragon : le télégraphe de la charge commence tout de suite (et empêche une nouvelle morsure).
+    private void SwitchToCharge()
+    {
+        _dragonBiting = false;
+        _stepAway = Vector3.zero;
+        _chargeTimer = Mathf.Max(_chargeTimer, EffectiveChargeCooldown - _chargeWindupDuration);
+    }
+
     private const float DragonMouthNear = 2.0f;          // zone touchée = segment cou/tête, de 2 m...
     private const float DragonMouthFar = 3.85f;          // ... au bout du museau (devant lui, échelle 2,5)
     private const float DragonMouthHitRadius = 1.3f;     // rayon du héros (0,9) + 0,4 de tolérance
@@ -425,16 +473,13 @@ public class BossBase : MonoBehaviour
         float range = _dragonBiteRange * scale + (_dragonBiting ? DragonBiteKeepMargin * scale : 0f);
         bool wasBiting = _dragonBiting;
         _dragonBiting = _animator != null && _hasBiteParam && (_dragonBiting || canStart) && flat.magnitude <= range;
-        if (wasBiting && !_dragonBiting) { _fireTimer = 0f; _shotPauseAfterBite = DragonShotPauseAfterBite; }
-        if (!_dragonBiting) return false;
+        if (wasBiting && !_dragonBiting) { _fireTimer = 0f; _shotPauseAfterBite = DragonShotPauseAfterBite; if (BiteDodged()) SwitchToCharge(); }
+        if (!wasBiting && _dragonBiting) ArmBite();
+        if (!_dragonBiting) { _stepAway = Vector3.zero; return false; }
         RotateTowards(flat);
         // joueur sous son poitrail : il recule pour l'avoir devant la gueule (sinon il mordrait dans le vide)
         float near = (DragonMouthNear + 0.6f) * scale;
-        if (flat.magnitude < near && flat.sqrMagnitude > 0.0001f)
-        {
-            Vector3 back = transform.position - flat.normalized * _moveSpeed * _speedMultiplier * _difficultySpeedMultiplier * Time.deltaTime;
-            transform.position = MapBoundaryUtils.ClampToZone(back);
-        }
+        StepAwayWhileBiting(flat, near, _moveSpeed * _speedMultiplier * _difficultySpeedMultiplier);
         return true;
     }
 
@@ -443,10 +488,15 @@ public class BossBase : MonoBehaviour
         AnimatorStateInfo info = _animator.GetCurrentAnimatorStateInfo(0);
         if (_animator.IsInTransition(0) && _animator.GetNextAnimatorStateInfo(0).IsName("Bite"))
             info = _animator.GetNextAnimatorStateInfo(0);
+        UpdateBiteSpeed(_animator, _dragonBiting && info.IsName("Bite"), info, DragonBiteImpactPhase);
         if (!info.IsName("Bite")) { _dragonBitesDone = 0; return; }
 
         int reached = Mathf.FloorToInt(info.normalizedTime - DragonBiteImpactPhase) + 1;
-        if (reached <= _dragonBitesDone) return;
+        if (reached <= _dragonBitesDone)
+        {
+            if (_dragonBiting && Mathf.FloorToInt(info.normalizedTime) >= _dragonBitesDone) ArmBite();   // morsure suivante lancée
+            return;
+        }
         _dragonBitesDone = reached;
         if (!_dragonBiting || _playerTransform == null) return;
 
@@ -455,10 +505,16 @@ public class BossBase : MonoBehaviour
         float scale = transform.localScale.x / DragonPrefabScale;
         // touché seulement si le héros est sur la gueule : distance au segment cou/tête (devant lui)
         Vector3 fwd = transform.forward; fwd.y = 0f; fwd.Normalize();
-        float along = Mathf.Clamp(Vector3.Dot(toPlayer, fwd), DragonMouthNear * scale, DragonMouthFar * scale);
+        // CORRIGÉ (2026-12-21, retour utilisateur : « à la même position que le boss, la morsure ne fait aucun dégât ») - la zone
+        // part du CENTRE du corps (avant : de 2 m devant lui, on était à l'abri dessous)
+        float along = Mathf.Clamp(Vector3.Dot(toPlayer, fwd), 0f, DragonMouthFar * scale);
         if ((toPlayer - fwd * along).magnitude <= DragonMouthHitRadius * Mathf.Max(scale, 0.6f)
             && _playerTransform.TryGetComponent(out HealthSystem health))
+        {
+            BiteLanded();
             health.TryTakeContactDamage(_contactDamage * GameModes.EnemyDamageScale, _contactDamageCooldown * 0.8f, "boss");
+        }
+        else if (BiteDodged()) SwitchToCharge();
     }
 
     protected virtual void HandleShooting()
@@ -594,7 +650,34 @@ public class BossBase : MonoBehaviour
         if (direction.sqrMagnitude < 0.01f) return;
 
         Quaternion targetRotation = Quaternion.LookRotation(direction.normalized);
-        transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, _rotationSpeed * Time.deltaTime);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, TurnSpeed() * Time.deltaTime);
+    }
+
+    // AJOUTÉ (2026-12-21, retour utilisateur : « quand on lui tourne autour très proche, il a beaucoup de rotation d'un coup,
+    // ça paraît ridicule ») - plus le héros est près du centre du boss, plus il tourne lentement (le moindre pas y change
+    // beaucoup l'angle) : 70°/s au centre, 200°/s à 3,5 m, pleine vitesse dès 7 m. Pleine vitesse aussi pendant une charge.
+    private float TurnSpeed()
+    {
+        if (_isCharging || _playerTransform == null) return _rotationSpeed;
+        Vector3 d = AimTarget.position - transform.position;
+        d.y = 0f;
+        float dist = d.magnitude / Mathf.Max(0.1f, transform.localScale.x / DragonPrefabScale);
+        float speed = dist < 3.5f ? Mathf.Lerp(70f, 200f, dist / 3.5f) : Mathf.Lerp(200f, _rotationSpeed, (dist - 3.5f) / 3.5f);
+        return Mathf.Min(speed, _rotationSpeed);
+    }
+
+    // AJOUTÉ (2026-12-21) - héros sous le corps du boss pendant une morsure : le boss s'écarte en douceur pour l'avoir devant la
+    // gueule (vitesse lissée : pas d'à-coup quand le héros passe de l'autre côté ; pile au centre, il recule).
+    private Vector3 _stepAway;
+    protected void StepAwayWhileBiting(Vector3 flatToPlayer, float near, float speed)
+    {
+        Vector3 wanted = Vector3.zero;
+        if (flatToPlayer.magnitude < near)
+            wanted = (flatToPlayer.magnitude > 0.3f ? -flatToPlayer.normalized : -transform.forward) * speed;
+        wanted.y = 0f;
+        _stepAway = Vector3.MoveTowards(_stepAway, wanted, 16f * Time.deltaTime);
+        if (_stepAway.sqrMagnitude > 0.0001f)
+            transform.position = MapBoundaryUtils.ClampToZone(transform.position + _stepAway * Time.deltaTime);
     }
 
     protected virtual void StopCharge()

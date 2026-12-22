@@ -64,6 +64,10 @@ public class WaveManager : MonoBehaviour
         if (longRun && GetComponent<GoldenGoblinEvent>() == null) gameObject.AddComponent<GoldenGoblinEvent>();
         if (longRun && GetComponent<CrystalStormEvent>() == null) gameObject.AddComponent<CrystalStormEvent>();
 
+        // Objets de soin au sol (2026-12-21) : mêmes parties que ci-dessus, Escarmouche comprise.
+        if ((longRun || (GameModes.IsSkirmish && !Tutorial.PracticeActive)) && GetComponent<HealPickupEvent>() == null)
+            gameObject.AddComponent<HealPickupEvent>();
+
         if (GameModes.IsTitans)
         {
             if (GameUI.Instance != null) GameUI.Instance.HideXpHud();

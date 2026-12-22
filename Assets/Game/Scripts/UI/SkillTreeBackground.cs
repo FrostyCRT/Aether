@@ -67,9 +67,18 @@ public class SkillTreeBackground : MonoBehaviour
     // AJOUTÉ (2026-11-08, retour utilisateur : "le halo du noeud de gauche me parait toujours aussi gros") - un halo additif de
     // même force paraît plus gros et plus brillant sur des rochers presque noirs que sur un décor clair. Renvoie le facteur à
     // appliquer à l'intensité d'un halo centré sur worldPos, selon le décor qui entoure sa bordure.
-    public float HaloFactor(Vector3 worldPos)
+    public float HaloFactor(Vector3 worldPos) =>
+        Mathf.Lerp(DarkHalo, 1f, Mathf.InverseLerp(DarkDecor, ClearDecor, DecorLuminance(worldPos)));
+
+    // Nœuds achetés (2026-12-21, retour utilisateur : « la lueur dorée paraît plus forte sur fond sombre », Cadence et Impulsion
+    // Nova) : la partie FLOUE de la lueur s'étale à l'œil sur les ruines sombres. Elle est donc nettement plus réduite que
+    // HaloFactor ; le trait doré, lui, reste identique partout (retour du 2026-12-09).
+    public float MaxedBlurFactor(Vector3 worldPos) =>
+        Mathf.Lerp(0.25f, 1f, Mathf.InverseLerp(45f, 125f, DecorLuminance(worldPos)));
+
+    private float DecorLuminance(Vector3 worldPos)
     {
-        if (_map == null) return 1f;
+        if (_map == null) return 255f;
         Vector2 center = _rect.InverseTransformPoint(worldPos);
         Rect r = _rect.rect;
         float sum = 0f;
@@ -82,8 +91,7 @@ public class SkillTreeBackground : MonoBehaviour
             int y = Mathf.RoundToInt(n.y * (1f - TopCrop) * (MapH - 1));
             sum += _map[y * MapW + x];
         }
-        float decor = sum / RingSamples * _brightness;
-        return Mathf.Lerp(DarkHalo, 1f, Mathf.InverseLerp(DarkDecor, ClearDecor, decor));
+        return sum / RingSamples * _brightness;
     }
 
     private static byte[] BuildLuminanceMap(Texture source)

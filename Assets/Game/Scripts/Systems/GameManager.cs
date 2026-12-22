@@ -104,7 +104,9 @@ public class GameManager : MonoBehaviour
     // EXISTANTE (pas une valeur en dur) : reste correct si l'échelle de base du sol est retouchée dans l'éditeur.
     private const float InfiniteGroundHalfSize = 2000f;
     private const float ReferenceHalfSize = 55f; // base historique (carte Modéré d'avant cette passe)
-    private const float BoundedGroundMargin = 1.3f;
+    // MODIFIÉ (2026-12-21) - le vrai sol passe aussi sous le décor hors limites (avant : ×1,3, puis une bande plus sombre par-dessus
+    // dont le bord se voyait comme une ligne au pied des pierres ; l'ombrage en dégradé est posé par MapRampart).
+    private const float OutsideGroundWidth = 55f;
 
     private void ScaleGroundToZone()
     {
@@ -112,10 +114,10 @@ public class GameManager : MonoBehaviour
         if (ground == null) return;
 
         float halfX = MapBoundaryUtils.HasBoundX
-            ? (MapBoundaryUtils.MaxX - MapBoundaryUtils.MinX) * 0.5f * BoundedGroundMargin
+            ? (MapBoundaryUtils.MaxX - MapBoundaryUtils.MinX) * 0.5f + OutsideGroundWidth
             : InfiniteGroundHalfSize;
         float halfZ = MapBoundaryUtils.HasBoundZ
-            ? (MapBoundaryUtils.MaxZ - MapBoundaryUtils.MinZ) * 0.5f * BoundedGroundMargin
+            ? (MapBoundaryUtils.MaxZ - MapBoundaryUtils.MinZ) * 0.5f + OutsideGroundWidth
             : InfiniteGroundHalfSize;
 
         float ratioX = halfX / ReferenceHalfSize;

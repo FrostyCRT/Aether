@@ -14,7 +14,7 @@ public class NewCardBadge : MonoBehaviour
     private const float PosX = 112f;                      // depuis le milieu de la carte : à droite, sans toucher la lueur du bord
     private const float PosY = 4f;                        // depuis le haut de la carte, au-dessus de la ligne du titre
     private static readonly Vector2 Size = new Vector2(200f, 50f);
-    private const float AppearTime = 0.28f;
+    public const float AppearTime = 0.2f;
 
     private RectTransform _bands;
     private CanvasGroup _group;

@@ -227,13 +227,16 @@ def cut_below_ground(o, z=0.002):
     bm.to_mesh(o.data); bm.free()
 
 
-def bake_piece(high, name, out_dir, ratio=0.012, res=TEX_RES):
+def bake_piece(high, name, out_dir, ratio=0.012, res=TEX_RES, uv_top=1.0):
     """high (matériau peint déjà posé) -> objet jeu `name` avec albedo + normal cuites dans out_dir/<name>_albedo|normal.png.
     Un sol temporaire est présent pendant la cuisson : l'AO assombrit la base (ombre de contact peinte)."""
     import os
     sc = bpy.context.scene
     bpy.ops.mesh.primitive_plane_add(size=8, location=(0, 0, 0)); ground = bpy.context.active_object
     low = make_low(high, name, ratio)
+    if uv_top < 1.0:   # réserve une bande en haut de la texture (brins d'herbe des rochers)
+        for l in low.data.uv_layers.active.data:
+            l.uv.y *= uv_top
     img_c = bpy.data.images.new(name + "_albedo", res, res)
     img_n = bpy.data.images.new(name + "_normal", res, res); img_n.colorspace_settings.name = 'Non-Color'
     lm = bpy.data.materials.new(name); lm.use_nodes = True

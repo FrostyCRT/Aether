@@ -118,8 +118,20 @@ public class EnemyBase : MonoBehaviour
     // 1er coup). Cadence limitée : au plus un flash toutes les HitFlashMinInterval s par ennemi -> un ennemi touché en continu
     // CLIGNOTE doucement au lieu de rester blanc, et une foule touchée ne devient pas un écran blanc.
     private const float HitFlashDuration = 0.1f;
-    private const float HitFlashMinInterval = 0.2f;
-    private const float HitFlashStrength = 0.62f;
+    private const float HitFlashMinInterval = 0.35f;
+    // MODIFIÉ (2026-12-21, retour utilisateur : « quand il y a beaucoup d'ennemis en même temps c'est pas beau ») - plus il y a de
+    // flashs en même temps à l'écran, plus chacun est discret : plein jusqu'à ~4, réduit à HitFlashCrowdMin à partir de ~20.
+    private const float HitFlashCrowdMin = 0.35f;
+    private static float s_flashLoad, s_flashLoadTime;
+    private float _hitFlashStrength = 1f;
+    private static float NextFlashStrength()
+    {
+        float dt = Time.time - s_flashLoadTime;
+        s_flashLoad = dt < 0f ? 0f : s_flashLoad * Mathf.Exp(-dt / 0.2f);
+        s_flashLoadTime = Time.time;
+        s_flashLoad += 1f;
+        return Mathf.Lerp(1f, HitFlashCrowdMin, Mathf.InverseLerp(4f, 20f, s_flashLoad));
+    }
     private static readonly int HitFlashID = Shader.PropertyToID("_HitFlash");
     private bool _hitFlashVat;
     private float _hitFlashNextAllowed;
@@ -168,6 +180,7 @@ public class EnemyBase : MonoBehaviour
         if (Time.time < _hitFlashNextAllowed) return;
         _hitFlashNextAllowed = Time.time + HitFlashMinInterval;
         _hitFlashColor = color;
+        _hitFlashStrength = NextFlashStrength();
         _hitFlashTimer = HitFlashDuration;
     }
 
@@ -184,12 +197,13 @@ public class EnemyBase : MonoBehaviour
             Color w = Color.Lerp(new Color(1f, 0.98f, 0.94f), _hitFlashColor, 0.25f);
             if (_hitFlashPropBlock == null) _hitFlashPropBlock = new MaterialPropertyBlock();
             _hitFlashRenderer.GetPropertyBlock(_hitFlashPropBlock);
-            _hitFlashPropBlock.SetVector(HitFlashID, new Vector4(w.r, w.g, w.b, p * HitFlashStrength));
+            _hitFlashPropBlock.SetVector(HitFlashID, new Vector4(w.r, w.g, w.b, p * _hitFlashStrength));
             _hitFlashRenderer.SetPropertyBlock(_hitFlashPropBlock);
             return;
         }
+        p *= _hitFlashStrength;
         Color hue = Color.Lerp(Color.white, _hitFlashColor, p * 0.7f);
-        Color c = hue * Mathf.Lerp(1f, 2.2f, p);
+        Color c = hue * Mathf.Lerp(1f, 1.7f, p);
         c.a = 1f;
         if (_hitFlashPropBlock == null) _hitFlashPropBlock = new MaterialPropertyBlock();
         _hitFlashRenderer.GetPropertyBlock(_hitFlashPropBlock);

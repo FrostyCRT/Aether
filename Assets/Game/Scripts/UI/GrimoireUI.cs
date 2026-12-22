@@ -35,7 +35,7 @@ public class GrimoireUI : MonoBehaviour
     [SerializeField] private string[] _bossNames = { "Le Dragon de Mana", "Le Cerf Ancestral", "La Source Corrompue" };
 
     private const float ButtonSize = 56f, Margin = 14f;
-    private static readonly Vector2 WindowSize = new Vector2(1760f, 972f);
+    private static readonly Vector2 WindowSize = new Vector2(FrameMargin * 2f + 1648f, 151f + 800f + FrameMargin);
     private static readonly string[] BossTimes = { "5:00", "10:00", "15:00" };
     // RÉÉCRIT (2026-12-20, retour utilisateur : descriptions pas professionnelles, tonalité) - ton d'un bestiaire : troisième
     // personne, présent, phrases sobres et concrètes (retour du 2026-12-07 toujours valable : pas de morsure, pas de vocabulaire
@@ -339,7 +339,11 @@ public class GrimoireUI : MonoBehaviour
     private TMP_FontAsset TitleFont => _titleFont != null ? _titleFont : GameFonts.Body;
 
     // Colonnes de la fenêtre : la collection à gauche, la fiche de l'entrée choisie à droite.
-    private const float LeftX = 56f, LeftW = 790f, PageX = 890f, PageW = 814f, PageTop = -128f, PageH = 800f;
+    // MODIFIÉ (2026-12-21, retour utilisateur : « mal cadré, il faut le même écart en haut, en bas, à droite et à gauche ») - une
+    // seule marge (FrameMargin) entre le cadre et le contenu sur les 4 côtés (avant : 20 en haut, 44 en bas, 56 sur les côtés),
+    // et fenêtre centrée dans l'écran (avant : décalée de 20 vers le bas).
+    private const float FrameMargin = 44f;
+    private const float LeftX = FrameMargin, LeftW = 790f, PageX = FrameMargin + 834f, PageW = 814f, PageTop = -151f, PageH = 800f;
 
     private void BuildWindow()
     {
@@ -366,7 +370,7 @@ public class GrimoireUI : MonoBehaviour
         _panel = panel.rectTransform;
         _panel.anchorMin = _panel.anchorMax = _panel.pivot = new Vector2(0.5f, 0.5f);
         _panel.sizeDelta = WindowSize;
-        _panel.anchoredPosition = new Vector2(0f, -20f);   // sous la barre d'onglets du menu
+        _panel.anchoredPosition = Vector2.zero;
 
         // profondeur : halo violet très doux derrière le titre
         Image glowTop = NewImage("GlowTop", _panel, TreeSprites.Glow, new Color(0.45f, 0.32f, 0.85f, 0.22f));
@@ -381,16 +385,16 @@ public class GrimoireUI : MonoBehaviour
         _panel.gameObject.AddComponent<BrassFrameBorder>();   // même cadre laiton que le menu Pause (l'or reste sur le cadre)
 
         TextMeshProUGUI title = NewText("Title", _panel, TitleFont, 58f, Gold, TextAlignmentOptions.Center);
-        Place(title.rectTransform, 0f, -12f, WindowSize.x, 62f);
+        Place(title.rectTransform, 0f, -35f, WindowSize.x, 62f);
         title.text = Loc.T("Grimoire");
         _progress = NewText("Progress", _panel, GameFonts.Body, 21f, Lavender, TextAlignmentOptions.Center);
-        Place(_progress.rectTransform, 0f, -84f, WindowSize.x, 28f);
+        Place(_progress.rectTransform, 0f, -107f, WindowSize.x, 28f);
 
         BuildCloseButton();
 
         // « Tout récupérer » : visible quand au moins deux primes attendent
         _claimAll = MakeClaimButton(_panel, "ClaimAll", Loc.T("Tout récupérer"), 210f, 42f, ClaimAllRewards);
-        Place((RectTransform)_claimAll.transform, LeftX, -40f, 210f, 42f);
+        Place((RectTransform)_claimAll.transform, LeftX, -FrameMargin, 210f, 42f);
 
         // collection
         var cards = new List<UpgradeData>();
@@ -424,7 +428,7 @@ public class GrimoireUI : MonoBehaviour
         crt.SetParent(_panel, false);
         crt.anchorMin = crt.anchorMax = new Vector2(1f, 1f);
         crt.pivot = new Vector2(0.5f, 0.5f);
-        crt.anchoredPosition = new Vector2(-58f, -58f);
+        crt.anchoredPosition = new Vector2(-FrameMargin - size * 0.5f, -FrameMargin - size * 0.5f);
         crt.sizeDelta = new Vector2(size, size);
         Image cback = close.GetComponent<Image>();
         cback.sprite = HudSprites.Disc;

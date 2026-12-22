@@ -1049,7 +1049,8 @@ public class UpgradeUI : MonoBehaviour
             float cardDelay = _cardFirstDelay + shown * _cardStagger;
             AddIntroTarget((RectTransform)target.transform, cardDelay, _cardDuration, _cardStartScale, _cardSlideOffset);
             if (_isNewCard != null && i < _isNewCard.Length && _isNewCard[i] && _newBadges[i] != null)
-                _newBadges[i].Show(cardDelay + Mathf.Max(_cardDuration, _iconSpinEnabled ? _iconSpinDuration : 0f) + 0.08f,
+                // 2026-12-21 (« un peu plus rapidement ») : posée au moment où l'icône se fige (avant : 0,36 s après)
+                _newBadges[i].Show(cardDelay + Mathf.Max(_cardDuration, _iconSpinEnabled ? _iconSpinDuration : 0f) - NewCardBadge.AppearTime,
                                     _currentCardUpgrades != null && i < _currentCardUpgrades.Count && _currentCardUpgrades[i] != null
                                     ? _currentCardUpgrades[i].Branch : UpgradeBranch.Universal);
 

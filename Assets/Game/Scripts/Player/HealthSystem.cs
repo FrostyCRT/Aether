@@ -120,9 +120,9 @@ public class HealthSystem : MonoBehaviour
             if (_regenTimer >= 1f)
             {
                 _regenTimer = 0f;
-                float before = _currentHealth;
                 _currentHealth = Mathf.Min(_currentHealth + _regenPerSecond, _maxHealth);
-                if (_feedback != null) _feedback.Healed((_currentHealth - before) / Mathf.Max(1f, _maxHealth), true);
+                // RETIRÉ (2026-12-21, retour utilisateur) - plus de « + » verts pour la régénération automatique : le héros est
+                // rarement à 100 % de sa vie, l'effet était donc affiché en permanence. Il reste réservé aux vrais soins.
 
                 if (GameUI.Instance != null)
                     GameUI.Instance.UpdateHPBar(_currentHealth, _maxHealth);

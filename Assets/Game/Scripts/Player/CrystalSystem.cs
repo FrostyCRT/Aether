@@ -51,6 +51,12 @@ public class CrystalSystem : MonoBehaviour
     public bool UltimateLocked;   // didacticiel (partie d'entraînement) : l'Ultime ne part pas tant que c'est vrai
     public int StoredUlts => _storedUlts;   // didacticiel (2026-11-16) : Ultime(s) pret(s)
 
+    // AJOUTÉ (2026-12-21) - le cristal du bâton montre l'Ultime prêt (bleu) ou renforcé (doré), voir StaffCrystalFX.
+    private void Awake()
+    {
+        if (GetComponent<StaffCrystalFX>() == null) gameObject.AddComponent<StaffCrystalFX>();
+    }
+
     private void Start()
     {
         _healthSystem = GetComponent<HealthSystem>();
@@ -261,11 +267,20 @@ public class CrystalSystem : MonoBehaviour
 
     // MODIFIÉ (2026-11-28) - onde de mana au sol (ManaWaveVFX) à la place des cylindres bleus. Le front suit exactement le
     // rayon des dégâts, comme avant ; les anciens prefabs de Nova et d'Ultime ont été supprimés (2026-12-02).
+    private const float NovaGain = 0.62f, NovaGainStacked = 0.3f, NovaSigil = 0.4f;
+    private float _lastNovaTime = -10f;
+
     private IEnumerator NovaRoutine()
     {
         Vector3 center = transform.position;
         center.y = _novaGroundY;
-        ManaWaveVFX wave = ManaWaveVFX.Spawn(center, _novaRadius);
+        // MODIFIÉ (2026-12-21, retour utilisateur : « pendant l'absorption d'un projectile, l'effet est un peu trop fort ») -
+        // la Nova part à chaque tir absorbé : onde plus discrète et sceau de runes à peine marqué ; si plusieurs tirs sont
+        // absorbés presque en même temps (rafale d'un boss), les ondes suivantes sont encore plus légères pour ne pas s'empiler.
+        // Le front reste net : il montre la zone de dégâts.
+        bool stacked = Time.time - _lastNovaTime < 0.3f;
+        _lastNovaTime = Time.time;
+        ManaWaveVFX wave = ManaWaveVFX.Spawn(center, _novaRadius, false, 1f, stacked ? NovaGainStacked : NovaGain, NovaSigil);
         float elapsed = 0f;
         var alreadyHit = new HashSet<Collider>();
 

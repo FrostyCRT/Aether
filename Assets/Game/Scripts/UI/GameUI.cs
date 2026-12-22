@@ -60,46 +60,16 @@ public class GameUI : MonoBehaviour
     // plus rien.
     [SerializeField] private GameObject _challengeGroup;
 
-    // AJOUTÉ (2026-10-13, retour utilisateur : "quand on lance une partie, on a le message de défi qui vient en
-    // premier avec une animation en gros au milieu de l'écran et dit ce qu'il faut faire, avec l'icône de défi à
-    // côté, et après ce délai, l'animation remet fluidement les éléments en haut à droite du HUD à leur position
-    // d'origine") - réglages de timing/taille de cette annonce de lancement, voir PlayChallengeIntroRoutine plus
-    // bas. Ne se joue JAMAIS si le défi de l'heure est déjà réussi : dans ce cas ChallengeManager.RefreshDisplay()
-    // appelle HideChallengeDisplay() et jamais UpdateChallengeDisplay(), donc ce chemin n'est simplement jamais
-    // atteint - "la partie se lance directement", comme demandé, sans rien y changer de spécial.
-    //
-    // MODIFIÉ (2026-10-13, retour utilisateur : "tu peux mettre plus d'animation [...] qui part d'en haut à
-    // droite, vient au milieu, et repart à son endroit d'origine [...] il faudrait que tu mette un fond sur le
-    // panel [...] autant d'informations qu'on peut voir dans le pause panel [...] une couleur qui va avec le
-    // parchemin pour le fond [...] pendant tout le long [...] le player ne peut pas bouger et la game n'a pas
-    // commencé, le timer est à 0") - 3 changements : (1) le "pop-in au centre" devient un vrai aller-retour,
-    // la carte part de la VRAIE position du widget HUD, vole jusqu'au centre, puis en repart à l'identique à la
-    // fin (voir _challengeIntroOriginScale, PlayChallengeIntroRoutine) ; (2) le fond sombre neutre devient un
-    // parchemin (couleur chaude façon papier vieilli, encre brune pour le texte - mêmes teintes que les cartes
-    // d'upgrade, voir GameUI.ParchmentInkColor) et la carte affiche désormais nom + PALIER DE DIFFICULTÉ +
-    // description + récompense chiffrée, soit tout ce que montre déjà le menu Pause (PauseMenuUI.PullChallengeInfo)
-    // sauf le Statut (toujours "En cours" à l'instant 0 d'une run, aucune valeur informative) ; (3)
-    // GameManager.SetIntroLock(true/false) gèle tout le gameplay (joueur, ennemis, spawner, chrono - tous déjà
-    // basés sur IsPaused) pendant TOUTE la séquence, du tout premier instant du vol aller jusqu'à l'arrivée
-    // complète du vol retour.
-    // MODIFIÉ (2026-10-18, retour utilisateur : "le fond beige est de la même couleur que le parchemin [...] on
-    // enlève le cadre, et on met le texte directement sur l'icône du parchemin, et donc l'icône de parchemin on
-    // l'agrandit beaucoup et on la met au milieu") - plus de cadre/fond séparé (voir l'historique de
-    // EnsureChallengeIntroBuilt juste en dessous) : la "carte" EST l'icône de parchemin (parchemin_quest_transparent),
-    // très agrandie, dimensionnée à son vrai ratio (1395x1086) pour ne jamais la déformer.
-    // MODIFIÉ (2026-10-18, retour utilisateur : "il faut aussi qu'il soit un peu moins grand") - 1000 -> 760.
-    [Header("Défi — annonce de lancement (grand format, centrée)")]
-    [SerializeField] private float _challengeIntroCardWidth = 760f;
-    [SerializeField] private float _challengeIntroTitleFontSize = 64f;
-    [SerializeField] private float _challengeIntroDescFontSize = 34f;
-    [Tooltip("Échelle de la carte à son point de départ/arrivée (position réelle du widget HUD, bien plus petit que la carte centrale).")]
-    [SerializeField] private float _challengeIntroOriginScale = 0.22f;
-    [SerializeField] private float _challengeIntroFlyInDuration = 0.6f;
-    // MODIFIÉ (2026-10-25, retour utilisateur : "rallonge le temps d'affichage du début de quelques secondes") - 2,6 -> 5,5 s
-    // (valeur aussi réécrite dans Game.unity, le champ y est sérialisé). Le joueur pressé passe d'une touche (voir
-    // ChallengeIntroSkipRequested), l'invite en bas à droite le lui dit (voir EnsureSkipPromptBuilt).
-    [SerializeField] private float _challengeIntroHoldDuration = 5.5f;
-    [SerializeField] private float _challengeIntroFlyOutDuration = 0.6f;
+    // Annonce du défi au lancement (2026-10-13). REFAITE (2026-12-21, retour utilisateur : « retravailler le design de l'affichage
+    // du défi au lancement ») - avant : grand parchemin au centre, il cachait le héros, texte sur 5 lignes, plus de 6 s. Maintenant :
+    // bannière large et peu haute sous le chrono (fond nuit + cadre laiton du Grimoire et du menu Pause, médaillon fait dans
+    // Blender), une phrase courte, difficulté à gauche et récompense à droite. Elle s'ouvre depuis le centre, un reflet passe sur le
+    // nom, puis elle rejoint sa place dans le HUD. La partie reste gelée pendant ce temps (GameManager.SetIntroLock) ; une touche
+    // passe l'attente. Jamais jouée si le défi de l'heure est déjà réussi (ChallengeManager.RefreshDisplay -> HideChallengeDisplay).
+    private const float IntroWidth = 900f, IntroHeight = 236f, IntroTop = 178f;   // IntroTop : du haut de l'écran au haut de la bannière
+    private const float IntroMedalSize = 128f, IntroFooterHeight = 56f;
+    private const float IntroOpenDuration = 0.5f, IntroHoldDuration = 4.5f, IntroFlyOutDuration = 0.55f;
+    private const float IntroOriginScale = 0.22f;   // échelle à l'arrivée dans le HUD
 
     private bool _challengeIntroPlayed = false;
     private RectTransform _skipPrompt;            // invite "Appuyez sur une touche pour passer", sœur de _challengeIntroRoot
@@ -109,9 +79,13 @@ public class GameUI : MonoBehaviour
     private RectTransform _challengeIntroRoot;     // racine plein écran (toujours visible, c'est la Card ci-dessous qui bouge/zoome)
     private CanvasGroup _challengeIntroCanvasGroup;
     private RectTransform _challengeIntroCard;
-    private Image _challengeIntroIconImage;
+    private RectTransform _challengeIntroMedal;
+    private CanvasGroup _challengeIntroContent;
     private TextMeshProUGUI _challengeIntroTitleText;
     private TextMeshProUGUI _challengeIntroDescText;
+    private TextMeshProUGUI _challengeIntroDifficultyText;
+    private TextMeshProUGUI _challengeIntroRewardText;
+    private RectTransform _challengeIntroCoin;
 
     [Header("Boss")]
     [SerializeField] private GameObject _bossHPBar;
@@ -559,29 +533,7 @@ public class GameUI : MonoBehaviour
             _challengeIntroPlayed = true;
             ChallengeDefinition def = ChallengeManager.Instance != null ? ChallengeManager.Instance.CurrentChallenge : null;
 
-            // MODIFIÉ (2026-10-13, retour utilisateur : "autant d'informations qu'on peut voir dans le pause
-            // panel") - nom + palier de difficulté colorié dans le titre, description + récompense chiffrée dans
-            // le sous-texte : même contenu que PauseMenuUI.PullChallengeInfo (sans le Statut, toujours "En cours"
-            // à l'instant 0 d'une run fraîche).
-            string introTitle = challengeName;
-            string introDesc = progressText;
-            if (def != null)
-            {
-                string rewardText = ChallengeManager.Instance != null
-                    ? ChallengeManager.FormatRewardGold(ChallengeManager.Instance.GetCurrentRewardGold())
-                    : "";
-                // MODIFIÉ (2026-11-11) - mot de la difficulté mis en valeur (DifficultyStyle : couleur vive, contour de sa teinte)
-                // MODIFIÉ (2026-12-06, retour utilisateur : couleurs « trop flashy et pas assez visibles ») - variante SOBRE, comme
-                // le menu Pause : teinte plus profonde, contour sombre, sans lueur colorée qui bavait sur le parchemin.
-                introTitle = Loc.F("{0} : Niv. {1}", challengeName,
-                    DifficultyStyle.Wrap(_challengeText != null ? _challengeText.font : null, def.difficulty, GetDifficultyLabel(def.difficulty), sober: true));
-                // MODIFIÉ (2026-10-16, retour utilisateur : "il y a de la place, [...] pour comprendre exactement
-                // ce qu'il faut faire") - LongDescription (phrase complète) au lieu de Description (version
-                // courte à 35 car. pensée pour l'espace réduit du menu Pause, voir PauseMenuUI.PullChallengeInfo).
-                introDesc = string.IsNullOrEmpty(rewardText) ? def.LongDescription : def.LongDescription + "\n" + Loc.F("Récompense : {0}", rewardText);
-            }
-
-            StartCoroutine(PlayChallengeIntroRoutine(introTitle, introDesc, GetChallengeIconSprite()));
+            StartCoroutine(PlayChallengeIntroRoutine(challengeName, def, progressText));
         }
     }
 
@@ -732,15 +684,6 @@ public class GameUI : MonoBehaviour
     // ANNONCE DE DÉFI EN GRAND AU LANCEMENT (voir UpdateChallengeDisplay ci-dessus)
     // =====================
 
-    private Sprite GetChallengeIconSprite()
-    {
-        if (_challengeGroup == null) return null;
-        Transform icon = _challengeGroup.transform.Find("ChallengeIcon");
-        if (icon == null) return null;
-        Image img = icon.GetComponent<Image>();
-        return img != null ? img.sprite : null;
-    }
-
     private static CanvasGroup GetOrAddCanvasGroup(GameObject go)
     {
         if (go == null) return null;
@@ -772,113 +715,95 @@ public class GameUI : MonoBehaviour
         _challengeIntroCanvasGroup.interactable = false;
         _challengeIntroCanvasGroup.blocksRaycasts = false;
 
-        GameObject cardGO = new GameObject("Card", typeof(RectTransform));
-        _challengeIntroCard = (RectTransform)cardGO.transform;
-        _challengeIntroCard.SetParent(_challengeIntroRoot, false);
-        _challengeIntroCard.anchorMin = _challengeIntroCard.anchorMax = new Vector2(0.5f, 0.5f);
+        // La carte : cadre laiton dont la largeur s'anime (ouverture depuis le centre). Le contenu garde sa largeur finale et
+        // apparaît derrière un masque rectangulaire ; le cadre et le médaillon dépassent, donc hors du masque.
+        Image card = NewPromptImage("Card", _challengeIntroRoot, null, new Color(0.068f, 0.062f, 0.118f, 0.96f));
+        _challengeIntroCard = card.rectTransform;
+        _challengeIntroCard.anchorMin = _challengeIntroCard.anchorMax = new Vector2(0.5f, 1f);
         _challengeIntroCard.pivot = new Vector2(0.5f, 0.5f);
-        _challengeIntroCard.anchoredPosition = Vector2.zero;
-        // MODIFIÉ (2026-10-18, retour utilisateur : "le fond beige est de la même couleur que le parchemin, donc la
-        // couleur ne va pas [...] on enlève le cadre, et on met le texte directement sur l'icône du parchemin [...]
-        // on l'agrandit beaucoup et on la met au milieu") - plus de cadre/fond séparé (l'ancien duo Frame+Inset
-        // beige, voir historique Git) : la "carte" EST désormais l'icône de parchemin elle-même
-        // (parchemin_quest_transparent), très agrandie. Dimensionnée à son vrai ratio (sprite 1395x1086) pour ne
-        // jamais la déformer.
-        float cardHeight = _challengeIntroCardWidth * (1086f / 1395f);
-        _challengeIntroCard.sizeDelta = new Vector2(_challengeIntroCardWidth, cardHeight);
+        _challengeIntroCard.sizeDelta = new Vector2(IntroWidth, IntroHeight);
+        _challengeIntroCard.anchoredPosition = new Vector2(0f, -IntroTop - IntroHeight * 0.5f);
 
-        GameObject iconGO = new GameObject("Icon", typeof(RectTransform), typeof(Image));
-        var iconRt = (RectTransform)iconGO.transform;
-        iconRt.SetParent(_challengeIntroCard, false);
-        iconRt.anchorMin = Vector2.zero; iconRt.anchorMax = Vector2.one;
-        iconRt.offsetMin = iconRt.offsetMax = Vector2.zero;
-        _challengeIntroIconImage = iconGO.GetComponent<Image>();
+        var clip = new GameObject("Clip", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
+        clip.SetParent(_challengeIntroCard, false);
+        clip.anchorMin = Vector2.zero; clip.anchorMax = Vector2.one;
+        clip.offsetMin = clip.offsetMax = Vector2.zero;
+        var content = new GameObject("Content", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
+        content.SetParent(clip, false);
+        content.sizeDelta = new Vector2(IntroWidth, IntroHeight);
+        _challengeIntroContent = content.GetComponent<CanvasGroup>();
 
-        // AJOUTÉ (2026-10-18, retour utilisateur : "comme sur l'icône du parchemin il y a un cercle noir au milieu,
-        // il faudrait le cacher [...] avec un carré de la même couleur que le parchemin") - le médaillon
-        // étoile/couronne au centre du sprite (visible une fois agrandi) est caché par un carré plein, échantillonné
-        // sur la texture (zone crème plate, loin du médaillon et du sceau du rouleau : #ECDDBB). UNIQUEMENT pour cet
-        // affichage - ce cache n'existe que dans cette hiérarchie, jamais sur la petite icône du HUD ni sur les
-        // cartes du menu Pause, qui réutilisent le même sprite intact ailleurs (GetChallengeIconSprite/ConfigureBuildGridSlot).
-        // Zone choisie généreusement (couvre aussi la couronne de laurier autour de l'étoile, pas juste l'étoile) :
-        // mesurée en échantillonnant la texture (médaillon centré pile au centre du sprite, ~265x280px sur 1395x1086).
-        // MODIFIÉ (2026-10-18, retour utilisateur : "déplace le texte un peu sur la droite") - cache + texte décalés
-        // ensemble de +0.05 en X (le cache doit suivre le texte, sinon le médaillon sombre dépasserait derrière).
-        GameObject coverGO = new GameObject("MedallionCover", typeof(RectTransform), typeof(Image));
-        var coverRt = (RectTransform)coverGO.transform;
-        coverRt.SetParent(_challengeIntroCard, false);
-        coverRt.anchorMin = new Vector2(0.14f, 0.24f);
-        coverRt.anchorMax = new Vector2(0.77f, 0.76f);
-        coverRt.offsetMin = coverRt.offsetMax = Vector2.zero;
-        Image cover = coverGO.GetComponent<Image>();
-        cover.color = new Color32(0xEC, 0xDD, 0xBB, 0xFF);
+        Image glow = NewPromptImage("Glow", content, TreeSprites.Glow, new Color(0.45f, 0.32f, 0.85f, 0.34f));   // lueur derrière le nom
+        PlaceIntro(glow.rectTransform, 0f, 60f, IntroWidth * 1.1f, 330f);
+        Image footer = NewPromptImage("Footer", content, null, new Color(0.035f, 0.032f, 0.068f, 0.85f));
+        PlaceIntro(footer.rectTransform, 0f, -IntroHeight + IntroFooterHeight, IntroWidth, IntroFooterHeight);
+        Image rule = NewPromptImage("Rule", content, OrnamentSprites.Rule(fadeEnds: false), new Color(0.58f, 0.52f, 0.92f, 0.45f));
+        PlaceIntro(rule.rectTransform, 0f, -IntroHeight + IntroFooterHeight + 2.5f, IntroWidth, 5f);
 
-        // MODIFIÉ (2026-10-18, retour utilisateur, capture à l'appui : "quand il y a un texte long, le texte n'est
-        // plus centré en Y, donc remonte un peu") - ANCIEN : titre et description vivaient chacun dans leur propre
-        // moitié FIXE (haut 0.50-0.76 / bas 0.24-0.50), alignés Bottom/Top pour se rejoindre pile sur la ligne du
-        // milieu. Ça ne marchait que quand la description tenait sur ses 2 lignes prévues (description + récompense)
-        // : dès qu'un défi a une description plus longue qui s'enroule sur une 3e ligne, elle grandit uniquement
-        // vers le BAS depuis son ancrage Top fixe - le bloc titre+description entier n'est plus centré dans la zone
-        // du parchemin, son centre de masse réel descend sans que le titre ne bouge, donnant l'impression que tout
-        // "remonte" par rapport au vrai centre visuel. NOUVEAU : titre et description sont désormais 2 enfants d'un
-        // groupe unique (TextGroup) avec un VerticalLayoutGroup qui les empile et les centre comme UN SEUL bloc dans
-        // toute la zone (même rectangle que MedallionCover) - peu importe le nombre de lignes de la description, le
-        // bloc entier reste centré verticalement, exactement comme un ContentSizeFitter centré le ferait.
-        GameObject groupGO = new GameObject("TextGroup", typeof(RectTransform), typeof(VerticalLayoutGroup));
-        var groupRt = (RectTransform)groupGO.transform;
-        groupRt.SetParent(_challengeIntroCard, false);
-        groupRt.anchorMin = new Vector2(0.14f, 0.24f);
-        groupRt.anchorMax = new Vector2(0.77f, 0.76f);
-        groupRt.offsetMin = new Vector2(24f, 8f);
-        groupRt.offsetMax = new Vector2(-24f, -8f);
-        VerticalLayoutGroup textGroupLayout = groupGO.GetComponent<VerticalLayoutGroup>();
-        textGroupLayout.childAlignment = TextAnchor.MiddleCenter;
-        textGroupLayout.childControlWidth = true;
-        textGroupLayout.childControlHeight = true;
-        textGroupLayout.childForceExpandWidth = true;
-        textGroupLayout.childForceExpandHeight = false;
-        textGroupLayout.spacing = 6f;
+        TMP_FontAsset titleFont = _challengeText != null ? _challengeText.font : null;
+        _challengeIntroTitleText = NewIntroText("Title", content, titleFont, 60f, 34f, new Color(1f, 0.82f, 0.36f, 1f), TextAlignmentOptions.Center);
+        PlaceIntro(_challengeIntroTitleText.rectTransform, 0f, -56f, IntroWidth - 80f, 68f);
+        _challengeIntroDescText = NewIntroText("Desc", content, null, 30f, 20f, new Color(0.93f, 0.91f, 0.98f, 1f), TextAlignmentOptions.Center);
+        PlaceIntro(_challengeIntroDescText.rectTransform, 0f, -126f, IntroWidth - 80f, 42f);
 
-        GameObject titleGO = new GameObject("Title", typeof(RectTransform), typeof(TextMeshProUGUI));
-        var titleRt = (RectTransform)titleGO.transform;
-        titleRt.SetParent(groupRt, false);
-        _challengeIntroTitleText = titleGO.GetComponent<TextMeshProUGUI>();
-        _challengeIntroTitleText.fontSize = _challengeIntroTitleFontSize;
-        _challengeIntroTitleText.alignment = TextAlignmentOptions.Center;
-        // MODIFIÉ (2026-10-13) - encre brune sur parchemin (GameUI.ParchmentInkColor) au lieu de blanc, qui ne lit
-        // plus du tout sur le nouveau fond clair - même couleur que les noms d'upgrade sur parchemin (ConfigureBuildGridSlot).
-        _challengeIntroTitleText.color = ParchmentInkColor;
-        _challengeIntroTitleText.textWrappingMode = TextWrappingModes.NoWrap;
-        // auto-tassement : les 12 défis ont des noms/descriptions de longueurs très différentes, jamais garanti de
-        // tenir sur une ligne à taille fixe - plutôt que de clipper ou déborder du cadre, le texte rapetisse au besoin.
-        _challengeIntroTitleText.enableAutoSizing = true;
-        _challengeIntroTitleText.fontSizeMin = 32f;
-        _challengeIntroTitleText.fontSizeMax = _challengeIntroTitleFontSize;
-        if (_challengeText != null) _challengeIntroTitleText.font = _challengeText.font;
-        _challengeIntroTitleText.extraPadding = true;   // contour et lueur du mot de la difficulté (DifficultyStyle)
+        const float side = 40f;
+        float half = (IntroWidth - side * 2f) * 0.5f;
+        _challengeIntroDifficultyText = NewIntroText("Difficulty", content, titleFont, 32f, 20f, Color.white, TextAlignmentOptions.MidlineLeft);
+        PlaceIntro(_challengeIntroDifficultyText.rectTransform, -half * 0.5f, -IntroHeight + IntroFooterHeight, half, IntroFooterHeight);
+        _challengeIntroRewardText = NewIntroText("Reward", content, titleFont, 32f, 20f, new Color(1f, 0.82f, 0.36f, 1f), TextAlignmentOptions.MidlineRight);
+        PlaceIntro(_challengeIntroRewardText.rectTransform, half * 0.5f - 52f, -IntroHeight + IntroFooterHeight, half, IntroFooterHeight);   // 52 : place de la pièce
+        Image coin = NewPromptImage("Coin", content, FindGoldIconSprite(), Color.white);
+        coin.preserveAspect = true;
+        coin.enabled = coin.sprite != null;
+        PlaceIntro(coin.rectTransform, IntroWidth * 0.5f - side - 20f, -IntroHeight + IntroFooterHeight - (IntroFooterHeight - 40f) * 0.5f, 40f, 40f);
+        _challengeIntroCoin = coin.rectTransform;
 
-        GameObject descGO = new GameObject("Desc", typeof(RectTransform), typeof(TextMeshProUGUI));
-        var descRt = (RectTransform)descGO.transform;
-        descRt.SetParent(groupRt, false);
-        _challengeIntroDescText = descGO.GetComponent<TextMeshProUGUI>();
-        _challengeIntroDescText.fontSize = _challengeIntroDescFontSize;
-        _challengeIntroDescText.alignment = TextAlignmentOptions.Center;
-        // MODIFIÉ (2026-10-18, retour utilisateur : "je veux que tu change de couleur le texte descriptif [...] une
-        // couleur un peu plus faite [...] donc une couleur plus clair") - ParchmentInkColorLight (variante plus
-        // claire de l'encre) au lieu de ParchmentInkColor plein, pour distinguer visuellement le petit texte
-        // descriptif du titre, qui garde l'encre pleine.
-        _challengeIntroDescText.color = ParchmentInkColorLight;
-        // MODIFIÉ (2026-10-13) - le sous-texte a désormais 2 lignes (description + récompense, voir
-        // UpdateChallengeDisplay) : NoWrap devient Normal (retour à la ligne autorisé) pour que chacune des 2
-        // lignes puisse s'enrouler si besoin au lieu de déborder du cadre.
-        _challengeIntroDescText.textWrappingMode = TextWrappingModes.Normal;
-        _challengeIntroDescText.enableAutoSizing = true;
-        _challengeIntroDescText.fontSizeMin = 18f;
-        _challengeIntroDescText.fontSizeMax = _challengeIntroDescFontSize;
-        GameFonts.ToBody(_challengeIntroDescText);   // MODIFIÉ (2026-10-25) - phrase : police de lecture (le titre reste en Bangers)
-        // Pas de LayoutElement : TextMeshProUGUI fournit déjà sa propre hauteur préférée (ILayoutElement), recalculée
-        // automatiquement par le VerticalLayoutGroup à chaque fois que PlayChallengeIntroRoutine change .text plus
-        // bas - c'est ce qui permet au bloc de rester centré que la description tienne sur 1, 2 ou 3 lignes.
+        _challengeIntroCard.gameObject.AddComponent<BrassFrameBorder>();
+
+        Image medal = NewPromptImage("Medal", _challengeIntroCard, Resources.Load<Sprite>("UI/ChallengeMedal"), Color.white);   // Blender/build_challenge_medal.py
+        medal.preserveAspect = true;
+        medal.enabled = medal.sprite != null;
+        _challengeIntroMedal = medal.rectTransform;
+        _challengeIntroMedal.anchorMin = _challengeIntroMedal.anchorMax = new Vector2(0.5f, 1f);
+        _challengeIntroMedal.pivot = new Vector2(0.5f, 0.5f);
+        _challengeIntroMedal.anchoredPosition = new Vector2(0f, 6f);
+        _challengeIntroMedal.sizeDelta = new Vector2(IntroMedalSize, IntroMedalSize);
+    }
+
+    // x = centre par rapport au milieu de la bannière, y = haut par rapport au haut de la bannière (négatif vers le bas).
+    private static void PlaceIntro(RectTransform rt, float x, float y, float width, float height)
+    {
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+        rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = new Vector2(x, y);
+        rt.sizeDelta = new Vector2(width, height);
+    }
+
+    // Une seule ligne, rétrécie si besoin (langues longues). font null = police de lecture.
+    private static TextMeshProUGUI NewIntroText(string name, RectTransform parent, TMP_FontAsset font, float size, float minSize, Color color, TextAlignmentOptions align)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+        go.transform.SetParent(parent, false);
+        var t = go.GetComponent<TextMeshProUGUI>();
+        if (font != null) t.font = font; else GameFonts.ToBody(t);
+        t.enableAutoSizing = true;
+        t.fontSizeMin = minSize;
+        t.fontSizeMax = size;
+        t.color = color;
+        t.alignment = align;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        t.raycastTarget = false;
+        t.extraPadding = true;
+        return t;
+    }
+
+    // Pièce d'or du HUD (même dessin que le compteur d'or en haut à droite).
+    private Sprite FindGoldIconSprite()
+    {
+        if (_goldText == null || _goldText.transform.parent == null) return null;
+        foreach (Image img in _goldText.transform.parent.GetComponentsInChildren<Image>(true))
+            if (img.name == "GoldIcon") return img.sprite;
+        return null;
     }
 
     private static float EaseOutBack(float x)
@@ -894,21 +819,13 @@ public class GameUI : MonoBehaviour
         return x < 0.5f ? 4f * x * x * x : 1f - Mathf.Pow(-2f * x + 2f, 3f) / 2f;
     }
 
-    // MODIFIÉ (2026-10-13, retour utilisateur : "tu peux mettre plus d'animation [...] qui part d'en haut à
-    // droite, vient au milieu, et repart à son endroit d'origine") - remplace l'ancien pop-in fixe au centre par
-    // un vrai aller-retour : (1) vol depuis la VRAIE position du widget HUD jusqu'au centre de l'écran (grossit en
-    // approchant), (2) maintien immobile le temps de lire, (3) vol de retour vers cette même position (rétrécit en
-    // s'éloignant), avec un fondu croisé vers le widget réel pile pendant la seconde moitié du vol retour - aucun
-    // "pop" brutal, le widget réel est déjà bien visible quand la carte d'annonce finit de disparaître.
-    // Temps NON à l'échelle partout (WaitForSecondsRealtime / Time.unscaledDeltaTime) : cohérent avec le reste des
-    // animations HUD de ce fichier, et nécessaire puisque Time.timeScale=0 pendant tout le verrou (voir
-    // GameManager.SetIntroLock) - geler le jeu ne doit pas geler l'annonce elle-même.
-    //
-    // AJOUTÉ (2026-10-13, retour utilisateur : "pendant l'animation [...] le player ne peut pas bouger et la game
-    // n'a pas commencé, le timer est à 0") - GameManager.SetIntroLock(true) dès le tout premier instant (avant même
-    // le vol aller) et SetIntroLock(false) seulement une fois le vol retour terminé et le widget réel repris la
-    // main : le gameplay reste gelé du début à la toute fin de la séquence, jamais entre les deux.
-    private IEnumerator PlayChallengeIntroRoutine(string title, string description, Sprite icon)
+    // Pas de temps plafonné : la saccade du chargement de la partie (0,3 s et plus sur une image) avalait toute l'ouverture.
+    private static float IntroDelta => Mathf.Min(Time.unscaledDeltaTime, 1f / 30f);
+
+    // Ouverture (le médaillon tombe en place, la bannière s'ouvre depuis le centre, le contenu apparaît), lecture avec un reflet sur
+    // le nom, puis départ vers la place réelle du défi dans le HUD, en fondu croisé avec lui. Temps réel partout : Time.timeScale = 0
+    // pendant le verrou (GameManager.SetIntroLock), du premier instant jusqu'à l'arrivée.
+    private IEnumerator PlayChallengeIntroRoutine(string title, ChallengeDefinition def, string fallbackDescription)
     {
         if (GameManager.Instance != null) GameManager.Instance.SetIntroLock(true);
 
@@ -920,91 +837,95 @@ public class GameUI : MonoBehaviour
         }
 
         _challengeIntroTitleText.text = title;
-        _challengeIntroDescText.text = description;
-        _challengeIntroIconImage.sprite = icon;
-        _challengeIntroIconImage.enabled = icon != null;
+        _challengeIntroDescText.text = def != null ? def.Description : fallbackDescription;
+        _challengeIntroDifficultyText.text = def != null ? DifficultyStyle.Plain(_challengeIntroDifficultyText.font, def.difficulty, GetDifficultyLabel(def.difficulty)) : "";
+        int reward = ChallengeManager.Instance != null ? ChallengeManager.Instance.GetCurrentRewardGold() : 0;
+        _challengeIntroRewardText.text = reward > 0 ? ChallengeManager.FormatRewardGold(reward) : "";
+        _challengeIntroCoin.gameObject.SetActive(reward > 0);
 
         CanvasGroup realGroupFade = GetOrAddCanvasGroup(_challengeGroup);
-        if (realGroupFade != null) realGroupFade.alpha = 0f;   // invisible tant que la carte d'annonce ne l'a pas "rejoint"
+        if (realGroupFade != null) realGroupFade.alpha = 0f;   // invisible tant que la bannière ne l'a pas rejoint
 
-        // AJOUTÉ (2026-10-18, retour utilisateur : "au lancement de la game, il est déjà là") - EnsureChallengeIntroBuilt
-        // vient de créer toute la hiérarchie à l'instant : tant qu'aucune passe de layout n'a eu lieu, la position
-        // monde de _challengeGroup (ancrée dans le HUD) peut encore refléter un état transitoire du tout premier
-        // frame. Forcer la mise à jour ici garantit que originWorldPos/centerWorldPos sont bien les positions
-        // RÉELLES avant de poser la carte à son point de départ - sinon le "vol aller" pouvait démarrer d'un point
-        // quasi confondu avec l'arrivée, rendant l'animation imperceptible.
-        Canvas.ForceUpdateCanvases();
-
-        Vector3 originWorldPos = _challengeGroup != null
-            ? ((RectTransform)_challengeGroup.transform).position
-            : _challengeIntroRoot.position;
-        Vector3 centerWorldPos = _challengeIntroRoot.position;
-
+        Canvas.ForceUpdateCanvases();   // positions réelles dès la première image
+        Vector3 home = _challengeIntroCard.position;
         _challengeIntroCanvasGroup.alpha = 0f;
-        _challengeIntroCard.position = originWorldPos;
-        _challengeIntroCard.localScale = Vector3.one * _challengeIntroOriginScale;
-        yield return null;   // un frame posé (petit, transparent, à l'origine) avant d'animer - jamais de flash
+        _challengeIntroContent.alpha = 0f;
+        _challengeIntroCard.sizeDelta = new Vector2(0f, IntroHeight);
+        yield return null;
 
-        // 1) Vol aller : de la place réelle dans le HUD jusqu'au centre de l'écran, fondu-enchaîné en plus du
-        // déplacement/zoom (retour utilisateur : l'arrivée doit se VOIR, pas juste être déjà là).
+        // 1) Ouverture
         float t = 0f;
-        while (t < _challengeIntroFlyInDuration)
+        while (t < IntroOpenDuration)
         {
-            t += Time.unscaledDeltaTime;
-            float p = Mathf.Clamp01(t / _challengeIntroFlyInDuration);
-            _challengeIntroCard.position = Vector3.Lerp(originWorldPos, centerWorldPos, EaseInOutCubic(p));
-            // EaseOutBack peut dépasser 1 puis revenir (léger rebond à l'arrivée) - uniquement sur l'échelle, la
-            // position suit son propre easing (EaseInOutCubic) pour un déplacement qui reste bien fluide.
-            float scaleEased = EaseOutBack(p);
-            _challengeIntroCard.localScale = Vector3.LerpUnclamped(Vector3.one * _challengeIntroOriginScale, Vector3.one, scaleEased);
-            _challengeIntroCanvasGroup.alpha = Mathf.Clamp01(p / 0.5f);   // apparu aux 2/3 du trajet, jamais un pop brutal
+            t += IntroDelta;
+            float p = Mathf.Clamp01(t / IntroOpenDuration);
+            _challengeIntroCanvasGroup.alpha = Mathf.Clamp01(p / 0.25f);
+            float medal = Mathf.Clamp01(p / 0.55f);
+            _challengeIntroMedal.localScale = Vector3.one * Mathf.LerpUnclamped(1.7f, 1f, EaseOutBack(medal));
+            float open = Mathf.Clamp01((p - 0.2f) / 0.8f);
+            open = 1f - (1f - open) * (1f - open) * (1f - open);
+            _challengeIntroCard.sizeDelta = new Vector2(Mathf.Lerp(IntroMedalSize * 0.5f, IntroWidth, open), IntroHeight);
+            _challengeIntroContent.alpha = Mathf.Clamp01((p - 0.45f) / 0.55f);
             yield return null;
         }
-        _challengeIntroCard.position = centerWorldPos;
-        _challengeIntroCard.localScale = Vector3.one;
-        _challengeIntroCanvasGroup.alpha = 1f;
 
-        // 2) Maintien immobile, le temps de lire - interrompu si le joueur presse Échap/Entrée/Espace/clic gauche.
-        // AJOUTÉ (2026-10-18, retour utilisateur : "je veux aussi que tu mette des raccourcis clavier si le joueur
-        // veut skip cette affichage [...] ça raccourcit juste le délai [...] donc on garde quand même les
-        // animations") - seul CE délai de lecture est écourté ; le vol aller déjà joué et le vol retour ci-dessous
-        // restent intégralement joués dans les 2 cas.
-        // MODIFIÉ (2026-10-25) - invite de passage en bas à droite pendant ce maintien (voir EnsureSkipPromptBuilt), avec
-        // une jauge qui se vide sur la durée restante : le joueur voit à la fois qu'il peut passer et quand ça
-        // repartira tout seul.
+        // 2) Lecture, écourtée par n'importe quelle touche (l'invite en bas à droite le dit, avec sa jauge)
         EnsureSkipPromptBuilt();
         float holdT = 0f;
-        while (holdT < _challengeIntroHoldDuration && !ChallengeIntroSkipRequested())
+        while (holdT < IntroHoldDuration && !ChallengeIntroSkipRequested())
         {
-            holdT += Time.unscaledDeltaTime;
+            holdT += IntroDelta;
             UpdateSkipPrompt(holdT, Mathf.Clamp01(holdT / 0.35f));
+            ShineTitle(_challengeIntroTitleText, (holdT - 0.1f) / 0.75f);
             yield return null;
         }
+        ShineTitle(_challengeIntroTitleText, 1f);
         float promptAlphaAtExit = _skipPromptGroup != null ? _skipPromptGroup.alpha : 0f;
 
-        // 3) Vol retour : du centre vers la place réelle dans le HUD, avec fondu croisé dans la 2e moitié
+        // 3) Départ vers le HUD
+        Vector3 target = _challengeGroup != null ? ((RectTransform)_challengeGroup.transform).position : home;
         t = 0f;
-        while (t < _challengeIntroFlyOutDuration)
+        while (t < IntroFlyOutDuration)
         {
-            t += Time.unscaledDeltaTime;
-            float p = Mathf.Clamp01(t / _challengeIntroFlyOutDuration);
+            t += IntroDelta;
+            float p = Mathf.Clamp01(t / IntroFlyOutDuration);
             if (_skipPromptGroup != null) _skipPromptGroup.alpha = promptAlphaAtExit * (1f - Mathf.Clamp01(p / 0.35f));
             float eased = EaseInOutCubic(p);
-            _challengeIntroCard.position = Vector3.Lerp(centerWorldPos, originWorldPos, eased);
-            _challengeIntroCard.localScale = Vector3.Lerp(Vector3.one, Vector3.one * _challengeIntroOriginScale, eased);
-            _challengeIntroCanvasGroup.alpha = 1f - Mathf.Clamp01((p - 0.55f) / 0.45f);     // ne commence à s'effacer que dans la 2e moitié du vol
-            if (realGroupFade != null) realGroupFade.alpha = Mathf.Clamp01((p - 0.5f) / 0.5f);   // apparition en fondu croisé du vrai widget
+            _challengeIntroCard.position = Vector3.Lerp(home, target, eased);
+            _challengeIntroCard.localScale = Vector3.one * Mathf.Lerp(1f, IntroOriginScale, eased);
+            _challengeIntroCanvasGroup.alpha = 1f - Mathf.Clamp01((p - 0.55f) / 0.45f);
+            if (realGroupFade != null) realGroupFade.alpha = Mathf.Clamp01((p - 0.5f) / 0.5f);
             yield return null;
         }
 
-        _challengeIntroCanvasGroup.alpha = 0f;
+        _challengeIntroRoot.gameObject.SetActive(false);   // jouée une seule fois par partie
         if (_skipPrompt != null) _skipPrompt.gameObject.SetActive(false);
         if (realGroupFade != null) realGroupFade.alpha = 1f;
-        _challengeIntroCard.localScale = Vector3.one;
-        _challengeIntroCard.position = originWorldPos;
-
-        // Le panel est "reparti" à son endroit d'origine - le jeu peut enfin commencer.
         if (GameManager.Instance != null) GameManager.Instance.SetIntroLock(false);
+    }
+
+    // Reflet clair qui traverse le texte de gauche à droite (k de 0 à 1), par les couleurs de sommets : il suit la forme des lettres.
+    private static void ShineTitle(TextMeshProUGUI text, float k)
+    {
+        TMP_TextInfo info = text.textInfo;
+        if (info == null || info.characterCount == 0) return;
+        Bounds b = text.textBounds;
+        const float half = 70f;
+        float x = Mathf.Lerp(b.min.x - half, b.max.x + half, Mathf.Clamp01(k));
+        Color baseColor = text.color;
+        for (int c = 0; c < info.characterCount; c++)
+        {
+            TMP_CharacterInfo ch = info.characterInfo[c];
+            if (!ch.isVisible) continue;
+            TMP_MeshInfo mesh = info.meshInfo[ch.materialReferenceIndex];
+            for (int v = 0; v < 4; v++)
+            {
+                int i = ch.vertexIndex + v;
+                float d = Mathf.Abs(mesh.vertices[i].x - x) / half;
+                mesh.colors32[i] = Color.Lerp(baseColor, Color.white, d < 1f ? 0.9f * (1f - d * d) : 0f);
+            }
+        }
+        text.UpdateVertexData(TMP_VertexDataUpdateFlags.Colors32);
     }
 
     // AJOUTÉ (2026-10-18, retour utilisateur : "touche Echap, entrer ou espace, ou clique gauche") - Échap est
@@ -1129,7 +1050,7 @@ public class GameUI : MonoBehaviour
         float eased = 1f - (1f - fadeIn) * (1f - fadeIn);
         _skipPromptGroup.alpha = eased;
         _skipPrompt.anchoredPosition = new Vector2(-36f, 32f - 14f * (1f - eased));
-        float remaining = 1f - Mathf.Clamp01(holdT / Mathf.Max(0.01f, _challengeIntroHoldDuration));
+        float remaining = 1f - Mathf.Clamp01(holdT / IntroHoldDuration);
         _skipPromptProgress.anchorMax = new Vector2(remaining, 1f);
         _skipPromptKey.localScale = Vector3.one * (1f + 0.06f * (0.5f + 0.5f * Mathf.Sin(holdT * 4.2f)));
     }
@@ -2200,7 +2121,8 @@ public class GameUI : MonoBehaviour
         // PauseMenuUI) : affiche sa description. Aucun effet visuel de survol/pression (Transition.None) pour ne
         // pas casser le style "parchemin" existant des tuiles.
         Button btn = slotGO.GetComponent<Button>();
-        if (onSlotClicked != null)
+        // MODIFIÉ (2026-12-21, retour utilisateur) - carte pas encore obtenue (grisée) : pas cliquable, donc pas de description.
+        if (onSlotClicked != null && owned)
         {
             if (btn == null) btn = slotGO.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;

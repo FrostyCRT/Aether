@@ -314,6 +314,14 @@ public class SkillTreeUI : MonoBehaviour
             RefreshAllNodes();
             _detail.Populate(_selectedNodeId, node != null ? node.IconSprite : null);
             LayoutRebuilder.ForceRebuildLayoutImmediate(_detailPanel);
+            // CORRIGÉ (2026-12-21, retour utilisateur : « une fois acheté, le panel s'agrandit et touche la limite de l'écran »)
+            // - la ligne « Il vous manque X or » apparue après l'achat agrandit la fiche (731 -> 773 px) : elle est replacée
+            // tout de suite, sinon elle dépassait du bas de l'écran pour les nœuds du bas.
+            if (node != null)
+            {
+                if (_moveCoroutine != null) { StopCoroutine(_moveCoroutine); _moveCoroutine = null; }
+                _detailPanel.anchoredPosition = ComputeTargetPosition(node.Rect);
+            }
         }
     }
 

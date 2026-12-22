@@ -12,6 +12,15 @@ public class TutorialPointer : MonoBehaviour
     private readonly List<RectTransform> _arrows = new List<RectTransform>();
     private static Sprite _sprite;
 
+    private Color _color = new Color(1f, 0.80f, 0.36f, 1f);   // doré par défaut
+
+    public static TutorialPointer Create(Color color)
+    {
+        TutorialPointer p = Create();
+        p._color = color;
+        return p;
+    }
+
     public static TutorialPointer Create()
     {
         GameObject go = new GameObject("TutorialPointer");
@@ -60,7 +69,7 @@ public class TutorialPointer : MonoBehaviour
         shadow.rectTransform.offsetMin = new Vector2(-6f, -6f); shadow.rectTransform.offsetMax = new Vector2(6f, 6f);
         Image fill = new GameObject("Fill", typeof(RectTransform)).AddComponent<Image>();
         fill.transform.SetParent(rt, false);
-        fill.sprite = ArrowSprite(); fill.color = new Color(1f, 0.80f, 0.36f, 1f); fill.raycastTarget = false;
+        fill.sprite = ArrowSprite(); fill.color = _color; fill.raycastTarget = false;
         fill.rectTransform.anchorMin = Vector2.zero; fill.rectTransform.anchorMax = Vector2.one;
         fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
         return rt;
