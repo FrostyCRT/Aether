@@ -375,11 +375,7 @@ public class WaveManager : MonoBehaviour
         _bossAlive = true;
         if (GameUI.Instance != null) GameUI.Instance.UpdateBossCountdown(-1f, BossWarningColor);
 
-        // Déblocage de Kael : atteindre le Boss 2 en une partie (le fait de le
-        // faire apparaître suffit — mourir dessus juste après compte quand même).
-        // (Classique uniquement : les autres modes ne touchent pas aux déblocages.)
-        if (bossNumber == 2 && GameModes.CountsForProgression && MetaProgressionManager.Instance != null)
-            MetaProgressionManager.Instance.UnlockCharacter(1);
+        // (2026-12-24) Kael ne se débloque plus en atteignant le Boss 2 : voir MetaProgressionManager.AddUnlockKills.
 
         // MODIFIÉ (2026-11-21, arrivée des boss - BossIntro) - plus d'apparition d'ennemis dès l'heure du boss ; le boss lui-même
         // n'arrive qu'après le fondu de la musique (BossArrivalRoutine -> SpawnBossNow).

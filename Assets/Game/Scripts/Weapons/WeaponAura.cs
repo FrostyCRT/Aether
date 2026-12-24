@@ -26,7 +26,9 @@ public class WeaponAura : MonoBehaviour
     // repoussés. Visuel : onde de cristal brisée + éclats (ArcaneBurstVFX, grammaire « cristal » des effets du joueur),
     // teintée au vert de Kael.
     [Header("Onde de choc (palier 3)")]
-    [SerializeField] private float _shockwaveInterval = 4f;
+    // MODIFIÉ (2026-12-24, retour utilisateur : « rallonger le délai du repousse à au moins 8 secondes ») - 4 -> 8 s.
+    public const float DefaultShockwaveInterval = 8f;
+    [SerializeField] private float _shockwaveInterval = DefaultShockwaveInterval;
     // MODIFIÉ (2026-11-07, retour utilisateur : "ça ne repousse pas assez loin") - vraie poussée (EnemyBase.Shove) au
     // lieu du recul plafonné : chaque ennemi touché est projeté jusqu'à _shockwavePushBeyond au-delà du bord de l'aura
     // (au moins _shockwaveMinPush), au moment où le front de l'onde l'atteint. Visuel : AuraShockwaveVFX.

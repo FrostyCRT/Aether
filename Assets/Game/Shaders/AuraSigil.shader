@@ -75,7 +75,9 @@ Shader "Aether/AuraSigil"
                 col = lerp(col, _Deep.rgb, smoothstep(0.62, 0.97, rn) * smoothstep(1.02, 0.95, rn) * 0.45 * pig2); // anneau plus profond près du bord
                 float inside = step(rn, 1.0);
                 // ADOUCI (2026-12-08, retour : « on arrive même pas à distinguer ce qu'il y a en dessous ») - voile plus léger
-                float aIn = (0.09 + 0.08 * pig + 0.04 * pig2 + 0.08 * smoothstep(0.55, 0.98, rn)) * inside;
+                // ALLÉGÉ (2026-12-24, retour : « on ne voit pas bien le jeu, trop d'éléments et trop épais ») - voile, traits, liseré,
+                // brume et poussières plus discrets (voir NOTES.md, captures avant/après)
+                float aIn = (0.06 + 0.06 * pig + 0.03 * pig2 + 0.06 * smoothstep(0.55, 0.98, rn)) * inside;
                 // auréoles d'aquarelle : pigment plus dense au bord des taches
                 float bloom = AetherBand(pig2, 0.52, 0.035) * inside * 0.06;
                 aIn += bloom;
@@ -90,20 +92,20 @@ Shader "Aether/AuraSigil"
                 // extrémités en fondu long (avant : coupure sèche => bouts de traits isolés), pas de traits au cœur
                 // (minuscules cercles qui crénelaient autour de Kael)
                 float th = 0.40 + 0.10 * AetherHash(float2(lane, 5.0));
-                float strokes = AABand(frac(u), 0.5, 0.04 + 0.045 * seg, pxU) * smoothstep(th, th + 0.30, seg)
+                float strokes = AABand(frac(u), 0.5, 0.025 + 0.03 * seg, pxU) * smoothstep(th, th + 0.30, seg)
                                 * (0.60 + 0.40 * AetherHash(float2(lane, 9.0)))
                                 * smoothstep(0.16, 0.42, rn) * smoothstep(1.0, 0.92, rn);
                 // quelques longues traînées plus larges et plus claires (les « coups de pinceau » de l'illustration)
                 float u2 = rn * 3.4 + (a / 6.2831853) * 2.0 + 0.12 * sin(a * 2.0 + t * 0.3);   // spirale lisse, sans cassure
                 float seg2 = AetherFbm(dirw * 1.4 + float2(rn * 2.0 + 11.0, 0.0));
-                float sweeps = AABand(frac(u2), 0.5, 0.07, fwidth(u2)) * smoothstep(0.45, 0.75, seg2)
+                float sweeps = AABand(frac(u2), 0.5, 0.045, fwidth(u2)) * smoothstep(0.45, 0.75, seg2)
                                * smoothstep(0.20, 0.45, rn) * smoothstep(0.98, 0.82, rn);
 
                 // ---- liseré lumineux au rayon des dégâts, légèrement ondulé (trait d'aquarelle)
                 float d = (rn - 1.0) * rimM;                    // mètres jusqu'au bord des dégâts
                 float wob = (AetherNoise(dirw * 3.0 + t * 0.15) - 0.5) * 0.10;
-                float rimCore = AABand(d + wob, 0.0, 0.065, fwidth(d));
-                float rimGlow = exp(-abs(d + wob) / 0.32);
+                float rimCore = AABand(d + wob, 0.0, 0.045, fwidth(d));
+                float rimGlow = exp(-abs(d + wob) / 0.20);
                 float rim2 = AetherBand(d - wob * 1.6, -0.24, 0.035) * smoothstep(0.35, 0.60, AetherNoise(dirw * 5.0 - t * 0.2 + 4.0));
 
                 // ---- brume au-delà du bord (et un peu en dedans), bord découpé à l'aquarelle
@@ -123,7 +125,7 @@ Shader "Aether/AuraSigil"
                 float h = AetherHash(cell);
                 float2 off = float2(AetherHash(cell + 7.1), AetherHash(cell + 3.3)) - 0.5;
                 float tw = 0.5 + 0.5 * sin(t * (2.0 + 3.0 * h) + h * 40.0);
-                float spark = step(h, 0.22) * smoothstep(0.11, 0.0, length(f - off * 0.6)) * tw * step(rn, 1.25);
+                float spark = step(h, 0.08) * smoothstep(0.11, 0.0, length(f - off * 0.6)) * tw * step(rn, 1.25);
 
                 // ---- onde du coup : un anneau clair qui part du centre
                 float wave = AetherBand(rn, _Pulse, 0.035) * (1.0 - _Pulse) * step(0.001, _Pulse) * step(rn, 1.0);
@@ -133,18 +135,18 @@ Shader "Aether/AuraSigil"
                 float alpha = aIn;
                 // brume
                 // ALLÉGÉ (2026-12-19, retour : « la brume dans l'aura est trop forte/épaisse ») - environ deux fois moins dense
-                float fogA = fog * (0.10 + 0.05 * fogN) + fogEdge * 0.07 + fogIn * 0.28;
+                float fogA = fog * (0.06 + 0.03 * fogN) + fogEdge * 0.04 + fogIn * 0.18;
                 c = lerp(c, fogCol, saturate(fogA / max(alpha + fogA, 1e-3)));
                 c = lerp(c, _Deep.rgb * 0.9, fogEdge * 0.6);
                 alpha = alpha + fogA * (1.0 - alpha);
                 // traits clairs
-                float lines = saturate(strokes * 0.80 + sweeps * 0.85 + wave * 0.7);
+                float lines = saturate(strokes * 0.70 + sweeps * 0.65 + wave * 0.5);
                 c = lerp(c, _Light.rgb, lines);
-                alpha = alpha + lines * 0.48 * (1.0 - alpha);
+                alpha = alpha + lines * 0.32 * (1.0 - alpha);
                 // liseré
                 c = lerp(c, lerp(_Color.rgb, _Light.rgb, 0.7), saturate(rimGlow * 0.55));
                 c = lerp(c, _Light.rgb, saturate(rimCore + rim2 * 0.8));
-                alpha = alpha + saturate(rimCore * 0.92 + rim2 * 0.55 + rimGlow * 0.22) * (1.0 - alpha);
+                alpha = alpha + saturate(rimCore * 0.85 + rim2 * 0.40 + rimGlow * 0.12) * (1.0 - alpha);
                 // poussières
                 c = lerp(c, _Spark.rgb, saturate(spark));
                 alpha = alpha + spark * 0.9 * (1.0 - alpha);

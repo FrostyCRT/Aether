@@ -99,9 +99,11 @@ public class WeaponFusionManaVortex : MonoBehaviour
         // MODIFIÉ (2026-12-19, retour utilisateur : « la plupart des dégâts centrés sur les extrémités, là où sont les cristaux,
         // mais toujours une aura au centre ») - anneau x0,85 -> x1,6, champ x1,9 -> x0,9 (puissance totale mesurée avant/après,
         // voir NOTES.md).
-        _rimDamage = inheritedOrbitalDamage * 1.6f;
-        _fieldDps = inheritedFieldDps * 0.9f;
-        _laserDamage = inheritedOrbitalDamage * 1.1f;
+        // MODIFIÉ (2026-12-24, retour utilisateur : « met trop de dégâts aux extrémités ») - rééquilibré entre les deux : anneau
+        // x1,6 -> x1,2, faisceaux x1,1 -> x0,9, champ intérieur x0,9 -> x1,25 (puissance totale mesurée avant/après, NOTES.md).
+        _rimDamage = inheritedOrbitalDamage * 1.2f;
+        _fieldDps = inheritedFieldDps * 1.25f;
+        _laserDamage = inheritedOrbitalDamage * 0.9f;
         _slowMultiplier = Mathf.Clamp(inheritedSlow, 0.3f, 1f);
         _crystalCount = Mathf.Clamp(Mathf.Max(_crystalCount, inheritedOrbitalCount + 1), 3, _maxCrystalCount);
         _initialized = true;

@@ -942,3 +942,14 @@
 897| Seu ataque básico dispara várias vezes seguidas, até virar um jato contínuo
 898| A partir daí, ela também pode puxar o herói para o seu coração antes de explodir.
 899| A Fonte Corrompida também pode puxar o herói para o seu coração antes de explodir.
+900| DESISTIR DA PARTIDA?
+901| Você fica com o ouro ganho nesta partida
+902| Derrote {0} inimigos com {1} no modo Clássico
+903| {0} no máx. por partida
+904| Desbloqueio de {0}
+905| máx.
+906| Obter — {0} fragmentos
+907| Obtenha {0} primeiro
+908| Lentidão reforçada: inimigos na aura ficam {0}% mais lentos
+909| Aura ampliada: +{0}% de raio
+910| Onda de choque: a cada {0} segundos, a aura repele os inimigos

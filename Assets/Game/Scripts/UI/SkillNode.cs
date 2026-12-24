@@ -352,20 +352,20 @@ public class SkillNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
                 a = 0.14f + 0.03f * Mathf.Sin(t * 0.9f + _phase);
                 break;
             case State.InProgress:
-                // en cours ET palier suivant achetable : même signal doré qu'un nœud neuf achetable
-                c = IsBuyableNow ? SkillTreeStyle.Gold : _accent;
+                // MODIFIÉ (2026-12-22) - achetable : plus de grande lueur (repère des nœuds achetables à refaire, 2026-12-23)
+                c = _accent;
                 // MODIFIÉ (2026-11-08) - plus de décalage par nœud sur le doré : "celui en bas à gauche parait plus lumineux par rapport
                 // aux autres" alors que tous étaient achetables. Tous les nœuds achetables pulsent ensemble.
                 // MODIFIÉ (2026-12-05, retour utilisateur : « pourquoi le nœud Cadence d'Aether est en surbrillance alors que c'est
                 // Kael qui est sélectionné » -> « atténue le halo pour les autres personnages ») - halo « en cours » d'un
                 // personnage non sélectionné : ~3 fois plus discret, sans pulsation.
-                a = IsBuyableNow ? 0.78f + 0.22f * Mathf.Sin(t * 2.4f)
+                a = IsBuyableNow ? 0f
                   : _activeBranch ? 0.48f + 0.10f * Mathf.Sin(t * 0.9f + _phase)
                   : 0.15f;
                 break;
             case State.Available:
-                c = IsBuyableNow ? SkillTreeStyle.Gold : _accent;
-                a = IsBuyableNow ? 0.78f + 0.22f * Mathf.Sin(t * 2.4f) : (_activeBranch ? 0.22f : 0f);
+                c = _accent;
+                a = IsBuyableNow ? 0f : (_activeBranch ? 0.22f : 0f);
                 break;
             default:
                 c = _accent;
@@ -390,6 +390,89 @@ public class SkillNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         _glow.rectTransform.sizeDelta = new Vector2(size, size);
         _glowRenderer.SetColor(new Color(c.r, c.g, c.b, Mathf.Clamp01(a)));
         UpdateMaxedRing(t);
+        UpdateBuyableSheen(t);
+    }
+
+    // AJOUTÉ (2026-12-23) - repère des nœuds achetables (après 2 essais retirés : lucioles, puis rayons + éclats « hors DA ») :
+    // le cadre du médaillon devient doré et respire doucement, et de temps en temps un reflet de lumière en fait le tour,
+    // comme sur du métal poli, avec un éclat doux sur sa tête. Seul un léger halo déborde du cadre : le décor derrière ne
+    // change presque rien. Chaque nœud a ses propres moments (respiration, premier passage, intervalle, angle de départ
+    // tirés au hasard) : deux nœuds ne brillent jamais ensemble.
+    // MODIFIÉ (2026-12-23, « c'est mieux, mais un peu trop discret ») - cadre doré permanent ajouté, reflet plus large
+    // avec halo et plus longue traînée, plus fréquent, éclat plus grand.
+    // MODIFIÉ (2026-12-23, « trop proche du nœud maxé » puis « mélange de la couleur de la branche et un peu de lueur dorée,
+    // que ça tourne en permanence, plus lent et plus graphique ») - cadre allumé couleur de la branche + 30 % d'or, qui
+    // respire ; deux reflets opposés tournent EN PERMANENCE (longue traînée dorée, tête blanche nette, petit éclat).
+    // Vitesse (±), angle de départ et respiration tirés au hasard par nœud : jamais deux nœuds synchrones.
+    private const float SheenPad = 8f;
+    private const int SheenCount = 2;
+    private Image _frameGlow;
+    private Image[] _sheenTail, _sheenHead, _sheenGlint;
+    private float _sheenSpeed, _sheenFrom, _frameBreath;
+
+    private Image NewFrameLayer(string name, Sprite sprite)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(_ringImage.transform, false);
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = -Vector2.one * SheenPad;
+        rt.offsetMax = Vector2.one * SheenPad;
+        var img = go.GetComponent<Image>();
+        img.sprite = sprite;
+        img.raycastTarget = false;
+        return img;
+    }
+
+    private void UpdateBuyableSheen(float t)
+    {
+        bool buyable = IsBuyableNow && (CurrentState == State.Available || CurrentState == State.InProgress);
+        if (_frameGlow == null)
+        {
+            if (!buyable || _ringImage == null) return;
+            _frameGlow = NewFrameLayer("BuyableFrame", TreeSprites.CadreGlow);
+            _sheenTail = new Image[SheenCount]; _sheenHead = new Image[SheenCount]; _sheenGlint = new Image[SheenCount];
+            for (int i = 0; i < SheenCount; i++) _sheenTail[i] = NewFrameLayer("BuyableSheenTail", TreeSprites.SheenTail);
+            for (int i = 0; i < SheenCount; i++) _sheenHead[i] = NewFrameLayer("BuyableSheen", TreeSprites.SheenArc);
+            for (int i = 0; i < SheenCount; i++)
+            {
+                var g = new GameObject("BuyableSheenGlint", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                g.transform.SetParent(_ringImage.transform, false);
+                _sheenGlint[i] = g.GetComponent<Image>();
+                _sheenGlint[i].sprite = TreeSprites.Glow;
+                _sheenGlint[i].raycastTarget = false;
+            }
+            _sheenSpeed = Random.Range(38f, 52f);                  // degrés / s : un tour en 7 à 9,5 s
+            _sheenFrom = Random.Range(0f, 360f);
+            _frameBreath = Random.Range(1.5f, 2.2f);
+        }
+        _frameGlow.enabled = buyable;
+        for (int i = 0; i < SheenCount; i++) _sheenTail[i].enabled = _sheenHead[i].enabled = _sheenGlint[i].enabled = buyable;
+        if (!buyable) return;
+
+        float breath = Mathf.Sin(t * _frameBreath + _phase);
+        Color lit = Color.Lerp(Color.Lerp(_accent, SkillTreeStyle.Gold, 0.30f), Color.white, 0.10f);
+        _frameGlow.color = new Color(lit.r, lit.g, lit.b, 0.72f + 0.16f * breath + 0.10f * _hover);
+
+        Color gold = Color.Lerp(SkillTreeStyle.Gold, Color.white, 0.15f);
+        Color head = Color.Lerp(Color.white, SkillTreeStyle.Gold, 0.10f);
+        float half = _ringImage.rectTransform.rect.width * 0.5f * 0.96f;   // milieu de la bande du cadre
+        float baseAngle = _sheenFrom + t * _sheenSpeed;
+        for (int i = 0; i < SheenCount; i++)
+        {
+            float angle = baseAngle + i * (360f / SheenCount);
+            var rot = new Vector3(0f, 0f, angle);
+            _sheenTail[i].rectTransform.localEulerAngles = rot;
+            _sheenHead[i].rectTransform.localEulerAngles = rot;
+            _sheenTail[i].color = new Color(gold.r, gold.g, gold.b, 0.85f);
+            _sheenHead[i].color = new Color(head.r, head.g, head.b, 1f);
+            float rad = angle * Mathf.Deg2Rad;
+            RectTransform grt = _sheenGlint[i].rectTransform;
+            grt.anchoredPosition = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * half;
+            grt.sizeDelta = Vector2.one * (24f + 4f * _hover);
+            _sheenGlint[i].color = new Color(head.r, head.g, head.b, 0.70f + 0.10f * breath);
+        }
     }
 
     // AJOUTÉ (2026-11-29, retour utilisateur : « rajouter un petit halo si un nœud est maxé ») - liseré doré lumineux qui

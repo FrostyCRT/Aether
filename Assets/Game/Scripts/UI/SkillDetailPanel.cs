@@ -101,10 +101,8 @@ public class SkillDetailPanel : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _buyLabel;
     [SerializeField] private Button _closeButton;
 
-    private static readonly Color BuyEnabledText = new Color32(0x32, 0x32, 0x32, 0xFF);
-    // MODIFIÉ (2026-10-25, audit de lisibilité) - #5A5266 se perdait sur le parchemin assombri du bouton désactivé
-    // (1,2:1) : parchemin clair sur contour sombre (4,8:1), bien distinct du texte foncé du bouton actif.
-    private static readonly Color BuyDisabledText = new Color32(0xED, 0xE4, 0xD3, 0xFF);
+    // (2026-12-24) couleurs du texte du bouton d'achat : voir ParchmentLabel (rendu commun des boutons parchemin)
+    private bool _buyLabelPrepared;
 
     public Button BuyButton => _buyButton;
     public Button CloseButton => _closeButton;
@@ -402,7 +400,10 @@ public class SkillDetailPanel : MonoBehaviour
 
         _buyLabel.text = label;
         _buyButton.interactable = canBuy;
-        _buyLabel.color = canBuy ? BuyEnabledText : BuyDisabledText;
-        if (_buyImage != null) _buyImage.color = canBuy ? Color.white : new Color(0.5f, 0.48f, 0.55f, 0.9f);
+        // MODIFIÉ (2026-12-24) - rendu commun des boutons parchemin (ParchmentLabel) : brun sans contour noir / crème sur
+        // parchemin éteint opaque (avant : #323232 + contour noir, et parchemin éteint violacé à 90 %).
+        if (!_buyLabelPrepared) { ParchmentLabel.Prepare(_buyLabel); _buyLabelPrepared = true; }
+        ParchmentLabel.Apply(_buyLabel, canBuy);
+        if (_buyImage != null) _buyImage.color = canBuy ? Color.white : ParchmentLabel.DisabledTint;
     }
 }

@@ -199,7 +199,7 @@ public class SkillTreeUI : MonoBehaviour
             if (_goldPill != null)
             {
                 // la pastille épouse le nombre (pièce à gauche, chiffres à droite)
-                float w = Mathf.Max(150f, 62f + _goldText.GetPreferredValues(_goldText.text).x + 26f);
+                float w = CurrencyPillFit.Width(_goldText);   // même règle sur les pages Réputation et Personnages
                 _goldPill.sizeDelta = new Vector2(w, _goldPill.sizeDelta.y);
             }
         }

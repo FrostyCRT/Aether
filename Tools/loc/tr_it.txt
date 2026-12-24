@@ -943,3 +943,14 @@
 897| Il tuo attacco base spara più volte di seguito, fino a diventare un getto continuo
 898| Da lì in poi, può anche attirare l'eroe verso il suo cuore prima di esplodere.
 899| La Fonte Corrotta può anche attirare l'eroe verso il suo cuore prima di esplodere.
+900| ABBANDONARE LA PARTITA?
+901| L'oro guadagnato in questa partita resta tuo
+902| Sconfiggi {0} nemici con {1} in modalità Classica
+903| {0} max per partita
+904| Sblocco di {0}
+905| max
+906| Ottieni — {0} frammenti
+907| Ottieni prima {0}
+908| Rallentamento potenziato: i nemici nell'aura sono rallentati del {0}%
+909| Aura ampliata: +{0}% raggio
+910| Onda d'urto: ogni {0} secondi, l'aura respinge i nemici

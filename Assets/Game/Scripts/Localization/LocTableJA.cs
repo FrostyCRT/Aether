@@ -414,5 +414,14 @@ public static class LocTableJA
         { "Déluge : votre tir de base devient un jet continu", "大洪水：通常攻撃が途切れない奔流になる" }, { "Votre tir de base tire plusieurs fois de suite, jusqu'à devenir un jet continu", "通常攻撃が何度も連続で発射され、やがて途切れない奔流になる" },
         { "À partir de là, elle peut aussi attirer le héros vers son cœur avant d'exploser.", "そこからは、ヒーローを中心へ引き寄せてから爆発することもある。" },
         { "La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.", "穢れし源泉は、ヒーローを中心へ引き寄せてから爆発することもある。" },
+
+        // ======================================================== Fenêtre d'abandon refaite (2026-12-22) ----
+        { "ABANDONNER LA PARTIE ?", "このプレイをあきらめる？" }, { "L'or gagné pendant cette partie est conservé", "このプレイで獲得したゴールドは失われません" },
+
+        // ======================================================== Déblocage des héros par ennemis vaincus (2026-12-24) ----
+        { "Vaincre {0} ennemis avec {1} en mode Classique", "クラシックモードで{1}を使って敵を{0}体倒す" }, { "{0} max par partie", "1プレイ最大{0}" },
+        { "Déblocage de {0}", "{0}の解放" }, { "max", "上限" }, { "Obtenir — {0} Éclats", "{0}個の欠片で入手" }, { "Obtenez d'abord {0}", "先に{0}を入手" },
+        { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "減速強化：オーラ内の敵を{0}%減速" }, { "Aura élargie : rayon +{0}%", "オーラ拡大：半径+{0}%" },
+        { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "衝撃波：{0}秒ごとにオーラが敵を押し返す" },
     };
 }

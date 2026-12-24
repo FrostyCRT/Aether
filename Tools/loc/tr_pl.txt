@@ -950,3 +950,14 @@
 897| Twój podstawowy atak strzela kilka razy z rzędu, aż stanie się ciągłym strumieniem
 898| Od tego momentu może też przyciągnąć bohatera do swojego serca, zanim wybuchnie.
 899| Skażone Źródło może też przyciągnąć bohatera do swojego serca, zanim wybuchnie.
+900| PODDAĆ SIĘ?
+901| Złoto zdobyte w tej rozgrywce zostaje zachowane
+902| Pokonaj {0} wrogów jako {1} w trybie Klasycznym
+903| maks. {0} na rozgrywkę
+904| Odblokowanie: {0}
+905| maks.
+906| Zdobądź — {0} odłamków
+907| Najpierw zdobądź: {0}
+908| Silniejsze spowolnienie: wrogowie w aurze są spowolnieni o {0}%
+909| Szersza aura: +{0}% promienia
+910| Fala uderzeniowa: co {0} s aura odpycha wrogów

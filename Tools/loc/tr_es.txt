@@ -943,3 +943,14 @@
 897| Tu ataque básico dispara varias veces seguidas, hasta convertirse en un chorro continuo
 898| A partir de ahí, también puede atraer al héroe hacia su corazón antes de explotar.
 899| La Fuente Corrupta también puede atraer al héroe hacia su corazón antes de explotar.
+900| ¿ABANDONAR LA PARTIDA?
+901| Conservas el oro ganado en esta partida
+902| Derrota a {0} enemigos con {1} en el modo Clásico
+903| {0} máx. por partida
+904| Desbloqueo de {0}
+905| máx.
+906| Obtener — {0} fragmentos
+907| Consigue antes a {0}
+908| Ralentización reforzada: los enemigos en el aura se ralentizan un {0}%
+909| Aura ampliada: +{0}% de radio
+910| Onda de choque: cada {0} segundos, el aura repele a los enemigos

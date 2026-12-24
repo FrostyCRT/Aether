@@ -960,3 +960,18 @@
 897	Votre tir de base tire plusieurs fois de suite, jusqu'à devenir un jet continu	Your basic attack fires several times in a row, until it becomes a continuous stream
 898	À partir de là, elle peut aussi attirer le héros vers son cœur avant d'exploser.	From then on, it can also pull the hero toward its heart before exploding.
 899	La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.	The Corrupted Source can also pull the hero toward its heart before exploding.
+
+## Fenêtre d'abandon refaite (2026-12-22) ----
+900	ABANDONNER LA PARTIE ?	GIVE UP THIS RUN?
+901	L'or gagné pendant cette partie est conservé	The gold earned during this run is kept
+
+## Déblocage des héros par ennemis vaincus (2026-12-24) ----
+902	Vaincre {0} ennemis avec {1} en mode Classique	Defeat {0} enemies with {1} in Classic mode
+903	{0} max par partie	{0} max per run
+904	Déblocage de {0}	Unlocking {0}
+905	max	max
+906	Obtenir — {0} Éclats	Get — {0} Shards
+907	Obtenez d'abord {0}	Get {0} first
+908	Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%	Stronger slow: enemies in the aura are slowed by {0}%
+909	Aura élargie : rayon +{0}%	Wider aura: +{0}% radius
+910	Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis	Shockwave: every {0} seconds, the aura pushes enemies back

@@ -482,5 +482,14 @@ public static class LocTableDE
         { "Votre tir de base tire plusieurs fois de suite, jusqu'à devenir un jet continu", "Dein Standardangriff feuert mehrmals hintereinander, bis er zu einem Dauerstrahl wird" },
         { "À partir de là, elle peut aussi attirer le héros vers son cœur avant d'exploser.", "Ab da kann sie den Helden auch zu ihrem Herzen ziehen, bevor sie explodiert." },
         { "La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.", "Die Verderbte Quelle kann den Helden auch zu ihrem Herzen ziehen, bevor sie explodiert." },
+
+        // ======================================================== Fenêtre d'abandon refaite (2026-12-22) ----
+        { "ABANDONNER LA PARTIE ?", "RUN AUFGEBEN?" }, { "L'or gagné pendant cette partie est conservé", "Das in diesem Run verdiente Gold bleibt dir erhalten" },
+
+        // ======================================================== Déblocage des héros par ennemis vaincus (2026-12-24) ----
+        { "Vaincre {0} ennemis avec {1} en mode Classique", "Besiege {0} Gegner mit {1} im Klassik-Modus" }, { "{0} max par partie", "max. {0} pro Run" },
+        { "Déblocage de {0}", "{0} freischalten" }, { "max", "max." }, { "Obtenir — {0} Éclats", "Holen – {0} Splitter" },
+        { "Obtenez d'abord {0}", "Hol dir zuerst {0}" }, { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "Stärkere Verlangsamung: Gegner in der Aura werden um {0}% verlangsamt" },
+        { "Aura élargie : rayon +{0}%", "Größere Aura: +{0}% Radius" }, { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "Schockwelle: alle {0} Sekunden stößt die Aura Gegner zurück" },
     };
 }

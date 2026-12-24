@@ -24,7 +24,7 @@ MonoBehaviour:
   _fusionBranch: 3
   _levelValues:
   - 0.25
-  - 0.4
+  - 0.25
   - 0
   _maxLevel: 3
   _requiresUnlockPick: 1

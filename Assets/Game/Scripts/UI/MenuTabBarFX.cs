@@ -47,6 +47,10 @@ public class MenuTabBarFX : MonoBehaviour
             if (tab == null) continue;
             if (tab.GetComponent<MenuTabAnimator>() == null)
                 tab.gameObject.AddComponent<MenuTabAnimator>();
+            // (2026-12-24) texte des onglets : rendu commun des boutons parchemin (ParchmentLabel)
+            TMPro.TMP_Text label = tab.GetComponentInChildren<TMPro.TMP_Text>(true);
+            ParchmentLabel.Prepare(label);
+            ParchmentLabel.Apply(label, true);
         }
 
         if (_fancyBackground) BuildBackground();

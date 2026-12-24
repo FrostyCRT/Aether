@@ -69,6 +69,8 @@ public class CharacterSelectUI : MonoBehaviour
     [Tooltip("Bouton pour débloquer le perso contre des Éclats (filet anti-blocage). Facultatif.")]
     [SerializeField] private Button _unlockWithEclatsButton;
     [SerializeField] private TextMeshProUGUI _unlockWithEclatsButtonText;
+    [Tooltip("Texte de la pastille d'Éclats en haut à droite (même pastille que la page Réputation). Facultatif.")]
+    [SerializeField] private TextMeshProUGUI _eclatsText;
     [Tooltip("Opacité du portrait quand le personnage est verrouillé (1 = net ; l'effet 'pas encore à toi' vient de la désaturation, pas de la transparence).")]
     [SerializeField] private float _lockedPortraitAlpha = 1f;
     [Tooltip("Matériau désaturant appliqué au portrait d'un personnage verrouillé (Aether/UI/Desaturate). Vide = pas de désaturation.")]
@@ -135,6 +137,8 @@ public class CharacterSelectUI : MonoBehaviour
 
     private void Awake()
     {
+        StyleParchmentButton(_selectButton);
+        StyleParchmentButton(_unlockWithEclatsButton);
         _characterRect = _characterImage.GetComponent<RectTransform>();
         _nameRect = _characterName.GetComponent<RectTransform>();
         if (_nameLight == null)
@@ -166,8 +170,11 @@ public class CharacterSelectUI : MonoBehaviour
 
         if (_unlockWithEclatsButton != null)
         {
+            // MODIFIÉ (2026-12-24, demande utilisateur) - achat en MAINTENANT le bouton, comme dans l'arbre et la Réputation.
             _unlockWithEclatsButton.onClick.RemoveAllListeners();
-            _unlockWithEclatsButton.onClick.AddListener(OnUnlockWithEclatsClicked);
+            HoldToConfirm hold = HoldToConfirm.Attach(_unlockWithEclatsButton);
+            hold.Confirmed -= OnUnlockWithEclatsClicked;
+            hold.Confirmed += OnUnlockWithEclatsClicked;
         }
 
         if (_debugResetUnlocksButton != null)
@@ -209,9 +216,54 @@ public class CharacterSelectUI : MonoBehaviour
         _auraBack.anchoredPosition = _characterRect.anchoredPosition;
     }
 
+    // MODIFIÉ (2026-12-24, retour utilisateur : « dans le coin tout à gauche en haut ») - pastille dans le coin haut gauche, à
+    // 60 / 26 px du coin comme sur la page Réputation (côté droit), largeur adaptée au nombre (CurrencyPillFit) ; la consigne
+    // « Choisissez le héros... » se décale pour commencer juste après elle.
+    private RectTransform _pageHint;
+    private float _fitEclatsW = -1f;
+    private const float PillMargin = 60f, PillTop = 26f;
+
+    private void PlaceEclatsPill()
+    {
+        if (_eclatsText == null) return;
+        RectTransform pill = _eclatsText.transform.parent as RectTransform;
+        if (pill == null) return;
+        float w = CurrencyPillFit.Width(_eclatsText);
+        if (Mathf.Approximately(w, _fitEclatsW)) return;
+        _fitEclatsW = w;
+        pill.anchorMin = pill.anchorMax = pill.pivot = new Vector2(0f, 1f);
+        pill.anchoredPosition = new Vector2(PillMargin, -PillTop);
+        pill.sizeDelta = new Vector2(w, pill.sizeDelta.y);
+
+        if (_pageHint == null) _pageHint = transform.Find("PageHint") as RectTransform;
+        if (_pageHint != null)
+        {
+            _pageHint.anchorMin = _pageHint.anchorMax = new Vector2(0f, 1f);
+            _pageHint.pivot = new Vector2(0f, 1f);
+            // centrée verticalement sur la pastille
+            float y = -PillTop - (pill.sizeDelta.y - _pageHint.sizeDelta.y) * 0.5f;
+            _pageHint.anchoredPosition = new Vector2(PillMargin + w + CurrencyPillFit.Gap, y);
+        }
+    }
+
+    // Pastille d'Éclats : le nombre glisse vers sa nouvelle valeur (achat), comme sur la page Réputation.
+    private float _shownEclats = -1f;
+    private int _lastEclatsShown = -1;
+
+    private void Update()
+    {
+        MetaProgressionManager meta = MetaProgressionManager.Instance;
+        if (_eclatsText == null || meta == null) return;
+        if (_shownEclats < 0f) _shownEclats = meta.TotalEclats;
+        _shownEclats = Mathf.MoveTowards(_shownEclats, meta.TotalEclats, Mathf.Max(3f, Mathf.Abs(_shownEclats - meta.TotalEclats) * 6f) * Time.unscaledDeltaTime);
+        int e = Mathf.RoundToInt(_shownEclats);
+        if (e != _lastEclatsShown) { _eclatsText.text = Loc.Int(e); _lastEclatsShown = e; }
+    }
+
     private void LateUpdate()
     {
         if (_auraBack != null && _characterRect != null) SyncAuraBack();
+        PlaceEclatsPill();
     }
 
     private void OnEnable()
@@ -222,6 +274,7 @@ public class CharacterSelectUI : MonoBehaviour
         ApplyCharacter(instant: true);
         ApplySelectButtonState();
         RefreshArrows();
+        _shownEclats = -1f; _lastEclatsShown = -1;   // pastille : valeur exacte à l'ouverture
         if (_infoPanel != null) _infoPanel.FadeTo(1f, 0f); // repart toujours pleinement visible (transition interrompue)
     }
 
@@ -642,14 +695,73 @@ public class CharacterSelectUI : MonoBehaviour
             SkillTreeUI.Instance.RefreshAllNodes();
     }
 
+    // MODIFIÉ (2026-12-24) - déblocage par ennemis vaincus en Classique (voir MetaProgressionManager.AddUnlockKills).
     private static string GetUnlockConditionText(int index)
     {
-        switch (index)
+        if (index < 1 || index > 2) return "";
+        return Loc.F("Vaincre {0} ennemis avec {1} en mode Classique",
+            Loc.Int(MetaProgressionManager.UnlockKillsTarget(index)),
+            MetaProgressionManager.GetCharacterDisplayName(MetaProgressionManager.UnlockKillsHero(index)));
+    }
+
+    // AJOUTÉ (2026-12-24) - sous la condition : barre de progression (couleur du héros, compteur au centre) qui se remplit en
+    // douceur à chaque affichage de la fiche ; à droite du titre « Déblocage » : le plafond par partie.
+    private UnlockProgressBar _unlockBar;
+    private TextMeshProUGUI _unlockCapText;
+    private const float UnlockBarY = -90f, UnlockBarHeight = 26f;
+
+    private void ShowUnlockProgress(int index)
+    {
+        if (_unlockConditionText == null || MetaProgressionManager.Instance == null) return;
+        RectTransform group = _unlockConditionText.rectTransform.parent as RectTransform;
+        RectTransform cond = _unlockConditionText.rectTransform;
+        if (_unlockBar == null)
         {
-            case 1: return Loc.T("Atteignez le Boss 2 dans une partie pour débloquer Kael");
-            case 2: return Loc.T("Terminez une partie (battez le Boss 3) pour débloquer Lyra");
-            default: return "";
+            // la condition tient sur 2 lignes au plus, la barre se pose dessous
+            cond.sizeDelta = new Vector2(cond.sizeDelta.x, 56f);
+            _unlockConditionText.fontSize = 22f;
+            _unlockConditionText.enableAutoSizing = true;
+            _unlockConditionText.fontSizeMin = 15f;
+            _unlockConditionText.fontSizeMax = 22f;
+
+            _unlockBar = UnlockProgressBar.Create(group, new Vector2(cond.sizeDelta.x, UnlockBarHeight), withCount: true, countSize: 18f);
+            RectTransform br = (RectTransform)_unlockBar.transform;
+            br.anchorMin = br.anchorMax = new Vector2(0f, 1f);
+            br.pivot = new Vector2(0f, 1f);
+            br.anchoredPosition = new Vector2(cond.anchoredPosition.x, UnlockBarY);
+
+            Transform title = group.Find("UnlockTitle");
+            var go = new GameObject("UnlockCapText", typeof(RectTransform), typeof(TextMeshProUGUI));
+            _unlockCapText = go.GetComponent<TextMeshProUGUI>();
+            RectTransform cr = _unlockCapText.rectTransform;
+            cr.SetParent(group, false);
+            cr.anchorMin = cr.anchorMax = new Vector2(0f, 1f);
+            cr.pivot = new Vector2(1f, 1f);
+            cr.sizeDelta = new Vector2(cond.sizeDelta.x * 0.6f, 26f);
+            cr.anchoredPosition = new Vector2(cond.anchoredPosition.x + cond.sizeDelta.x, title != null ? ((RectTransform)title).anchoredPosition.y : 0f);
+            _unlockCapText.font = GameFonts.Body;
+            _unlockCapText.fontSize = 18f;
+            _unlockCapText.enableAutoSizing = true;
+            _unlockCapText.fontSizeMin = 12f;
+            _unlockCapText.fontSizeMax = 18f;
+            _unlockCapText.alignment = TextAlignmentOptions.BottomRight;
+            _unlockCapText.color = new Color(0.78f, 0.74f, 0.86f, 0.9f);
+            _unlockCapText.raycastTarget = false;
+            _unlockCapText.textWrappingMode = TextWrappingModes.NoWrap;
         }
+        _unlockBar.gameObject.SetActive(true);
+        _unlockCapText.gameObject.SetActive(true);
+        _unlockBar.SetAccent(_characters[index].infoAccent);
+        int goal = MetaProgressionManager.UnlockKillsTarget(index);
+        int have = MetaProgressionManager.Instance.GetUnlockKills(index);
+        _unlockBar.AnimateTo(0, have, goal, 0.9f, 0.15f);
+        _unlockCapText.text = Loc.F("{0} max par partie", Loc.Int(MetaProgressionManager.UnlockKillsPerRun(index)));
+    }
+
+    private void HideUnlockProgress()
+    {
+        if (_unlockBar != null) _unlockBar.gameObject.SetActive(false);
+        if (_unlockCapText != null) _unlockCapText.gameObject.SetActive(false);
     }
 
     // AJOUTE (2026-09-19) - retour utilisateur : aucune lueur/ambiance magique sur un
@@ -671,6 +783,9 @@ public class CharacterSelectUI : MonoBehaviour
 
     // Texte du bouton « Sélectionné » (bouton désactivé) : gris neutre foncé, lisible sur le parchemin assombri.
     public static readonly Color SelectedLabelColor = new Color32(0x1E, 0x1E, 0x1E, 0xFF);
+    // MODIFIÉ (2026-12-24, retours utilisateur sur la lisibilité) - rendu commun des boutons parchemin : voir ParchmentLabel.
+    private static void StyleParchmentButton(Button button) => ParchmentLabel.PrepareButton(button);
+    private static void SetParchmentLabel(TextMeshProUGUI label, bool active) => ParchmentLabel.Apply(label, active);
 
     // Reflète l'état du personnage courant : verrouillé (portrait grisé, condition
     // + bouton Éclats) ou débloqué (bouton Sélectionner).
@@ -706,23 +821,29 @@ public class CharacterSelectUI : MonoBehaviour
                 _unlockConditionText.gameObject.SetActive(true);
                 _unlockConditionText.text = GetUnlockConditionText(_currentIndex);
             }
+            ShowUnlockProgress(_currentIndex);
 
             _selectButton.gameObject.SetActive(false);
 
             if (_unlockWithEclatsButton != null)
             {
-                int cost = MetaProgressionManager.Instance.GetCharacterUnlockEclatsCost(_currentIndex);
-                bool canAfford = MetaProgressionManager.Instance.TotalEclats >= cost;
+                // MODIFIÉ (2026-12-24, demandes utilisateur) - prix qui baisse avec la progression (MetaProgressionManager),
+                // Lyra seulement après Kael, « Obtenir » au lieu de « Débloquer » (le mot revenait partout sur la fiche),
+                // texte foncé comme sur tous les autres boutons parchemin du jeu.
+                MetaProgressionManager meta = MetaProgressionManager.Instance;
+                int cost = meta.GetCharacterUnlockEclatsCost(_currentIndex);
+                bool orderOk = meta.CanBuyCharacterWithEclats(_currentIndex);
+                bool canAfford = orderOk && meta.TotalEclats >= cost;
 
                 _unlockWithEclatsButton.gameObject.SetActive(true);
                 _unlockWithEclatsButton.interactable = canAfford;
 
                 if (_unlockWithEclatsButtonText != null)
                 {
-                    _unlockWithEclatsButtonText.text = Loc.F("Débloquer — {0} Éclats", cost);
-                    _unlockWithEclatsButtonText.color = canAfford
-                        ? Color.white
-                        : new Color(0.8f, 0.3f, 0.3f);
+                    _unlockWithEclatsButtonText.text = orderOk
+                        ? Loc.F("Obtenir — {0} Éclats", Loc.Int(cost))
+                        : Loc.F("Obtenez d'abord {0}", MetaProgressionManager.GetCharacterDisplayName(_currentIndex - 1));
+                    SetParchmentLabel(_unlockWithEclatsButtonText, canAfford);
                 }
             }
             return;
@@ -730,6 +851,7 @@ public class CharacterSelectUI : MonoBehaviour
 
         // --- Personnage débloqué ---
         if (_unlockConditionText != null) _unlockConditionText.gameObject.SetActive(false);
+        HideUnlockProgress();
         if (_unlockWithEclatsButton != null) _unlockWithEclatsButton.gameObject.SetActive(false);
         _selectButton.gameObject.SetActive(true);
 
@@ -746,8 +868,6 @@ public class CharacterSelectUI : MonoBehaviour
         // MODIFIÉ (2026-10-25, audit de lisibilité) - gris neutre foncé #1E1E1E au lieu de (0.5,0.5,0.5) : le gris moyen
         // se fondait dans le parchemin assombri du bouton désactivé (1,1:1), le foncé reste neutre et se lit (3,8:1).
         if (_selectButtonText != null)
-            _selectButtonText.color = isSelected
-                ? SelectedLabelColor
-                : Color.white;
+            SetParchmentLabel(_selectButtonText, !isSelected);   // voir ParchmentLabel (2026-12-24)
     }
 }

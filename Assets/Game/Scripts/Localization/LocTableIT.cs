@@ -485,5 +485,14 @@ public static class LocTableIT
         { "Votre tir de base tire plusieurs fois de suite, jusqu'à devenir un jet continu", "Il tuo attacco base spara più volte di seguito, fino a diventare un getto continuo" },
         { "À partir de là, elle peut aussi attirer le héros vers son cœur avant d'exploser.", "Da lì in poi, può anche attirare l'eroe verso il suo cuore prima di esplodere." },
         { "La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.", "La Fonte Corrotta può anche attirare l'eroe verso il suo cuore prima di esplodere." },
+
+        // ======================================================== Fenêtre d'abandon refaite (2026-12-22) ----
+        { "ABANDONNER LA PARTIE ?", "ABBANDONARE LA PARTITA?" }, { "L'or gagné pendant cette partie est conservé", "L'oro guadagnato in questa partita resta tuo" },
+
+        // ======================================================== Déblocage des héros par ennemis vaincus (2026-12-24) ----
+        { "Vaincre {0} ennemis avec {1} en mode Classique", "Sconfiggi {0} nemici con {1} in modalità Classica" }, { "{0} max par partie", "{0} max per partita" },
+        { "Déblocage de {0}", "Sblocco di {0}" }, { "max", "max" }, { "Obtenir — {0} Éclats", "Ottieni — {0} frammenti" },
+        { "Obtenez d'abord {0}", "Ottieni prima {0}" }, { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "Rallentamento potenziato: i nemici nell'aura sono rallentati del {0}%" },
+        { "Aura élargie : rayon +{0}%", "Aura ampliata: +{0}% raggio" }, { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "Onda d'urto: ogni {0} secondi, l'aura respinge i nemici" },
     };
 }

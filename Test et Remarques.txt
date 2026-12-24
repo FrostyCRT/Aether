@@ -11,7 +11,53 @@ Mode coop ? deux joueurs dans la partie.
 
 Idée de temps mort dans le jeu. 'on peut se balader librement dans la map les ennemis sont en pause, au retour, dégâts x2, disponible qu'une fois dans la game. Hors boss. Le temps est figé.
 
-revoir les lueurs qui sortent des nœuds dans l'arbre de compétences.
+
 
 vérifier si les textes dans le HUD sont en Bold.
+
+il y a un peu trop de particules dans l'aura de Kael en jeu.
+
+l'affichage des dégâts on ne le distingue pas bien par moments, surtout quand c'est celui de la nova.
+
++70 soin par seconde c'est bien trop, baisser le max à 50
+
+revoir les descriptions des compétences de carte de l'aura de Kael, et rallongé le délai du repousse à au moins 8 secondes.
+
+pour la carte Cadence, enlève les petites icones en bas de l'icone de cadence qui montre ce qui est impacté, à la place, on va faire quelque chose de plus propre : un bouton de petit (?) ou (i) en haut à gauche de la carte, qui si on appuis dessus, un panel montre avec une liste ce qui est impacté, comme ça on peut directement dire 'le tir de base' parce que avec le système d'avant ça faisait une incohérence parce que si le joueur n'avait pas pris tir multiple, la carte cadence a quand même un impact sur le tir de base.
+Pour le panel tu peux faire un truc graphique, je te fais confiance pour que ce soit bien qualitatif.
+
+Dans le level up panel, j'ai l'impression que le texte 'Niveau supérieur !' est légèrement flouté ou n'est pas 100% net, je ne sais pas si c'est vrai ou juste une impression.
+
+La régénération auto doit parvenir uniquement si le joueur ne s'est pas pris de dégâts dans les 1,5 secondes avant que ça doit agir.
+
+avec l'aura de Kael on ne voit pas bien le jeu, c'est bien trop d'éléments graphique et trop épais à l'écran.
+
+J'ai l'impression que sur la map en difficulté apocalyptique, le sol est texturé avec des filtres ou bizarrement, je ne sais pas comment expliquer mais il y a comme des tâches sur le sol qu'il n'y a pas dans les autres difficultés.
+
+Si la vie du joueur est pleine, ne pas faire spawn le heal sur la map. C'est pas grave si ça spawn pas on attend le prochain palier.
+
+L'aura est trop puissante.
+
+Kael est trop puissant, je suis en apocalyptique, j'ai même pas besoin de bouger l'aura fait tout, même quand je prend un projectile ça fait presque pas de dégâts, en plus avec la range 
+
+au boss 2, je n'ai pas eu l'animation de son arrivée pour avertir du boss en approche 10 sec avant.
+
+Je pense que les ennemis n'ont pas assez de vie en apo, et surement en violent, de 5 min à 15min donc de 1/3 à 3/3 de la partie.
+
+La fusion pierres runiques + aura met trop de dégâts aux extrémités.
+
+Pour l'implosion du boss 3, il faut qu'elle soit bien plus fréquente, qu'elle ait une plus grande range, et que avant qu'on voit sa zone de warning se propager, une autre zone warning avant plus grande se déclenche rapidement en attirant le joueur vers la source de quelques mettre si le joueur est dans cette zone de warning, et juste après cette attraction le warning d'implosion se lance.
+Aussi avec le boss 3, il faut que l'appel du mini boss se fasse à un endroit où la source n'est pas, pour bien voir son invocation.
+
+Des fois pour le boss 3, il a une petite zone de warning rouge proche de lui et il se déplace lentement dessus, et des fois rapidement. Il faut que ce soit tout le temps rapide. D'ailleurs je pense qu'il faut enlever son attaque Poursuite comme on a limiter sa zone de combat dans un ring.
+
+
+
+
+Adapter la légende à gauche dans le HUD quand les pierres runiques ont été fusionnées, donc juste changer le nom, pas besoin de relancer l'animation.
+
+
+
+
+
 

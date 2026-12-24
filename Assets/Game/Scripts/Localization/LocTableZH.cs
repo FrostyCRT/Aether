@@ -403,5 +403,14 @@ public static class LocTableZH
         { "Déluge : votre tir de base devient un jet continu", "洪流：普通攻击化作源源不断的激流" }, { "Votre tir de base tire plusieurs fois de suite, jusqu'à devenir un jet continu", "普通攻击会连续发射多次，最终化作源源不断的激流" },
         { "À partir de là, elle peut aussi attirer le héros vers son cœur avant d'exploser.", "从这时起，它还会把英雄吸向核心，随后爆炸。" },
         { "La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.", "腐化之源还会把英雄吸向核心，随后爆炸。" },
+
+        // ======================================================== Fenêtre d'abandon refaite (2026-12-22) ----
+        { "ABANDONNER LA PARTIE ?", "放弃本局？" }, { "L'or gagné pendant cette partie est conservé", "本局获得的金币会保留" },
+
+        // ======================================================== Déblocage des héros par ennemis vaincus (2026-12-24) ----
+        { "Vaincre {0} ennemis avec {1} en mode Classique", "在经典模式中使用{1}击败{0}个敌人" }, { "{0} max par partie", "每局最多{0}" },
+        { "Déblocage de {0}", "解锁{0}" }, { "max", "上限" }, { "Obtenir — {0} Éclats", "花费 {0} 碎片获得" }, { "Obtenez d'abord {0}", "请先获得{0}" },
+        { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "强化减速：光环内的敌人减速{0}%" }, { "Aura élargie : rayon +{0}%", "光环扩大：半径+{0}%" },
+        { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "冲击波：每{0}秒，光环击退敌人" },
     };
 }

@@ -17,6 +17,7 @@ public class GameModeSelector : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _recordText;
     [Tooltip("Bouton JOUER du menu : désactivé tant qu'un mode verrouillé est sélectionné.")]
     [SerializeField] private Button _playButton;
+    private bool _playLabelPrepared;
 
     [SerializeField] private Color _nameColor = new Color(1f, 0.79f, 0.30f, 1f);
     [SerializeField] private Color _lockedColor = new Color(0.6f, 0.58f, 0.55f, 1f);
@@ -125,9 +126,14 @@ public class GameModeSelector : MonoBehaviour
             // (comme le bouton Sélectionner d'un personnage déjà choisi) au lieu de devenir transparent.
             CanvasGroup group = _playButton.GetComponent<CanvasGroup>();
             if (group != null) group.alpha = 1f;
+            // MODIFIÉ (2026-12-24) - rendu commun des boutons parchemin (ParchmentLabel) : parchemin éteint opaque et texte
+            // crème quand le mode est bloqué, brun sans contour noir sinon.
             ColorBlock cb = _playButton.colors;
-            cb.disabledColor = new Color(0.42f, 0.40f, 0.38f, 1f);
+            cb.disabledColor = ParchmentLabel.DisabledTint;
             _playButton.colors = cb;
+            TMP_Text playLabel = _playButton.GetComponentInChildren<TMP_Text>(true);
+            if (playLabel != null && !_playLabelPrepared) { ParchmentLabel.Prepare(playLabel); _playLabelPrepared = true; }
+            ParchmentLabel.Apply(playLabel, blocked.Length == 0);
         }
 
         bool multiple = GameModes.Count > 1;

@@ -31,11 +31,13 @@ public class AuraMistFX : MonoBehaviour
         var shape = _wisps.shape;
         shape.radius = radius;
         var emission = _wisps.emission;
-        emission.rateOverTime = 1.9f * radius;
+        // ALLÉGÉ (2026-12-24, retour utilisateur : « un peu trop de particules dans l'aura », « trop d'éléments graphiques et trop
+        // épais ») - volutes 1,9 -> 1,0 par mètre de rayon, poussières 0,30 -> 0,09 par m² (environ 3 fois moins).
+        emission.rateOverTime = 1.0f * radius;
         shape = _motes.shape;
         shape.radius = radius * 1.05f;
         emission = _motes.emission;
-        emission.rateOverTime = 0.30f * radius * radius;
+        emission.rateOverTime = 0.09f * radius * radius;
     }
 
     private void Build()
@@ -85,7 +87,7 @@ public class AuraMistFX : MonoBehaviour
         main = _motes.main;
         main.startLifetime = new ParticleSystem.MinMaxCurve(1.4f, 2.6f);
         main.startSpeed = 0f;
-        main.startSize = new ParticleSystem.MinMaxCurve(0.14f, 0.30f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.11f, 0.22f);
         main.startColor = MoteColor;
         shape = _motes.shape;
         shape.shapeType = ParticleSystemShapeType.Circle;

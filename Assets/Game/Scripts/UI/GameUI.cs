@@ -321,6 +321,10 @@ public class GameUI : MonoBehaviour
             // (2026-12-05, retour utilisateur : « enlever la légère transparence ») - carte opaque (0,94 dans la scène)
             if (card != null && card.TryGetComponent(out Image cardImg)) { Color cc = cardImg.color; cc.a = 1f; cardImg.color = cc; }
         }
+
+        // AJOUTÉ (2026-12-22) - fenêtre « Abandonner la partie ? » habillée comme la pause (voir AbandonConfirmStyle).
+        if (_abandonConfirmPanel != null && _abandonConfirmPanel.GetComponent<AbandonConfirmStyle>() == null)
+            _abandonConfirmPanel.AddComponent<AbandonConfirmStyle>();
     }
 
     private void OnDestroy()

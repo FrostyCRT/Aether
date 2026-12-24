@@ -186,6 +186,12 @@ public class SaveData
     // MetaProgressionManager.DebugUnlockAllCharacters() une fois en dev si besoin.
     public bool kaelUnlocked = false;
     public bool lyraUnlocked = false;
+    // AJOUTÉ (2026-12-24) - déblocage par ennemis vaincus en Classique (toutes difficultés) : avec Aether pour Kael, avec Kael
+    // pour Lyra. Compteurs plafonnés par partie (voir MetaProgressionManager.UnlockKillsPerRun). L'achat en Éclats reste.
+    public int kaelUnlockKills = 0;
+    public int lyraUnlockKills = 0;
+    // Migration « progression boss d'après les déblocages » faite une seule fois (avant, un déblocage valait boss battus).
+    public bool classicBossMigrated = false;
 
     // AJOUTE (2026-09-19) - parcours PAR personnage (index 0 Aether, 1 Kael, 2 Lyra),
     // affiché sur la fiche de l'onglet Personnage. Un ancien save sans ces champs les

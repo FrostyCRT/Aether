@@ -942,3 +942,14 @@
 897| Dein Standardangriff feuert mehrmals hintereinander, bis er zu einem Dauerstrahl wird
 898| Ab da kann sie den Helden auch zu ihrem Herzen ziehen, bevor sie explodiert.
 899| Die Verderbte Quelle kann den Helden auch zu ihrem Herzen ziehen, bevor sie explodiert.
+900| RUN AUFGEBEN?
+901| Das in diesem Run verdiente Gold bleibt dir erhalten
+902| Besiege {0} Gegner mit {1} im Klassik-Modus
+903| max. {0} pro Run
+904| {0} freischalten
+905| max.
+906| Holen – {0} Splitter
+907| Hol dir zuerst {0}
+908| Stärkere Verlangsamung: Gegner in der Aura werden um {0}% verlangsamt
+909| Größere Aura: +{0}% Radius
+910| Schockwelle: alle {0} Sekunden stößt die Aura Gegner zurück

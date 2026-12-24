@@ -47,6 +47,8 @@ public class HealthSystem : MonoBehaviour
     private float _armorReduction = 0f;
     private float _regenPerSecond = 0f;
     private float _regenTimer = 0f;
+    private const float RegenHitDelay = 1.5f;
+    private float _lastHitTime = -999f;
     private bool _secondWindUsed = false;
 
     // AJOUTÉ (2026-10-01) - vrai dès que le joueur est mort. Le délai avant le panel de Game Over étant plus long
@@ -117,7 +119,11 @@ public class HealthSystem : MonoBehaviour
         if (_regenPerSecond > 0f && _currentHealth < _maxHealth)
         {
             _regenTimer += Time.deltaTime;
-            if (_regenTimer >= 1f)
+            // AJOUTÉ (2026-12-24, retour utilisateur) - pas de régénération si le héros a pris des dégâts dans les 1,5 s
+            // précédentes : le tick attend (minuterie bloquée à 1 s) et repart dès que les 1,5 s sont écoulées.
+            if (_regenTimer >= 1f && Time.time - _lastHitTime < RegenHitDelay)
+                _regenTimer = 1f;
+            else if (_regenTimer >= 1f)
             {
                 _regenTimer = 0f;
                 _currentHealth = Mathf.Min(_currentHealth + _regenPerSecond, _maxHealth);
@@ -183,6 +189,7 @@ public class HealthSystem : MonoBehaviour
         // cette valeur exactement telle qu'elle est ici, au moment du coup qui
         // tue - jamais un coup anterieur ni un coup encaisse apres coup.
         _lastDamageSource = source;
+        _lastHitTime = Time.time;   // bloque la régénération (RegenHitDelay)
 
         // AJOUTE - même point : réinitialise la Concentration (nœud Guerrier).
         if (_playerBuffs != null)

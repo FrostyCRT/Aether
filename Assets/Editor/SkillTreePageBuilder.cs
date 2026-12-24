@@ -509,7 +509,9 @@ public static class SkillTreePageBuilder
         Clear(goldText);
 
         RectTransform pill = NewRt("GoldPill", panel);
-        Corner(pill, new Vector2(1f, 1f), -28, -22, 230, 58);
+        // MODIFIÉ (2026-12-24, retour utilisateur : pas exactement la même taille que sur la page Réputation) - mêmes mesures
+        // que ReputationPageBuilder.CurrencyPill (250 x 62, à 60 / 26 px du coin, pièce de 42 centrée à 34 px, texte 42).
+        Corner(pill, new Vector2(1f, 1f), -60, -26, 250, 62);
         RectTransform pb = NewRt("Border", pill);
         Stretch(pb);
         AddImage(pb, _roundRect, SkillTreeStyle.Gold, true);
@@ -517,14 +519,14 @@ public static class SkillTreePageBuilder
         Stretch(pf, 2, 2, 2, 2);
         AddImage(pf, _roundRect, new Color(PanelDark.r, PanelDark.g, PanelDark.b, 0.94f), true);
         RectTransform coin = NewRt("Coin", pill);
-        Corner(coin, new Vector2(0f, 0.5f), 10, 0, 44, 44);
+        Corner(coin, new Vector2(0f, 0.5f), 13, 0, 42, 42);
         Image ci = AddImage(coin, _coin, Color.white);
         ci.preserveAspect = true;
 
         goldText.SetParent(pill, false);
         Stretch(goldText, 62, 0, 20, 0);
         TextMeshProUGUI gt = goldText.GetComponent<TextMeshProUGUI>();
-        gt.fontSize = 40;
+        gt.fontSize = 42;
         gt.color = Color.white;
         gt.alignment = TextAlignmentOptions.MidlineRight;
         gt.textWrappingMode = TextWrappingModes.NoWrap;

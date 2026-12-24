@@ -74,7 +74,10 @@ public class HealPickupEvent : MonoBehaviour
         if (_root != null) { UpdateItem(); return; }
         if (gm.IntroLockActive || (WaveManager.Instance != null && WaveManager.Instance.BossAlive)) return;
         _delay -= Time.deltaTime;
-        if (_delay <= 0f) Spawn(Random.value < PotionChance);
+        if (_delay > 0f) return;
+        // AJOUTÉ (2026-12-24, retour utilisateur) - vie pleine au moment de l'apparition : on saute ce palier (nouveau délai).
+        if (_health != null && _health.CurrentHealth >= _health.MaxHealth - 0.5f) { RollDelay(); return; }
+        Spawn(Random.value < PotionChance);
     }
 
     // ---- Apparition -----------------------------------------------------------------------------------------------------------

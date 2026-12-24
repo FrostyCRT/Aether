@@ -481,5 +481,14 @@ public static class LocTableES
         { "Votre tir de base tire plusieurs fois de suite, jusqu'à devenir un jet continu", "Tu ataque básico dispara varias veces seguidas, hasta convertirse en un chorro continuo" },
         { "À partir de là, elle peut aussi attirer le héros vers son cœur avant d'exploser.", "A partir de ahí, también puede atraer al héroe hacia su corazón antes de explotar." },
         { "La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.", "La Fuente Corrupta también puede atraer al héroe hacia su corazón antes de explotar." },
+
+        // ======================================================== Fenêtre d'abandon refaite (2026-12-22) ----
+        { "ABANDONNER LA PARTIE ?", "¿ABANDONAR LA PARTIDA?" }, { "L'or gagné pendant cette partie est conservé", "Conservas el oro ganado en esta partida" },
+
+        // ======================================================== Déblocage des héros par ennemis vaincus (2026-12-24) ----
+        { "Vaincre {0} ennemis avec {1} en mode Classique", "Derrota a {0} enemigos con {1} en el modo Clásico" }, { "{0} max par partie", "{0} máx. por partida" },
+        { "Déblocage de {0}", "Desbloqueo de {0}" }, { "max", "máx." }, { "Obtenir — {0} Éclats", "Obtener — {0} fragmentos" },
+        { "Obtenez d'abord {0}", "Consigue antes a {0}" }, { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "Ralentización reforzada: los enemigos en el aura se ralentizan un {0}%" },
+        { "Aura élargie : rayon +{0}%", "Aura ampliada: +{0}% de radio" }, { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "Onda de choque: cada {0} segundos, el aura repele a los enemigos" },
     };
 }

@@ -39,6 +39,40 @@ public static class TreeSprites
         return (r > 0.755f ? 0.45f * Mathf.Exp(-outer * outer) : 0f) * (1f - Smooth(0.94f, 1f, r));
     });
 
+    // AJOUTÉ (2026-12-23) - nœuds achetables : le sprite est posé sur un carré 108/92 du cadre (marge de 8 px de chaque
+    // côté) pour qu'un léger halo puisse déborder ; la bande des images « Cadre » (42,5 à 46 px de rayon sur 54) tombe
+    // donc entre 0,787 et 0,852 du rayon du sprite.
+    private static float CadreBand(float r) => Smooth(0.765f, 0.795f, r) * (1f - Smooth(0.845f, 0.865f, r));
+    private static float CadreHalo(float r) { float d = (r - 0.82f) / 0.075f; return Mathf.Exp(-d * d) * (1f - Smooth(0.94f, 1f, r)); }
+
+    // Cadre doré permanent (respire dans SkillNode).
+    private static Sprite _cadreGlow;
+    public static Sprite CadreGlow => Get(ref _cadreGlow, 256, 256, (u, v) =>
+    {
+        float r = Mathf.Sqrt(u * u + v * v);
+        return Mathf.Max(CadreBand(r), 0.40f * CadreHalo(r));
+    });
+
+    // Reflet qui glisse sur le cadre : tête lumineuse à l'angle 0 (à droite), traînée qui s'éteint dans le sens horaire.
+    private static Sprite _sheenArc;
+    public static Sprite SheenArc => Get(ref _sheenArc, 256, 256, (u, v) =>
+    {
+        float r = Mathf.Sqrt(u * u + v * v);
+        float ang = Mathf.Atan2(v, u);                       // 0 = tête ; > 0 = devant (sens antihoraire), < 0 = traînée
+        float along = ang >= 0f ? Mathf.Exp(-(ang * ang) / 0.004f) : Mathf.Exp(ang / 0.35f);
+        return Mathf.Max(CadreBand(r), 0.55f * CadreHalo(r)) * along;
+    });
+
+    // Longue traînée du reflet (teintée dorée dans SkillNode), même tête que SheenArc mais qui s'éteint sur ~140°.
+    private static Sprite _sheenTail;
+    public static Sprite SheenTail => Get(ref _sheenTail, 256, 256, (u, v) =>
+    {
+        float r = Mathf.Sqrt(u * u + v * v);
+        float ang = Mathf.Atan2(v, u);
+        float along = ang >= 0f ? Mathf.Exp(-(ang * ang) / 0.004f) : Mathf.Exp(ang / 1.1f);
+        return Mathf.Max(CadreBand(r), 0.45f * CadreHalo(r)) * along;
+    });
+
     public static Sprite Ring => Get(ref _ring, 128, 128, (u, v) =>
     {
         float r = Mathf.Sqrt(u * u + v * v);

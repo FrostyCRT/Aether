@@ -204,6 +204,10 @@ public class MetaProgressionManager : MonoBehaviour
     // (Lyra = victoire = 3 boss ; Kael = boss 2 atteint donc boss 1 battu = 1). Ne fait que monter, jamais descendre.
     private void MigrateClassicBossProgress()
     {
+        // MODIFIÉ (2026-12-24) - une seule fois : depuis le déblocage par ennemis vaincus (ou en Éclats), un héros débloqué
+        // ne veut plus dire « boss battus ».
+        if (Data.classicBossMigrated) return;
+        Data.classicBossMigrated = true;
         if (Data.bestClassicBossKills >= 3) return;
         if (Data.lyraUnlocked) Data.bestClassicBossKills = 3;
         else if (Data.kaelUnlocked && Data.bestClassicBossKills < 1) Data.bestClassicBossKills = 1;
@@ -487,11 +491,88 @@ public class MetaProgressionManager : MonoBehaviour
         ResetRunGold();
         PendingRunAbandoned = false;
 
-        // Déblocage de Lyra : gagner une partie complète (Boss 3) - EN CLASSIQUE uniquement. Idempotent,
-        // se sauvegarde lui-même si c'est un nouveau déblocage.
-        if (victory && classic)
-            UnlockCharacter(2);
+        // MODIFIÉ (2026-12-24) - déblocage de Kael / Lyra par ennemis vaincus (Classique uniquement), à la place de « Boss 2
+        // atteint » / « partie gagnée ». Se sauvegarde lui-même.
+        if (classic) AddUnlockKills(kills);
     }
+
+    // =====================
+    // DÉBLOCAGE PAR ENNEMIS VAINCUS (2026-12-24)
+    // =====================
+    // Retour utilisateur : « débloquer Kael avec un certain nombre de kills avec Aether, peu importe la difficulté, et Lyra
+    // pareil avec Kael, en plus » ; « entre 5 et 10 parties pour Kael : 5 si le joueur fait de bonnes parties, 10 s'il fait en
+    // moyenne 5 min ». Mesuré le 2026-12-24 (bot, Aether, Classique) : ennemis vaincus à 5 / 10 / 15 min = 875 / 3 170 / 7 000
+    // en Modéré, 1 400 / 4 970 / 10 670 en Apocalyptique. Une bonne partie rapporte 4 à 8 fois une partie de 5 min : sans
+    // plafond, Kael tomberait en 1 ou 2 bonnes parties. D'où un PLAFOND PAR PARTIE, affiché au joueur :
+    //   Kael : 9 000 avec Aether, 1 800 max par partie -> 5 bonnes parties ; ~10 parties de 5 min en Modéré.
+    //   Lyra : 15 000 avec Kael, 2 500 max par partie -> 6 bonnes parties ; ~17 parties de 5 min en Modéré.
+    public const int KaelUnlockKills = 9000, KaelUnlockKillsPerRun = 1800;
+    public const int LyraUnlockKills = 15000, LyraUnlockKillsPerRun = 2500;
+
+    public static int UnlockKillsTarget(int index) => index == 1 ? KaelUnlockKills : index == 2 ? LyraUnlockKills : 0;
+    public static int UnlockKillsPerRun(int index) => index == 1 ? KaelUnlockKillsPerRun : index == 2 ? LyraUnlockKillsPerRun : 0;
+    // Héros avec lequel il faut jouer pour débloquer ce personnage (Aether -> Kael, Kael -> Lyra).
+    public static int UnlockKillsHero(int index) => index - 1;
+
+    public int GetUnlockKills(int index)
+    {
+        if (Data == null) return 0;
+        return index == 1 ? Data.kaelUnlockKills : index == 2 ? Data.lyraUnlockKills : 0;
+    }
+
+    // Résultat de la dernière partie pour l'écran de fin (Target = -1 : rien à afficher).
+    public struct UnlockKillsGain { public int Target, Before, After, Gained, Kills; public bool Capped, Unlocked; }
+    public UnlockKillsGain LastUnlockGain { get; private set; } = new UnlockKillsGain { Target = -1 };
+
+    private void AddUnlockKills(int kills)
+    {
+        LastUnlockGain = new UnlockKillsGain { Target = -1 };
+        if (Data == null) return;
+        int target = GetSelectedCharacterIndex() + 1;
+        if (target < 1 || target > 2 || IsCharacterUnlocked(target)) return;
+
+        int goal = UnlockKillsTarget(target);
+        int before = Mathf.Clamp(GetUnlockKills(target), 0, goal);
+        int gained = Mathf.Clamp(kills, 0, UnlockKillsPerRun(target));
+        int after = Mathf.Min(goal, before + gained);
+        if (target == 1) Data.kaelUnlockKills = after; else Data.lyraUnlockKills = after;
+
+        bool unlocked = after >= goal && UnlockCharacter(target);   // UnlockCharacter sauvegarde
+        if (!unlocked) SaveSystem.Save(Data);
+        LastUnlockGain = new UnlockKillsGain
+        {
+            Target = target, Before = before, After = after, Gained = after - before, Kills = kills,
+            // « max » seulement si c'est le plafond par partie qui a limité le gain (pas l'objectif atteint)
+            Capped = kills > UnlockKillsPerRun(target) && after - before >= UnlockKillsPerRun(target), Unlocked = unlocked,
+        };
+
+        // MODIFIÉ (2026-12-24, retour utilisateur) - la progression ne s'affiche plus sur l'écran de fin (elle prenait la place
+        // des bandeaux de récompense) mais dans une petite fenêtre au retour au menu (UnlockToast). « Rejouer » enchaîne
+        // plusieurs parties sans passer par le menu : les gains s'additionnent jusqu'au prochain retour.
+        UnlockKillsGain g = LastUnlockGain;
+        if (g.Gained <= 0 && !g.Unlocked) return;
+        if (_pendingMenuGain.Target == target && !_pendingMenuGain.Unlocked)
+        {
+            g.Before = _pendingMenuGain.Before;
+            g.Gained = g.After - g.Before;
+            g.Kills += _pendingMenuGain.Kills;
+            g.Capped = g.Capped || _pendingMenuGain.Capped;
+        }
+        _pendingMenuGain = g;
+    }
+
+    private UnlockKillsGain _pendingMenuGain = new UnlockKillsGain { Target = -1 };
+
+    // Lu une seule fois par le menu (UnlockToast) : Target = -1 si rien à montrer.
+    public UnlockKillsGain ConsumeMenuUnlockGain()
+    {
+        UnlockKillsGain g = _pendingMenuGain;
+        _pendingMenuGain = new UnlockKillsGain { Target = -1 };
+        return g;
+    }
+
+    // Lyra s'achète seulement une fois Kael obtenu (même ordre que le déblocage par les ennemis vaincus).
+    public bool CanBuyCharacterWithEclats(int index) => index == 1 || (index == 2 && IsCharacterUnlocked(1));
 
     // Dernier record battu par la partie qui vient de se terminer (modes Sans fin / Ruée), null sinon. Lu par les écrans de fin.
     public string LastRunRecordMessage { get; private set; }
@@ -772,10 +853,21 @@ public class MetaProgressionManager : MonoBehaviour
     {
         switch (index)
         {
-            case 1: return _kaelUnlockEclatsCost;
-            case 2: return _lyraUnlockEclatsCost;
+            case 1: return ScaledUnlockCost(_kaelUnlockEclatsCost, 1);
+            case 2: return ScaledUnlockCost(_lyraUnlockEclatsCost, 2);
             default: return 0;
         }
+    }
+
+    // AJOUTÉ (2026-12-24, demande utilisateur) - le prix en Éclats baisse avec la progression des ennemis vaincus : on ne
+    // paie que ce qui reste (arrondi à la dizaine supérieure), avec un plancher de 10 % du prix plein.
+    private int ScaledUnlockCost(int fullCost, int index)
+    {
+        int goal = UnlockKillsTarget(index);
+        if (goal <= 0) return fullCost;
+        float remaining = 1f - Mathf.Clamp01(GetUnlockKills(index) / (float)goal);
+        int cost = Mathf.CeilToInt(fullCost * remaining / 10f) * 10;
+        return Mathf.Max(Mathf.CeilToInt(fullCost * 0.1f / 10f) * 10, cost);
     }
 
     public static string GetCharacterDisplayName(int index)
@@ -811,6 +903,7 @@ public class MetaProgressionManager : MonoBehaviour
     {
         if (Data == null || IsCharacterUnlocked(index)) return false;
 
+        if (!CanBuyCharacterWithEclats(index)) return false;
         int cost = GetCharacterUnlockEclatsCost(index);
         if (cost <= 0 || Data.totalEclats < cost) return false;
 
@@ -857,6 +950,8 @@ public class MetaProgressionManager : MonoBehaviour
         if (Data == null) LoadData();
         Data.kaelUnlocked = false;
         Data.lyraUnlocked = false;
+        Data.kaelUnlockKills = 0;
+        Data.lyraUnlockKills = 0;
         Data.selectedCharacterIndex = 0;
         PendingUnlockNotification = null;
         SaveSystem.Save(Data);
@@ -1072,7 +1167,9 @@ public class MetaProgressionManager : MonoBehaviour
     // vont de 1,5 à 4,5 m/s - plus haut, plus rien ne rattraperait le joueur.
     private static readonly float[] ReputationDamageValues = { 0f, 0.10f, 0.20f, 0.30f, 0.45f, 0.60f };
     private static readonly float[] ReputationSpeedValues = { 0f, 0.06f, 0.12f, 0.18f, 0.24f, 0.30f };
-    private static readonly float[] ReputationRegenValues = { 0f, 10f, 20f, 35f, 50f, 70f };
+    // MODIFIÉ (2026-12-24, retour utilisateur : « +70 soin par seconde c'est bien trop, baisser le max à 50 ») - 10/20/35/50/70
+    // -> 8/16/26/37/50 : même courbe (chaque achat gagne au moins autant que le précédent : +8, +8, +10, +11, +13).
+    private static readonly float[] ReputationRegenValues = { 0f, 8f, 16f, 26f, 37f, 50f };
 
     // Bonus d'une stat de Réputation à un niveau donné (0..MaxReputationLevel) : Dégâts / Vitesse en fraction
     // (0,40 = +40 %), Régénération en PV/s. Renvoie 0 pour un identifiant inconnu.

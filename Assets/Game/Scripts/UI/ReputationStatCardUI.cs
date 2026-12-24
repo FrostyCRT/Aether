@@ -68,7 +68,11 @@ public class ReputationStatCardUI : MonoBehaviour
     private void OnEnable()
     {
         if (_body != null) _body.localScale = Vector3.one;
-        _shownLevel = -1;          // pas de "pop" au premier affichage
+        // CORRIGÉ (2026-12-24, retour utilisateur : « l'animation ne se fait pas au premier qu'on améliore ») - on remettait
+        // ici _shownLevel à -1, mais ReputationUI.OnEnable appelle Refresh() AVANT cet OnEnable : le niveau tout juste
+        // mémorisé était effacé et le 1er achat passait pour un « premier affichage » (pas de pop). On garde donc le niveau
+        // déjà connu ; la valeur initiale -1 suffit à éviter le pop au tout premier affichage (le niveau ne monte que par
+        // un achat sur cette page).
         ResetFx();
     }
 
@@ -195,7 +199,7 @@ public class ReputationStatCardUI : MonoBehaviour
             // « SÉLECTIONNÉ » (Personnages) : parchemin grisé par la teinte « désactivé » de leur bouton (gris 0,784 à 50 %,
             // valeur par défaut de Unity ; celui-ci a une teinte désactivée blanche, d'où la couleur posée ici), texte gris foncé.
             if (_buyImage != null)
-                _buyImage.color = _affordable ? Color.white : _maxed ? new Color(0.784f, 0.784f, 0.784f, 0.502f) : ReputationStyle.UnavailableButton;
+                _buyImage.color = _affordable ? Color.white : ParchmentLabel.DisabledTint;   // (2026-12-24) parchemin éteint commun, opaque
             if (_buyLabel != null) LayoutBuyLabel();
         }
         _shownLevel = level;
@@ -266,7 +270,7 @@ public class ReputationStatCardUI : MonoBehaviour
         if (_maxed)
         {
             _buyLabel.text = "MAX";
-            _buyLabel.color = CharacterSelectUI.SelectedLabelColor;
+            ParchmentLabel.Apply(_buyLabel, false);   // (2026-12-24) rendu commun des boutons parchemin
             _buyLabel.alignment = TextAlignmentOptions.Center;
             _buyLabel.fontSizeMax = _labelMaxSize;
             l.offsetMin = new Vector2(16f, l.offsetMin.y);
@@ -275,7 +279,7 @@ public class ReputationStatCardUI : MonoBehaviour
         else if (_affordable)
         {
             _buyLabel.text = Loc.T("AMÉLIORER");
-            _buyLabel.color = ReputationStyle.ButtonText;
+            ParchmentLabel.Apply(_buyLabel, true);
             _buyLabel.alignment = TextAlignmentOptions.Center;
             _buyLabel.fontSizeMax = _labelMaxSize;
             l.offsetMin = new Vector2(16f, l.offsetMin.y);
@@ -284,7 +288,7 @@ public class ReputationStatCardUI : MonoBehaviour
         else
         {
             _buyLabel.text = Loc.T("ÉCLATS INSUFFISANTS");
-            _buyLabel.color = ReputationStyle.Unavailable;
+            ParchmentLabel.Apply(_buyLabel, false);
             _buyLabel.alignment = TextAlignmentOptions.MidlineLeft;
             _buyLabel.fontSizeMax = Mathf.Min(_labelMaxSize, 22f);
             l.offsetMin = new Vector2(ButtonMargin, l.offsetMin.y);

@@ -74,6 +74,7 @@ public class MainMenuManager : MonoBehaviour
             _viewMode.Init(this, canvasRect, bar);
         }
         MenuTutorial.Install(this);   // didacticiel (2026-11-16) : visite guidée au 1er lancement, bouton « ? » de l'Accueil
+        UnlockToast.TryShow(CanvasRoot as RectTransform);   // progression du déblocage de Kael / Lyra des dernières parties (2026-12-24)
     }
 
     // ---- manette (2026-10-28) ------------------------------------------------------------------------------------

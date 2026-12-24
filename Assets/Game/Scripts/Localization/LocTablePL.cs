@@ -477,6 +477,15 @@ public static class LocTablePL
         { "À partir de là, elle peut aussi attirer le héros vers son cœur avant d'exploser.", "Od tego momentu może też przyciągnąć bohatera do swojego serca, zanim wybuchnie." },
         { "La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.", "Skażone Źródło może też przyciągnąć bohatera do swojego serca, zanim wybuchnie." },
 
+        // ======================================================== Fenêtre d'abandon refaite (2026-12-22) ----
+        { "ABANDONNER LA PARTIE ?", "PODDAĆ SIĘ?" }, { "L'or gagné pendant cette partie est conservé", "Złoto zdobyte w tej rozgrywce zostaje zachowane" },
+
+        // ======================================================== Déblocage des héros par ennemis vaincus (2026-12-24) ----
+        { "Vaincre {0} ennemis avec {1} en mode Classique", "Pokonaj {0} wrogów jako {1} w trybie Klasycznym" }, { "{0} max par partie", "maks. {0} na rozgrywkę" },
+        { "Déblocage de {0}", "Odblokowanie: {0}" }, { "max", "maks." }, { "Obtenir — {0} Éclats", "Zdobądź — {0} odłamków" },
+        { "Obtenez d'abord {0}", "Najpierw zdobądź: {0}" }, { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "Silniejsze spowolnienie: wrogowie w aurze są spowolnieni o {0}%" },
+        { "Aura élargie : rayon +{0}%", "Szersza aura: +{0}% promienia" }, { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "Fala uderzeniowa: co {0} s aura odpycha wrogów" },
+
         // ======================================================== Formes propres à cette langue
         { "victoires#few", "wygrane" },
         { "Lance {0} orbes qui rebondissent sans arrêt dans l'arène et blessent les ennemis touchés#few", "Wystrzeliwuje {0} kule, które bez przerwy odbijają się po arenie i ranią każdego trafionego wroga" },

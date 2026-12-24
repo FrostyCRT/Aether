@@ -691,6 +691,21 @@ public static class LocTableEN
         { "À partir de là, elle peut aussi attirer le héros vers son cœur avant d'exploser.", "From then on, it can also pull the hero toward its heart before exploding." },
         { "La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.", "The Corrupted Source can also pull the hero toward its heart before exploding." },
 
+        // ---- Fenêtre d'abandon refaite (2026-12-22) ----
+        { "ABANDONNER LA PARTIE ?", "GIVE UP THIS RUN?" },
+        { "L'or gagné pendant cette partie est conservé", "The gold earned during this run is kept" },
+
+        // ---- Déblocage des héros par ennemis vaincus (2026-12-24) ----
+        { "Vaincre {0} ennemis avec {1} en mode Classique", "Defeat {0} enemies with {1} in Classic mode" },
+        { "{0} max par partie", "{0} max per run" },
+        { "Déblocage de {0}", "Unlocking {0}" },
+        { "max", "max" },
+        { "Obtenir — {0} Éclats", "Get — {0} Shards" },
+        { "Obtenez d'abord {0}", "Get {0} first" },
+        { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "Stronger slow: enemies in the aura are slowed by {0}%" },
+        { "Aura élargie : rayon +{0}%", "Wider aura: +{0}% radius" },
+        { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "Shockwave: every {0} seconds, the aura pushes enemies back" },
+
         // ==== SECTIONS SUIVANTES ====
     };
 }

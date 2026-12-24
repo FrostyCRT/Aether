@@ -478,6 +478,15 @@ public static class LocTableRU
         { "À partir de là, elle peut aussi attirer le héros vers son cœur avant d'exploser.", "С этого момента он может и притянуть героя к своему сердцу, а затем взорваться." },
         { "La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.", "Осквернённый Источник может также притянуть героя к своему сердцу, а затем взорваться." },
 
+        // ======================================================== Fenêtre d'abandon refaite (2026-12-22) ----
+        { "ABANDONNER LA PARTIE ?", "ПОКИНУТЬ ЗАБЕГ?" }, { "L'or gagné pendant cette partie est conservé", "Золото, заработанное в этом забеге, сохранится" },
+
+        // ======================================================== Déblocage des héros par ennemis vaincus (2026-12-24) ----
+        { "Vaincre {0} ennemis avec {1} en mode Classique", "Победите {0} врагов за {1} в классическом режиме" }, { "{0} max par partie", "не более {0} за забег" },
+        { "Déblocage de {0}", "Открытие: {0}" }, { "max", "макс." }, { "Obtenir — {0} Éclats", "Получить — {0} осколков" },
+        { "Obtenez d'abord {0}", "Сначала получите: {0}" }, { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "Усиленное замедление: враги в ауре замедлены на {0}%" },
+        { "Aura élargie : rayon +{0}%", "Широкая аура: +{0}% радиуса" }, { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "Ударная волна: каждые {0} с аура отбрасывает врагов" },
+
         // ======================================================== Formes propres à cette langue
         { "victoires#few", "победы" },
         { "Lance {0} orbes qui rebondissent sans arrêt dans l'arène et blessent les ennemis touchés#few", "Выпускает {0} сферы, которые без остановки отскакивают по арене и ранят каждого задетого врага" },

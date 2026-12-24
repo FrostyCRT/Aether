@@ -197,6 +197,7 @@ public class ReputationUI : MonoBehaviour
             // MODIFIÉ (2026-10-18, diagnostic complet - audit §9, séparateur de milliers)
             if (g != _lastGold && _goldText != null) { _goldText.text = Loc.Int(g); _lastGold = g; }
             if (e != _lastEclats && _eclatsText != null) { _eclatsText.text = Loc.Int(e); _lastEclats = e; }
+            FitCurrencyPills();
 
             if (!_statCardsSynced)
             {
@@ -337,19 +338,22 @@ public class ReputationUI : MonoBehaviour
         if (_preview.descText != null) _preview.descText.text = SkinCatalog.DisplayDescription(skin);
 
         // action
-        string label; bool interactable; bool showPrice = false; Color tint = Color.white; Color labelColor = ReputationStyle.ButtonText; bool glow = false;
-        if (locked) { label = Loc.T("PERSONNAGE VERROUILLÉ"); interactable = false; tint = new Color(0.6f, 0.55f, 0.55f, 0.85f); labelColor = new Color32(0x8A, 0x2E, 0x24, 0xFF); }
+        string label; bool interactable; bool showPrice = false; Color tint = Color.white; bool glow = false;
+        // MODIFIÉ (2026-12-24) - rendu commun des boutons parchemin (ParchmentLabel) : tout état inactif = parchemin éteint
+        // opaque + texte crème (avant : rouge brique sur parchemin teinté, ou gris foncé sur parchemin à moitié transparent).
+        bool active = true;
+        if (locked) { label = Loc.T("PERSONNAGE VERROUILLÉ"); interactable = false; tint = ParchmentLabel.DisabledTint; active = false; }
         // CORRIGÉ (2026-10-18, retour utilisateur : "pourquoi tu as mis du vert ? Je t'ai dis que je voulais que
         // ce soit comme dans la sélection de personnage") - dans CharacterSelectUI, "Sélectionné" ne recolore PAS
         // le bouton : même fond que d'habitude, bouton désactivé, texte gris neutre (0.5,0.5,0.5). Même traitement
         // ici : tint reste blanc (fond par défaut, pas de teinte), seul le texte passe au gris neutre (foncé depuis
         // l'audit de lisibilité du 2026-10-25, voir CharacterSelectUI.SelectedLabelColor).
-        else if (owned && equipped) { label = Loc.T("ÉQUIPÉ"); interactable = false; labelColor = CharacterSelectUI.SelectedLabelColor; }
+        else if (owned && equipped) { label = Loc.T("ÉQUIPÉ"); interactable = false; tint = ParchmentLabel.DisabledTint; active = false; }
         else if (owned) { label = Loc.T("ÉQUIPER"); interactable = true; glow = true; }
         else if (!CanAfford(meta, skin))
         {
             label = skin.tier == SkinTier.Prestige ? Loc.T("ÉCLATS INSUFFISANTS") : Loc.T("OR INSUFFISANT");
-            interactable = false; tint = new Color(0.62f, 0.56f, 0.54f, 1f); labelColor = new Color32(0x8A, 0x2E, 0x24, 0xFF);
+            interactable = false; tint = ParchmentLabel.DisabledTint; active = false;
             showPrice = false;
         }
         else
@@ -359,10 +363,14 @@ public class ReputationUI : MonoBehaviour
             interactable = true; showPrice = !confirm; glow = true;
         }
 
-        if (_preview.actionButton != null) _preview.actionButton.interactable = interactable;
+        if (_preview.actionButton != null)
+        {
+            ParchmentLabel.NeutralDisabledTint(_preview.actionButton);   // la teinte est posée ci-dessous (sinon double assombrissement)
+            _preview.actionButton.interactable = interactable;
+        }
         if (_preview.actionBg != null) _preview.actionBg.color = tint;
         if (_preview.actionGlow != null) _preview.actionGlow.gameObject.SetActive(glow);
-        if (_preview.actionLabel != null) { _preview.actionLabel.text = label; _preview.actionLabel.color = labelColor; }
+        if (_preview.actionLabel != null) { _preview.actionLabel.text = label; ParchmentLabel.Apply(_preview.actionLabel, active); }
         if (_preview.actionLabel != null) _preview.actionLabel.rectTransform.offsetMax = new Vector2(showPrice ? -150f : -24f, 0f);
         if (_preview.actionPriceRoot != null) _preview.actionPriceRoot.SetActive(showPrice);
         if (showPrice)
@@ -545,6 +553,21 @@ public class ReputationUI : MonoBehaviour
         // (2026-09-26) coupé en plein rebond, le portrait resterait agrandi : on le remet à sa taille avant de relancer.
         if (_preview != null && _preview.portrait != null) _preview.portrait.localScale = Vector3.one;
         _punch = StartCoroutine(PunchRoutine(_preview != null ? _preview.portrait : null, 0.06f));
+    }
+
+    // AJOUTÉ (2026-12-24, demande utilisateur : « le format adaptatif comme dans Compétence ») - les pastilles épousent leur
+    // nombre (CurrencyPillFit), toujours collées au bord droit : Éclats contre le bord, Or juste à sa gauche.
+    private float _fitEclatsW = -1f, _fitGoldW = -1f;
+
+    private void FitCurrencyPills()
+    {
+        if (_eclatsPill == null || _goldPill == null || _eclatsText == null || _goldText == null) return;
+        float ew = CurrencyPillFit.Width(_eclatsText), gw = CurrencyPillFit.Width(_goldText);
+        if (Mathf.Approximately(ew, _fitEclatsW) && Mathf.Approximately(gw, _fitGoldW)) return;
+        _fitEclatsW = ew; _fitGoldW = gw;
+        _eclatsPill.sizeDelta = new Vector2(ew, _eclatsPill.sizeDelta.y);
+        _goldPill.sizeDelta = new Vector2(gw, _goldPill.sizeDelta.y);
+        _goldPill.anchoredPosition = new Vector2(_eclatsPill.anchoredPosition.x - ew - CurrencyPillFit.Gap, _goldPill.anchoredPosition.y);
     }
 
     private void PunchPill(RectTransform pill)

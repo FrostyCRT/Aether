@@ -248,14 +248,16 @@ public class UpgradeData : ScriptableObject
         float v = GetLevelValue(tier);
         switch (tier)
         {
-            case 2: return Loc.F("+{0}% rayon", PercentOf(v));
+            // MODIFIÉ (2026-12-24, retour utilisateur : « revoir les descriptions des cartes de l'aura ») - même forme pour les
+            // 3 paliers, « Effet : ce qu'il fait » (avant : « +40% rayon » seul, « Débloque l'Onde de choc : ... »).
+            case 2: return Loc.F("Aura élargie : rayon +{0}%", PercentOf(v));
             // Palier 3 (2026-11-07) : Onde de choc, au lieu d'un 2e palier de ralentissement.
             case 3:
                 {
                     GameObject p3 = GetActivePlayer();
                     WeaponAura a3 = p3 != null ? p3.GetComponent<WeaponAura>() : null;
-                    float every = a3 != null ? a3.ShockwaveInterval : 4f;
-                    return Loc.F("Débloque l'Onde de choc : l'aura repousse les ennemis toutes les {0} secondes", Mathf.RoundToInt(every));
+                    float every = a3 != null ? a3.ShockwaveInterval : WeaponAura.DefaultShockwaveInterval;
+                    return Loc.F("Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", Mathf.RoundToInt(every));
                 }
             // CORRIGÉ (2026-10-25) - "+50% ralentissement" ne disait pas la réalité : la valeur se RETRANCHE du
             // multiplicateur de vitesse, elle n'est pas un pourcentage du ralentissement.
@@ -265,8 +267,8 @@ public class UpgradeData : ScriptableObject
                 {
                     GameObject player = GetActivePlayer();
                     WeaponAura aura = player != null ? player.GetComponent<WeaponAura>() : null;
-                    if (aura == null) return Loc.F("Les ennemis dans l'aura sont ralentis de {0}%", AuraBaseSlowPercent + PercentOf(v));   // au menu (Grimoire)
-                    return Loc.F("Les ennemis dans l'aura sont ralentis de {0}%", aura.SlowPercentAfter(v));
+                    if (aura == null) return Loc.F("Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", AuraBaseSlowPercent + PercentOf(v));   // au menu (Grimoire)
+                    return Loc.F("Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", aura.SlowPercentAfter(v));
                 }
             default: return Description;
         }

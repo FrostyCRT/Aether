@@ -422,5 +422,14 @@ public static class LocTableKO
         { "Déluge : votre tir de base devient un jet continu", "대홍수： 기본 공격이 끊임없는 물줄기가 됩니다" }, { "Votre tir de base tire plusieurs fois de suite, jusqu'à devenir un jet continu", "기본 공격이 여러 번 연속으로 발사되다가 끊임없는 물줄기가 됩니다" },
         { "À partir de là, elle peut aussi attirer le héros vers son cœur avant d'exploser.", "그때부터 영웅을 중심으로 끌어당긴 뒤 폭발하기도 한다．" },
         { "La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.", "타락한 근원은 영웅을 중심으로 끌어당긴 뒤 폭발하기도 한다．" },
+
+        // ======================================================== Fenêtre d'abandon refaite (2026-12-22) ----
+        { "ABANDONNER LA PARTIE ?", "이번 게임을 포기할까요？" }, { "L'or gagné pendant cette partie est conservé", "이번 게임에서 얻은 골드는 그대로 남습니다" },
+
+        // ======================================================== Déblocage des héros par ennemis vaincus (2026-12-24) ----
+        { "Vaincre {0} ennemis avec {1} en mode Classique", "클래식 모드에서 {1}（으）로 적 {0}명 처치" }, { "{0} max par partie", "판당 최대 {0}" },
+        { "Déblocage de {0}", "{0} 해금" }, { "max", "최대" }, { "Obtenir — {0} Éclats", "파편 {0}개로 획득" }, { "Obtenez d'abord {0}", "먼저 {0} 획득" },
+        { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "감속 강화： 오라 안의 적이 {0}% 느려집니다" }, { "Aura élargie : rayon +{0}%", "오라 확장： 반경 +{0}%" },
+        { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "충격파： {0}초마다 오라가 적을 밀쳐냅니다" },
     };
 }
