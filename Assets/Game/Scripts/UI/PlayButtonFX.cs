@@ -82,7 +82,7 @@ public class PlayButtonFX : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         // le curseur PadCursor (vrai survol), il n'y a pas de navigation par sélection dans les menus.
         bool focus = usable && _hover;
 
-        float target = !usable ? 1f : focus ? 1.05f : 1f;   // pas d'enfoncement au clic (comme les onglets)
+        float target = !usable ? 1f : focus ? 1.03f : 1f;   // pas d'enfoncement au clic (comme les onglets) ; 1,05 -> 1,03 le 2026-12-26 (grand bouton : +14 px, même règle que ButtonHoverFX)
         _scale = Mathf.Lerp(_scale, target, 1f - Mathf.Exp(-dt * 14f));
         transform.localScale = Vector3.one * _scale;
 

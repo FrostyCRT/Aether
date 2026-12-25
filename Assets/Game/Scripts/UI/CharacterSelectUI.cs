@@ -672,7 +672,16 @@ public class CharacterSelectUI : MonoBehaviour
             MetaProgressionManager.Instance.SetSelectedCharacter(_currentIndex);
             if (SkillTreeUI.Instance != null)
                 SkillTreeUI.Instance.RefreshAllNodes();
-            ApplyCharacterContent(); // rafraîchit portrait dé-grisé + boutons
+            // MODIFIÉ (2026-12-26, refonte « achat satisfaisant ») - une lumière part du bouton et file vers le portrait ;
+            // le personnage se dé-grise au moment où elle le touche (éclat, rayons aux couleurs du héros).
+            int index = _currentIndex;
+            Color accent = _characters[index].auraColor;
+            RectTransform from = _unlockWithEclatsButton != null ? (RectTransform)_unlockWithEclatsButton.transform : null;
+            PurchaseRewardFX.Play(from, _characterRect, accent, true, () =>
+            {
+                if (this == null) return;
+                if (_currentIndex == index) ApplyCharacterContent(); // rafraîchit portrait dé-grisé + boutons
+            });
         }
         else
         {

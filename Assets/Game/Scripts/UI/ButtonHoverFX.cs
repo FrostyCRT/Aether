@@ -15,9 +15,25 @@ using UnityEngine.UI;
 // agrandie, apparition animée...), cette nouvelle échelle devient la base.
 public class ButtonHoverFX : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
-    private const float HoverScale = 1.06f;
+    // MODIFIÉ (2026-12-26, retour utilisateur : « au survol, des fois c'est un peu excessif [...] tous les boutons du menu qui ont un
+    // gros rebond ») - le grossissement était le même POURCENTAGE pour tous : +6 % d'un grand bouton de 450 px = 27 px de plus,
+    // ça saute aux yeux, alors que les petites flèches en avaient besoin. Règle commune maintenant : le bouton grandit d'environ
+    // HoverPixels (unités du canvas, sur sa plus grande dimension), entre +2 % (grands boutons) et +6 % (petits).
+    private const float HoverPixels = 11f;
+    private const float MinHover = 1.02f, MaxHover = 1.06f;
+    private float HoverScale
+    {
+        get
+        {
+            RectTransform rt = transform as RectTransform;
+            if (rt == null) return MaxHover;
+            Vector2 size = rt.rect.size;
+            float big = Mathf.Max(size.x * Mathf.Abs(_base.x), size.y * Mathf.Abs(_base.y));
+            return big <= 1f ? MaxHover : Mathf.Clamp(1f + HoverPixels / big, MinHover, MaxHover);
+        }
+    }
     private const float PressScale = 0.95f;
-    private const float Speed = 18f;            // vitesse de l'animation (lissage exponentiel)
+    private const float Speed = 14f;            // vitesse de l'animation (lissage exponentiel, sans dépassement)
 
     private Selectable _selectable;
     private Vector3 _base;

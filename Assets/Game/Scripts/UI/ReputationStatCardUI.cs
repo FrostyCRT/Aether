@@ -43,6 +43,9 @@ public class ReputationStatCardUI : MonoBehaviour
     [SerializeField] private Image _buyGlow;
 
     public string NodeId => _nodeId;
+    public RectTransform BuyRect => _buy != null ? (RectTransform)_buy.transform : null;   // départ de la lumière d'achat
+    public RectTransform IconRect => _icon;                                                // arrivée (PurchaseRewardFX)
+    public Color Accent => ReputationStyle.StatAccent(_nodeId);
     public event Action<ReputationStatCardUI> BuyClicked;
 
     private Color _accent;

@@ -6,7 +6,16 @@ Mise à jour du 2026-10-23 (suite 40) - retour utilisateur sur la fusion "Terre 
 
 ## ▶ REPRENDRE ICI — état au 2026-12-11 (à lire en premier)
 
+**2026-12-26 — Inventaire des sons** : `SONS_INVENTAIRE.md` (jeu muet : 1 seul bruitage présent et inutilisé ; mélangeur SFX + volume déjà branchés ; ~70 sons en 4 priorités ; gestionnaire central à construire d'abord).
+
+**2026-12-26 — Achat en maintien refait + survol des boutons** (testé en jeu, captures image par image)
+- **Maintien** (`HoldToConfirm` + shader `UIHoldFill`) : 0,85 s, la barre ACCÉLÈRE (lente puis rapide), or chaud qui se charge au lieu du voile crème qui délavait le parchemin, front lumineux net à la tête, plus d'étincelles vers la fin, vibration manette qui monte ; éclair du bouton à l'achat.
+- **Récompense sur ce qu'on achète** (`UI/PurchaseRewardFX.cs`, nouveau) : traînée de lumière du bouton vers la compétence (arbre) ou l'icône de la carte (Réputation), en courbe, qui accélère ; à l'impact : éclat blanc, rayons qui tournent en s'effaçant, étincelles, vibration ; le médaillon grossit franchement à cet instant (`SkillNode.Pop` : montée 0,09 s puis retombée douce, sans oscillation) et les nœuds débloqués par l'achat s'éveillent l'un après l'autre (`PopSoft`). Version dorée plus grande au dernier palier. Réputation : la carte se met à jour (« +10 % », palier) à l'impact.
+- **Survol** : `ButtonHoverFX` grandit d'environ 11 px (canvas) sur sa plus grande dimension, entre +2 % et +6 %, au lieu de +6 % pour tous (un bouton de 450 px prenait +27 px) ; animation un peu plus douce (vitesse 18 -> 14). Bouton Jouer 1,05 -> 1,03. Onglets du haut inchangés (référence). Audit mesuré : aucun bouton ne dépasse puis revient.
+- **Étendu** (même jour) : déblocage de personnage aux Éclats = traînée du bouton vers le portrait (cadenas), aux couleurs du héros, le portrait se dé-grise à l'impact (testé avec Kael) ; achat de skin = traînée du bouton vers l'aperçu, message et skin affichés à l'impact (non testable : aucun skin à vendre pour l'instant ; l'achat de skin reste en 2 clics, pas en maintien). Rayons plafonnés pour les grandes cibles (`PurchaseRewardFX`, 240 px).
+
 **2026-12-25 — Retours sur les lots du 24/12** (tout testé en jeu)
+- **Grande analyse du jeu** : `ANALYSE_JEU_2026-12-25.md` (3 parties bot de 15 min, une par héros, 0 erreur console ; priorités : sons, bloquants de sortie, vrais testeurs, signature des héros dès le départ, relancer/bannir + passifs universels, carte).
 - **Légende du HUD** : la ligne « Pierres runiques » prend le nom de la fusion (Couronne Prismatique / Constellation Orageuse), sans rejouer l'animation (`HudKeyLegend.UpdateOrbitalLabel`).
 - **« Brume marron » sur les pierres et fleurs** (surtout la nuit) : la tache de terre transparente (`MapGroundDetails`) était dessinée APRÈS les décors couchés à ~1 cm d'elle et les recouvrait. Ordre imposé : sol 1990 (`GameManager`) -> tache 1995 -> décors 2000. Capture A/B : pierre nette, tache toujours visible autour.
 - **Cadence** : sceau (i) plus petit et descendu dans l'angle du parchemin ; le grand panneau graphique est remplacé par une **info-bulle texte** au style de celle du menu pause (fond brun sombre, Fira Sans blanc 22, sans symbole), posée à côté du sceau, taille = texte : en-tête doré, un sort par ligne (« (À obtenir) » en gris), bonus actuel en doré.

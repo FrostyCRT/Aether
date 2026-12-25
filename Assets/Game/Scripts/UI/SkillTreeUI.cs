@@ -296,20 +296,15 @@ public class SkillTreeUI : MonoBehaviour
     {
         if (string.IsNullOrEmpty(_selectedNodeId) || MetaProgressionManager.Instance == null) return;
 
-        if (MetaProgressionManager.Instance.TryBuyNode(_selectedNodeId))
-        {
-            SkillNode node = FindNode(_selectedNodeId);
-            SkillTreeData.NodeData data = SkillTreeData.Get(_selectedNodeId);
-            if (node != null)
-            {
-                node.Pop();
-                if (_fx != null && data != null)
-                {
-                    bool maxed = SkillTreeStyle.CurrentLevel(_selectedNodeId) >= SkillTreeStyle.MaxLevel(data);
-                    _fx.Burst(node.Rect, maxed ? SkillTreeStyle.Gold : SkillTreeStyle.Accent(data.branch), maxed ? 34 : 22);
-                }
-            }
+        // états avant l'achat : pour reconnaître les nœuds que cet achat débloque
+        var lockedBefore = new HashSet<SkillNode>();
+        foreach (SkillNode n in _registeredNodes) if (n != null && n.CurrentState == SkillNode.State.Locked) lockedBefore.Add(n);
 
+        string boughtId = _selectedNodeId;
+        if (MetaProgressionManager.Instance.TryBuyNode(boughtId))
+        {
+            SkillNode node = FindNode(boughtId);
+            SkillTreeData.NodeData data = SkillTreeData.Get(boughtId);
             _goldPunchTime = Time.unscaledTime;
             RefreshAllNodes();
             _detail.Populate(_selectedNodeId, node != null ? node.IconSprite : null);
@@ -321,6 +316,26 @@ public class SkillTreeUI : MonoBehaviour
             {
                 if (_moveCoroutine != null) { StopCoroutine(_moveCoroutine); _moveCoroutine = null; }
                 _detailPanel.anchoredPosition = ComputeTargetPosition(node.Rect);
+            }
+
+            // MODIFIÉ (2026-12-26, refonte « achat satisfaisant ») - la récompense se joue sur le médaillon : une lumière part
+            // du bouton, file vers la compétence, et c'est à l'impact que le médaillon s'allume (pop, étincelles, rayons).
+            // Les nœuds que l'achat débloque s'éveillent ensuite l'un après l'autre.
+            if (node != null && data != null)
+            {
+                bool maxed = SkillTreeStyle.CurrentLevel(boughtId) >= SkillTreeStyle.MaxLevel(data);
+                Color accent = maxed ? SkillTreeStyle.Gold : SkillTreeStyle.Accent(data.branch);
+                RectTransform from = _detail != null && _detail.BuyButton != null ? (RectTransform)_detail.BuyButton.transform : null;
+                PurchaseRewardFX.Play(from, node.Rect, accent, maxed, () =>
+                {
+                    if (node == null) return;
+                    node.Pop();
+                    if (_fx != null) _fx.Burst(node.Rect, accent, maxed ? 34 : 22);
+                    float delay = 0.18f;
+                    foreach (SkillNode n in _registeredNodes)
+                        if (n != null && lockedBefore.Contains(n) && n.CurrentState != SkillNode.State.Locked)
+                        { n.PopSoft(delay); delay += 0.12f; }
+                });
             }
         }
     }

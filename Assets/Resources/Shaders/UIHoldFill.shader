@@ -100,14 +100,19 @@ Shader "Aether/UI/HoldFill"
                 float fl = IN.color.g;                                  // éclair d'achat 1..0
                 float2 uv = (IN.texcoord - _UVRect.xy) / max(_UVRect.zw - _UVRect.xy, float2(0.0001, 0.0001));
 
-                // corps doré : plein à gauche, qui s'estompe en dégradé vers la tête (la « fondue »)
-                float body = 1.0 - smoothstep(p - 0.20, p + 0.02, uv.x);
-                float head = saturate(1.0 - (p - uv.x) / 0.45);        // un peu plus clair près de la tête
-                float3 col = lerp(float3(1.0, 0.86, 0.42), float3(1.0, 0.97, 0.80), head * head);
-                float intensity = body * (0.62 + 0.28 * head);
+                // MODIFIÉ (2026-12-26, retour utilisateur : « pas poignant, pas satisfaisant ») - la teinte délavait le parchemin
+                // (blanc crème additif). Maintenant : or chaud qui se CHARGE avec la progression (discret au départ, riche à la
+                // fin), front lumineux fin et net à la tête (le « liquide » qui avance), queue en dégradé.
+                float body = 1.0 - smoothstep(p - 0.10, p + 0.01, uv.x);
+                float charge = 0.22 + 0.50 * p * p;                         // la tension monte
+                float3 col = lerp(float3(1.0, 0.62, 0.18), float3(1.0, 0.82, 0.40), p);
+                float front = exp(-pow((uv.x - p) / 0.018, 2.0)) * step(0.001, p) * (0.55 + 0.45 * p);
+                float intensity = body * charge + front;
+                col = lerp(col, float3(1.0, 0.96, 0.82), saturate(front));
 
-                // à l'achat : tout le bouton s'éclaire doucement puis s'estompe
-                intensity += fl * fl * 0.40;
+                // à l'achat : tout le bouton s'éclaire d'un coup puis s'estompe
+                intensity += fl * fl * 0.55;
+                col = lerp(col, float3(1.0, 0.93, 0.70), fl);
 
                 fixed4 c;
                 c.rgb = col;

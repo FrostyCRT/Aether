@@ -395,9 +395,12 @@ public class ReputationUI : MonoBehaviour
         if (meta == null) return;
         if (meta.TryBuyNode(card.NodeId))
         {
-            RefreshStatCards();
-            RefreshPreview();                 // les Éclats ont baissé : l'état des boutons de skins Prestige change
+            // MODIFIÉ (2026-12-26, refonte « achat satisfaisant ») - une lumière part du bouton et file vers l'icône de la carte ;
+            // la carte se met à jour (palier qui grossit, éclair) au moment où elle l'atteint.
             PunchPill(_eclatsPill);
+            RefreshPreview();                 // les Éclats ont baissé : l'état des boutons de skins Prestige change
+            bool maxed = meta.GetNodeCost(card.NodeId) <= 0;
+            PurchaseRewardFX.Play(card.BuyRect, card.IconRect, card.Accent, maxed, () => { if (this != null) RefreshStatCards(); });
         }
     }
 
@@ -465,11 +468,21 @@ public class ReputationUI : MonoBehaviour
         {
             case MetaProgressionManager.SkinBuyResult.Ok:
                 meta.EquipSkin(skin.id);           // un skin acheté est équipé tout de suite
-                Toast(Loc.F("Nouveau skin : {0} !", Loc.T(skin.displayName)));
-                RebuildRows();
-                RefreshPreview();
-                PunchPreview();
                 PunchPill(skin.tier == SkinTier.Prestige ? _eclatsPill : _goldPill);
+                // MODIFIÉ (2026-12-26, refonte « achat satisfaisant ») - une lumière part du bouton et file vers l'aperçu ; le skin
+                // s'affiche et le message apparaît quand elle le touche.
+                RectTransform from = _preview != null && _preview.actionButton != null ? (RectTransform)_preview.actionButton.transform : null;
+                RectTransform to = _preview != null ? _preview.portrait : null;
+                Color accent = skin.tier == SkinTier.Prestige ? new Color(0.62f, 0.58f, 1f) : new Color(1f, 0.8f, 0.4f);
+                string name = Loc.T(skin.displayName);
+                PurchaseRewardFX.Play(from, to, accent, true, () =>
+                {
+                    if (this == null) return;
+                    Toast(Loc.F("Nouveau skin : {0} !", name));
+                    RebuildRows();
+                    RefreshPreview();
+                    PunchPreview();
+                });
                 break;
             case MetaProgressionManager.SkinBuyResult.NotEnoughCurrency:
                 Toast(skin.tier == SkinTier.Prestige ? Loc.T("Il vous manque des Éclats") : Loc.T("Il vous manque de l'or"));

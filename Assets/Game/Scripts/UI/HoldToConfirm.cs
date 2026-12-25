@@ -21,7 +21,9 @@ using UnityEngine.UI;
 // présence du curseur sur le bouton est donc relue chaque image à partir des données du pointeur.
 public class HoldToConfirm : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
-    public const float HoldSeconds = 0.75f;      // durée du maintien pour acheter
+    // MODIFIÉ (2026-12-26, refonte « achat satisfaisant ») - 0,75 -> 0,85 s, et la barre ACCÉLÈRE (lente au départ, rapide à la
+    // fin) : la tension monte au lieu d'un remplissage linéaire. Vibration de manette qui grandit avec la barre.
+    public const float HoldSeconds = 0.85f;      // durée du maintien pour acheter
     private const float FlashSeconds = 0.45f;
     private const int PoolSize = 18;
 
@@ -38,6 +40,10 @@ public class HoldToConfirm : MonoBehaviour, IPointerDownHandler, IPointerUpHandl
     private float _emit;
     private bool _pressed, _consumed, _built;
     private PointerEventData _pointer;
+    private float _nextRumble;
+
+    // progression affichée : lente au départ, rapide à la fin
+    private float Shown => _progress <= 0f ? 0f : Mathf.Pow(_progress, 1.45f);
 
     private struct Particle
     {
@@ -221,6 +227,12 @@ public class HoldToConfirm : MonoBehaviour, IPointerDownHandler, IPointerUpHandl
         if (holding)
         {
             _progress += dt / HoldSeconds;
+            if (Time.unscaledTime >= _nextRumble)
+            {
+                _nextRumble = Time.unscaledTime + 0.08f;
+                float r = Shown;
+                PadRumble.Pulse(0.04f + 0.22f * r, 0.03f + 0.30f * r, 0.1f);
+            }
             if (_progress >= 1f)
             {
                 _progress = 0f;
@@ -247,9 +259,9 @@ public class HoldToConfirm : MonoBehaviour, IPointerDownHandler, IPointerUpHandl
         if (_fill.enabled != showFill) _fill.enabled = showFill;
         if (showFill)
         {
-            if (_flatFallback) _fill.fillAmount = _progress;
+            if (_flatFallback) _fill.fillAmount = Shown;
             // progression (r) et éclair d'achat (g) passent par la couleur des sommets : voir le shader
-            else _fill.color = new Color(_progress, _flashT, 0f, 1f);
+            else _fill.color = new Color(Shown, _flashT, 0f, 1f);
         }
 
         // quelques points lumineux à la tête de la barre pendant le maintien
@@ -259,8 +271,8 @@ public class HoldToConfirm : MonoBehaviour, IPointerDownHandler, IPointerUpHandl
             _emit -= dt;
             while (_emit <= 0f)
             {
-                _emit += 0.06f;
-                float x = rect.xMin + _progress * rect.width + UnityEngine.Random.Range(-0.08f, 0f) * rect.width - rect.center.x;
+                _emit += Mathf.Lerp(0.09f, 0.035f, Shown);   // plus d'étincelles à mesure que la barre approche du bout
+                float x = rect.xMin + Shown * rect.width + UnityEngine.Random.Range(-0.08f, 0f) * rect.width - rect.center.x;
                 float y = UnityEngine.Random.Range(-0.3f, 0.3f) * rect.height;
                 Spawn(new Vector2(x, y), new Vector2(UnityEngine.Random.Range(-6f, 22f), UnityEngine.Random.Range(4f, 26f)), UnityEngine.Random.Range(0.4f, 0.65f), UnityEngine.Random.Range(12f, 24f));
             }

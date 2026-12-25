@@ -195,7 +195,11 @@ public class SkillNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
 
     public void SetSelected(bool selected) => _selected = selected;
     public void SetDimmed(bool dimmed) => _dimmed = dimmed;
-    public void Pop() => _popStart = Time.unscaledTime;
+    // MODIFIÉ (2026-12-26, refonte « achat satisfaisant ») - pop plus franc (montée rapide puis retombée douce, sans oscillation),
+    // joué quand la lumière partie du bouton touche le médaillon (PurchaseRewardFX). PopSoft : nœud qui vient d'être débloqué.
+    private float _popStrength = 1f;
+    public void Pop() { _popStart = Time.unscaledTime; _popStrength = 1f; }
+    public void PopSoft(float delay) { _popStart = Time.unscaledTime + delay; _popStrength = 0.45f; }
 
     public void RefreshVisual()
     {
@@ -308,11 +312,13 @@ public class SkillNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         // pop d'achat : petit rebond du médaillon + flash du halo
         float pop = 0f, flash = 0f;
         float pt = t - _popStart;
-        if (pt >= 0f && pt < 0.7f)
+        if (pt >= 0f && pt < 0.75f)
         {
-            float k = pt / 0.7f;
-            pop = Mathf.Sin(k * Mathf.PI) * 0.16f * (1f - k * 0.4f);
-            flash = 1f - k;
+            float rise = Mathf.Clamp01(pt / 0.09f);
+            float fall = Mathf.Clamp01((pt - 0.09f) / 0.66f);
+            float shape = pt < 0.09f ? rise * (2f - rise) : 1f - fall * fall * (3f - 2f * fall);
+            pop = 0.24f * _popStrength * shape;
+            flash = (1f - Mathf.Clamp01(pt / 0.75f)) * _popStrength;
         }
 
         // apparition à l'ouverture de l'onglet : le médaillon "se pose" avec un léger décalage par nœud
