@@ -147,25 +147,57 @@ public class WeaponAura : MonoBehaviour
         }
     }
 
+    // MODIFIÉ (2026-12-25, même famille que le bug de la Nova) - les ennemis étaient choisis au départ de l'onde, autour de la
+    // position de Kael à cet instant, alors que l'onde visible le suit pendant son expansion : si Kael courait, un ennemi entré
+    // dans l'onde après son départ n'était pas repoussé, et la poussée partait de l'ancien centre. Maintenant, à chaque image,
+    // le front (même courbe que le visuel, AuraShockwaveVFX.FrontFraction, après l'inspiration de 0,08 s) cherche autour de la
+    // position ACTUELLE de Kael, dans un cylindre vertical ; chaque ennemi n'est repoussé qu'une fois, dès que le front l'atteint.
+    private const float ShockwaveInhale = 0.08f;
+    private readonly HashSet<int> _shoved = new HashSet<int>();
+
     private void FireShockwave()
     {
-        Vector3 center = transform.position + _centerOffset;
-        int hitCount = Physics.OverlapSphereNonAlloc(center, _radius, _auraOverlapBuffer, EnemyLayers.Mask);
+        AuraShockwaveVFX.Spawn(transform.position + _centerOffset, _radius, transform, _centerOffset);   // suit Kael pendant l'animation
+        StopCoroutine(nameof(ShockwaveRoutine));
+        StartCoroutine(nameof(ShockwaveRoutine));
+    }
+
+    private System.Collections.IEnumerator ShockwaveRoutine()
+    {
+        _shoved.Clear();
+        float end = ShockwaveInhale + AuraShockwaveVFX.ExpandDuration;
+        for (float t = 0f; ; t += Time.deltaTime)
+        {
+            float wt = t - ShockwaveInhale;
+            if (wt > 0f)
+            {
+                float front = _radius * Mathf.Clamp01(AuraShockwaveVFX.FrontFraction(Mathf.Min(wt, AuraShockwaveVFX.ExpandDuration)));
+                PushInsideFront(transform.position + _centerOffset, front);
+            }
+            if (t >= end) break;
+            yield return null;
+        }
+    }
+
+    private void PushInsideFront(Vector3 center, float front)
+    {
+        if (front <= 0.01f) return;
+        Vector3 bottom = new Vector3(center.x, -2f, center.z), top = new Vector3(center.x, 6f, center.z);
+        int hitCount = Physics.OverlapCapsuleNonAlloc(bottom, top, front, _auraOverlapBuffer, EnemyLayers.Mask);
         for (int i = 0; i < hitCount; i++)
         {
             Collider hit = _auraOverlapBuffer[i];
             if (hit == null || !hit.CompareTag("Enemy")) continue;
             if (!hit.TryGetComponent(out EnemyBase enemy)) continue;   // boss : jamais repoussés
+            if (enemy.IsGoldenRunner) continue;   // Gobelin doré : reste dans l'aura (retour 2026-12-25)
+            if (!_shoved.Add(enemy.GetInstanceID())) continue;   // déjà repoussé par cette onde
             Vector3 away = enemy.transform.position - center;
             away.y = 0f;
             float dist = away.magnitude;
             if (dist < 0.0001f) { away = Vector3.forward; dist = 0f; }
             float push = Mathf.Max(_shockwaveMinPush, _radius + _shockwavePushBeyond - dist);
-            // 0,08 s : l'onde jaillit juste après la courte inspiration du visuel (voir AuraShockwaveRunner)
-            float delay = 0.08f + AuraShockwaveVFX.DelayToReach(dist, _radius);
-            enemy.Shove(away, push, _shockwavePushDuration, delay);
+            enemy.Shove(away, push, _shockwavePushDuration);
         }
-        AuraShockwaveVFX.Spawn(center, _radius, transform, _centerOffset);   // suit Kael pendant l'animation
     }
     private void ApplyAuraTick()
     {

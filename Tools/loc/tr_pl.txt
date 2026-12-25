@@ -961,3 +961,10 @@
 908| Silniejsze spowolnienie: wrogowie w aurze są spowolnieni o {0}%
 909| Szersza aura: +{0}% promienia
 910| Fala uderzeniowa: co {0} s aura odpycha wrogów
+911| Duża strefa przyciąga bohatera o kilka kroków do jej serca, a potem wybucha wokół niej.
+912| Szybkostrzelność przyspiesza te zaklęcia strzelające
+913| Podstawowy strzał
+914| Zdobyte
+915| Jeszcze niezdobyte
+916| Obecna premia: +{0}% szybkostrzelności
+917| Unik!

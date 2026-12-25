@@ -422,6 +422,8 @@ public static class LocTableJA
         { "Vaincre {0} ennemis avec {1} en mode Classique", "クラシックモードで{1}を使って敵を{0}体倒す" }, { "{0} max par partie", "1プレイ最大{0}" },
         { "Déblocage de {0}", "{0}の解放" }, { "max", "上限" }, { "Obtenir — {0} Éclats", "{0}個の欠片で入手" }, { "Obtenez d'abord {0}", "先に{0}を入手" },
         { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "減速強化：オーラ内の敵を{0}%減速" }, { "Aura élargie : rayon +{0}%", "オーラ拡大：半径+{0}%" },
-        { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "衝撃波：{0}秒ごとにオーラが敵を押し返す" },
+        { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "衝撃波：{0}秒ごとにオーラが敵を押し返す" }, { "Une grande zone attire le héros de quelques pas vers son cœur, puis elle explose tout autour d'elle.", "広い範囲で英雄を核の方へ数歩引き寄せ、その後周囲で爆発する。" },
+        { "La Cadence accélère ces sorts de tir", "連射速度はこれらの射撃魔法を加速する" }, { "Tir de base", "通常射撃" }, { "Acquis", "習得済み" },
+        { "À obtenir", "未習得" }, { "Bonus actuel : +{0}% de cadence", "現在のボーナス：連射速度 +{0}%" }, { "Esquive !", "回避！" },
     };
 }

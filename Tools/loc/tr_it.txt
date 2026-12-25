@@ -954,3 +954,10 @@
 908| Rallentamento potenziato: i nemici nell'aura sono rallentati del {0}%
 909| Aura ampliata: +{0}% raggio
 910| Onda d'urto: ogni {0} secondi, l'aura respinge i nemici
+911| Una vasta zona attira l'eroe di qualche passo verso il suo cuore, poi esplode tutt'intorno.
+912| La cadenza accelera questi incantesimi di tiro
+913| Colpo base
+914| Ottenuto
+915| Non ancora ottenuto
+916| Bonus attuale: +{0}% di cadenza
+917| Schivata!

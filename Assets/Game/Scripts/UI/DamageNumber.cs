@@ -46,8 +46,19 @@ public class DamageNumber : MonoBehaviour
         _text.fontMaterial.SetFloat("unity_GUIZTestMode", (float)UnityEngine.Rendering.CompareFunction.Always);
     }
 
+    // AJOUTÉ (2026-12-25) - texte court au lieu d'un nombre (« Esquive ! », voir HealthSystem.NotifyDodge).
+    private string _label;
+
+    public void InitText(string label, Color color)
+    {
+        Init(0f, color, null);
+        _label = label;
+        UpdateText();
+    }
+
     public void Init(float damage, Color color, Transform target, bool isCritical = false)
     {
+        _label = null;
         _timer = 0f;
         _age = 0f;
         _bumpTimer = -1f;
@@ -99,6 +110,13 @@ public class DamageNumber : MonoBehaviour
     private void UpdateText()
     {
         _text.color = _color;
+        if (_label != null)
+        {
+            _text.text = _label;
+            _text.fontSize = 8f * GameSettings.GetFloat(GameSettings.DamageSize);
+            _text.fontStyle = FontStyles.Bold;
+            return;
+        }
         _text.text = _isCritical ? $"{Mathf.CeilToInt(_totalDamage)}!" : $"{Mathf.CeilToInt(_totalDamage)}";
         _text.fontSize = (_isCritical ? 11.5f : 9f) * GameSettings.GetFloat(GameSettings.DamageSize);
         _text.fontStyle = FontStyles.Bold;

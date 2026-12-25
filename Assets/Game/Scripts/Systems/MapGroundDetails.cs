@@ -76,6 +76,10 @@ public class MapGroundDetails : MonoBehaviour
             Color c = _patchMat.GetColor("_BaseColor");
             c.a = 0.5f;   // à peine visible : juste de quoi poser les pierres
             _patchMat.SetColor("_BaseColor", c);
+            // CORRIGÉ (2026-12-25, « brume marron » sur les décors) - transparente, la tache était dessinée APRÈS les pierres et
+            // les fleurs couchées à ~1 cm au-dessus d'elle : trop près pour la profondeur, elle les recouvrait. Dessinée maintenant
+            // entre le sol (1990, GameManager) et les décors (2000), toujours en fondu.
+            _patchMat.renderQueue = 1995;
         }
         _quad = new Mesh { name = "PatchQuad" };
         _quad.SetVertices(new List<Vector3> { new Vector3(-0.5f, 0, -0.5f), new Vector3(-0.5f, 0, 0.5f), new Vector3(0.5f, 0, 0.5f), new Vector3(0.5f, 0, -0.5f) });

@@ -419,24 +419,37 @@ public class UpgradeData : ScriptableObject
         return identity != null && identity.Type == expectedType;
     }
 
-    // AJOUTÉ (2026-12-22, carte Cadence +) - icônes des sorts de tir que le joueur possède et que Cadence + accélère (mêmes armes
-    // qu'AnyWeaponUsesFireRate) : tir de base (icône « Tir multiple »), Boule de feu, Couteaux, Foudre, Lames ricochets.
-    public static void FireRateSpellIcons(System.Collections.Generic.List<Sprite> into)
+    // MODIFIÉ (2026-12-25, retour utilisateur : retirer les petites icônes sous l'icône de Cadence, à la place un bouton (i) qui
+    // ouvre un panneau des sorts concernés) - liste des sorts de tir que Cadence + accélère (mêmes armes qu'Apply/FireRate) pour
+    // le héros joué : tir de base (icône « Tir multiple »), Foudre, + Boule de feu (Aether) ou Couteaux et Valse des Lames (Lyra).
+    // owned = sort déjà en main.
+    public struct FireRateSpell { public Sprite icon; public string name; public bool owned; }
+
+    public static void FireRateSpells(System.Collections.Generic.List<FireRateSpell> into)
     {
         into.Clear();
         GameObject player = GameObject.FindWithTag("Player");
         if (player == null || LevelUpManager.Instance == null || LevelUpManager.Instance.AllUpgrades == null) return;
+        CharacterIdentity id = player.GetComponent<CharacterIdentity>();
+        CharacterType hero = id != null ? id.Type : CharacterType.Aether;
         bool On(Behaviour b) => b != null && b.enabled;
-        void Add(System.Func<UpgradeData, bool> match)
+        UpgradeData Find(System.Func<UpgradeData, bool> match)
         {
-            foreach (UpgradeData u in LevelUpManager.Instance.AllUpgrades)
-                if (u != null && u.icon != null && match(u)) { if (!into.Contains(u.icon)) into.Add(u.icon); return; }
+            foreach (UpgradeData u in LevelUpManager.Instance.AllUpgrades) if (u != null && match(u)) return u;
+            return null;
         }
-        if (On(player.GetComponent<WeaponBase>())) Add(u => u.upgradeType == UpgradeType.DoubleShot);
-        if (On(player.GetComponent<WeaponFireball>())) Add(u => u.upgradeType == UpgradeType.Fireball);
-        if (On(player.GetComponent<WeaponShurikenBarrage>())) Add(u => u.upgradeType == UpgradeType.Knives);
-        if (On(player.GetComponent<WeaponLightningChain>())) Add(u => u.upgradeType == UpgradeType.Lightning);
-        if (On(player.GetComponent<WeaponFusionRicochetBlades>())) Add(u => u.upgradeType == UpgradeType.Fusion && u._fusionResultId == "RicochetBlades");
+        void Add(UpgradeData u, string name, bool owned)
+        {
+            if (u == null) return;
+            into.Add(new FireRateSpell { icon = u.icon, name = name ?? u.Name, owned = owned });
+        }
+        Add(Find(u => u.upgradeType == UpgradeType.DoubleShot), Loc.T("Tir de base"), true);
+        if (hero == CharacterType.Aether) Add(Find(u => u.upgradeType == UpgradeType.Fireball), null, On(player.GetComponent<WeaponFireball>()));
+        if (hero == CharacterType.Lyra) Add(Find(u => u.upgradeType == UpgradeType.Knives), null, On(player.GetComponent<WeaponShurikenBarrage>()));
+        Add(Find(u => u.upgradeType == UpgradeType.Lightning), null, On(player.GetComponent<WeaponLightningChain>()));
+        // Fusion : listée seulement une fois acquise (retour 2026-12-25 : ne pas annoncer une fusion « À obtenir »).
+        if (hero == CharacterType.Lyra && On(player.GetComponent<WeaponFusionRicochetBlades>()))
+            Add(Find(u => u.upgradeType == UpgradeType.Fusion && u._fusionResultId == "RicochetBlades"), null, true);
     }
 
     // Au moins un sort de tir accéléré par la Cadence (mêmes armes que Apply/FireRate ; Déluge compris depuis le 2026-12-20).

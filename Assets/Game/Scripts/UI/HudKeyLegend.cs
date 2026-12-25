@@ -177,6 +177,26 @@ public class HudKeyLegend : MonoBehaviour
             || _player.GetComponent<WeaponFusionThunderingOrbs>() != null);
     }
 
+    // AJOUTÉ (2026-12-25) - après la fusion des pierres runiques, la ligne prend le nom de la fusion (sans rejouer
+    // l'animation d'apparition : seul le texte change).
+    private string _orbitalLabel = "Pierres runiques";
+
+    private void UpdateOrbitalLabel()
+    {
+        if (_player == null) return;
+        string want = _player.GetComponent<WeaponFusionManaVortex>() != null ? "Couronne Prismatique"
+            : _player.GetComponent<WeaponFusionThunderingOrbs>() != null ? "Constellation Orageuse"
+            : "Pierres runiques";
+        if (want == _orbitalLabel) return;
+        _orbitalLabel = want;
+        foreach (Row r in _rows)
+        {
+            if (r.label != "Pierres runiques") continue;
+            r.labelText.text = want;
+            LocalizedText.Attach(r.labelText);
+        }
+    }
+
     private void Update()
     {
         _pollTimer -= Time.unscaledDeltaTime;
@@ -184,6 +204,7 @@ public class HudKeyLegend : MonoBehaviour
         {
             _pollTimer = 0.25f;
             Relayout();
+            UpdateOrbitalLabel();
         }
         for (int i = 0; i < _rows.Count; i++) AnimateHighlight(_rows[i]);
     }

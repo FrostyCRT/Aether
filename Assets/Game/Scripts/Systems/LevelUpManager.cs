@@ -333,12 +333,12 @@ public class LevelUpManager : MonoBehaviour
         if (_upgradeUI != null)
             _upgradeUI.gameObject.SetActive(false);
 
+        // MODIFIÉ (2026-12-25, retour utilisateur : « les balles passent à travers le joueur, ça fait bug, mais l'idée était
+        // bonne ») - l'invincibilité d'1 s au retour en jeu devient une ESQUIVE (HealthSystem.StartDodge) : les coups touchent
+        // le héros sans dégâts et « Esquive ! » s'affiche.
         GameObject playerGO = GameObject.FindWithTag("Player");
-        if (playerGO != null)
-        {
-            playerGO.TryGetComponent(out HealthSystem health);
-            if (health != null) health.SetInvincible();
-        }
+        if (playerGO != null && playerGO.TryGetComponent(out HealthSystem health))
+            health.StartDodge(1f);
 
         _chainedPick = _pendingLevelUps > 0;
         if (_pendingLevelUps > 0)

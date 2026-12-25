@@ -705,6 +705,13 @@ public static class LocTableEN
         { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "Stronger slow: enemies in the aura are slowed by {0}%" },
         { "Aura élargie : rayon +{0}%", "Wider aura: +{0}% radius" },
         { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "Shockwave: every {0} seconds, the aura pushes enemies back" },
+        { "Une grande zone attire le héros de quelques pas vers son cœur, puis elle explose tout autour d'elle.", "A wide zone pulls the hero a few steps toward its heart, then it explodes all around itself." },
+        { "La Cadence accélère ces sorts de tir", "Fire Rate speeds up these shooting spells" },
+        { "Tir de base", "Basic shot" },
+        { "Acquis", "Owned" },
+        { "À obtenir", "Not yet owned" },
+        { "Bonus actuel : +{0}% de cadence", "Current bonus: +{0}% fire rate" },
+        { "Esquive !", "Dodge!" },
 
         // ==== SECTIONS SUIVANTES ====
     };

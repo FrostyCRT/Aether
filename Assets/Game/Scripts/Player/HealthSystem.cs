@@ -183,6 +183,7 @@ public class HealthSystem : MonoBehaviour
         // MODIFIÉ (2026-10-01) - ignore aussi les coups reçus une fois mort (voir _isDead).
         if (_isDead) return;
         if (IsInvincible) return;
+        if (IsDodging) { NotifyDodge(); return; }
 
         // AJOUTE - retient la source de CE coup ; si c'est le coup fatal, Die()
         // (plus bas, appele de facon synchrone dans la meme execution) lira
@@ -369,6 +370,32 @@ public class HealthSystem : MonoBehaviour
 
         if (GameUI.Instance != null)
             GameUI.Instance.UpdateHPBar(_currentHealth, _maxHealth);
+    }
+
+    // AJOUTÉ (2026-12-25, retour utilisateur) - ESQUIVE au retour en jeu après un choix de carte (LevelUpManager). Remplace
+    // l'ancienne invincibilité d'1 s, où les balles traversaient le héros (« effet de bug ») : pendant l'esquive, balles et
+    // morsures TOUCHENT bien le héros (la balle disparaît, l'attaque se joue) mais n'infligent rien, et « Esquive ! » (bleu
+    // argenté, couleur réservée) s'affiche au-dessus de lui, au plus toutes les 0,3 s. Reflet argenté sur le héros pendant
+    // toute l'esquive (PlayerFeedbackFX). Temps de jeu : le décompte ne part qu'à la reprise.
+    // Volontairement HORS de IsInvincible : les projectiles ne doivent pas passer à travers (voir EnemyProjectile).
+    public static readonly Color DodgeColor = new Color(0.72f, 0.88f, 1f);
+    private float _dodgeUntil = -1f, _nextDodgeText;
+
+    public bool IsDodging => Time.time < _dodgeUntil;
+
+    public void StartDodge(float duration)
+    {
+        _dodgeUntil = Time.time + duration;
+        if (_feedback != null) _feedback.Protected(duration);
+    }
+
+    public void NotifyDodge()
+    {
+        if (_feedback != null) _feedback.DodgeFlash();
+        if (Time.unscaledTime < _nextDodgeText) return;
+        _nextDodgeText = Time.unscaledTime + 0.3f;
+        if (DamageNumberSpawner.Instance != null)
+            DamageNumberSpawner.Instance.SpawnText(transform.position, Loc.T("Esquive !"), DodgeColor);
     }
 
     public void SetInvincible()

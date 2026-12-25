@@ -17,7 +17,7 @@ public class DamageNumberSpawner : MonoBehaviour
     // (Double Tir ne fait QUE dupliquer le tir de base, sans arme propre - demande explicite de l'utilisateur).
     public static readonly Color ColorProjectile = new Color(0f, 0.8f, 1f);   // tir de base + Double Tir
     public static readonly Color ColorFireball = new Color(1f, 0.42f, 0.08f); // Boule de Feu - orange flamme
-    public static readonly Color ColorKnives = new Color(0.82f, 0.22f, 0.9f); // Couteaux - magenta/violet (aura du dessin)
+    public static readonly Color ColorKnives = new Color(0.9f, 0.42f, 0.98f); // Couteaux - magenta/violet (aura du dessin)
     public static readonly Color ColorAOE = new Color(0.4f, 0.9f, 0.2f);      // Aura (Kael) - vert, déjà établi
     public static readonly Color ColorOrbital = new Color(0.95f, 0.55f, 0.75f); // Orbitaux - rose (accent dominant du dessin)
     // MODIFIÉ (2026-10-04) - retour utilisateur : "il y a beaucoup de bleu, pas assez de couleur chaude... peut-être
@@ -32,7 +32,7 @@ public class DamageNumberSpawner : MonoBehaviour
     // (ligne au-dessus) - l'Orbe rebondissant en profite : toujours tiré du même dessin (le cristal bleu de l'icône,
     // pas son halo orange), mais recentré sur un bleu pur/azur au lieu de bleu-violet, loin de Couteaux (violet) ET
     // de ManaVortex (turquoise)/tir de base (cyan pâle).
-    public static readonly Color ColorBouncingOrb = new Color(0.15f, 0.55f, 0.95f); // Orbe rebondissant - bleu azur (cristal du dessin)
+    public static readonly Color ColorBouncingOrb = new Color(0.3f, 0.65f, 1f); // Orbe rebondissant - bleu azur (cristal du dessin)
     public static readonly Color ColorManaVortex = new Color(0.25f, 0.85f, 0.65f); // Fusion ManaVortex - turquoise
     public static readonly Color ColorCritical = new Color(1f, 0.6f, 0f);   // critique générique / éclats... - inchangé
     // AJOUTÉ (2026-10-04) - retour utilisateur : Nova et Ultime (Cristal) n'ont pas d'icône de carte à échantillonner
@@ -40,8 +40,11 @@ public class DamageNumberSpawner : MonoBehaviour
     // toutes les armes ci-dessus. Ultime : rouge, comble l'espace libre entre Orbitaux (rose) et Boule de Feu
     // (orange) sur la roue des teintes. Nova : indigo/violet-bleu, comble l'espace libre entre le nouveau bleu de
     // l'Orbe rebondissant et le violet des Couteaux - look "éclat arcane", cohérent avec un Cristal.
-    public static readonly Color ColorUltimate = new Color(0.95f, 0.15f, 0.1f);
-    public static readonly Color ColorNova = new Color(0.4f, 0.25f, 0.95f);
+    public static readonly Color ColorUltimate = new Color(1f, 0.35f, 0.28f);
+    // ÉCLAIRCIS (2026-12-25, retour utilisateur : « on ne distingue pas bien l'affichage des dégâts, surtout la Nova ») - les 4
+    // couleurs les plus sombres face au contour brun foncé (contraste mesuré : Nova 3,1, Ultime 4,4, Couteaux 4,7, Orbe 5,3 ;
+    // tir de base 9,6) remontées vers 6-7, même teinte.
+    public static readonly Color ColorNova = new Color(0.68f, 0.58f, 1f);
     public static readonly Color ColorPlayer = new Color(1f, 0.2f, 0.2f);
 
     [SerializeField] private float _fuseWindow = 0.15f; // fenêtre de fusion en secondes
@@ -107,6 +110,18 @@ public class DamageNumberSpawner : MonoBehaviour
             return;
         }
         Instance = this;
+    }
+
+    // AJOUTÉ (2026-12-25) - petit texte flottant au-dessus du héros (« Esquive ! »), même animation que les nombres.
+    // Toujours affiché (ce n'est pas un nombre de dégâts : les réglages Dégâts infligés / subis ne le masquent pas).
+    public void SpawnText(Vector3 position, string text, Color color)
+    {
+        if (ObjectPool.Instance == null) return;
+        GameObject go = ObjectPool.Instance.Get("DamageNumber", position + Vector3.up * 2.1f, Quaternion.identity);
+        if (go == null) return;
+        if (RenderPriority.EnemyFxLayer >= 0) go.layer = RenderPriority.EnemyFxLayer;
+        if (go.TryGetComponent(out MeshRenderer numberRenderer)) numberRenderer.sortingOrder = -10;
+        if (go.TryGetComponent(out DamageNumber dn)) dn.InitText(text, color);
     }
 
     // target est optionnel : null = comportement d'avant, jamais de fusion (utile pour le joueur par ex.)

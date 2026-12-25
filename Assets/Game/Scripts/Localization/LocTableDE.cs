@@ -491,5 +491,9 @@ public static class LocTableDE
         { "Déblocage de {0}", "{0} freischalten" }, { "max", "max." }, { "Obtenir — {0} Éclats", "Holen – {0} Splitter" },
         { "Obtenez d'abord {0}", "Hol dir zuerst {0}" }, { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "Stärkere Verlangsamung: Gegner in der Aura werden um {0}% verlangsamt" },
         { "Aura élargie : rayon +{0}%", "Größere Aura: +{0}% Radius" }, { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "Schockwelle: alle {0} Sekunden stößt die Aura Gegner zurück" },
+        { "Une grande zone attire le héros de quelques pas vers son cœur, puis elle explose tout autour d'elle.", "Eine große Zone zieht den Helden ein paar Schritte zu ihrem Herzen, dann explodiert sie rundherum." },
+        { "La Cadence accélère ces sorts de tir", "Die Feuerrate beschleunigt diese Schusszauber" }, { "Tir de base", "Grundschuss" },
+        { "Acquis", "Erhalten" }, { "À obtenir", "Noch nicht erhalten" }, { "Bonus actuel : +{0}% de cadence", "Aktueller Bonus: +{0}% Feuerrate" },
+        { "Esquive !", "Ausgewichen!" },
     };
 }

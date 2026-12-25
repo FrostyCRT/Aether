@@ -752,10 +752,13 @@ public class GameUI : MonoBehaviour
 
         const float side = 40f;
         float half = (IntroWidth - side * 2f) * 0.5f;
+        // Le cadre laiton recouvre ~5 px du bas du bandeau : textes remontés de 2 px pour être centrés dans la partie visible
+        // (mesuré en jeu : 16 px au-dessus / 12 px en dessous avant). La pièce, plus ronde, se lit déjà centrée.
+        const float textLift = 2f;
         _challengeIntroDifficultyText = NewIntroText("Difficulty", content, titleFont, 32f, 20f, Color.white, TextAlignmentOptions.MidlineLeft);
-        PlaceIntro(_challengeIntroDifficultyText.rectTransform, -half * 0.5f, -IntroHeight + IntroFooterHeight, half, IntroFooterHeight);
+        PlaceIntro(_challengeIntroDifficultyText.rectTransform, -half * 0.5f, -IntroHeight + IntroFooterHeight + textLift, half, IntroFooterHeight);
         _challengeIntroRewardText = NewIntroText("Reward", content, titleFont, 32f, 20f, new Color(1f, 0.82f, 0.36f, 1f), TextAlignmentOptions.MidlineRight);
-        PlaceIntro(_challengeIntroRewardText.rectTransform, half * 0.5f - 52f, -IntroHeight + IntroFooterHeight, half, IntroFooterHeight);   // 52 : place de la pièce
+        PlaceIntro(_challengeIntroRewardText.rectTransform, half * 0.5f - 52f, -IntroHeight + IntroFooterHeight + textLift, half, IntroFooterHeight);   // 52 : place de la pièce
         Image coin = NewPromptImage("Coin", content, FindGoldIconSprite(), Color.white);
         coin.preserveAspect = true;
         coin.enabled = coin.sprite != null;
@@ -2976,9 +2979,18 @@ public class GameUI : MonoBehaviour
     private Color _bannerColor = FrenzyBannerColor;
     private float _bannerHold = 1.3f;
 
-    public void ShowEventBanner(string title, Color color, string subtitle, float hold = 1.3f)
+    // AJOUTÉ (2026-12-25, retour utilisateur : « boss 2 : pas eu l'avertissement 10 s avant ») - la Tempête de cristaux et le
+    // Gobelin doré finissent pile 10 s avant le boss (et l'Éclipse peut finir dans ces 10 s) : leur bandeau de fin remplaçait
+    // « BOSS EN APPROCHE ! » dans la même image. Un bandeau prioritaire ne peut plus être remplacé tant qu'il est affiché :
+    // les autres attendent sa fin (le dernier arrivé seulement).
+    private bool _bannerPriority;
+    private (string title, Color color, string subtitle, float hold)? _pendingBanner;
+
+    public void ShowEventBanner(string title, Color color, string subtitle, float hold = 1.3f, bool priority = false)
     {
         if (_timerText == null || _timerText.canvas == null) return;
+        if (!priority && _bannerPriority && _frenzyBannerRoutine != null) { _pendingBanner = (title, color, subtitle, hold); return; }
+        _bannerPriority = priority;
         if (_frenzyBannerText == null)
         {
             GameObject go = new GameObject("FrenzyBanner", typeof(RectTransform));
@@ -3162,6 +3174,13 @@ public class GameUI : MonoBehaviour
         if (_bannerBackdrop != null) _bannerBackdrop.color = new Color(0f, 0f, 0f, 0f);
         go.SetActive(false);
         _frenzyBannerRoutine = null;
+        _bannerPriority = false;
+        if (_pendingBanner.HasValue)
+        {
+            var b = _pendingBanner.Value;
+            _pendingBanner = null;
+            ShowEventBanner(b.title, b.color, b.subtitle, b.hold);
+        }
     }
 
     public void ShowUltEffect(bool show)

@@ -99,6 +99,10 @@ public class AuraMistFX : MonoBehaviour
         vel.x = new ParticleSystem.MinMaxCurve(0f, 0f);
         vel.y = new ParticleSystem.MinMaxCurve(0.35f, 1.0f);
         vel.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+        // CORRIGÉ (2026-12-25, erreur console « Particle Orbital Velocity curves must all be in the same mode ») - les 3 axes
+        // orbitaux doivent avoir le même mode : X et Z passent aussi en « deux constantes » (à 0).
+        vel.orbitalX = new ParticleSystem.MinMaxCurve(0f, 0f);
+        vel.orbitalZ = new ParticleSystem.MinMaxCurve(0f, 0f);
         vel.orbitalY = new ParticleSystem.MinMaxCurve(0.25f, 0.45f);   // elles tournent avec le vortex
         var color = _motes.colorOverLifetime;
         color.enabled = true;

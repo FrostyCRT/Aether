@@ -66,9 +66,8 @@ public class GrimoireUI : MonoBehaviour
             "Cristaux", "Les cristaux qui entourent la Source tirent plusieurs salves.",
             "Frappe", "Elle se dresse de toute sa hauteur, puis frappe le sol à l'endroit visé.",
             "Onde", "Une vague part de la mare et ralentit fortement le héros.",
-            "Poursuite", "Si le héros s'éloigne trop, elle déplace sa mare pour le rattraper.",
             "Écho", "À la moitié de sa vie, elle invoque l'écho du Dragon ou du Cerf.",
-            "Implosion", "La Source Corrompue peut aussi attirer le héros vers son cœur avant d'exploser.",
+            "Implosion", "Une grande zone attire le héros de quelques pas vers son cœur, puis elle explose tout autour d'elle.",
         },
     };
     private static readonly string[] BossTip =

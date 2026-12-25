@@ -290,6 +290,16 @@ public class EnemyProjectile : MonoBehaviour
                 return;
             }
 
+            // AJOUTÉ (2026-12-25) - esquive après un choix de carte (HealthSystem.StartDodge) : la balle touche le héros et
+            // disparaît, sans dégâts, avant le Bouclier de Mana (aucune charge gâchée) ; « Esquive ! » s'affiche.
+            if (playerHealthCheck != null && playerHealthCheck.IsDodging)
+            {
+                playerHealthCheck.NotifyDodge();
+                _hasHit = true;
+                Despawn();
+                return;
+            }
+
             // AJOUTE - nœud capstone Gardien "Bouclier de Mana" : si le joueur n'est
             // pas déjà invincible et qu'une charge de bouclier est disponible, le
             // projectile est absorbé (0 dégât) (plus de bonus de Cristal depuis le 2026-12-19).

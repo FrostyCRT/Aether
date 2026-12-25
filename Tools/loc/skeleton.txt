@@ -975,3 +975,10 @@
 908	Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%	Stronger slow: enemies in the aura are slowed by {0}%
 909	Aura élargie : rayon +{0}%	Wider aura: +{0}% radius
 910	Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis	Shockwave: every {0} seconds, the aura pushes enemies back
+911	Une grande zone attire le héros de quelques pas vers son cœur, puis elle explose tout autour d'elle.	A wide zone pulls the hero a few steps toward its heart, then it explodes all around itself.
+912	La Cadence accélère ces sorts de tir	Fire Rate speeds up these shooting spells
+913	Tir de base	Basic shot
+914	Acquis	Owned
+915	À obtenir	Not yet owned
+916	Bonus actuel : +{0}% de cadence	Current bonus: +{0}% fire rate
+917	Esquive !	Dodge!

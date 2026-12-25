@@ -954,3 +954,10 @@
 908| Ralentización reforzada: los enemigos en el aura se ralentizan un {0}%
 909| Aura ampliada: +{0}% de radio
 910| Onda de choque: cada {0} segundos, el aura repele a los enemigos
+911| Una gran zona atrae al héroe unos pasos hacia su corazón y luego estalla a su alrededor.
+912| La cadencia acelera estos hechizos de disparo
+913| Disparo básico
+914| Obtenido
+915| Aún no obtenido
+916| Bonificación actual: +{0}% de cadencia
+917| ¡Esquiva!

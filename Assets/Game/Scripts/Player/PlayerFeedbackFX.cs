@@ -54,6 +54,48 @@ public class PlayerFeedbackFX : MonoBehaviour
     private SpriteRenderer _pulse;
     private float _pulseAge = -1f;
 
+    // ESQUIVE (2026-12-25, voir HealthSystem.StartDodge) : léger reflet argenté qui respire sur le héros pendant l'esquive,
+    // et un petit éclair argenté à chaque coup esquivé. Bleu argenté = couleur propre à l'esquive (HealthSystem.DodgeColor).
+    private static readonly Color Silver = new Color(0.86f, 0.94f, 1f, 1f);
+    private SpriteRenderer _guard, _dodgeFlash;
+    private float _guardUntil = -1f, _guardStart, _dodgeFlashAge = -1f;
+
+    public void Protected(float duration)
+    {
+        _guardStart = Time.time;
+        _guardUntil = Time.time + duration;
+    }
+
+    public void DodgeFlash()
+    {
+        if (_dodgeFlashAge < 0f || _dodgeFlashAge > 0.1f) _dodgeFlashAge = 0f;
+    }
+
+    private void UpdateDodge(float dt, Quaternion face, Vector3 toCam, Vector3 basePos)
+    {
+        Vector3 chest = basePos + Vector3.up * 0.9f + toCam * 0.6f;
+        float now = Time.time;
+        if (now < _guardUntil)
+        {
+            float t = now - _guardStart, left = _guardUntil - now;
+            float a = FXSprites.Smooth(t / 0.15f) * FXSprites.Smooth(left / 0.3f) * (0.32f + 0.12f * Mathf.Sin(t * 14f));
+            _guard.enabled = true;
+            _guard.transform.SetPositionAndRotation(chest, face);
+            _guard.transform.localScale = Vector3.one * (2.6f / 1.28f);
+            _guard.color = FXSprites.A(Silver, a);
+        }
+        else if (_guard.enabled) _guard.enabled = false;
+
+        if (_dodgeFlashAge < 0f) return;
+        _dodgeFlashAge += dt;
+        float p = _dodgeFlashAge / 0.22f;
+        if (p >= 1f) { _dodgeFlashAge = -1f; _dodgeFlash.enabled = false; return; }
+        _dodgeFlash.enabled = true;
+        _dodgeFlash.transform.SetPositionAndRotation(chest + toCam * 0.05f, face);
+        _dodgeFlash.transform.localScale = Vector3.one * (Mathf.Lerp(1.6f, 3.2f, FXSprites.EaseOutQuad(p)) / 1.28f);
+        _dodgeFlash.color = FXSprites.A(Silver, 0.7f * (1f - FXSprites.Smooth(p)));
+    }
+
     private void Awake()
     {
         _root = new GameObject("PlayerFeedbackFX");   // hors du héros : pas d'échelle du prefab
@@ -87,6 +129,10 @@ public class PlayerFeedbackFX : MonoBehaviour
         SetLayer(_mGlow); SetLayer(_mCore); SetLayer(_pulse);
         SetLayer(_hurtGlow);
         SetLayer(_sparks);
+        _guard = FXSprites.MakeRenderer(_root.transform, "DodgeGuard", FXSprites.Glow(), 59, 0f);
+        _dodgeFlash = FXSprites.MakeRenderer(_root.transform, "DodgeFlash", FXSprites.Glow(), 63, 0f);
+        _guard.enabled = _dodgeFlash.enabled = false;
+        SetLayer(_guard, _dodgeFlash);
     }
 
     private static void SetLayer(params SpriteRenderer[] rs)
@@ -263,6 +309,7 @@ public class PlayerFeedbackFX : MonoBehaviour
         }
 
         UpdateAbsorb(dt, face, toCam, basePos);
+        UpdateDodge(dt, face, toCam, basePos);
 
         if (_hurtAge >= 0f)
         {

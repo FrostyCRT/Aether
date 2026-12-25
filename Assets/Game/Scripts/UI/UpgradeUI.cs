@@ -322,8 +322,17 @@ public class UpgradeUI : MonoBehaviour
             TMPro.TMP_Text title = _levelUpTitleText.GetComponent<TMPro.TMP_Text>();
             if (title != null)
             {
-                Material crisp = HudBar.OutlinedMaterial(title.fontSharedMaterial, 0.24f, new Color32(18, 11, 6, 255));
-                if (crisp != null) title.fontSharedMaterial = crisp;
+                // (2026-12-25 : contour épaissi + ombre portée essayés puis retirés, « outline trop fort, remets comme avant ».)
+                Material crisp = HudBar.OutlinedMaterial(title.fontSharedMaterial, 0.22f, new Color32(18, 11, 6, 255));
+                if (crisp != null)
+                {
+                    // AJOUTÉ (2026-12-25, « on devrait voir le même niveau de détail que le titre d'une carte ») - blanc cerné de
+                    // sombre : la transition face / contour faisait une frange grise de ~2 px qui donnait l'air flou. Bords
+                    // resserrés (_Sharpness, mesuré en jeu : frange réduite à ~1 px), sur une copie propre au titre.
+                    Material sharp = new Material(crisp) { name = crisp.name + " (net)", hideFlags = HideFlags.HideAndDontSave };
+                    sharp.SetFloat(TMPro.ShaderUtilities.ID_Sharpness, 0.5f);
+                    title.fontSharedMaterial = sharp;
+                }
             }
         }
 
@@ -360,6 +369,17 @@ public class UpgradeUI : MonoBehaviour
                 GameObject root = _cards[i].cardRoot != null ? _cards[i].cardRoot : _cards[i].chooseButton.gameObject;
                 fx.Init(this, (RectTransform)root.transform);
 
+                // CORRIGÉ (2026-12-25, retour : « la zone de clic ne prend pas toute la taille de la carte ») - le bouton invisible
+                // faisait 450x600 sur un parchemin de 580x800 : clic et survol morts sur toute la bordure. Calé sur le parchemin,
+                // moins ~4 % de chaque côté (bord transparent de l'image).
+                if (_cards[i].backgroundImage != null && _cards[i].backgroundImage.transform.parent == _cards[i].chooseButton.transform.parent)
+                {
+                    RectTransform pr = _cards[i].backgroundImage.rectTransform, br = (RectTransform)_cards[i].chooseButton.transform;
+                    br.anchorMin = pr.anchorMin; br.anchorMax = pr.anchorMax; br.pivot = pr.pivot;
+                    br.anchoredPosition = pr.anchoredPosition;
+                    br.sizeDelta = pr.sizeDelta * 0.92f;
+                }
+
                 // CORRIGÉ (2026-11-11, retour utilisateur : "quand on met le curseur sur les dots, l'animation de survol se
                 // termine, comme si la souris était hors de la carte") - la rangée des pastilles est dessinée PAR-DESSUS le
                 // bouton et captait la souris : sortie du bouton (fin du survol) et clic sans effet. Elle laisse passer le pointeur.
@@ -382,6 +402,18 @@ public class UpgradeUI : MonoBehaviour
             GameUI.ApplyReadableOutline(_cards[i].nameText);
             // MODIFIÉ (2026-10-25) - la description est en police de lecture (GameFonts) : le halo clair rongeait son trait
             // fin et la rendait pâle. Encre foncée sur parchemin clair, elle se lit sans halo.
+        }
+
+        // AJOUTÉ (2026-12-25) - ambiance animée derrière les cartes et le titre (voir LevelUpAmbientFX).
+        if (GetComponent<LevelUpAmbientFX>() == null)
+        {
+            var roots = new List<RectTransform>();
+            foreach (UpgradeCard c in _cards)
+            {
+                GameObject r = c.cardRoot != null ? c.cardRoot : (c.chooseButton != null ? c.chooseButton.gameObject : null);
+                if (r != null) roots.Add((RectTransform)r.transform);
+            }
+            LevelUpAmbientFX.Attach((RectTransform)transform, _levelUpTitleText, roots);
         }
     }
 
@@ -619,56 +651,37 @@ public class UpgradeUI : MonoBehaviour
             card.unlockDot.rectTransform.localScale = Vector3.one;
     }
 
-    // AJOUTÉ (2026-12-22, idée de l'utilisateur : « sur la carte Cadence +, petites icônes des sorts sur lesquels elle agit ») -
-    // rangée d'icônes des sorts de tir que le joueur possède et que la carte accélère (UpgradeData.FireRateSpellIcons), au-dessus
-    // des pastilles. Suit aussi le défilement d'arrivée (appelée par UpdateTierDots à chaque étape) : visible seulement quand la
-    // carte montre Cadence +.
-    private const float SpellIconSize = 54f, SpellIconGap = 2f, SpellRowAbove = 62f;   // dessins des icônes très aérés : 54 pour qu'ils se lisent
-    private RectTransform[] _spellRows;
-    private readonly List<Sprite> _spellIconBuffer = new List<Sprite>();
+    // MODIFIÉ (2026-12-25, retour utilisateur : « retirer les petites icônes en dessous de l'icône Cadence » + « un petit bouton (?)
+    // ou (i) en haut à gauche de la carte qui ouvre un panneau graphique de ce que la Cadence affecte, dont le tir de base ») - la
+    // rangée d'icônes du 2026-12-22 est remplacée par un sceau (i) au coin haut-gauche du parchemin (CadenceInfoPanel). Suit le
+    // défilement d'arrivée (appelée par UpdateTierDots à chaque étape) : visible seulement quand la carte montre Cadence +.
+    private CadenceInfoButton[] _infoButtons;
 
     private void UpdateSpellIcons(int index, UpgradeCard card, UpgradeData upgrade)
     {
-        if (card.tierDotsContainer == null) return;
-        if (_spellRows == null || _spellRows.Length != _cards.Length) _spellRows = new RectTransform[_cards.Length];
-        RectTransform row = _spellRows[index];
+        if (card.backgroundImage == null) return;
+        if (_infoButtons == null || _infoButtons.Length != _cards.Length) _infoButtons = new CadenceInfoButton[_cards.Length];
         bool show = upgrade != null && upgrade.upgradeType == UpgradeType.FireRate;
-        if (show) UpgradeData.FireRateSpellIcons(_spellIconBuffer); else _spellIconBuffer.Clear();
-        if (_spellIconBuffer.Count == 0) { if (row != null) row.gameObject.SetActive(false); return; }
-
-        RectTransform dots = (RectTransform)card.tierDotsContainer.transform;
-        if (row == null)
+        if (_infoButtons[index] == null)
         {
-            row = new GameObject("SpellIcons", typeof(RectTransform)).GetComponent<RectTransform>();
-            row.SetParent(dots.parent, false);
-            _spellRows[index] = row;
+            if (!show) return;
+            _infoButtons[index] = CadenceInfoButton.Create(card.backgroundImage.rectTransform, this, index);
         }
-        row.anchorMin = dots.anchorMin; row.anchorMax = dots.anchorMax; row.pivot = new Vector2(0.5f, 0.5f);
-        row.sizeDelta = new Vector2(dots.sizeDelta.x, SpellIconSize);
-        Vector2 dotsCenter = dots.anchoredPosition + new Vector2((0.5f - dots.pivot.x) * dots.sizeDelta.x, (0.5f - dots.pivot.y) * dots.sizeDelta.y);
-        row.anchoredPosition = dotsCenter + new Vector2(0f, SpellRowAbove);
-        row.gameObject.SetActive(true);
+        _infoButtons[index].SetVisible(show);
+    }
 
-        int n = _spellIconBuffer.Count;
-        float span = n * SpellIconSize + (n - 1) * SpellIconGap;
-        for (int k = 0; k < Mathf.Max(n, row.childCount); k++)
-        {
-            Image img;
-            if (k < row.childCount) img = row.GetChild(k).GetComponent<Image>();
-            else
-            {
-                img = new GameObject("Spell", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                img.rectTransform.SetParent(row, false);
-                img.raycastTarget = false;
-                img.preserveAspect = true;
-            }
-            bool on = k < n;
-            img.gameObject.SetActive(on);
-            if (!on) continue;
-            img.sprite = _spellIconBuffer[k];
-            img.rectTransform.sizeDelta = new Vector2(SpellIconSize, SpellIconSize);
-            img.rectTransform.anchoredPosition = new Vector2(-span * 0.5f + SpellIconSize * 0.5f + k * (SpellIconSize + SpellIconGap), 0f);
-        }
+    // Survol du sceau (i) = survol de sa carte (le sceau est hors du bouton de la carte).
+    public void SetCardSealHover(int cardIndex, bool on)
+    {
+        if (cardIndex < 0 || cardIndex >= _cards.Length || _cards[cardIndex].chooseButton == null) return;
+        if (_cards[cardIndex].chooseButton.TryGetComponent(out LevelUpCardHoverFX fx)) fx.SetSealHover(on);
+    }
+
+    // Ouverture du panneau depuis le sceau (i) : jamais pendant l'arrivée des cartes ni l'animation de choix.
+    public void OpenCadenceInfo(int cardIndex, RectTransform seal)
+    {
+        if (CardsBusy || _skipSwallow || cardIndex < 0 || cardIndex >= _cards.Length) return;
+        CadenceInfoPanel.Open((RectTransform)transform, seal);
     }
 
     private void UpdateTierDots(int index, UpgradeCard card, UpgradeData upgrade)
@@ -836,6 +849,9 @@ public class UpgradeUI : MonoBehaviour
 
     private void Update()
     {
+        if (CadenceInfoPanel.IsOpen && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Return)
+            || GameInput.PadDown(PadButton.East) || GameInput.PadDown(PadButton.South)))
+            CadenceInfoPanel.Close();
         if (_introPlaying && Time.unscaledTime - _introStartTime >= SkipGraceSeconds && SkipPressed())
         {
             StopIntro();
@@ -1249,6 +1265,7 @@ public class UpgradeUI : MonoBehaviour
 
     private void OnDisable()
     {
+        CadenceInfoPanel.CloseImmediate();
         _pickInProgress = false;
         StopIntro();
     }
@@ -1258,6 +1275,7 @@ public class UpgradeUI : MonoBehaviour
         if (LevelUpManager.Instance == null) return;
         if (_pickInProgress) return;
         if (_introPlaying || _skipSwallow) return;
+        if (CadenceInfoPanel.IsOpen) return;
 
         if (gameObject.activeInHierarchy)
         {
@@ -1288,6 +1306,7 @@ public class UpgradeUI : MonoBehaviour
     // souris (OnCardSelected), donc la meme coroutine d'animation se declenche.
     public void SelectCardByIndex(int index)
     {
+        if (CadenceInfoPanel.IsOpen) { CadenceInfoPanel.Close(); return; }   // panneau d'info ouvert : la touche le ferme
         if (index < 0 || index >= _cards.Length) return;
 
         // Une carte non affichee actuellement (ex: touche "3" pressee alors qu'il

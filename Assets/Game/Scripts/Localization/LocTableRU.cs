@@ -486,6 +486,10 @@ public static class LocTableRU
         { "Déblocage de {0}", "Открытие: {0}" }, { "max", "макс." }, { "Obtenir — {0} Éclats", "Получить — {0} осколков" },
         { "Obtenez d'abord {0}", "Сначала получите: {0}" }, { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "Усиленное замедление: враги в ауре замедлены на {0}%" },
         { "Aura élargie : rayon +{0}%", "Широкая аура: +{0}% радиуса" }, { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "Ударная волна: каждые {0} с аура отбрасывает врагов" },
+        { "Une grande zone attire le héros de quelques pas vers son cœur, puis elle explose tout autour d'elle.", "Большая зона притягивает героя на несколько шагов к её сердцу, а затем взрывается вокруг неё." },
+        { "La Cadence accélère ces sorts de tir", "Скорострельность ускоряет эти стреляющие заклинания" }, { "Tir de base", "Базовый выстрел" },
+        { "Acquis", "Получено" }, { "À obtenir", "Ещё не получено" }, { "Bonus actuel : +{0}% de cadence", "Текущий бонус: +{0}% скорострельности" },
+        { "Esquive !", "Уклонение!" },
 
         // ======================================================== Formes propres à cette langue
         { "victoires#few", "победы" },

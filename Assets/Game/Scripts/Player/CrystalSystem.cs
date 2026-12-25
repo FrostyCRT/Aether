@@ -243,13 +243,19 @@ public class CrystalSystem : MonoBehaviour
         StartCoroutine(NovaRoutine());
     }
 
-    private void ApplyNovaDamage(float radius, HashSet<Collider> alreadyHit)
+    // CORRIGÉ (2026-12-25, retour : « quand la nova se déclenche avec plein d'ennemis, pas tout le monde prend des dégâts ») -
+    // les dégâts suivaient la position ACTUELLE du héros alors que l'onde visible reste au point d'absorption : on absorbe en
+    // plein dash, le héros continuait d'avancer pendant l'expansion et les ennemis restés derrière lui, pourtant dans l'onde,
+    // n'étaient pas touchés (mesuré en jeu : 7 sur 18 ratés pour ~4 m de déplacement). Les dégâts partent maintenant du
+    // centre de l'onde, dans un cylindre vertical (une sphère au niveau du torse rognait aussi le bord au sol).
+    private void ApplyNovaDamage(Vector3 center, float radius, HashSet<Collider> alreadyHit)
     {
         // CORRIGÉ (2026-10-21, retour utilisateur : "la nova ne prend pas les bonus de dégâts, c'est pas normal") -
         // voir le commentaire détaillé de DamageAllEnemies plus haut : même oubli, la Nova ne lisait jamais
         // PlayerBuffs.OutgoingDamageMultiplier (Concentration + Surpuissance).
         float novaDamage = _novaDamage * PlayerBuffs.OutgoingDamageMultiplier;
-        Collider[] hits = Physics.OverlapSphere(transform.position, radius, EnemyLayers.Mask);
+        Vector3 bottom = new Vector3(center.x, -2f, center.z), top = new Vector3(center.x, 6f, center.z);
+        Collider[] hits = Physics.OverlapCapsule(bottom, top, radius, EnemyLayers.Mask);
         foreach (Collider hit in hits)
         {
             if (alreadyHit != null && !alreadyHit.Add(hit)) continue; // déjà touché par cette vague
@@ -290,7 +296,7 @@ public class CrystalSystem : MonoBehaviour
             float currentRadius = Mathf.Lerp(0f, _novaRadius, elapsed / _novaVFXDuration);
             wave.SetFront(elapsed / _novaVFXDuration);
 
-            ApplyNovaDamage(currentRadius, alreadyHit);
+            ApplyNovaDamage(center, currentRadius, alreadyHit);
 
             yield return null;
         }

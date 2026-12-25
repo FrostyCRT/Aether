@@ -107,8 +107,14 @@ public class BossCorruptedSource : BossBase
     [SerializeField] private float _summonedEmergeDuration = 0.35f;
 
     [Header("Implosion — signature Phase 2 (Dance)")]
-    [SerializeField] private float _implosionPullDuration = 1.5f;
-    [SerializeField] private float _implosionPullForce = 15f;
+    [SerializeField] private float _implosionPullDuration = 1.5f;   // durée de l'alerte d'implosion (plus d'attraction pendant)
+    // AJOUTÉ (2026-12-25, retour utilisateur : « une zone warning plus grande avant, qui se lance rapidement et attire le joueur
+    // vers la source de quelques mètres, puis le warning d'implosion ») - 1er temps de l'Implosion.
+    [SerializeField] private float _implosionLureRadius = 26f;       // grande zone d'attraction
+    [SerializeField] private float _implosionLureWarn = 0.55f;       // alerte courte
+    [SerializeField] private float _implosionLureDistance = 4f;      // mètres d'attraction vers le cœur
+    [SerializeField] private float _implosionLureTime = 0.25f;
+    [SerializeField] private float _implosionLureMinDistance = 7f;   // jamais tiré plus près que ça du centre
     [SerializeField] private float _implosionRadius = 10f;
     [SerializeField] private float _implosionDamage = 40f;
     [Tooltip("Couleur du signal de l'Implosion.")]
@@ -163,12 +169,15 @@ public class BossCorruptedSource : BossBase
             _cachedPlayerRigidbody = _playerTransform.GetComponent<Rigidbody>();
         }
 
-        _phase1Pool = new List<AttackType> { AttackType.CrystalPulse, AttackType.RearingStrike, AttackType.CorruptionWave };
-        _phase2Pool = new List<AttackType> { AttackType.CrystalPulse, AttackType.RearingStrike, AttackType.CorruptionWave, AttackType.Summon, AttackType.Implosion };
+        // MODIFIÉ (2026-12-25, retour utilisateur : « implosion bien plus fréquente ») - dès la phase 1, et deux fois dans le tirage
+        // de la phase 2.
+        _phase1Pool = new List<AttackType> { AttackType.CrystalPulse, AttackType.RearingStrike, AttackType.CorruptionWave, AttackType.Implosion };
+        _phase2Pool = new List<AttackType> { AttackType.CrystalPulse, AttackType.RearingStrike, AttackType.CorruptionWave, AttackType.Summon, AttackType.Implosion, AttackType.Implosion };
 
         SpawnCrystals();
         StartCoroutine(AttackPatternLoop());
-        StartCoroutine(LeashWatcher());
+        // RETIRÉ (2026-12-25, retour utilisateur : « enlever l'attaque Poursuite », le combat se joue maintenant dans l'arène) -
+        // LeashWatcher / RepositionSlither ne sont plus lancés (sa petite zone rouge au trajet d'1 s fixe paraissait parfois lente).
     }
 
     protected override void Update()
@@ -589,11 +598,21 @@ public class BossCorruptedSource : BossBase
     {
         if (_animator != null) _animator.SetBool("IsCoiling", true);
 
-        Vector3 playerPos = AimTarget.position;
-        Vector3 awayFromPlayer = (transform.position - playerPos).normalized;
-        // Ramené dans la zone de jeu : le cercle (et le mini-boss) ne doivent jamais apparaître hors de la map.
-        Vector3 spawnPos = MapBoundaryUtils.ClampToZone(playerPos + awayFromPlayer * 10f);
-        spawnPos.y = 0f;
+        // MODIFIÉ (2026-12-25, retour utilisateur : « appel du mini boss à un endroit où la source n'est pas ») - avant : 10 m du
+        // joueur VERS la Source, donc souvent sous la fleur. Maintenant : 16 positions à 9 m autour du héros, ramenées dans la
+        // zone de jeu (arène comprise) ; on garde celle qui est la plus loin de la Source.
+        Vector3 playerPos = AimTarget.position; playerPos.y = 0f;
+        Vector3 srcFlat = new Vector3(transform.position.x, 0f, transform.position.z);
+        Vector3 spawnPos = playerPos;
+        float bestDist = -1f;
+        for (int i = 0; i < 16; i++)
+        {
+            float a = i * Mathf.PI / 8f;
+            Vector3 cand = MapBoundaryUtils.ClampToZone(playerPos + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 9f, _summonCircleRadius);
+            cand.y = 0f;
+            float d = Vector3.Distance(cand, srcFlat);
+            if (d > bestDist) { bestDist = d; spawnPos = cand; }
+        }
 
         SummonPortalFX portal = SummonPortalFX.Spawn(spawnPos, _summonCircleRadius, _summonWindupDuration, _summonRuneSprite, _summonColor);
         Track(portal.gameObject);
@@ -736,34 +755,55 @@ public class BossCorruptedSource : BossBase
     {
         if (_animator != null) _animator.SetTrigger("Dance");
 
-        GroundTelegraphFX warning = GroundTelegraphFX.Spawn(transform.position, _implosionRadius, _implosionColor, GroundTelegraphFX.Style.Zone, true);
-        Track(warning.gameObject);
-
+        // MODIFIÉ (2026-12-25) - 1) grande zone qui se remplit vite, puis le héros (s'il est dedans et ne dashe pas) est tiré de
+        // quelques mètres vers le cœur ; 2) l'alerte d'implosion (plus grande qu'avant) démarre tout de suite après, sans
+        // attraction continue : on a le temps d'en sortir en courant (et le Dash aide).
+        GroundTelegraphFX lure = GroundTelegraphFX.Spawn(transform.position, _implosionLureRadius, _implosionColor, GroundTelegraphFX.Style.Zone, true);
+        Track(lure.gameObject);
         float elapsed = 0f;
-        float minDistance = 3f;
-
-        while (elapsed < _implosionPullDuration)
+        while (elapsed < _implosionLureWarn)
         {
-            if (GameManager.Instance != null && GameManager.Instance.IsPaused)
+            if (GameManager.Instance == null || !GameManager.Instance.IsPaused) elapsed += Time.deltaTime;
+            if (lure != null) lure.SetProgress(elapsed / _implosionLureWarn);
+            yield return null;
+        }
+        if (lure != null) lure.Impact();
+        if (_playerTransform != null && _cachedPlayerController != null && _cachedPlayerRigidbody != null)
+        {
+            Vector3 flat = _playerTransform.position - transform.position; flat.y = 0f;
+            float dist = flat.magnitude;
+            if (dist <= _implosionLureRadius && dist > _implosionLureMinDistance && !_cachedPlayerController.IsDashing)
             {
-                yield return null;
-                continue;
-            }
-
-            elapsed += Time.deltaTime;
-
-            if (warning != null) warning.SetProgress(elapsed / _implosionPullDuration);
-
-            if (_playerTransform != null && _cachedPlayerController != null && _cachedPlayerRigidbody != null)
-            {
-                float dist = Vector3.Distance(_playerTransform.position, transform.position);
-                if (dist > minDistance && !_cachedPlayerController.IsDashing)
+                float pull = Mathf.Min(_implosionLureDistance, dist - _implosionLureMinDistance);
+                Vector3 dir = -flat / dist;
+                float moved = 0f, t = 0f;
+                while (t < _implosionLureTime)
                 {
-                    Vector3 pullDir = (transform.position - _playerTransform.position).normalized;
-                    _cachedPlayerRigidbody.MovePosition(
-                        _playerTransform.position + pullDir * _implosionPullForce * Time.deltaTime);
+                    if (GameManager.Instance != null && GameManager.Instance.IsPaused) { yield return null; continue; }
+                    t += Time.deltaTime;
+                    float target = pull * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / _implosionLureTime));
+                    // position posée directement (MovePosition était écrasé par le MovePosition du joueur à chaque pas physique)
+                    if (!_cachedPlayerController.IsDashing)
+                    {
+                        Vector3 np = MapBoundaryUtils.ClampToZone(_cachedPlayerRigidbody.position + dir * (target - moved));
+                        np.y = _cachedPlayerRigidbody.position.y;
+                        _cachedPlayerRigidbody.position = np;
+                        _playerTransform.position = np;
+                    }
+                    moved = target;
+                    yield return null;
                 }
             }
+        }
+
+        GroundTelegraphFX warning = GroundTelegraphFX.Spawn(transform.position, _implosionRadius, _implosionColor, GroundTelegraphFX.Style.Zone, true);
+        Track(warning.gameObject);
+        elapsed = 0f;
+        while (elapsed < _implosionPullDuration)
+        {
+            if (GameManager.Instance != null && GameManager.Instance.IsPaused) { yield return null; continue; }
+            elapsed += Time.deltaTime;
+            if (warning != null) warning.SetProgress(elapsed / _implosionPullDuration);
             yield return null;
         }
 

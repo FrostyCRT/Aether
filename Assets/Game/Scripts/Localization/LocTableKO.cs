@@ -430,6 +430,8 @@ public static class LocTableKO
         { "Vaincre {0} ennemis avec {1} en mode Classique", "클래식 모드에서 {1}（으）로 적 {0}명 처치" }, { "{0} max par partie", "판당 최대 {0}" },
         { "Déblocage de {0}", "{0} 해금" }, { "max", "최대" }, { "Obtenir — {0} Éclats", "파편 {0}개로 획득" }, { "Obtenez d'abord {0}", "먼저 {0} 획득" },
         { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "감속 강화： 오라 안의 적이 {0}% 느려집니다" }, { "Aura élargie : rayon +{0}%", "오라 확장： 반경 +{0}%" },
-        { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "충격파： {0}초마다 오라가 적을 밀쳐냅니다" },
+        { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "충격파： {0}초마다 오라가 적을 밀쳐냅니다" }, { "Une grande zone attire le héros de quelques pas vers son cœur, puis elle explose tout autour d'elle.", "넓은 구역이 영웅을 핵 쪽으로 몇 걸음 끌어당긴 뒤， 주위 전체에서 폭발합니다．" },
+        { "La Cadence accélère ces sorts de tir", "연사 속도는 이 사격 주문들을 가속합니다" }, { "Tir de base", "기본 사격" }, { "Acquis", "보유" },
+        { "À obtenir", "미보유" }, { "Bonus actuel : +{0}% de cadence", "현재 보너스： 연사 속도 +{0}%" }, { "Esquive !", "회피！" },
     };
 }

@@ -411,6 +411,8 @@ public static class LocTableZH
         { "Vaincre {0} ennemis avec {1} en mode Classique", "在经典模式中使用{1}击败{0}个敌人" }, { "{0} max par partie", "每局最多{0}" },
         { "Déblocage de {0}", "解锁{0}" }, { "max", "上限" }, { "Obtenir — {0} Éclats", "花费 {0} 碎片获得" }, { "Obtenez d'abord {0}", "请先获得{0}" },
         { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "强化减速：光环内的敌人减速{0}%" }, { "Aura élargie : rayon +{0}%", "光环扩大：半径+{0}%" },
-        { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "冲击波：每{0}秒，光环击退敌人" },
+        { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "冲击波：每{0}秒，光环击退敌人" }, { "Une grande zone attire le héros de quelques pas vers son cœur, puis elle explose tout autour d'elle.", "一大片区域将英雄朝它的核心拉近几步，随后在四周爆炸。" },
+        { "La Cadence accélère ces sorts de tir", "射速会加快这些射击法术" }, { "Tir de base", "基础射击" }, { "Acquis", "已拥有" }, { "À obtenir", "尚未获得" },
+        { "Bonus actuel : +{0}% de cadence", "当前加成：射速 +{0}%" }, { "Esquive !", "闪避！" },
     };
 }

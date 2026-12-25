@@ -158,6 +158,28 @@ public static class DifficultyTiers
     // bien plus longtemps avant de mourir, ce qui aggrave encore l'encombrement une fois la densité elle-même
     // corrigée. Adouci pour qu'un build complet (arbre de compétences + Réputation au max, comme testé) tue
     // encore assez vite pour empêcher l'accumulation.
+    // AJOUTÉ (2026-12-25, retour utilisateur : « les ennemis n'ont pas assez de vie en apo et sûrement violent de 5 à 15 min ») -
+    // mesuré au bot (arbre + Réputation au max, 3 héros) : seulement 35-55 ennemis vivants pour un plafond de 140-185, environ 2
+    // à moins de 6 m du héros, ils meurent avant d'arriver. Bonus de PV qui monte de 4 à 6 min puis reste (Sans fin compris).
+    // L'XP donnée n'en dépend pas (EnemySpawner : SetXpHealthMultiplier lit la partie temporelle seule).
+    public const float MidGameBoostStartMinutes = 4f, MidGameBoostFullMinutes = 6f;
+    public static float MidGameHealthBoost(DifficultyTier tier, float runMinutes)
+    {
+        float full;
+        switch (tier)
+        {
+            case DifficultyTier.Violent: full = ViolentMidGameBoost; break;
+            case DifficultyTier.Apocalyptic: full = ApocalypticMidGameBoost; break;
+            default: return 1f;
+        }
+        return Mathf.Lerp(1f, full, Mathf.InverseLerp(MidGameBoostStartMinutes, MidGameBoostFullMinutes, runMinutes));
+    }
+    // Mesuré (Aether, 11-15 min, arbre + Réputation au max) : un ennemi qui arrive à moins de 10 m du héros survit 0,5 s
+    // (médiane) sans bonus, 1,15 s avec x2,5. Lyra a x2,5 : toujours victoire, ennemis bien plus proches, un peu plus de
+    // « morts évitées ». Retenu un cran en dessous : x2,2 (Apocalyptique) ; Violent x1,5 (même logique, non mesuré à part).
+    public static float ViolentMidGameBoost = 1.5f;
+    public static float ApocalypticMidGameBoost = 2.2f;
+
     public static float HealthMultiplier(DifficultyTier tier)
     {
         switch (tier)

@@ -13933,9 +13933,9 @@ MonoBehaviour:
   _summonRuneSprite: {fileID: 0}
   _summonColor: {r: 0.62, g: 0.28, b: 1, a: 1}
   _summonedEmergeDuration: 0.35
-  _implosionPullDuration: 1.5
+  _implosionPullDuration: 2
   _implosionPullForce: 15
-  _implosionRadius: 14
+  _implosionRadius: 16
   _implosionDamage: 400
   _implosionColor: {r: 0.78, g: 0.22, b: 1, a: 1}
   _minSafeWindow: 0.6

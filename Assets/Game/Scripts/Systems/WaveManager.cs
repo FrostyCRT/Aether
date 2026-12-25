@@ -359,7 +359,7 @@ public class WaveManager : MonoBehaviour
         if (show && _warnedBossIndex != _bossCount)
         {
             _warnedBossIndex = _bossCount;
-            GameUI.Instance.ShowEventBanner(Loc.T("BOSS EN APPROCHE !"), BossWarningColor, null, 2f);
+            GameUI.Instance.ShowEventBanner(Loc.T("BOSS EN APPROCHE !"), BossWarningColor, null, 2f, priority: true);
         }
         GameUI.Instance.UpdateBossCountdown(show ? left : -1f, BossWarningColor);
     }

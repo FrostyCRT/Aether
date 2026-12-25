@@ -25,20 +25,26 @@ public class LevelUpCardHoverFX : MonoBehaviour, IPointerEnterHandler, IPointerE
         _card = card;
     }
 
-    public void OnPointerEnter(PointerEventData e) { _hover = true; }
-    public void OnPointerExit(PointerEventData e) { _hover = false; }
+    public void OnPointerEnter(PointerEventData e) { _pointerOn = true; }
+    public void OnPointerExit(PointerEventData e) { _pointerOn = false; }
+
+    // Le sceau (i) de la Cadence est posé par-dessus la carte, hors du bouton : le survoler ne doit pas couper le survol de la
+    // carte (retour 2026-12-25). CadenceInfoButton le signale ici.
+    public void SetSealHover(bool on) { _sealOn = on; }
+    private bool _pointerOn, _sealOn;
 
     // Remet la carte exactement dans son état de repos (avant une animation d'UpgradeUI qui lit son état de départ).
     public void ResetNow()
     {
         if (_active) Restore();
         _k = 1f;
-        _hover = false;
+        _hover = _pointerOn = _sealOn = false;
     }
 
     private void Update()
     {
         if (_card == null) return;
+        _hover = _pointerOn || _sealOn;
         if (_owner != null && _owner.CardsBusy)
         {
             if (_active) ResetNow();

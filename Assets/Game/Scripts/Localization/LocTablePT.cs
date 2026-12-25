@@ -490,5 +490,9 @@ public static class LocTablePT
         { "Déblocage de {0}", "Desbloqueio de {0}" }, { "max", "máx." }, { "Obtenir — {0} Éclats", "Obter — {0} fragmentos" },
         { "Obtenez d'abord {0}", "Obtenha {0} primeiro" }, { "Ralentissement renforcé : les ennemis dans l'aura sont ralentis de {0}%", "Lentidão reforçada: inimigos na aura ficam {0}% mais lentos" },
         { "Aura élargie : rayon +{0}%", "Aura ampliada: +{0}% de raio" }, { "Onde de choc : toutes les {0} secondes, l'aura repousse les ennemis", "Onda de choque: a cada {0} segundos, a aura repele os inimigos" },
+        { "Une grande zone attire le héros de quelques pas vers son cœur, puis elle explose tout autour d'elle.", "Uma grande zona puxa o herói alguns passos em direção ao seu coração e depois explode ao redor." },
+        { "La Cadence accélère ces sorts de tir", "A cadência acelera estes feitiços de disparo" }, { "Tir de base", "Tiro básico" },
+        { "Acquis", "Obtido" }, { "À obtenir", "Ainda não obtido" }, { "Bonus actuel : +{0}% de cadence", "Bônus atual: +{0}% de cadência" },
+        { "Esquive !", "Esquiva!" },
     };
 }

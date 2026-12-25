@@ -143,6 +143,9 @@ public class GameManager : MonoBehaviour
             Vector2 baseTiling = groundRenderer.sharedMaterial.mainTextureScale;
             Material groundMat = groundRenderer.material; // instancie une copie, voir commentaire ci-dessus
             groundMat.mainTextureScale = new Vector2(baseTiling.x * ratioX, baseTiling.y * ratioZ);
+            // AJOUTÉ (2026-12-25) - sol dessiné en premier, puis les taches de terre (MapGroundDetails, 1995), puis les décors
+            // couchés à ~1 cm (2000) : sinon la tache transparente passait par-dessus les pierres et les fleurs (brume marron).
+            groundMat.renderQueue = 1990;
 
             // AJOUTÉ (2026-10-20, chantier graphismes - normal map + calque de variation macro du sol) - la "Detail
             // Albedo Map" a son PROPRE tiling (_DetailAlbedoMap_ST), indépendant de _BaseMap_ST (contrairement au

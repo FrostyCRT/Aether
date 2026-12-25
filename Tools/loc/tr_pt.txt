@@ -953,3 +953,10 @@
 908| Lentidão reforçada: inimigos na aura ficam {0}% mais lentos
 909| Aura ampliada: +{0}% de raio
 910| Onda de choque: a cada {0} segundos, a aura repele os inimigos
+911| Uma grande zona puxa o herói alguns passos em direção ao seu coração e depois explode ao redor.
+912| A cadência acelera estes feitiços de disparo
+913| Tiro básico
+914| Obtido
+915| Ainda não obtido
+916| Bônus atual: +{0}% de cadência
+917| Esquiva!

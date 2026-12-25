@@ -311,9 +311,11 @@ public class EnemySpawner : MonoBehaviour
         float easeT = Mathf.InverseLerp(ModerateEaseEndMinutes - 2f, ModerateEaseEndMinutes, runMinutes);
         float earlyEase = Mathf.Lerp(earlyScale, 1f, easeT);
         healthMultiplier *= earlyEase;
+        float midBoost = GameModes.UsesDifficultyTier ? DifficultyTiers.MidGameHealthBoost(DifficultyTiers.Current, runMinutes) : 1f;
+        healthMultiplier *= midBoost;
         float bonusEase = DifficultyTiers.Current == DifficultyTier.Moderate ? Mathf.Lerp(ModerateEarlyBonusScale, 1f, easeT) : 1f;
 
-        GameObject spawned = ObjectPool.Instance.Get(tag, spawnPos, Quaternion.identity, healthMultiplier, palier.bonusHealth * bonusEase * earlyEase);
+        GameObject spawned = ObjectPool.Instance.Get(tag, spawnPos, Quaternion.identity, healthMultiplier, palier.bonusHealth * bonusEase * earlyEase * midBoost);
 
         if (spawned == null)
         {
