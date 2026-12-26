@@ -546,6 +546,7 @@ public class XPGemField : MonoBehaviour
         Gem g = _gems[i];
         if (_fxThisFrame++ < MaxCollectFxPerFrame) XPGemCollectFX.Play(g.pos, XPGem.ColorOf(g.type), XPGem.ScaleOf(g.type));
         if (g.state == GemState.Idle) LeaveSettledLayer(ref g);
+        Sfx.Play(SfxId.Gem, g.pos);
 
         // Retrait par échange avec la dernière gemme : sa place dans la couche posée pointe maintenant sur i.
         _count--;

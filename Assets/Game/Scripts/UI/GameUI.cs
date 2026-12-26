@@ -2794,6 +2794,7 @@ public class GameUI : MonoBehaviour
     public void ShowVictory(float runTimer, int killCount, int baseGold, int totalGold, int level, int eclatsEarned, bool challengeCompleted, int challengeRewardGold)
     {
         SettingsApplier.SetPauseDuck(true);   // (2026-12-05) musique baissée comme dans le menu Pause
+        Sfx.PlayUI(SfxId.Victory);
         Debug.Log($"[GameUI] ShowVictory sur {gameObject.name} (id {GetInstanceID()}) — GoldText null ? {_victoryGoldText == null} — EclatsText null ? {_victoryEclatsText == null}");
         if (_victoryPanel != null) _victoryPanel.SetActive(true);
 
@@ -4663,6 +4664,7 @@ public class GameUI : MonoBehaviour
     public void ShowGameOver(float runTimer, int killCount, int baseGold, int totalGold, int level, int eclatsEarned, bool challengeCompleted, int challengeRewardGold, string deathCause, int bossKillCount)
     {
         SettingsApplier.SetPauseDuck(true);   // (2026-12-05) musique baissée comme dans le menu Pause
+        Sfx.PlayUI(SfxId.Defeat);
         if (_gameOverPanel != null) _gameOverPanel.SetActive(true);
 
         int mins = Mathf.FloorToInt(runTimer / 60f);

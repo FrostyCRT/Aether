@@ -1,0 +1,365 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 807b81894acff274ab4983fe3fc974a7, type: 3}
+  m_Name: SfxBank
+  m_EditorClassIdentifier: 
+  entries:
+  - id: gem
+    clips:
+    - {fileID: 8300000, guid: 0d215ad87f6f18f42aa7d7182d73e425, type: 3}
+    - {fileID: 8300000, guid: 7a0f3e4717784eb4bb270f8a394f8953, type: 3}
+    volume: 0.45
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 4
+    cooldown: 0.035
+    importance: 0
+    combat: 1
+    stereoByPosition: 1
+    chainSemitones: 1
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: enemy_hit
+    clips:
+    - {fileID: 8300000, guid: 658e6fb09f59da442b5d94d28e40d4f9, type: 3}
+    - {fileID: 8300000, guid: d2040224d40280940961c9376ff9f9ad, type: 3}
+    volume: 0.35
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 5
+    cooldown: 0.03
+    importance: 0
+    combat: 1
+    stereoByPosition: 1
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: enemy_death
+    clips:
+    - {fileID: 8300000, guid: 869ac52522374ec47a4e4dacc730b0db, type: 3}
+    - {fileID: 8300000, guid: 6b401beef23492a4daf29d908280282b, type: 3}
+    volume: 0.45
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 5
+    cooldown: 0.035
+    importance: 1
+    combat: 1
+    stereoByPosition: 1
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: elite_death
+    clips:
+    - {fileID: 8300000, guid: 554bd0467e561724abf987f063f2275b, type: 3}
+    volume: 0.8
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 2
+    cooldown: 0.1
+    importance: 2
+    combat: 1
+    stereoByPosition: 1
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: player_hit
+    clips:
+    - {fileID: 8300000, guid: 9139bda5548a06145bf74df06b4f44be, type: 3}
+    volume: 0.9
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 1
+    cooldown: 0.25
+    importance: 3
+    combat: 1
+    stereoByPosition: 1
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: level_up
+    clips:
+    - {fileID: 8300000, guid: 503cd6e97cad4934e8633bcc1cade35d, type: 3}
+    volume: 0.8
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 1
+    cooldown: 0.5
+    importance: 2
+    combat: 0
+    stereoByPosition: 0
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: card_appear
+    clips:
+    - {fileID: 8300000, guid: 97e62d2742fc9924eb9d5dbe44d77028, type: 3}
+    volume: 0.5
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 3
+    cooldown: 0.05
+    importance: 1
+    combat: 0
+    stereoByPosition: 0
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: card_hover
+    clips:
+    - {fileID: 8300000, guid: 4ce5ad07156a165438ae8224f218d6bf, type: 3}
+    volume: 0.25
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 1
+    cooldown: 0.06
+    importance: 1
+    combat: 0
+    stereoByPosition: 0
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: card_pick
+    clips:
+    - {fileID: 8300000, guid: 7dd4ddd442a4eec47b5d91f4052769a0, type: 3}
+    volume: 0.8
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 1
+    cooldown: 0.2
+    importance: 2
+    combat: 0
+    stereoByPosition: 0
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: card_pick_big
+    clips:
+    - {fileID: 8300000, guid: 52976eb2376c75542a7851812f762660, type: 3}
+    volume: 0.9
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 1
+    cooldown: 0.2
+    importance: 2
+    combat: 0
+    stereoByPosition: 0
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: dodge
+    clips:
+    - {fileID: 8300000, guid: 16ac61ff184bf9746a6dbd18177bf4ea, type: 3}
+    volume: 0.5
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 1
+    cooldown: 0.3
+    importance: 1
+    combat: 0
+    stereoByPosition: 0
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: base_shot
+    clips:
+    - {fileID: 8300000, guid: 5c1e348e36ff7b44c8a81661423565a1, type: 3}
+    - {fileID: 8300000, guid: 2401d293f6b7a1e45b24fca0c7faf9b3, type: 3}
+    volume: 0.25
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 3
+    cooldown: 0.06
+    importance: 0
+    combat: 1
+    stereoByPosition: 1
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: absorb
+    clips:
+    - {fileID: 8300000, guid: 2b327f038c468d241848624697643428, type: 3}
+    volume: 0.6
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 3
+    cooldown: 0.05
+    importance: 2
+    combat: 1
+    stereoByPosition: 1
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: nova
+    clips:
+    - {fileID: 8300000, guid: 0b7ba7486978227478a941da837a1bde, type: 3}
+    volume: 1
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 1
+    cooldown: 0.3
+    importance: 2
+    combat: 1
+    stereoByPosition: 1
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: dash
+    clips:
+    - {fileID: 8300000, guid: 9944e84a121a22149803593492054c48, type: 3}
+    volume: 0.6
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 1
+    cooldown: 0.15
+    importance: 1
+    combat: 1
+    stereoByPosition: 1
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: ultimate
+    clips:
+    - {fileID: 8300000, guid: e7ab5bbf71be0774e99fac3c6e6e9578, type: 3}
+    volume: 1
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 1
+    cooldown: 0.5
+    importance: 3
+    combat: 1
+    stereoByPosition: 1
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: player_death
+    clips:
+    - {fileID: 8300000, guid: 3b9b999c37462a549b0b80f44d426abe, type: 3}
+    volume: 1
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 1
+    cooldown: 1
+    importance: 3
+    combat: 0
+    stereoByPosition: 0
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: victory
+    clips:
+    - {fileID: 8300000, guid: ffb46f42ab5789744ab25ecafe2c3323, type: 3}
+    volume: 0.9
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 1
+    cooldown: 1
+    importance: 3
+    combat: 0
+    stereoByPosition: 0
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: defeat
+    clips:
+    - {fileID: 8300000, guid: d54dcc3c5596b714a866a3951fb2c36f, type: 3}
+    volume: 0.9
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 1
+    cooldown: 1
+    importance: 3
+    combat: 0
+    stereoByPosition: 0
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: boss_warning
+    clips:
+    - {fileID: 8300000, guid: 023fa2b03bc3f9d4c890cd6620ed1de9, type: 3}
+    volume: 1
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 1
+    cooldown: 2
+    importance: 3
+    combat: 1
+    stereoByPosition: 1
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: chest_spawn
+    clips:
+    - {fileID: 8300000, guid: 889a3199fb710134d9e55e473b4ce69b, type: 3}
+    volume: 0.8
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 1
+    cooldown: 0.5
+    importance: 2
+    combat: 1
+    stereoByPosition: 1
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: chest_open
+    clips:
+    - {fileID: 8300000, guid: 5a5e01147489e5e499e4f76c058363f6, type: 3}
+    volume: 0.9
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 1
+    cooldown: 0.5
+    importance: 2
+    combat: 0
+    stereoByPosition: 0
+    chainSemitones: 0
+    chainMaxSteps: 12
+    chainResetTime: 0.6
+  - id: gold
+    clips:
+    - {fileID: 8300000, guid: d6331067099c11c4aa3cc0562b9e38c1, type: 3}
+    - {fileID: 8300000, guid: 924a8278bb8d4f14586659f2878f8d6b, type: 3}
+    volume: 0.4
+    volumeVariation: 0.05
+    pitch: 1
+    pitchVariation: 0.05
+    maxVoices: 3
+    cooldown: 0.05
+    importance: 0
+    combat: 1
+    stereoByPosition: 1
+    chainSemitones: 0.5
+    chainMaxSteps: 12
+    chainResetTime: 0.6

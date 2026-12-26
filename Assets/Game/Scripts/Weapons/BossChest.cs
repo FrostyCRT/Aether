@@ -39,6 +39,7 @@ public class BossChest : MonoBehaviour
     private float _groundY;
     private bool _collected;
     private float _spawnTime;
+    private bool _spawnSfxDone;   // (2026-12-26) son d'apparition joué une fois
     private string _poolKey;
 
     private void Awake()
@@ -66,6 +67,7 @@ public class BossChest : MonoBehaviour
         _picksOverride = picks;
         _sizeScale = sizeScale;
         _spawnTime = Time.time + delay;
+        _spawnSfxDone = false;
         if (delay > 0f) SetCollectable(false);
     }
 
@@ -89,6 +91,7 @@ public class BossChest : MonoBehaviour
         _sizeScale = 1f;
         _collected = false;
         _spawnTime = Time.time;
+        _spawnSfxDone = false;
         SetCollectable(true);
         transform.localScale = Vector3.zero;
         transform.rotation = Quaternion.identity;
@@ -110,6 +113,7 @@ public class BossChest : MonoBehaviour
         transform.rotation = facing;
         // 2026-11-28 : célébration (l'ancien cercle doré ressemblait à la Nova et à l'Ultime)
         ChestRewardVFX.Spawn(transform.position, Picks);
+        Sfx.PlayUI(SfxId.ChestOpen);
         yield return new WaitForSecondsRealtime(LidHoldTime);
     }
 
@@ -121,6 +125,7 @@ public class BossChest : MonoBehaviour
         float t = Time.time - _spawnTime;
         if (t < 0f) return;
         if (!_collectable) SetCollectable(true);
+        if (!_spawnSfxDone) { _spawnSfxDone = true; Sfx.Play(SfxId.ChestSpawn, transform.position); }
 
         if (t < _popDuration)
         {

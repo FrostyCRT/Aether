@@ -47,6 +47,15 @@ public class SettingsApplier : MonoBehaviour
         if (Instance != null) Instance._duckTarget = paused ? PauseDuckLevel : 1f;
     }
 
+    // AJOUTÉ (2026-12-26) - choix de cartes : seule la musique baisse (les sons d'interface restent nets, cf. Sfx).
+    private const float MusicDuckLevel = 0.4f;
+    private float _musicDuck = 1f, _musicDuckTarget = 1f;
+
+    public static void SetMusicDuck(bool on)
+    {
+        if (Instance != null) Instance._musicDuckTarget = on ? MusicDuckLevel : 1f;
+    }
+
     // ---- superposition (luminosité + FPS) ---------------------------------------------------------------------
     private Canvas _overlay;
     private Image _dim, _bright;
@@ -144,6 +153,11 @@ public class SettingsApplier : MonoBehaviour
             _duck = Mathf.MoveTowards(_duck, _duckTarget, Time.unscaledDeltaTime * DuckSpeed);
             ApplyAudioVolumes();
         }
+        if (!Mathf.Approximately(_musicDuck, _musicDuckTarget))
+        {
+            _musicDuck = Mathf.MoveTowards(_musicDuck, _musicDuckTarget, Time.unscaledDeltaTime * DuckSpeed);
+            ApplyAudioVolumes();
+        }
     }
 
     private void OnApplicationQuit()
@@ -193,7 +207,7 @@ public class SettingsApplier : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        _duckTarget = 1f;                                        // jamais de son étouffé qui survit à un changement de scène
+        _duckTarget = 1f; _musicDuckTarget = 1f;                 // jamais de son étouffé qui survit à un changement de scène
         ApplyShadows();
         ApplyQualityExtras();                                    // caméras de la nouvelle scène : lissage des bords, bloom
         PlaceFps(scene);
@@ -249,7 +263,7 @@ public class SettingsApplier : MonoBehaviour
         bool muted = !_focused && GameSettings.GetBool(GameSettings.MuteInBackground) && !Application.isEditor;
         AudioListener.volume = muted ? 0f : GameSettings.GetFloat(GameSettings.Master) * _duck * GlobalGain;
         if (_mixer == null) return;
-        _mixer.SetFloat("MusicVolume", ToDb(GameSettings.GetFloat(GameSettings.Music)));
+        _mixer.SetFloat("MusicVolume", ToDb(GameSettings.GetFloat(GameSettings.Music) * _musicDuck));
         _mixer.SetFloat("SFXVolume", ToDb(GameSettings.GetFloat(GameSettings.Sfx)));
     }
 

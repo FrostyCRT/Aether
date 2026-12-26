@@ -25,7 +25,7 @@ public class LevelUpCardHoverFX : MonoBehaviour, IPointerEnterHandler, IPointerE
         _card = card;
     }
 
-    public void OnPointerEnter(PointerEventData e) { _pointerOn = true; }
+    public void OnPointerEnter(PointerEventData e) { if (!_pointerOn && !_sealOn) Sfx.PlayUI(SfxId.CardHover); _pointerOn = true; }
     public void OnPointerExit(PointerEventData e) { _pointerOn = false; }
 
     // Le sceau (i) de la Cadence est posé par-dessus la carte, hors du bouton : le survoler ne doit pas couper le survol de la

@@ -551,6 +551,7 @@ public class GoldenGoblinEvent : MonoBehaviour
     private void ShowCoinGold(int added)
     {
         if (added <= 0) return;
+        Sfx.PlayUI(SfxId.Gold);
         if (_coinText == null)
         {
             _coinText = new GameObject("GoldPickupText").AddComponent<TextMeshPro>();

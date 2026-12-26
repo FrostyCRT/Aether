@@ -12,6 +12,10 @@ Mode coop ? deux joueurs dans la partie.
 Idée de temps mort dans le jeu. 'on peut se balader librement dans la map les ennemis sont en pause, au retour, dégâts x2, disponible qu'une fois dans la game. Hors boss. Le temps est figé.
 
 
+Pour ajuster sans code
+- Assets/Resources/SfxBank.asset : pour chaque son, tu règles le volume, les voix max, le délai et l'importance.
+- Pour mettre un vrai son : dépose un fichier nommé d'après le son (ex. gem_1.wav, gem_2.wav) dans Assets/Game/Audio/SFX, puis lance le menu Aether > Sons > Mettre à jour la banque. Il remplace automatiquement le son provisoire du dossier SFX/Provisoire.
+
 
 
 

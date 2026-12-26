@@ -213,6 +213,7 @@ public class WeaponBase : MonoBehaviour
     // Salve des paliers 0-2 : 1 + _shotLevel gouttes à la suite, sur la même ligne.
     private void Shoot(Vector3 direction)
     {
+        Sfx.Play(SfxId.BaseShot, transform.position);
         FireProjectile(direction, false, _flightY);
         if (_shotLevel > 0) StartCoroutine(FireBurst(direction, _shotLevel, _flightY));
     }

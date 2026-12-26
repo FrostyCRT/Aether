@@ -910,8 +910,11 @@ public class EnemyBase : MonoBehaviour
         if (_currentHealth <= 0)
             Die(fromNova);
         else
+        {
+            Sfx.Play(SfxId.EnemyHit, transform.position);
             // pas sur le coup fatal : EnemyDeathFX prend le relais tout de suite, le flash n'aurait pas le temps de se voir
             TriggerHitFlash(color == default ? Color.white : color);
+        }
     }
 
     // AJOUTE - point d'entree public de la Brulure, appele par ProjectileBasic quand
@@ -994,6 +997,7 @@ public class EnemyBase : MonoBehaviour
         // AJOUTÉ (2026-10-03) - retour visuel à la mort : jusqu'ici instantané et muet (ReturnToPool direct), alors
         // que c'est l'événement le plus fréquent de toute la partie.
         EnemyDeathFX.Play(transform.position + Vector3.up * 0.5f, DefaultDeathFxColor);
+        Sfx.Play(SfxId.EnemyDeath, transform.position);
         // AJOUTÉ (2026-11-14) - copie visuelle qui se dissout à sa place (voir EnemyDeathDissolve) : l'ennemi lui-même
         // repart au pool tout de suite, plus bas, comme avant.
         if (_deathRenderer == null)

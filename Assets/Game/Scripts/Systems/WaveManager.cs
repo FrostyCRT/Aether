@@ -360,6 +360,7 @@ public class WaveManager : MonoBehaviour
         {
             _warnedBossIndex = _bossCount;
             GameUI.Instance.ShowEventBanner(Loc.T("BOSS EN APPROCHE !"), BossWarningColor, null, 2f, priority: true);
+            Sfx.PlayUI(SfxId.BossWarning);
         }
         GameUI.Instance.UpdateBossCountdown(show ? left : -1f, BossWarningColor);
     }

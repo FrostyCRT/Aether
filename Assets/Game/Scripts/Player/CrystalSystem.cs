@@ -99,6 +99,7 @@ public class CrystalSystem : MonoBehaviour
 
     public void AbsorbProjectile()
     {
+        Sfx.Play(SfxId.Absorb, transform.position);
         TriggerNova();
 
         // AJOUTE - nœud "Récupération" (Gardien) : chaque projectile absorbé au dash
@@ -133,6 +134,7 @@ public class CrystalSystem : MonoBehaviour
 
     private void TriggerUlt()
     {
+        Sfx.Play(SfxId.Ultimate, transform.position);
         PadRumble.Pulse(0.7f, 0.9f, 0.45f);   // manette : grosse secousse à l'ultime
         // AJOUTE - notifie le systeme de defis a chaque VRAI declenchement de
         // l'Ultime (defi "Sans Cristal" = ne jamais l'utiliser).
@@ -233,6 +235,7 @@ public class CrystalSystem : MonoBehaviour
 
     private void TriggerNova()
     {
+        Sfx.Play(SfxId.Nova, transform.position);
         // MODIFIE (2026-09-16) - retour utilisateur : "les dégâts s'infligent
         // instant, alors que la zone n'a pas forcément atteint les ennemis".
         // Les dégâts étaient appliqués sur tout _novaRadius d'un coup, pendant

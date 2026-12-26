@@ -122,7 +122,7 @@ public class LevelUpManager : MonoBehaviour
 
         if (!wasShowing) return;
 
-        Time.timeScale = 1f;
+        Time.timeScale = 1f; Sfx.SetCombatDuck(false);
         if (GameManager.Instance != null)
             GameManager.Instance.SetPausedFlag(false);
         if (GameUI.Instance != null)
@@ -213,6 +213,7 @@ public class LevelUpManager : MonoBehaviour
         // télégraphes ennemis) : remplacé par une ascension de cristal doré, voir LevelUpAscensionVFX.
         GameObject playerGO = GameObject.FindWithTag("Player");
         if (playerGO != null) LevelUpAscensionVFX.Spawn(playerGO.transform, FanfareGold);
+        Sfx.PlayUI(SfxId.LevelUp);
 
         _preShowPending = true;
         _preShowTimer = _preShowFanfareDuration;
@@ -253,7 +254,7 @@ public class LevelUpManager : MonoBehaviour
                 // propre remise à `Time.timeScale = 1`). Remise en état IDENTIQUE à SelectUpgrade() - idempotente :
                 // si le jeu n'était pas en pause (ex. ce palier est le tout premier de la rafale, jamais mis en
                 // pause), ces 3 lignes ne changent rien.
-                Time.timeScale = 1f;
+                Time.timeScale = 1f; Sfx.SetCombatDuck(false);
                 if (GameManager.Instance != null)
                     GameManager.Instance.SetPausedFlag(false);
                 if (GameUI.Instance != null)
@@ -265,6 +266,7 @@ public class LevelUpManager : MonoBehaviour
         _waitingForChoice = true;
 
         Time.timeScale = 0f;
+        Sfx.SetCombatDuck(true);   // (2026-12-26) musique et sons de combat baissés pendant le choix
 
         // AJOUTE - synchronise GameManager.IsPaused avec le gel du level-up.
         // Avant ce correctif, seul Time.timeScale passait a 0 ici ; or PlayerController
@@ -348,7 +350,7 @@ public class LevelUpManager : MonoBehaviour
         }
         else
         {
-            Time.timeScale = 1f;
+            Time.timeScale = 1f; Sfx.SetCombatDuck(false);
 
             // AJOUTE - symetrique de l'activation ci-dessus : ne re-synchronise
             // IsPaused a false que lorsque TOUS les level-up en attente sont

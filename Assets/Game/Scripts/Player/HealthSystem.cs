@@ -242,6 +242,7 @@ public class HealthSystem : MonoBehaviour
         // AJOUTÉ (2026-10-28, session manette) - vibration proportionnelle à la part des PV perdue ; longue secousse au
         // coup fatal.
         float lost = damage / Mathf.Max(1f, _maxHealth);
+        if (_currentHealth > 0f) Sfx.Play(SfxId.PlayerHit, transform.position);
         if (_currentHealth <= 0f) PadRumble.Pulse(1f, 0.8f, 0.7f);
         else PadRumble.Pulse(Mathf.Clamp(0.25f + lost * 4f, 0.25f, 0.8f), Mathf.Clamp(0.15f + lost * 3f, 0.15f, 0.6f),
                              Mathf.Clamp(0.1f + lost * 1.5f, 0.1f, 0.3f));
@@ -394,6 +395,7 @@ public class HealthSystem : MonoBehaviour
         if (_feedback != null) _feedback.DodgeFlash();
         if (Time.unscaledTime < _nextDodgeText) return;
         _nextDodgeText = Time.unscaledTime + 0.3f;
+        Sfx.Play(SfxId.Dodge, transform.position);
         if (DamageNumberSpawner.Instance != null)
             DamageNumberSpawner.Instance.SpawnText(transform.position, Loc.T("Esquive !"), DodgeColor);
     }
@@ -419,6 +421,7 @@ public class HealthSystem : MonoBehaviour
         // AJOUTÉ (2026-10-01) - une seule mort possible (voir _isDead).
         if (_isDead) return;
         _isDead = true;
+        Sfx.PlayUI(SfxId.PlayerDeath);
 
         PlayerAnimatorController animatorController = GetComponent<PlayerAnimatorController>();
         if (animatorController != null)

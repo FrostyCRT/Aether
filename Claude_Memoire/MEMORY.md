@@ -32,3 +32,7 @@
 - [Audit du code (terminé 2026-12-06)](project_code_audit_next.md) — lots A/C/B faits et testés ; D volontairement non fait
 - [Branches de l'arbre = par personnage](feedback_branches_per_character.md) — jamais en commun, la Réputation est le tronc commun ; proposer avant de toucher la structure
 - [Plus de texte justifié](feedback_no_justified_text.md) — tout aligné à gauche depuis le 2026-12-07 (TextBalancer.JustifyEnabled = false)
+- [Hunyuan3D-2 local (2026-12-19)](reference_hunyuan3d_local.md) — C:\AI\Hunyuan3D-2, run_server.bat, API image->GLB, pièges d'install de ce PC
+- [Style des décors au sol (2026-12-21)](feedback_map_decor_style.md) — carte LIBRE : fleurs + pierres naturelles seulement, 1-2 petits groupes à l'écran, 3 difficultés ; le sol n'indique pas la limite
+- [Texte des boutons parchemin (2026-12-24)](project_parchment_label_style.md) — style commun ParchmentLabel : brun sans contour noir / crème sur parchemin éteint opaque
+- [Effets sonores (2026-12-26)](project_sound_effects.md) — Sfx + banque faits, 23 sons provisoires, PAS de pack payant (il cherche lui-même), reprendre via SONS_REPRISE.md

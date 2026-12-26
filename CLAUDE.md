@@ -1,6 +1,6 @@
 # Aether Storm Survivor — reprise de travail pour Claude Code
 
-Fichier lu automatiquement par Claude Code à l'ouverture du projet. Écrit le 2026-11-27 (changement de PC), mis à jour le 2026-12-11. **À la première réponse : prendre connaissance de ce fichier, de
+Fichier lu automatiquement par Claude Code à l'ouverture du projet. Écrit le 2026-11-27 (changement de PC), mis à jour le 2026-12-26 (changement de PC). **À la première réponse : prendre connaissance de ce fichier, de
 `Claude_Memoire/MEMORY.md` et des fichiers qu'il référence, puis reprendre là où on en était, sans tout redemander.**
 
 ## Le projet
@@ -12,7 +12,7 @@ de chaque section du jour).
 
 ## Façon de travailler avec l'utilisateur (important)
 - Répondre en **français**, **court**, sans jargon inutile : l'utilisateur surveille sa consommation de tokens.
-- Toutes ses règles et préférences sont dans `Claude_Memoire/` (copie de la mémoire de Claude au 2026-11-27).
+- Toutes ses règles et préférences sont dans `Claude_Memoire/` (copie de la mémoire de Claude, mise à jour le 2026-12-26).
   Les plus importantes :
   - **jamais** modifier un script `.cs` pendant le Play ; vérifier l'état de l'éditeur (GetState) avant chaque
     modification de script et avant de lancer un test ; si Unity est déjà en Play, c'est peut-être SA partie : ne rien
@@ -24,7 +24,36 @@ de chaque section du jour).
   - rouge = réservé aux zones au sol à esquiver ; pas de cristaux ajoutés par défaut ; pas d'humanoïde modélisé par code.
 - Il apprécie l'honnêteté : dire clairement ce qui n'est pas au niveau et proposer une recommandation.
 
-## Où on en est (2026-12-11)
+## Où on en est (2026-12-26) — changement de PC
+**Chantier en cours : les effets sonores → lire `SONS_REPRISE.md` en premier** (état, décisions de l'utilisateur,
+ce que Claude peut faire ou installer pour le son, question en attente, procédure pour ajouter un son). Liste
+complète des ~70 sons : `SONS_INVENTAIRE.md`.
+
+**Du 2026-12-22 au 2026-12-26** (détail : `NOTES.md`, section « ▶ REPRENDRE ICI ») :
+- **Grande analyse du jeu** : `ANALYSE_JEU_2026-12-25.md`. Note 6,5/10 sans le son. Priorités : sons, bloquants de
+  sortie (FreshSaveOnNewBuild, companyName, IL2CPP), vrais testeurs, signature des héros dès le départ,
+  relancer/bannir + passifs universels, carte.
+- **Retours du 25/12**, tout testé en jeu :
+  - esquive d'1 s après un choix de carte (« Esquive ! ») ;
+  - info-bulle de la Cadence ;
+  - correctifs de la Nova d'absorption et de l'onde de l'Aura ;
+  - zone de clic des cartes ;
+  - brume marron sur les décors.
+- **Menus du 26/12** :
+  - achat par maintien refait (barre qui accélère, or qui se charge) ;
+  - traînée de lumière vers ce qu'on achète (`PurchaseRewardFX`), aussi au déblocage de personnage et à l'achat de
+    skin ;
+  - survol des boutons calmé (+11 px environ au lieu de +6 %).
+- **Console** : polices zh, ja et ko régénérées pour les nouveaux caractères (`Tools/build_language_fonts.py` puis le
+  menu Aether > Rebuild Language Fonts). 0 erreur.
+- **Sons** :
+  - gestionnaire central `Sfx` + banque `Resources/SfxBank.asset` + menu Aether > Sons > Mettre à jour la banque ;
+  - 23 sons de priorité 1 branchés, avec des sons provisoires synthétisés ;
+  - décision : pas de pack payant, l'utilisateur trouve les sons lui-même.
+- **Outils du PC** : ffmpeg installé par winget (`Gyan.FFmpeg`), à réinstaller sur le nouveau PC pour le traitement
+  des sons.
+
+### État au 2026-12-11 (historique)
 **Depuis le 2026-11-28** (détail : `NOTES.md`, section « ▶ REPRENDRE ICI » puis le journal) :
 - **Boss 3 = Lotus de la Source**, terminé : cri, cristaux en 3D, zones agrandies le 10/12 (Frappe 7 m, Onde 14 m,
   jaillissement 7 m, Implosion 14 m), illustration du Grimoire = Lotus. **Boss 1 et 2** : cris faits dans Blender (le
@@ -51,8 +80,8 @@ de chaque section du jour).
 **Pas encore testé en partie réelle** : explosion du Clone de Lyra, zones agrandies du boss 3, Bulbes remplacés par de la
 mêlée quand l'écran est plein, portée de la fusion pierres runiques + foudre, Surpuissance avec un vrai Ultime, nouveaux
 anneaux du bouclier / portail / jaillissement du boss 3.
-**Reste** : cartes à retravailler ; **aucun bruitage** ; idée : mode coop à 2 joueurs.
-**Git** : dernier commit `2b927a0` « Polish » ; l'arène de boss et le rangement du 2026-12-22 ne sont pas encore commités.
+**Reste** : cartes à retravailler ; **vrais bruitages** (système prêt, voir `SONS_REPRISE.md`) ; idée : mode coop à 2 joueurs.
+**Git** : l'utilisateur fait lui-même le commit de tout le travail en cours au changement de PC (2026-12-26) ; commit seulement sur sa demande.
 **Rangement (2026-12-22)** : tout ce que le jeu n'utilisait plus est parti à la Corbeille Windows (anciens kits de carte
 Day/Battle/Road/Magic, anciens modèles Archonte/serpent, pack FlexUnit, images UI inutilisées, `.blend1`, scripts Blender
 abandonnés...). Gardé exprès : l'audio utilisé (Musiques, SFX) ; le pack inutilisé « 10 Fantasy Medieval Ambient Tracks » (638 Mo) a aussi été supprimé sur demande.

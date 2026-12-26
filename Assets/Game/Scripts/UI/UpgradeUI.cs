@@ -1117,6 +1117,7 @@ public class UpgradeUI : MonoBehaviour
 
             float cardDelay = _cardFirstDelay + shown * _cardStagger;
             AddIntroTarget((RectTransform)target.transform, cardDelay, _cardDuration, _cardStartScale, _cardSlideOffset);
+            Sfx.PlayUIDelayed(SfxId.CardAppear, cardDelay, 1f + shown * 0.06f);
             if (_isNewCard != null && i < _isNewCard.Length && _isNewCard[i] && _newBadges[i] != null)
                 // 2026-12-21 (« un peu plus rapidement ») : posée au moment où l'icône se fige (avant : 0,36 s après)
                 _newBadges[i].Show(cardDelay + Mathf.Max(_cardDuration, _iconSpinEnabled ? _iconSpinDuration : 0f) - NewCardBadge.AppearTime,
@@ -1378,6 +1379,9 @@ public class UpgradeUI : MonoBehaviour
 
         if (ctx.willReachMax && _sfxSource != null && _maxTierSfx != null)
             _sfxSource.PlayOneShot(_maxTierSfx);
+        bool bigPick = ctx.willReachMax || (_currentCardUpgrades != null && index < _currentCardUpgrades.Count
+                       && _currentCardUpgrades[index] != null && _currentCardUpgrades[index].upgradeType == UpgradeType.Fusion);
+        Sfx.PlayUI(bigPick ? SfxId.CardPickBig : SfxId.CardPick);
 
         // --- Boucle d'animation, sur toute la duree du delai avant confirmation ---
 

@@ -1,5 +1,10 @@
 # Inventaire des sons — Aether Storm Survivor (2026-12-26)
 
+> **Mise à jour du 2026-12-26 (soir)** :
+> - le gestionnaire de la section 2 est FAIT et les 23 sons de priorité 1 sont branchés, avec des sons provisoires ;
+> - pas de pack payant : l'utilisateur cherche les sons lui-même ;
+> - état détaillé, procédure et suite : **`SONS_REPRISE.md`**.
+
 ## 1. Ce qui existe déjà
 - **Musiques** : menu, 3 musiques de partie, 1 seule musique pour les 3 boss (`Game/Audio/Musiques`).
 - **Bruitages** : 1 seul fichier (`SFX/Gentle_water_magic...mp3`), **utilisé nulle part**. Le jeu est donc muet.
